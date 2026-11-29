@@ -1565,6 +1565,11 @@
 
         .companion-pill { background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
         body.dark-mode .companion-pill { background: #064e3b; color: #4ade80; }
+        .origin-pill { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+        .origin-native { background: #dcfce7; color: #166534; }
+        .origin-extra { background: #e0e7ff; color: #3730a3; }
+        body.dark-mode .origin-native { background: #064e3b; color: #4ade80; }
+        body.dark-mode .origin-extra { background: #312e81; color: #c7d2fe; }
         .host-pill { background: #fef3c7; color: #92400e; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
         body.dark-mode .host-pill { background: #78350f; color: #fde68a; }
 
@@ -1836,6 +1841,7 @@
 <div id="footer-container"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script src="js/extra-plants.js?v=20261128a"></script>
 
 <script>
 /* =========================================================================
@@ -2065,6 +2071,7 @@ function formatColumnLabel(colKey) {
         "Other_Reference_URLs": "Additional Reference Links",
         "Bibliography_Citations": "Bibliography & Source Citations"
     };
+    if (colKey.indexOf("Supplemental_") === 0) return colKey.slice(13).replace(/_/g, " ") + " (supplemental)";
     return customLabels[colKey] || colKey.replace(/_/g, " ");
 }
 
@@ -2313,7 +2320,82 @@ function preparePlantRecords(rawArray, adminKey) {
 
 function getPlantBySlug(slug) {
     if (!slug) return null;
-    return plantBySlugMap.get(slug) || null;
+    return plantBySlugMap.get(slug) || (window.WCPPExtraPlants && window.WCPPExtraPlants.get(slug)) || null;
+}
+
+/* ---- Lazy-loaded non-native catalog (data/extra/) ---- */
+function originPillHtml(p) {
+    const L = (window.WCPPExtraPlants && window.WCPPExtraPlants.LABELS) || { native: "Native Plant", extra: "Non-Native Plant" };
+    return p && p._extra ? `<span class="origin-pill origin-extra">${L.extra}</span>` : `<span class="origin-pill origin-native">${L.native}</span>`;
+}
+
+function wireExtraCompanions() {
+    // let native plants' "Companion_Plants" names resolve to extra plants (and vice-versa) once the index is loaded
+    const X = window.WCPPExtraPlants;
+    if (!X || !X.isIndexLoaded()) return;
+    plants.forEach(p => {
+        splitStrictSemicolon(p.Companion_Plants).forEach(name => {
+            const slug = X.findSlugByName(name);
+            const ex = slug && X.get(slug);
+            if (ex && slug !== p.URL_Slug) { p._companionSlugSet.add(slug); ex._companionSlugSet.add(p.URL_Slug); }
+        });
+    });
+}
+
+function extraOptionItems() {
+    const X = window.WCPPExtraPlants;
+    if (!X || !X.isIndexLoaded()) return [];
+    return X.all().filter(rowMatchesFilters).slice()
+        .sort((a, b) => getDisplayLabel(a).localeCompare(getDisplayLabel(b))).map(buildOptionItem);
+}
+
+function injectExtraOptions() {
+    // add (never clear) so an open dropdown / typed query is preserved
+    const opts = extraOptionItems();
+    DROPDOWN_IDS.forEach(id => {
+        const ts = tsInstances[id];
+        if (!ts) return;
+        ts.addOptions(opts);
+        ts.refreshOptions(false);
+    });
+}
+
+let extrasLoading = null;
+function ensureExtrasLoaded() {
+    const X = window.WCPPExtraPlants;
+    if (!X) return Promise.resolve(false);
+    if (X.isIndexLoaded()) return Promise.resolve(true);
+    if (!extrasLoading) {
+        extrasLoading = X.loadIndex().then(() => {
+            wireExtraCompanions();
+            injectExtraOptions();
+            updatePlantCountBadge();
+            if (plants.length) { restoreUnresolvedUrlPlants(); updateResults(); }
+            return true;
+        }).catch(() => { extrasLoading = null; return false; });
+    }
+    return extrasLoading;
+}
+
+function updatePlantCountBadge() {
+    const badgeEl = document.getElementById("plant-count-badge");
+    const X = window.WCPPExtraPlants;
+    if (!badgeEl || activeFilters.size > 0) return;
+    badgeEl.textContent = `${plants.length.toLocaleString()} Native Species`;
+    if (X && X.isIndexLoaded()) badgeEl.textContent += ` + ${X.all().length.toLocaleString()} Non-Native Plants in search`;
+}
+
+function restoreUnresolvedUrlPlants() {
+    // share links may point at an extra plant that wasn't known at first paint
+    const sp = new URLSearchParams(window.location.search);
+    let missing = false;
+    DROPDOWN_IDS.forEach((id, i) => {
+        const raw = sp.get("p" + (i + 1));
+        if (!raw || !tsInstances[id] || tsInstances[id].getValue()) return;
+        const slug = findSlugByFuzzyName(decodeURIComponent(raw));
+        if (slug && getPlantBySlug(slug)) { tsInstances[id].setValue(slug, true); missing = true; }
+    });
+    return missing;
 }
 
 function getDisplayLabel(p, langField = currentLangField) {
@@ -2395,6 +2477,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         populateDropdowns();
         loadStateFromURL();
         updateResults();
+        const hasUrlPlant = [1, 2, 3, 4].some(i => urlParams.get('p' + i));
+        const kick = () => ensureExtrasLoaded();
+        if (hasUrlPlant) kick(); else (window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 2500 }) : (f) => setTimeout(f, 1500))(kick);
     } catch (error) {
         console.error(error);
         statusBox.innerHTML = "⚠️ Error loading plant database. Ensure <code>data/plants_212.json</code> exists.";
@@ -2424,6 +2509,7 @@ async function handleDatasetChange(e) {
         showToast(`Loading ${DATASET_SOURCES[nextKey].label}...`);
         currentDatasetKey = nextKey;
         plants = await loadDatasetByKey(nextKey);
+        wireExtraCompanions();
         columnNames = masterColumnSchema.filter(k => !k.startsWith("_") && !HIDDEN_INTERNAL_COLUMNS.has(k));
         populateDropdowns();
         prevSelections.forEach((slug, idx) => {
@@ -2649,6 +2735,12 @@ function buildCompatibilityUI(activeSlots) {
    7. BATCHED TOMSELECT DROPDOWNS & FAST O(N) EXAMPLE GENERATOR
    ========================================================================= */
 function findSlugByFuzzyName(qName) {
+    const nativeSlug = findNativeSlugByFuzzyName(qName);
+    if (nativeSlug) return nativeSlug;
+    return (qName && window.WCPPExtraPlants) ? window.WCPPExtraPlants.findSlugByName(qName) : null;
+}
+
+function findNativeSlugByFuzzyName(qName) {
     if (!qName) return null;
     const direct = getPlantBySlug(qName);
     if (direct) return direct.URL_Slug;
@@ -2683,7 +2775,8 @@ function buildOptionItem(p) {
         common: (p.Common_Name_Primary || "").trim(),
         salish: salishSummary,
         lepCount: p._lepCount || 0,
-        omniSearch: p._omniSearch
+        omniSearch: p._omniSearch,
+        extra: !!p._extra
     };
 }
 
@@ -2696,10 +2789,11 @@ function populateDropdowns() {
         badgeEl.textContent = activeFilters.size > 0
             ? `Showing ${matchingPlants.length.toLocaleString()} of ${plants.length.toLocaleString()} species`
             : `${plants.length.toLocaleString()} Native Species`;
+        updatePlantCountBadge();
     }
 
     // Build shared options array once instead of 4 * 4581 addOption() calls
-    const optionsArray = matchingPlants.map(buildOptionItem);
+    const optionsArray = matchingPlants.map(buildOptionItem).concat(extraOptionItems());
 
     DROPDOWN_IDS.forEach(id => {
         const dd = document.getElementById(id);
@@ -2727,14 +2821,18 @@ function populateDropdowns() {
                         const sub = data.latin && data.latin !== data.text
                             ? `<small style="color:var(--text-muted); font-style:italic; display:block;">${escape(data.latin)}${salishSub}</small>`
                             : (salishSub ? `<small style="display:block;">${salishSub}</small>` : '');
+                        const originBadge = (window.WCPPExtraPlants && window.WCPPExtraPlants.isIndexLoaded())
+                            ? originPillHtml({ _extra: data.extra }) : '';
                         return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <div><span style="font-weight:700; color:var(--primary-color);">${escape(data.text)}</span>${sub}</div>
-                            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">${invBadge}${hostBadge}${compBadge}</div>
+                            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">${originBadge}${invBadge}${hostBadge}${compBadge}</div>
                         </div>`;
                     }
                 }
             });
 
+            tsInstances[id].on('focus', () => { ensureExtrasLoaded(); });
+            tsInstances[id].on('type', () => { ensureExtrasLoaded(); });
             tsInstances[id].on('change', (val) => {
                 if (id === "dropdown1") {
                     DROPDOWN_IDS.slice(1).forEach(oId => { if (tsInstances[oId]) tsInstances[oId].clearCache(); });
@@ -3144,6 +3242,13 @@ window.toggleAllSections = function(collapse) {
 
 function updateResults() {
     const activeSlots = getActiveSelectedSlots();
+    const pendingExtras = activeSlots.filter(s => s.plant._extra && !s.plant._detailLoaded);
+    if (pendingExtras.length && window.WCPPExtraPlants) {
+        showToast('Loading plant details...');
+        Promise.all(pendingExtras.map(s => window.WCPPExtraPlants.loadDetail(s.plant)))
+            .then(() => updateResults())
+            .catch(() => showToast('Could not load plant details. Please try again.'));
+    }
     const hideEmpty = document.getElementById("hideEmptyRows").checked;
     const rowSearchQuery = (document.getElementById("rowSearchInput").value || "").trim().toLowerCase();
 
@@ -3198,7 +3303,11 @@ function buildTable(activeSlots, hide, rowFilter) {
     let groupedRows = {};
     sectionOrder.forEach(id => groupedRows[id] = { title: SECTION_TITLES[id], rows: [] });
 
-    columnNames.forEach((colKey) => {
+    const supplementalCols = [];
+    activeSlots.forEach(slot => Object.keys(slot.plant).forEach(k => {
+        if (k.indexOf('Supplemental_') === 0 && !supplementalCols.includes(k)) supplementalCols.push(k);
+    }));
+    columnNames.concat(supplementalCols).forEach((colKey) => {
         const friendlyLabel = formatColumnLabel(colKey);
         let rD = [], hasContent = false;
         let matchesSearch = !rowFilter || friendlyLabel.toLowerCase().includes(rowFilter) || colKey.toLowerCase().includes(rowFilter);
@@ -3248,6 +3357,7 @@ function buildTable(activeSlots, hide, rowFilter) {
                 <div>
                     <div class="plant-title">${dispTitle}</div>
                     <div class="plant-subtitle">${subtitle} • ${p.Family || ""}</div>
+                    <div style="margin-top:4px;">${originPillHtml(p)}</div>
                     ${indigBadge}
                     <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:4px;">${cdcBadge}${invBadge}${saveBtnHtml}</div>
                 </div>

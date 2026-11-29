@@ -3151,11 +3151,12 @@
 
         async function fetchCultivarCommonsPhoto(latinName, commonName) {
             const raw = `${latinName || ""} ${commonName || ""}`;
-            const m = raw.match(/['‘]([^'’]{2,40})['’]/);
+            const m = raw.match(/['‘]([^'’]+(?:'[a-z]+[^'’]*)*)['’](?=\s|$)/i);
             if (!m) return null;
             const cv = m[1].trim();
-            const baseCom = String(commonName || "").replace(/['‘][^'’]+['’]/g, "").replace(/\([^)]*\)/g, "").trim();
-            const baseLatin = String(latinName || "").replace(/['‘][^'’]+['’]/g, "").trim().split(/\s+/).slice(0, 2).join(" ");
+            const baseCom = String(commonName || "").replace(/['‘][^'’]+(?:'[a-z]+[^'’]*)*['’]/gi, "").replace(/\([^)]*\)/g, "").trim();
+            const baseLatin = String(latinName || "").replace(/['‘][^'’]+(?:'[a-z]+[^'’]*)*['’]/gi, "").trim().split(/\s+/).slice(0, 2).join(" ");
+            const genus = (baseLatin.split(/\s+/)[0] || "").trim();
             const cacheKey = "cv::" + (baseLatin || baseCom).toLowerCase() + "::" + cv.toLowerCase();
             if (cacheKey in wikiImageCache) return wikiImageCache[cacheKey];
 
@@ -3177,24 +3178,29 @@
                 } catch (e) {}
             }
 
-            // 2. Try Wikimedia Commons file search for real botanical/nursery photos
-            const searchQ = `"${cv}" ${baseCom || baseLatin}`.trim();
-            try {
-                const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=480&format=json&origin=*&gsrsearch=${encodeURIComponent(searchQ)}`;
-                const r = await fetch(url);
-                if (r.ok) {
-                    const d = await r.json();
-                    const pages = Object.values((d.query && d.query.pages) || {});
-                    for (const pg of pages) {
-                        const ii = pg.imageinfo && pg.imageinfo[0];
-                        if (ii && (ii.mime === "image/jpeg" || ii.mime === "image/png") && (ii.thumburl || ii.url)) {
-                            const src = ii.thumburl || ii.url;
-                            wikiImageCache[cacheKey] = src;
-                            return src;
+            // 2. Try Wikimedia Commons file search (genus + cultivar first, then common name + cultivar)
+            const commonsQueries = [
+                genus ? `${genus} "${cv}"` : "",
+                baseCom ? `"${cv}" ${baseCom}` : ""
+            ].filter(Boolean);
+            for (const searchQ of commonsQueries) {
+                try {
+                    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=480&format=json&origin=*&gsrsearch=${encodeURIComponent(searchQ)}`;
+                    const r = await fetch(url);
+                    if (r.ok) {
+                        const d = await r.json();
+                        const pages = Object.values((d.query && d.query.pages) || {});
+                        for (const pg of pages) {
+                            const ii = pg.imageinfo && pg.imageinfo[0];
+                            if (ii && (ii.mime === "image/jpeg" || ii.mime === "image/png") && (ii.thumburl || ii.url)) {
+                                const src = ii.thumburl || ii.url;
+                                wikiImageCache[cacheKey] = src;
+                                return src;
+                            }
                         }
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
 
             wikiImageCache[cacheKey] = null;
             return null;

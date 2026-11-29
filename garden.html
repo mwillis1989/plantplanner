@@ -479,12 +479,55 @@
 
         }
 
+        .origin-pill { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+        .origin-native { background: #dcfce7; color: #166534; }
+        .origin-extra { background: #e0e7ff; color: #3730a3; }
+        .origin-cultivar { background: #fce7f3; color: #9d174d; }
+        .origin-subspecies { background: #ffedd5; color: #9a3412; }
+        body.dark-mode .origin-native { background: #064e3b; color: #4ade80; }
+        body.dark-mode .origin-extra { background: #312e81; color: #c7d2fe; }
+        body.dark-mode .origin-cultivar { background: #831843; color: #fbcfe8; }
+        body.dark-mode .origin-subspecies { background: #7c2d12; color: #fed7aa; }
         /* Pests / predators / host insects / biopesticides: same row card as the companion rows */
         .org-detail-list { display: flex; flex-direction: column; gap: 6px; }
         .ui-bio-pill.org-latin i { font-style: italic; }
         .ui-bio-pill.org-loc { font-weight: 700; font-size: 0.72rem; padding: 1px 7px; }
         .ui-bio-pill.org-family { font-weight: 700; font-size: 0.7rem; color: var(--text-muted); border-style: dashed; background: transparent; }
         .org-feeds-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+        /* dropdown options: never clip the stock / pre-order / companion tokens in the narrow plant slots */
+        .ts-wrapper .ts-dropdown { min-width: 290px; max-width: min(92vw, 430px); }
+        #dropdown3 + .ts-wrapper .ts-dropdown, #dropdown4 + .ts-wrapper .ts-dropdown { left: auto; right: 0; }
+        .ts-dropdown .option > div { flex-wrap: wrap; }
+        .ts-dropdown .option .wcpp-preorder-btn, .ts-dropdown .option .wcpp-inv-badge, .ts-dropdown .option .origin-pill,
+        .ts-dropdown .option .companion-pill, .ts-dropdown .option .conflict-pill, .ts-dropdown .option .host-pill { white-space: nowrap; }
+        /* cultivar / variety pop-up */
+        #varietyPopupBackdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        #varietyPopup { background: var(--card-bg, #fff); color: inherit; border-radius: 14px; width: min(640px, 100%); max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.35); border: 1px solid var(--border-color, #e2e8f0); }
+        #varietyPopup header { padding: 14px 18px; border-bottom: 1px solid var(--border-color, #e2e8f0); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        #varietyPopup header h3 { margin: 0; font-size: 1.1rem; }
+        #varietyPopup header small { display: block; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+        #varietyPopup .vpop-body { padding: 12px 18px 18px; overflow: auto; }
+        #varietyPopup .vpop-note { background: var(--bg-color); border: 1px dashed var(--border-color); border-radius: 8px; padding: 8px 10px; font-size: .85rem; color: var(--text-muted); margin-bottom: 10px; }
+        #varietyPopup dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 12px; font-size: .88rem; }
+        #varietyPopup dt { font-weight: 800; color: var(--primary-color); }
+        #varietyPopup dd { margin: 0; }
+        #varietyPopup .vpop-sec { margin-top: 14px; }
+        #varietyPopup .vpop-sec h4 { margin: 0 0 6px; font-size: .85rem; color: var(--primary-color); }
+        #varietyPopup .vpop-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 5px; }
+        #varietyPopup .vpop-row small { color: var(--text-muted); font-style: italic; display: block; }
+        #varietyPopup .vpop-filter { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: inherit; margin-bottom: 8px; }
+        .ui-plant-pill.variety-pill { cursor: pointer; }
+        /* pollinators: warm cream / amber tokens (scoped to the table so they outrank the generic neutral/linked pill rules) */
+        .comparison-matrix .ui-bio-pill.org-tone-pollinator { background: #fff4d6; color: #8a4b08; border: 1px solid #f3cf7a; }
+        .comparison-matrix .ui-bio-pill.linked.org-tone-pollinator { background: #ffeabf; color: #7a3f05; border-color: #efbf5a; }
+        .comparison-matrix .ui-bio-pill.org-tone-pollinator:hover, .comparison-matrix .ui-bio-pill.linked.org-tone-pollinator:hover { background: #f59e0b; color: #ffffff; border-color: #f59e0b; }
+        body.dark-mode .comparison-matrix .ui-bio-pill.org-tone-pollinator { background: #4a3410; color: #fcd88a; border-color: #7c5a1d; }
+        body.dark-mode .comparison-matrix .ui-bio-pill.linked.org-tone-pollinator { background: #5a3f12; color: #ffe2a0; border-color: #94702a; }
+        body.dark-mode .comparison-matrix .ui-bio-pill.org-tone-pollinator:hover { background: #f59e0b; color: #1f1300; }
+        .ui-bio-pill.org-filter { cursor: pointer; }
+        .ui-bio-pill.org-filter:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .org-filter-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--primary-color); border-radius: 6px; font-size: 0.7rem; font-weight: 800; padding: 1px 5px; margin-left: 2px; cursor: pointer; line-height: 1.3; }
+        .org-filter-btn:hover { background: var(--primary-color); color: #fff; }
         .org-more { margin-top: 2px; }
         .org-more > summary { cursor: pointer; font-size: 0.78rem; font-weight: 800; color: var(--primary-color); padding: 4px 2px; }
         .org-more[open] > summary { margin-bottom: 6px; }
@@ -907,6 +950,7 @@
 
 
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <script src="js/extra-plants.js?v=20261129a"></script>
 
     <script>
 
@@ -1579,6 +1623,8 @@
                     if (!window._gardenInitialLoaded) {
                         window._gardenInitialLoaded = true;
                         loadStateFromURL();
+                        const _hasUrlPlant = [1, 2, 3, 4].some(i => new URLSearchParams(window.location.search).get('p' + i));
+                        if (_hasUrlPlant) ensureGardenExtras(); else (window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(f, 1200))(() => ensureGardenExtras());
                     }
                     updateResults();
                 };
@@ -1712,9 +1758,9 @@
 
             const cleaned = String(rawPlantName)
 
-                .replace(/^['"‘’]+|['"‘’]+$/g, "")
-
                 .replace(/^['"‘’][^'"‘’]+['"‘’]\s+/g, "")
+
+                .replace(/^['"‘’]+|['"‘’]+$/g, "")
 
                 .trim()
 
@@ -2060,8 +2106,26 @@
 
                 const cls = isWorst ? "worst-clickable" : "clickable";
 
+                const varietyMatch = cleanDisplay.match(/^['"‘’]([^'"‘’]+)['"‘’]\s+(.+)$/);
+                if (varietyMatch) {
+                    const X = GX();
+                    if (X && X.isVariantsLoaded()) {
+                        const want = `'${varietyMatch[1]}'`.toLowerCase(), baseLatin = String(matchedRow[0] || "").toLowerCase();
+                        const hit = X.allVariants().find(v => v._kind === "cultivar" && String(v._vname).toLowerCase() === want && String(v._base).toLowerCase() === baseLatin);
+                        if (hit) return `<span class="ui-plant-pill ${cls}" onclick="quickAddExtra('${hit.URL_Slug}')" title="Compare this cultivar">+ ${cleanDisplay}</span>`;
+                    }
+                    return `<span class="ui-plant-pill ${cls} variety-pill" data-variety="${orgEsc(varietyMatch[1])}" data-base="${orgEsc(targetVal)}" title="Click for details about this variety">ⓘ ${cleanDisplay}</span>`;
+                }
                 return `<span class="ui-plant-pill ${cls}" onclick="quickAddPlant('${safeTarget}')" title="Compare ${cleanDisplay}">+ ${cleanDisplay}</span>`;
 
+            }
+
+            const xs = (GX() && GX().isIndexLoaded()) ? GX().findSlugByName(cleanDisplay) : null;
+            const xp = xs ? GX().get(xs) : null;
+            if (xp) {
+                const xkey = gardenExtraOption(xp, existingRowNames()).value;
+                if (selectedNames.includes(xkey)) return `<span class="ui-plant-pill active-matrix" title="${cleanDisplay} is currently in your comparison table">✓ ${cleanDisplay}</span>`;
+                return `<span class="ui-plant-pill ${isWorst ? "worst-clickable" : "clickable"}" onclick="quickAddExtra('${xs}')" title="Compare ${cleanDisplay} (extended plant catalog)">+ ${cleanDisplay}</span>`;
             }
 
             const unlinkedCls = isWorst ? "worst-unlinked" : "unlinked";
@@ -2140,19 +2204,25 @@
             return { name: name, notes: notes.filter(Boolean) };
         }
 
+        const ORG_FILTER_COLS = new Set(["pest deterred", "pest repelled", "pest attracted / trapped", "host bees & insects (genus species & damage)", "biopesticide produced chemical", "natural predators attracted", "pollinators attracted"]);
+        let orgFilterCol = "", orgTone = "";
+        function orgToneCls() { return orgTone ? ` org-tone-${orgTone}` : ""; }
+        function orgFilterAttrs(val) { return orgFilterCol ? ` data-fcol="${orgEsc(orgFilterCol)}" data-fval="${orgEsc(val)}" title="Show plants with ${orgEsc(orgFilterCol)}: ${orgEsc(val)}"` : ""; }
+        function orgFilterBtn(val) { return orgFilterCol ? `<button type="button" class="org-filter-btn" data-fcol="${orgEsc(orgFilterCol)}" data-fval="${orgEsc(val)}" title="Show plants with ${orgEsc(orgFilterCol)}: ${orgEsc(val)}">⌕</button>` : ""; }
+
         function orgNamePill(name) {
             const clean = sanitizeSpreadsheetTypos(name).replace(/\.$/, "").trim();
             if (!clean) return "";
             const url = bioLinkMap[clean.toLowerCase()];
             const isBinomial = /^[A-Z][a-z]+(?:\s+(?:x\s+)?[a-z][a-z-]+)(?:\s+(?:spp?\.|ssp\.|var\.)\s*[a-z-]*)?$/.test(clean);
             const shown = isBinomial ? `<i>${orgEsc(clean)}</i>` : orgEsc(clean);
-            if (url) return `<a href="${url}" class="ui-bio-pill linked org-latin" title="Open ${orgEsc(clean)} in Biologicals &amp; Pest Database">${shown} ↗</a>`;
-            return `<span class="ui-bio-pill neutral org-latin">${shown}</span>`;
+            if (url) return `<a href="${url}" class="ui-bio-pill linked org-latin${orgToneCls()}" title="Open ${orgEsc(clean)} in Biologicals &amp; Pest Database">${shown} ↗</a>${orgFilterBtn(clean)}`;
+            return `<span class="ui-bio-pill neutral org-latin${orgFilterCol ? " org-filter" : ""}${orgToneCls()}"${orgFilterAttrs(clean)}>${shown}</span>`;
         }
         function orgTagPill(text, cls) {
             const clean = sanitizeSpreadsheetTypos(text).replace(/\.$/, "").trim();
             if (!clean) return "";
-            return `<span class="ui-bio-pill neutral ${cls || ""}">${orgEsc(clean)}</span>`;
+            return `<span class="ui-bio-pill neutral ${cls || ""}${orgToneCls()}">${orgEsc(clean)}</span>`;
         }
         function orgNoteBadges(noteStr) {
             // reuse the companion-row note renderer so pests link to the Biologicals page exactly as before
@@ -2164,7 +2234,7 @@
                     return `<span class="org-feeds-label">feeds on</span>${prey.map(x => orgNamePill(x)).join("")}`;
                 }
                 if (/^[A-Z][a-z]+\s+(?:x\s+)?[a-z][a-z-]+/.test(p) && !/\s(?:on|in|from|during)\s/i.test(p)) return orgNamePill(p);
-                return renderBracketNoteBadges([p]);
+                return renderBracketNoteBadges([p]).replace(/class="ui-bio-pill (neutral|linked)/g, m => m + orgToneCls());
             }).join("");
         }
         function orgRowsHtml(rows) {
@@ -2241,7 +2311,7 @@
                 return { chems: chems, noteHtml: effects.map(e => renderBracketNoteBadges([e])).join("") };
             });
             if (!rows.length) return null;
-            const one = r => `<div class="companion-detail-item">${r.chems.map(c => `<span class="ui-bio-pill neutral">${orgEsc(c)}</span>`).join("")}${r.noteHtml ? `<span class="companion-note-arrow">→</span>${r.noteHtml}` : ""}</div>`;
+            const one = r => `<div class="companion-detail-item">${r.chems.map(c => `<span class="ui-bio-pill neutral${orgFilterCol ? " org-filter" : ""}"${orgFilterAttrs(c)}>${orgEsc(c)}</span>`).join("")}${r.noteHtml ? `<span class="companion-note-arrow">→</span>${r.noteHtml}` : ""}</div>`;
             return `<div class="org-detail-list">${rows.map(one).join("")}</div>`;
         }
 
@@ -2259,6 +2329,12 @@
                 return { name: nn.name, noteHtml: nn.notes.map(orgNoteBadges).join("") };
             }).filter(r => r.name);
             return rows.length ? orgRowsHtml(rows) : null;
+        }
+
+        function formatOrganismGrid(raw) {
+            const items = splitTop(raw, ",;").map(x => x.replace(/\.$/, "").trim()).filter(Boolean);
+            if (!items.length) return null;
+            return `<div class="cell-pill-grid">${items.map(orgNamePill).join("")}</div>`;
         }
 
         function formatOrganismCell(lowCol, raw) {
@@ -2310,6 +2386,10 @@
                 const a = phRange(cell), b = phRange(val);
                 if (a && b) return a[0] <= b[1] && b[0] <= a[1];
             }
+            if (ORG_FILTER_COLS.has(String(parts[1]).trim().toLowerCase())) {
+                const esc = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                return new RegExp("(^|[^a-z0-9])" + esc + "(s|es)?([^a-z0-9]|$)", "i").test(cell);
+            }
             const toks = splitTop(cell, ",;").map(x => x.trim().toLowerCase());
             return toks.includes(val) || (val.includes(" ") && cell.includes(val));
         }
@@ -2339,6 +2419,69 @@
             if (!mismatched.length) { keepSelectionsMode = false; populateDropdowns(true); updateResults(); return; }
             askKeepOrReset(mismatched, (keep) => { keepSelectionsMode = keep; populateDropdowns(true); updateResults(); });
         }
+        document.addEventListener("click", (e) => {
+            const el = e.target.closest ? e.target.closest("[data-fval]") : null;
+            if (el && el.getAttribute("data-fcol")) { e.preventDefault(); e.stopPropagation(); window.addDynamicFilter(el.getAttribute("data-fcol"), el.getAttribute("data-fval")); }
+        });
+
+        /* ---------- cultivar / variety pop-up (e.g. 'Java' Corn) ---------- */
+        function rowCellText(row, title) {
+            const i = cellFilterIndex(title); const v = i >= 0 ? String(row[i] || "").trim() : "";
+            return (!v || /^(coming soon|no information|n\/a|-|researching\.*)$/i.test(v)) ? "" : v;
+        }
+        window.closeVarietyPopup = function() { const b = document.getElementById("varietyPopupBackdrop"); if (b) b.remove(); };
+        document.addEventListener("keydown", e => { if (e.key === "Escape") window.closeVarietyPopup(); });
+        window.openVarietyPopup = async function(variety, baseName) {
+            const row = rows.find(r => (r[currentNameIndex] || "").trim() === baseName);
+            if (!row) return;
+            window.closeVarietyPopup();
+            const common = (row[1] || baseName).trim(), latin = (row[0] || "").trim();
+            const facts = ["Light", "Water Needs", "Height", "Spacing", "Maintenance", "Hardiness Zone (Canada)"]
+                .map(t => [t, rowCellText(row, t)]).filter(x => x[1]);
+            const info = rowCellText(row, "General Information");
+            const safeBase = baseName.replace(/'/g, "\\'");
+            const bd = document.createElement("div");
+            bd.id = "varietyPopupBackdrop";
+            bd.innerHTML = `<div id="varietyPopup" role="dialog" aria-modal="true" aria-label="${orgEsc(variety)} ${orgEsc(common)}">
+                <header><div><h3>'${orgEsc(variety)}' ${orgEsc(common)}</h3><small>A variety of ${orgEsc(common)}${latin ? ` (<i>${orgEsc(latin)}</i>)` : ""}</small></div>
+                <button type="button" class="btn btn-secondary" onclick="closeVarietyPopup()">✕ Close</button></header>
+                <div class="vpop-body">
+                    <div class="vpop-note">Details specific to the '${orgEsc(variety)}' variety aren't in the database yet, so this shows the ${orgEsc(common)} profile it belongs to.</div>
+                    ${info ? `<p style="margin:0 0 8px;font-size:.9rem;">${orgEsc(info.length > 380 ? info.slice(0, 380).replace(/\s+\S*$/, "") + "…" : info)}</p>` : ""}
+                    ${facts.length ? `<dl>${facts.map(f => `<dt>${orgEsc(f[0])}</dt><dd>${orgEsc(f[1])}</dd>`).join("")}</dl>` : ""}
+                    <button type="button" class="btn" onclick="closeVarietyPopup(); quickAddPlant('${safeBase}')">+ Add ${orgEsc(common)} to comparison</button>
+                    <div id="vpopLocal"></div><div id="vpopCultivars"></div>
+                </div></div>`;
+            bd.addEventListener("click", e => { if (e.target === bd) window.closeVarietyPopup(); });
+            document.body.appendChild(bd);
+            if (window.WCPPInventory && window.WCPPInventory.isLoaded()) {
+                const box = window.WCPPInventory.renderCardBox({ commonName: common, latinName: latin }, { pageTheme: "garden" });
+                const el = document.getElementById("vpopLocal");
+                if (box && el) el.innerHTML = `<div class="vpop-sec"><h4>🛒 Local starts &amp; pre-orders (Surrey)</h4>${box}</div>`;
+            }
+            const X = GX();
+            if (X && latin) {
+                try {
+                    await ensureGardenVariants();
+                    const list = (await X.getVariantsForBase(latin)).filter(v => v._kind === "cultivar").slice(0, 150);
+                    const el = document.getElementById("vpopCultivars");
+                    if (el && list.length) {
+                        const ex = existingRowNames();
+                        el.innerHTML = `<div class="vpop-sec"><h4>🌸 ${list.length} cultivars of ${orgEsc(common)} in the extended catalog</h4>` +
+                            (list.length > 10 ? `<input class="vpop-filter" id="vpopFilter" type="search" placeholder="Filter cultivars…" autocomplete="off">` : "") +
+                            list.map(v => `<div class="vpop-row" data-q="${orgEsc(extraBaseName(v).toLowerCase())}"><div><strong>${orgEsc(extraBaseName(v))}</strong><small>${orgEsc(v.Latin_Name)}</small></div>` +
+                                `<button type="button" class="btn btn-secondary" onclick="closeVarietyPopup(); quickAddExtra('${v.URL_Slug}')">+ Compare</button></div>`).join("") + `</div>`;
+                        const f = document.getElementById("vpopFilter");
+                        if (f) f.addEventListener("input", () => { const q = f.value.trim().toLowerCase(); el.querySelectorAll(".vpop-row").forEach(r => { r.style.display = (!q || r.getAttribute("data-q").includes(q)) ? "" : "none"; }); });
+                    }
+                } catch (_) {}
+            }
+        };
+        document.addEventListener("click", (e) => {
+            const el = e.target.closest ? e.target.closest("[data-variety]") : null;
+            if (el) { e.preventDefault(); window.openVarietyPopup(el.getAttribute("data-variety"), el.getAttribute("data-base")); }
+        });
+
         window.addDynamicFilter = function(col, val) {
             const key = `cell::${col}::${val}`;
             if (activeFilters.has(key)) { activeFilters.delete(key); } else { activeFilters.add(key); }
@@ -2410,8 +2553,11 @@
 
 
 
+            orgFilterCol = ORG_FILTER_COLS.has(lowCol) ? String(colTitle).trim() : "";
+            orgTone = lowCol.includes("pollinators attracted") ? "pollinator" : "";
             const orgHtml = formatOrganismCell(lowCol, trimmed);
             if (orgHtml) return orgHtml;
+            if (orgFilterCol) { const gridHtml = formatOrganismGrid(trimmed); if (gridHtml) return gridHtml; }
             const soilHtml = formatSoilChipCell(colTitle, trimmed);
             if (soilHtml) return soilHtml;
 
@@ -2454,6 +2600,165 @@
         }
 
 
+
+        /* ---------- Extended catalog: non-native species, cultivars & subspecies (lazy-loaded) ---------- */
+        const GX = () => window.WCPPExtraPlants;
+        let extraDisplayBySlug = new Map(), extraSlugByKey = new Map(), extraKeysIndex = -2;
+
+        // A shared link may name an extended-catalog plant (even a cultivar): start downloading the catalog immediately,
+        // in parallel with the page's own start-up, instead of waiting for that start-up to finish first.
+        (function prefetchExtrasForSharedLink() {
+            try {
+                const sp = new URLSearchParams(window.location.search);
+                if (![1, 2, 3, 4].some(i => sp.get("p" + i))) return;
+                const X = GX(); if (!X) return;
+                X.loadSpeciesIndex().catch(() => {});
+                X.loadVariantsIndex().catch(() => {});
+            } catch (_) {}
+        })();
+
+        function extraBaseName(p) {
+            const c = (p.Common_Name_Primary || "").trim();
+            if (p._vname) return p._kind === "cultivar" ? `${c || p._base} ${p._vname}` : `${c || p._base} (${p._vname})`;
+            return c || p.Latin_Name;
+        }
+        function existingRowNames() {
+            const latin = new Set(), common = new Set();
+            rows.forEach(r => { if (r._extraSlug) return; latin.add(String(r[0] || "").trim().toLowerCase()); common.add(String(r[1] || "").trim().toLowerCase()); });
+            return { latin: latin, common: common };
+        }
+        function extraKeyFor(p, existing) {
+            if (extraKeysIndex !== currentNameIndex) { extraDisplayBySlug = new Map(); extraSlugByKey = new Map(); extraKeysIndex = currentNameIndex; }
+            if (extraDisplayBySlug.has(p.URL_Slug)) return extraDisplayBySlug.get(p.URL_Slug);
+            let key = currentNameIndex === 0 ? p.Latin_Name : extraBaseName(p);
+            const clash = k => (extraSlugByKey.has(k) && extraSlugByKey.get(k) !== p.URL_Slug) || (existing && (existing.common.has(k.toLowerCase()) || existing.latin.has(k.toLowerCase())));
+            if (clash(key)) key = `${key} [${p.Latin_Name}]`;
+            extraDisplayBySlug.set(p.URL_Slug, key); extraSlugByKey.set(key, p.URL_Slug);
+            return key;
+        }
+        function extraBoost(p) { return p._kind === "cultivar" ? 0.7 : (p._kind === "subspecies" ? 0.85 : 1); }
+        function gardenExtraOption(p, existing) {
+            const key = extraKeyFor(p, existing || existingRowNames());
+            return { value: key, text: key, latin: p.Latin_Name || "", common: (p.Common_Name_Primary || "").trim(), omniSearch: p._omniSearch || "",
+                     extra: true, kind: p._kind || "species", nativeBase: p._nativeBase || 0, base: p._base || "", boost: extraBoost(p) };
+        }
+        function extraPillHtml(data) {
+            return (data && data.extra && GX()) ? GX().renderOriginPills({ _extra: true, _kind: data.kind, _nativeBase: data.nativeBase, _base: data.base }) : "";
+        }
+        function extraSpeciesOptions() {
+            const X = GX();
+            if (!X || !X.isIndexLoaded() || activeFilters.size > 0) return [];
+            const ex = existingRowNames();
+            return X.allSpecies().filter(p => !ex.latin.has(String(p.Latin_Name || "").toLowerCase()) && !ex.common.has(String(p.Common_Name_Primary || "").trim().toLowerCase()))
+                    .map(p => gardenExtraOption(p, ex));
+        }
+        function injectExtraGardenOptions() {
+            const opts = extraSpeciesOptions();
+            if (!opts.length) return;
+            DROPDOWN_IDS.forEach(id => { const ts = tsInstances[id]; if (ts) { ts.addOptions(opts); ts.refreshOptions(false); } });
+        }
+
+        // TomSelect keeps already-drawn option nodes: the Companion / Avoid tokens depend on the plant in slot 1,
+        // so the other dropdowns must be re-drawn whenever slot 1 or the filters change
+        function refreshCompanionTokens() {
+            DROPDOWN_IDS.slice(1).forEach(id => { const ts = tsInstances[id]; if (ts) { ts.clearCache(); ts.refreshOptions(false); } });
+        }
+
+        let gardenExtrasLoading = null, gardenVariantsLoading = null;
+        // the follow-up work must run exactly once, whether the catalog arrived via a prefetch or via the normal idle/focus load
+        let gardenExtrasApplied = false;
+        function applyGardenExtrasOnce() {
+            if (gardenExtrasApplied || !rows.length || !Object.keys(tsInstances).length) return;
+            gardenExtrasApplied = true;
+            injectExtraGardenOptions();
+            restoreGardenExtrasFromUrl();
+            updateResults();      // companion names can now link to extended-catalog plants
+        }
+        function ensureGardenExtras() {
+            const X = GX();
+            if (!X) return Promise.resolve(false);
+            if (X.isIndexLoaded()) { applyGardenExtrasOnce(); return Promise.resolve(true); }
+            if (!gardenExtrasLoading) {
+                gardenExtrasLoading = X.loadSpeciesIndex().then(() => {
+                    applyGardenExtrasOnce();
+                    return true;
+                }).catch(() => { gardenExtrasLoading = null; restoreGardenExtrasFromUrl(); return false; });
+            }
+            return gardenExtrasLoading;
+        }
+        function ensureGardenVariants() {
+            const X = GX();
+            if (!X) return Promise.resolve(false);
+            if (X.isVariantsLoaded()) return Promise.resolve(true);
+            if (!gardenVariantsLoading) {
+                gardenVariantsLoading = ensureGardenExtras().then(() => X.loadVariantsIndex()).then(() => true)
+                    .catch(() => { gardenVariantsLoading = null; return false; });
+            }
+            return gardenVariantsLoading;
+        }
+        function injectGardenVariantMatches(ts, query) {
+            const X = GX();
+            const q = String(query || "").trim();
+            if (!ts || !X || !X.isVariantsLoaded() || q.length < 2 || activeFilters.size > 0) return;
+            const ex = existingRowNames();
+            const fresh = X.search(q, { includeSpecies: false, includeCultivars: true, includeSubspecies: true, limit: 100 })
+                .map(p => gardenExtraOption(p, ex)).filter(o => !ts.options[o.value]);
+            if (!fresh.length) return;
+            ts.addOptions(fresh); ts.refreshOptions(false);
+        }
+
+        function ensureExtraRow(key) {
+            const X = GX();
+            const slug = extraSlugByKey.get(key);
+            if (!key || !X || !slug) return Promise.resolve();
+            if (rows.some(r => r._extraSlug === slug)) return Promise.resolve();
+            return X.loadDetail(slug).then(p => {
+                if (!p || rows.some(r => r._extraSlug === slug)) return;
+                const row = X.toGardenRowArray(p, window._gardenBaseHeaderRow || []);
+                row[1] = extraDisplayBySlug.get(slug) || row[1];
+                if (currentNameIndex === 0) row[0] = p.Latin_Name;
+                row._extraSlug = slug; row._extraPlant = p;
+                rows.push(row);
+                buildPlantLookupIndex();
+            }).catch(() => showToast("Could not load plant details. Please try again."));
+        }
+
+        window.quickAddExtra = function(slug) {
+            const X = GX(); const p = X && X.get(slug);
+            if (!p) return;
+            const opt = gardenExtraOption(p, existingRowNames());
+            DROPDOWN_IDS.forEach(id => { const ts = tsInstances[id]; if (ts && !ts.options[opt.value]) ts.addOption(opt); });
+            window.quickAddPlant(opt.value);
+        };
+
+        // shared links that name an extended-catalog plant (species, cultivar or subspecies)
+        function restoreGardenExtrasFromUrl() {
+            const X = GX() || { isIndexLoaded: () => false, allSpecies: () => [], allVariants: () => [] };
+            const sp = new URLSearchParams(window.location.search);
+            let pending = 0;
+            const finish = () => { if (--pending <= 0) applyGardenDefaultIfEmpty(); };
+            DROPDOWN_IDS.forEach((id, i) => {
+                const raw = sp.get("p" + (i + 1)); const ts = tsInstances[id];
+                if (!raw || !ts || ts.getValue()) return;
+                const low = decodeURIComponent(raw).trim().toLowerCase();
+                const match = list => list.find(p => extraBaseName(p).toLowerCase() === low || String(p.Latin_Name || "").toLowerCase() === low || `${extraBaseName(p)} [${p.Latin_Name}]`.toLowerCase() === low);
+                const apply = p => {
+                    const opt = gardenExtraOption(p, existingRowNames());
+                    if (!ts.options[opt.value]) ts.addOption(opt);
+                    return ensureExtraRow(opt.value).then(() => { ts.setValue(opt.value, true); updateResults(); saveStateToURL(); });
+                };
+                pending++;
+                const fuzzy = () => { const v = findPlantValueByFuzzyName(decodeURIComponent(raw)); if (v) { ts.setValue(v, true); updateResults(); saveStateToURL(); } };
+                const hit = X.isIndexLoaded() ? match(X.allSpecies()) : null;
+                (hit ? apply(hit) : ensureGardenVariants().then(() => { const v = match(X.allVariants()); return v ? apply(v) : fuzzy(); }))
+                    .catch(() => fuzzy()).catch(() => {}).then(finish);
+            });
+        }
+        function applyGardenDefaultIfEmpty() {
+            if (DROPDOWN_IDS.some(id => tsInstances[id] && tsInstances[id].getValue())) return;
+            const defVal = findPlantValueByFuzzyName("Tomato");
+            if (defVal && tsInstances["dropdown1"]) { tsInstances["dropdown1"].setValue(defVal, true); updateResults(); saveStateToURL(); }
+        }
 
         window.quickAddPlant = function(plantName) {
 
@@ -2993,6 +3298,7 @@
                         create: false, placeholder: "Search crop or herb...", plugins: ['clear_button'], maxOptions: 1000,
 
                         valueField: 'value', labelField: 'text', searchField: ['text', 'latin', 'common', 'omniSearch'],
+                        score: function(search) { const sc = this.getScoreFunction(search); return function(item) { return sc(item) * (item.boost || 1); }; },
 
                         render: {
 
@@ -3016,7 +3322,7 @@
 
                                 const sub = data.latin && data.latin !== data.text ? `<small style="color:var(--text-muted); font-style:italic; display:block;">${escape(data.latin)}</small>` : '';
 
-                                return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div><span style="font-weight:700; color:var(--primary-color);">${escape(data.text)}</span>${sub}</div><div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">${invBadge}${badge}</div></div>`;
+                                return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div><span style="font-weight:700; color:var(--primary-color);">${escape(data.text)}</span>${sub}</div><div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">${extraPillHtml(data)}${invBadge}${badge}</div></div>`;
 
                             }
 
@@ -3024,11 +3330,16 @@
 
                     });
 
+                    tsInstances[id].on('focus', () => { ensureGardenExtras().then(() => ensureGardenVariants()); });
+                    tsInstances[id].on('type', (q) => {
+                        if (GX() && GX().isVariantsLoaded()) injectGardenVariantMatches(tsInstances[id], q);
+                        else ensureGardenExtras().then(() => ensureGardenVariants()).then(() => { if (tsInstances[id].control_input.value === q) injectGardenVariantMatches(tsInstances[id], q); });
+                    });
                     tsInstances[id].on('change', (val) => {
 
-                        if (id === "dropdown1") DROPDOWN_IDS.slice(1).forEach(oId => { if (tsInstances[oId]) tsInstances[oId].clearCache(); });
+                        if (id === "dropdown1") refreshCompanionTokens();
 
-                        updateResults(); saveStateToURL();
+                        ensureExtraRow(val).then(() => { updateResults(); saveStateToURL(); });
 
                         if (window.WCPPAnalytics) {
                             if (val) {
@@ -3059,7 +3370,7 @@
                 tsInstances[id].addOptions(optionsArray);
 
                 const phText = activeFilters.size > 0
-                    ? `Search ${optionsArray.length} matching plants...`
+                    ? `Search ${optionsArray.length} plants...`
                     : "Search crop or herb...";
                 tsInstances[id].settings.placeholder = phText;
                 if (tsInstances[id].control_input) {
@@ -3072,6 +3383,9 @@
                 tsInstances[id].refreshOptions(false);
 
             });
+
+            injectExtraGardenOptions();
+            refreshCompanionTokens();
 
             if (fromFilterClick) {
                 const anyRemaining = DROPDOWN_IDS.some(id => tsInstances[id] && tsInstances[id].getValue());
@@ -3321,6 +3635,8 @@
 
                             <div class="plant-subtitle">${subtitle}</div>
 
+                            ${(r._extraPlant && GX()) ? `<div style="margin-top:4px;">${GX().renderOriginPills(r._extraPlant)}</div>` : ""}
+
                             ${(invHeaderBadge || saveBtnHtml) ? `<div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${invHeaderBadge}${saveBtnHtml}</div>` : ""}
 
                         </div>
@@ -3461,21 +3777,25 @@
 
             if (p.has('lang')) { currentNameIndex = parseInt(p.get('lang')); document.getElementById('languageSelect').value = currentNameIndex; populateDropdowns(); }
 
-            let anyLoaded = false;
+            let anyLoaded = false, pendingExtraUrl = false;
 
             DROPDOWN_IDS.forEach((id, i) => {
 
                 let rawParam = p.get(`p${i + 1}`) || (i === 0 ? p.get('crop') || p.get('plant') : null);
                 if (rawParam && tsInstances[id]) {
                     const decoded = decodeURIComponent(rawParam);
-                    const resolved = findPlantValueByFuzzyName(decoded) || decoded;
-                    tsInstances[id].setValue(resolved, true);
+                    // exact crop/native names resolve immediately; anything else may be an extended-catalog plant, so it is
+                    // looked up there first (loose name matching would turn "Mangave 'Kaleidoscope'" into "Kale")
+                    const strictRow = plantLookupMap.get(decoded.toLowerCase().trim()) || rows.find(r => baseCleanString(r[currentNameIndex]) === baseCleanString(decoded));
+                    if (strictRow) { tsInstances[id].setValue((strictRow[currentNameIndex] || "").trim(), true); }
                     if (tsInstances[id].getValue()) anyLoaded = true;
+                    else pendingExtraUrl = true;
                 } else if (tsInstances[id]) {
                     tsInstances[id].clear(true);
                 }
             });
-            if (!anyLoaded && rows.length > 0) {
+            const urlNamesPlant = [1, 2, 3, 4].some(i => p.get('p' + i)) || p.get('crop') || p.get('plant');
+            if (!anyLoaded && rows.length > 0 && !urlNamesPlant) {
                 DROPDOWN_IDS.slice(1).forEach(id => {
                     if (tsInstances[id]) tsInstances[id].clear(true);
                 });

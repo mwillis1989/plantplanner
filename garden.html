@@ -479,6 +479,21 @@
 
         }
 
+        /* Pests / predators / host insects / biopesticides: same row card as the companion rows */
+        .org-detail-list { display: flex; flex-direction: column; gap: 6px; }
+        .ui-bio-pill.org-latin i { font-style: italic; }
+        .ui-bio-pill.org-loc { font-weight: 700; font-size: 0.72rem; padding: 1px 7px; }
+        .ui-bio-pill.org-family { font-weight: 700; font-size: 0.7rem; color: var(--text-muted); border-style: dashed; background: transparent; }
+        .org-feeds-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+        .org-more { margin-top: 2px; }
+        .org-more > summary { cursor: pointer; font-size: 0.78rem; font-weight: 800; color: var(--primary-color); padding: 4px 2px; }
+        .org-more[open] > summary { margin-bottom: 6px; }
+        .org-group-label { font-size: 0.72rem; font-weight: 800; color: var(--text-muted); margin-right: 4px; }
+        /* Soil / pH / nutrient values: clickable filter chips */
+        .ui-plant-pill.soil-chip { cursor: pointer; }
+        .soil-chip-hint { font-size: 0.7rem; color: var(--text-muted); margin-top: 3px; }
+        #filterBar .chip.dyn { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        #filterBar .chip.dyn:hover { filter: brightness(1.1); }
         .companion-note-arrow {
 
             color: var(--text-muted);
@@ -2097,6 +2112,240 @@
 
 
 
+        /* ---------- Organism / pest / predator / biopesticide rows ---------- */
+        function orgEsc(x) { return String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+        function splitTop(str, seps) {
+            const out = []; let depth = 0, cur = "";
+            for (const ch of String(str)) {
+                if (ch === "(" || ch === "[") depth++;
+                else if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
+                if (depth === 0 && seps.includes(ch)) { if (cur.trim()) out.push(cur.trim()); cur = ""; continue; }
+                cur += ch;
+            }
+            if (cur.trim()) out.push(cur.trim());
+            return out;
+        }
+        function hasTop(str, ch) { return splitTop(str, ch).length > 1; }
+
+        function parseNameNotes(item) {
+            const idx = item.indexOf("(");
+            if (idx === -1) return { name: item.trim(), notes: [] };
+            const name = item.slice(0, idx).trim(); const notes = [];
+            let depth = 0, start = -1;
+            for (let i = idx; i < item.length; i++) {
+                if (item[i] === "(") { if (depth === 0) start = i + 1; depth++; }
+                else if (item[i] === ")") { depth--; if (depth === 0 && start >= 0) { notes.push(item.slice(start, i).trim()); start = -1; } }
+            }
+            return { name: name, notes: notes.filter(Boolean) };
+        }
+
+        function orgNamePill(name) {
+            const clean = sanitizeSpreadsheetTypos(name).replace(/\.$/, "").trim();
+            if (!clean) return "";
+            const url = bioLinkMap[clean.toLowerCase()];
+            const isBinomial = /^[A-Z][a-z]+(?:\s+(?:x\s+)?[a-z][a-z-]+)(?:\s+(?:spp?\.|ssp\.|var\.)\s*[a-z-]*)?$/.test(clean);
+            const shown = isBinomial ? `<i>${orgEsc(clean)}</i>` : orgEsc(clean);
+            if (url) return `<a href="${url}" class="ui-bio-pill linked org-latin" title="Open ${orgEsc(clean)} in Biologicals &amp; Pest Database">${shown} ↗</a>`;
+            return `<span class="ui-bio-pill neutral org-latin">${shown}</span>`;
+        }
+        function orgTagPill(text, cls) {
+            const clean = sanitizeSpreadsheetTypos(text).replace(/\.$/, "").trim();
+            if (!clean) return "";
+            return `<span class="ui-bio-pill neutral ${cls || ""}">${orgEsc(clean)}</span>`;
+        }
+        function orgNoteBadges(noteStr) {
+            // reuse the companion-row note renderer so pests link to the Biologicals page exactly as before
+            const parts = splitTop(noteStr, ";").map(x => x.trim()).filter(Boolean);
+            return parts.map(p => {
+                const feeds = p.match(/^feeds? on\s+(.*)$/i);
+                if (feeds) {
+                    const prey = splitTop(feeds[1].replace(/\s+and\s+/gi, ", "), ",").filter(Boolean);
+                    return `<span class="org-feeds-label">feeds on</span>${prey.map(x => orgNamePill(x)).join("")}`;
+                }
+                if (/^[A-Z][a-z]+\s+(?:x\s+)?[a-z][a-z-]+/.test(p) && !/\s(?:on|in|from|during)\s/i.test(p)) return orgNamePill(p);
+                return renderBracketNoteBadges([p]);
+            }).join("");
+        }
+        function orgRowsHtml(rows) {
+            const one = r => {
+                const pieces = [orgNamePill(r.name)];
+                const tags = (r.locs || []).map(t => orgTagPill(t, "org-loc")).join("") + (r.noteHtml || "") + (r.family ? orgTagPill(r.family, "org-family") : "");
+                if (tags) pieces.push(`<span class="companion-note-arrow">→</span>${tags}`);
+                return `<div class="companion-detail-item">${pieces.join("")}</div>`;
+            };
+            const LIMIT = 10;
+            if (rows.length <= LIMIT) return `<div class="org-detail-list">${rows.map(one).join("")}</div>`;
+            return `<div class="org-detail-list">${rows.slice(0, 8).map(one).join("")}<details class="org-more"><summary>+ ${rows.length - 8} more</summary><div class="org-detail-list">${rows.slice(8).map(one).join("")}</div></details></div>`;
+        }
+        function cleanLocs(str) {
+            const seen = new Set(), out = [];
+            String(str || "").split(",").forEach(t => {
+                const x = t.trim();
+                if (!x || /^(on|in)$/i.test(x)) return;
+                const k = x.toLowerCase();
+                if (!seen.has(k)) { seen.add(k); out.push(x); }
+            });
+            return out;
+        }
+
+        // "Name: on leaves, in fruits; Name2 (info)"  /  "Name (info), Name2 (info)"  /  "Slug, Snail"
+        function formatTrapCell(raw) {
+            const seps = hasTop(raw, ";") ? ";" : ",";
+            const items = splitTop(raw, seps);
+            const colonMode = items.some(i => /^[^:()]+:\s*\S/.test(i));
+            const parenMode = items.some(i => i.indexOf("(") !== -1);
+            if (!colonMode && !parenMode) return null;
+            const rows = items.map(it => {
+                const m = it.match(/^([^:()]+):\s*(.*)$/);
+                if (m) return { name: m[1].trim(), locs: cleanLocs(m[2]) };
+                const nn = parseNameNotes(it);
+                return { name: nn.name, noteHtml: nn.notes.map(orgNoteBadges).join("") };
+            }).filter(r => r.name);
+            return rows.length ? orgRowsHtml(rows) : null;
+        }
+
+        // "Genus species (on leaves, on seedlings — Noctuidae); Genus species (Sphingidae)"
+        function formatHostInsectCell(raw) {
+            const items = splitTop(raw, hasTop(raw, ";") ? ";" : ",");
+            if (!items.some(i => /^[A-Z][a-z]+\s/.test(i))) return null;
+            const rows = items.map(it => {
+                const nn = parseNameNotes(it);
+                let locs = [], family = "";
+                (nn.notes[0] ? [nn.notes[0]] : []).forEach(n => {
+                    const parts = n.split(/\s+[—–]\s+/);
+                    if (parts.length >= 2) { locs = cleanLocs(parts[0]); family = parts[parts.length - 1].trim(); }
+                    else if (/^[A-Z][a-z]+(?:idae|inae|aceae)$/.test(n.trim())) family = n.trim();
+                    else locs = cleanLocs(n);
+                });
+                return { name: nn.name, locs: locs, family: family };
+            }).filter(r => r.name);
+            return rows.length ? orgRowsHtml(rows) : null;
+        }
+
+        // "Anethole (Stunts Nearby Plants)"  /  "Linalool, Eugenol (Repels Aphid. Contains ...)"
+        function formatBiopesticideCell(raw) {
+            const segs = []; let depth = 0, cur = "", note = "", start = -1;
+            const flush = () => { if (cur.trim() || note) segs.push({ name: cur.trim().replace(/^(?:and|,|;|\.)\s*/i, ""), notes: note ? [note] : [] }); cur = ""; note = ""; };
+            const str = String(raw);
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                if (ch === "(") { if (depth === 0) start = i + 1; depth++; if (depth > 1) { /* nested */ } continue; }
+                if (ch === ")") { depth = Math.max(0, depth - 1); if (depth === 0 && start >= 0) { note = str.slice(start, i).trim(); start = -1; flush(); } continue; }
+                if (depth === 0) cur += ch;
+            }
+            if (cur.trim()) flush();
+            const rows = segs.filter(x => x.name).map(sg => {
+                const chems = sg.name.split(/,\s*(?:and\s+)?|\s+and\s+/).map(x => x.trim()).filter(Boolean);
+                const effects = (sg.notes[0] || "").split(/\s+and\s+(?=[A-Z])/).map(x => x.trim()).filter(Boolean);
+                return { chems: chems, noteHtml: effects.map(e => renderBracketNoteBadges([e])).join("") };
+            });
+            if (!rows.length) return null;
+            const one = r => `<div class="companion-detail-item">${r.chems.map(c => `<span class="ui-bio-pill neutral">${orgEsc(c)}</span>`).join("")}${r.noteHtml ? `<span class="companion-note-arrow">→</span>${r.noteHtml}` : ""}</div>`;
+            return `<div class="org-detail-list">${rows.map(one).join("")}</div>`;
+        }
+
+        // "Lepidoptera / Pollinators: A, B"  /  "Brown Lacewing (Hemerobiidae spp.; feeds on Aphid, Leafhopper), ..."
+        function formatPredatorPollinatorCell(raw) {
+            const lead = String(raw).match(/^([A-Za-z /&]+):\s*(.+)$/);
+            if (lead && !lead[1].includes("(")) {
+                const pills = splitTop(lead[2], ",;").map(x => orgNamePill(x)).join("");
+                return `<div class="cell-pill-grid"><span class="org-group-label">${orgEsc(lead[1].trim())}:</span>${pills}</div>`;
+            }
+            const items = splitTop(raw, hasTop(raw, ";") ? ";" : ",").map(x => x.replace(/;$/, "").trim()).filter(Boolean);
+            if (!items.some(i => i.indexOf("(") !== -1)) return null;
+            const rows = items.map(it => {
+                const nn = parseNameNotes(it);
+                return { name: nn.name, noteHtml: nn.notes.map(orgNoteBadges).join("") };
+            }).filter(r => r.name);
+            return rows.length ? orgRowsHtml(rows) : null;
+        }
+
+        function formatOrganismCell(lowCol, raw) {
+            try {
+                if (lowCol.includes("host bees")) return formatHostInsectCell(raw);
+                if (lowCol.includes("biopesticide")) return formatBiopesticideCell(raw);
+                if (lowCol.includes("attracted / trapped") || lowCol.includes("attracted/trapped")) return formatTrapCell(raw);
+                if (lowCol.includes("natural predators") || lowCol.includes("pollinators attracted")) return formatPredatorPollinatorCell(raw);
+            } catch (e) { /* fall back to the plain pill grid */ }
+            return null;
+        }
+
+        /* ---------- Soil / pH / nutrient chips = dynamic filters ---------- */
+        const SOIL_CHIP_COLS = new Set(["suitable soil", "nitrogen", "phosphorus", "potassium", "calcium", "drainage", "ph", "nutrient feeding type", "caco3 tolerance"]);
+
+        function formatSoilChipCell(colTitle, raw) {
+            const low = String(colTitle || "").trim().toLowerCase();
+            if (!SOIL_CHIP_COLS.has(low)) return null;
+            const tokens = splitTop(raw, ",;").map(x => x.replace(/\.$/, "").trim()).filter(Boolean);
+            // long free-text soil descriptions stay as readable text
+            if (!tokens.length || tokens.some(t => t.length > 42)) return null;
+            const col = String(colTitle).trim();
+            return `<div class="cell-pill-grid">${tokens.map(t =>
+                `<span class="ui-plant-pill clickable soil-chip" onclick="addDynamicFilter('${orgEsc(col).replace(/'/g, "\\'")}','${orgEsc(t).replace(/'/g, "\\'")}')" title="Show only plants with ${orgEsc(col)}: ${orgEsc(t)}">${orgEsc(t)}</span>`).join("")}</div>`;
+        }
+
+        function cellFilterIndex(colTitle) {
+            const c = (columnNames || []).find(x => String(x.title || "").trim().toLowerCase() === String(colTitle).trim().toLowerCase());
+            return c ? c.colIndex : -1;
+        }
+        function phRange(txt) {
+            const m = String(txt || "").match(/(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)/);
+            if (m) return [parseFloat(m[1]), parseFloat(m[2])];
+            const t = String(txt || "").toLowerCase();
+            const lo = [], hi = [];
+            if (/\bacid/.test(t)) { lo.push(4.5); hi.push(6.5); }
+            if (/\bneutral/.test(t)) { lo.push(6.5); hi.push(7.3); }
+            if (/\balkal/.test(t)) { lo.push(7.3); hi.push(8.5); }
+            return lo.length ? [Math.min(...lo), Math.max(...hi)] : null;
+        }
+        function cellFilterMatches(row, key) {
+            const parts = key.split("::");               // cell::Column::Value
+            const idx = cellFilterIndex(parts[1]);
+            if (idx < 0) return true;
+            const cell = String(row[idx] || "").toLowerCase();
+            const val = String(parts[2] || "").toLowerCase();
+            if (!cell || /^(coming soon|no information|n\/a|-)$/.test(cell)) return false;
+            if (String(parts[1]).trim().toLowerCase() === "ph") {
+                const a = phRange(cell), b = phRange(val);
+                if (a && b) return a[0] <= b[1] && b[0] <= a[1];
+            }
+            const toks = splitTop(cell, ",;").map(x => x.trim().toLowerCase());
+            return toks.includes(val) || (val.includes(" ") && cell.includes(val));
+        }
+
+        function renderDynamicFilterChips() {
+            const bar = document.getElementById("filterBar");
+            if (!bar) return;
+            bar.querySelectorAll(".chip.dyn").forEach(c => c.remove());
+            activeFilters.forEach(f => {
+                if (!f.startsWith("cell::")) return;
+                const p = f.split("::");
+                const chip = document.createElement("span");
+                chip.className = "chip dyn active";
+                chip.title = "Remove this filter";
+                chip.textContent = `${p[1]}: ${p[2]} ✕`;
+                chip.addEventListener("click", () => { activeFilters.delete(f); applyFilterChange(); });
+                bar.appendChild(chip);
+            });
+        }
+        function applyFilterChange() {
+            renderDynamicFilterChips();
+            const mismatched = activeFilters.size > 0 ? DROPDOWN_IDS.map(id => tsInstances[id] ? tsInstances[id].getValue() : "").filter(v => {
+                if (!v) return false;
+                const r = rows.find(x => (x[currentNameIndex] || "").trim() === v);
+                return r && !rowMatchesFilters(r);
+            }) : [];
+            if (!mismatched.length) { keepSelectionsMode = false; populateDropdowns(true); updateResults(); return; }
+            askKeepOrReset(mismatched, (keep) => { keepSelectionsMode = keep; populateDropdowns(true); updateResults(); });
+        }
+        window.addDynamicFilter = function(col, val) {
+            const key = `cell::${col}::${val}`;
+            if (activeFilters.has(key)) { activeFilters.delete(key); } else { activeFilters.add(key); }
+            applyFilterChange();
+            showToast(activeFilters.has(key) ? `Filtering plants: ${col} = ${val}` : `Removed filter: ${col} = ${val}`);
+        };
+
         function formatStructuredTableCell(colTitle, rawText, selectedNames, isCompanionRow, isWorstRow) {
 
             if (!rawText) return `<span style="color:var(--text-muted);">—</span>`;
@@ -2160,6 +2409,11 @@
             }
 
 
+
+            const orgHtml = formatOrganismCell(lowCol, trimmed);
+            if (orgHtml) return orgHtml;
+            const soilHtml = formatSoilChipCell(colTitle, trimmed);
+            if (soilHtml) return soilHtml;
 
             if (!lowCol.includes("biopesticide") && (lowCol.includes("pest") || lowCol.includes("predator") || lowCol.includes("pollinator"))) {
 
@@ -2286,6 +2540,8 @@
             const ownTxt = [latin, common, family, lifecycle, general, uses, light].join(" ");
 
             for (let f of activeFilters) {
+
+                if (f.indexOf("cell::") === 0) { if (!cellFilterMatches(row, f)) return false; continue; }
 
                 if (f === "sun" && !light.includes("full sun") && !ownTxt.includes("full sun")) return false;
 
@@ -2707,7 +2963,11 @@
             const optionsArray = [];
             matchingRows.forEach(r => {
                 const primaryName = (r[currentNameIndex] || "").trim();
-                const allNames = [r[0], r[1], r[2]].map(x => (x || "") + " " + normalizeSearch(x)).join(" ");
+                const nutrientTerms = ["Nitrogen", "Phosphorus", "Potassium", "Calcium", "Drainage", "pH", "Nutrient Feeding Type"].map(c => {
+                    const ci = cellFilterIndex(c); const v = ci >= 0 ? String(r[ci] || "").trim() : "";
+                    return (v && !/^(coming soon|no information)$/i.test(v) && v.length < 60) ? (c === "Nutrient Feeding Type" ? v : `${c} ${v}`) : "";
+                }).filter(Boolean).join(" ");
+                const allNames = [r[0], r[1], r[2], nutrientTerms].map(x => (x || "") + " " + normalizeSearch(x)).join(" ");
                 if (primaryName && primaryName.toLowerCase() !== "no information") {
                     optionsArray.push({ value: primaryName, text: primaryName, latin: (r[0] || "").trim(), common: (r[1] || "").trim(), omniSearch: allNames });
                 }

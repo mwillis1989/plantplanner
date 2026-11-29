@@ -528,7 +528,7 @@ body.dark-mode .plant-card.is-native-card {
   min-height: 1.4rem;
 }
 
-.type-badge, .cdc-badge, .origin-badge {
+.type-badge, .cdc-badge, .origin-badge, .origin-pill {
   font-size: 0.69rem;
   font-weight: 800;
   padding: 0.12rem 0.48rem;
@@ -553,9 +553,124 @@ body.dark-mode .origin-native {
 }
 
 .origin-introduced {
-  background: var(--bg-elevated);
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+body.dark-mode .origin-introduced {
+  background: #78350f;
+  color: #fde68a;
+  border-color: #b45309;
+}
+
+.origin-extra {
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+
+body.dark-mode .origin-extra {
+  background: #312e81;
+  color: #c7d2fe;
+  border-color: #4338ca;
+}
+
+.origin-cultivar {
+  background: #fce7f3;
+  color: #9d174d;
+  border: 1px solid #fbcfe8;
+}
+
+body.dark-mode .origin-cultivar {
+  background: #831843;
+  color: #fbcfe8;
+  border-color: #be185d;
+}
+
+.origin-subspecies {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+body.dark-mode .origin-subspecies {
+  background: #7c2d12;
+  color: #fed7aa;
+  border-color: #c2410c;
+}
+
+.extra-toggle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 6px;
+  font-size: 0.78rem;
   color: var(--text-muted);
-  border: 1px solid var(--border-color);
+}
+
+.extra-toggle-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.extra-toggle-chk input {
+  accent-color: var(--primary-color, #166534);
+}
+
+.extra-catalog-note {
+  font-weight: 700;
+  color: var(--primary-color, #166534);
+}
+
+.card-variants-btn {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: var(--bg-elevated, #f8fafc);
+  color: var(--primary-color, #166534);
+  cursor: pointer;
+}
+
+.card-variants-btn:hover {
+  background: var(--primary-color, #166534);
+  color: #fff;
+}
+
+.modal-variants-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.modal-variant-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: var(--bg-elevated, #f8fafc);
+  color: inherit;
+  cursor: pointer;
+}
+
+.modal-variant-pill:hover {
+  border-color: var(--primary-color, #166534);
+  color: var(--primary-color, #166534);
+}
+
+.modal-variant-pill.is-active {
+  background: var(--primary-color, #166534);
+  color: #fff;
+  border-color: var(--primary-color, #166534);
 }
 
 .cdc-badge.has-tooltip,

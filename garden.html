@@ -777,7 +777,7 @@
     </style>
 
     <link rel="stylesheet" href="css/site.css?v=20261121i">
-    <script src="js/admin.js?v=20261121i" defer></script>
+    <script src="js/admin.js?v=20261129c" defer></script>
     <script src="js/site.js?v=20261129d" defer></script>
 
 </head>
@@ -957,7 +957,7 @@
 
 
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
-    <script src="js/extra-plants.js?v=20261129b"></script>
+    <script src="js/extra-plants.js?v=20261129c"></script>
 
     <script>
 
@@ -3667,7 +3667,7 @@
                                 if (!GX()) return "";
                                 const nsIdx = cellFilterIndex("Native Status");
                                 const nsVal = nsIdx >= 0 ? String(r[nsIdx] || "").trim() : "";
-                                if (nsVal) return `<div style="margin-top:4px;">${GX().renderOriginPills({ Native_Status: nsVal })}</div>`;
+                                if (nsVal) return `<div style="margin-top:4px;">${GX().renderOriginPills({ Native_Status: nsVal, Origin_BC: nsVal })}</div>`;
                                 if (r._extraPlant) return `<div style="margin-top:4px;">${GX().renderOriginPills(r._extraPlant)}</div>`;
                                 const bm = window._wcppBcOriginMap;
                                 const obc = bm && (bm.get(sci.toLowerCase()) || bm.get(com.toLowerCase()));

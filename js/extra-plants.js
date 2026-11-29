@@ -392,9 +392,14 @@
                 pills.push('<span class="origin-pill origin-subspecies">' + LABELS.subspecies + '</span>');
             }
         } else if (showNative) {
-            const obc = String((p && (p.Origin_BC || p.Origin_Status_BC)) || '').trim().toLowerCase();
-            const isIntroduced = obc && obc !== 'native';
-            if (isIntroduced) {
+            const obc = String((p && (p.Native_Status || p.Origin_BC || p.Origin_Status_BC)) || '').trim().toLowerCase();
+            if (obc === 'naturalized') {
+                pills.push('<span class="origin-pill origin-naturalized" title="Naturalized in BC">Naturalized</span>');
+            } else if (obc === 'cultivar/hybrid' || obc === 'hybrid') {
+                pills.push('<span class="origin-pill origin-hybrid" title="Cultivar or hybrid plant">Cultivar / Hybrid</span>');
+            } else if (obc === 'non-native') {
+                pills.push('<span class="origin-pill origin-introduced" title="Non-native species">' + LABELS.extra + '</span>');
+            } else if (obc && obc !== 'native') {
                 pills.push('<span class="origin-pill origin-introduced" title="Documented in BC flora as an introduced (non-native) species">' + LABELS.introduced + '</span>');
             } else {
                 pills.push('<span class="origin-pill origin-native">' + LABELS.native + '</span>');

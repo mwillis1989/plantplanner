@@ -589,13 +589,14 @@
     // INLINE CELL EDITOR MODAL
     // =====================================================================
     function openCellEditor(opts) {
-        const { datasetKey, recordId, recordTitle, colKey, colLabel, currentValue, onSave } = opts || {};
+        const { datasetKey, recordId, recordTitle, colKey, colLabel, currentValue, options, onSave } = opts || {};
         if (!isLoggedIn()) {
             openLoginModal(() => openCellEditor(opts));
             return;
         }
         const b = getBucket(datasetKey);
         const isPatched = Boolean(b.patches[recordId] && colKey in b.patches[recordId]);
+        const isSelect = Array.isArray(options) && options.length > 0;
 
         const modal = createModalShell(
             `✏️ Edit Attribute: ${escapeHTML(colLabel || colKey)}`,
@@ -606,7 +607,10 @@
             </div>
             <div class="wcpp-field-group">
                 <label for="cellEditTextarea">Attribute Value</label>
-                <textarea id="cellEditTextarea" class="wcpp-textarea" style="min-height:140px;">${escapeHTML(currentValue || "")}</textarea>
+                ${isSelect
+                    ? `<select id="cellEditTextarea" class="wcpp-select">${options.map(opt => `<option value="${escapeHTML(opt)}" ${String(currentValue || "") === String(opt) ? "selected" : ""}>${escapeHTML(opt || "— Unset —")}</option>`).join("")}</select>`
+                    : `<textarea id="cellEditTextarea" class="wcpp-textarea" style="min-height:140px;">${escapeHTML(currentValue || "")}</textarea>`
+                }
             </div>
             <p class="wcpp-help-text" style="margin:0;">
                 Tip: For tag or companion columns (such as <code>Bloom_Months</code>, <code>Light_Tags</code>, or <code>Companion_Plants</code>), separate multiple items with semicolons (<code>; </code>).

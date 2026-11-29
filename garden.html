@@ -485,11 +485,15 @@
         .origin-extra { background: #e0e7ff; color: #3730a3; }
         .origin-cultivar { background: #fce7f3; color: #9d174d; }
         .origin-subspecies { background: #ffedd5; color: #9a3412; }
+        .origin-naturalized { background: #e0f2fe; color: #075985; }
+        .origin-hybrid { background: #f3e8ff; color: #6b21a8; }
         body.dark-mode .origin-native { background: #064e3b; color: #4ade80; }
         body.dark-mode .origin-introduced { background: #78350f; color: #fde68a; }
         body.dark-mode .origin-extra { background: #312e81; color: #c7d2fe; }
         body.dark-mode .origin-cultivar { background: #831843; color: #fbcfe8; }
         body.dark-mode .origin-subspecies { background: #7c2d12; color: #fed7aa; }
+        body.dark-mode .origin-naturalized { background: #0c4a6e; color: #7dd3fc; }
+        body.dark-mode .origin-hybrid { background: #4c1d95; color: #d8b4fe; }
         /* Pests / predators / host insects / biopesticides: same row card as the companion rows */
         .org-detail-list { display: flex; flex-direction: column; gap: 6px; }
         .ui-bio-pill.org-latin i { font-style: italic; }
@@ -1614,7 +1618,7 @@
                         if (!colTitle) continue;
                         if (refIdx !== -1 && idx > refIdx) {
                             const ovCols = (window.WCPPAdmin && window.WCPPAdmin.getOverrides("garden_crops").addedColumns) || [];
-                            if (!ovCols.includes(colTitle) && colTitle !== "Biocontrol Options by Pest" && colTitle !== "Toxicity & Pet Safety") continue;   // site-added column (biocontrol merge)
+                            if (!ovCols.includes(colTitle) && colTitle !== "Biocontrol Options by Pest" && colTitle !== "Toxicity & Pet Safety" && colTitle !== "Native Status") continue;   // site-added column (biocontrol merge)
                         }
                         const sampleVals = rows.map(r => String(r[idx] || "").trim().toLowerCase()).filter(Boolean);
                         const isBooleanMatrixCol = sampleVals.length > 0 && sampleVals.every(v => v === "no" || v === "yes" || v === "false" || v === "true");
@@ -2203,13 +2207,16 @@
         function hasTop(str, ch) { return splitTop(str, ch).length > 1; }
 
         function parseNameNotes(item) {
-            const idx = item.indexOf("(");
-            if (idx === -1) return { name: item.trim(), notes: [] };
-            const name = item.slice(0, idx).trim(); const notes = [];
+            const s = String(item || "").trim();
+            // Keep `Latin Name **(Common Name)**` intact as part of the name
+            const masked = s.replace(/\*\*\([^)]+\)\*\*/g, m => " ".repeat(m.length));
+            const idx = masked.indexOf("(");
+            if (idx === -1) return { name: s, notes: [] };
+            const name = s.slice(0, idx).trim(); const notes = [];
             let depth = 0, start = -1;
-            for (let i = idx; i < item.length; i++) {
-                if (item[i] === "(") { if (depth === 0) start = i + 1; depth++; }
-                else if (item[i] === ")") { depth--; if (depth === 0 && start >= 0) { notes.push(item.slice(start, i).trim()); start = -1; } }
+            for (let i = idx; i < s.length; i++) {
+                if (s[i] === "(") { if (depth === 0) start = i + 1; depth++; }
+                else if (s[i] === ")") { depth--; if (depth === 0 && start >= 0) { notes.push(s.slice(start, i).trim()); start = -1; } }
             }
             return { name: name, notes: notes.filter(Boolean) };
         }
@@ -2223,6 +2230,14 @@
         function orgNamePill(name) {
             const clean = sanitizeSpreadsheetTypos(name).replace(/\.$/, "").trim();
             if (!clean) return "";
+            const lc = clean.match(/^(.+?)\s*\*\*\(([^)]+)\)\*\*(.*)$/);
+            if (lc) {
+                const latin = lc[1].trim(), common = lc[2].trim(), rest = lc[3].trim();
+                const shown = `<i>${orgEsc(latin)}</i> (${orgEsc(common)})${rest ? " " + orgEsc(rest) : ""}`;
+                const url = bioLinkMap[latin.toLowerCase()] || bioLinkMap[common.toLowerCase()];
+                if (url) return `<a href="${url}" class="ui-bio-pill linked org-latin${orgToneCls()}" title="Open ${orgEsc(latin)} (${orgEsc(common)}) in Biologicals &amp; Pest Database">${shown} ↗</a>${orgFilterBtn(latin)}`;
+                return `<span class="ui-bio-pill neutral org-latin${orgFilterCol ? " org-filter" : ""}${orgToneCls()}"${orgFilterAttrs(latin)}>${shown}</span>`;
+            }
             const url = bioLinkMap[clean.toLowerCase()];
             const isBinomial = /^[A-Z][a-z]+(?:\s+(?:x\s+)?[a-z][a-z-]+)(?:\s+(?:spp?\.|ssp\.|var\.)\s*[a-z-]*)?$/.test(clean);
             const shown = isBinomial ? `<i>${orgEsc(clean)}</i>` : orgEsc(clean);
@@ -2333,7 +2348,7 @@
                 return `<div class="cell-pill-grid"><span class="org-group-label">${orgEsc(lead[1].trim())}:</span>${pills}</div>`;
             }
             const items = splitTop(raw, hasTop(raw, ";") ? ";" : ",").map(x => x.replace(/;$/, "").trim()).filter(Boolean);
-            if (!items.some(i => i.indexOf("(") !== -1)) return null;
+            if (!items.some(i => i.replace(/\*\*\([^)]+\)\*\*/g, "").indexOf("(") !== -1)) return null;
             const rows = items.map(it => {
                 const nn = parseNameNotes(it);
                 return { name: nn.name, noteHtml: nn.notes.map(orgNoteBadges).join("") };
@@ -2389,8 +2404,8 @@
             const parts = key.split("::");               // cell::Column::Value
             const idx = cellFilterIndex(parts[1]);
             if (idx < 0) return true;
-            const cell = String(row[idx] || "").toLowerCase();
-            const val = String(parts[2] || "").toLowerCase();
+            const cell = String(row[idx] || "").replace(/\*\*/g, "").toLowerCase();
+            const val = String(parts[2] || "").replace(/\*\*/g, "").toLowerCase();
             if (!cell || /^(coming soon|no information|n\/a|-)$/.test(cell)) return false;
             if (String(parts[1]).trim().toLowerCase() === "ph") {
                 const a = phRange(cell), b = phRange(val);
@@ -3532,6 +3547,7 @@
             document.getElementById("compatibility").innerHTML = buildCompatibilityUI(sel);
 
             wrapper.innerHTML = buildTable(activeSlots, hideEmpty, rowSearchQuery);
+            hydrateCultivarTokensRow();
 
             const relBottom = document.getElementById("gardenRelatedArticlesBottom");
             if (relBottom) {
@@ -3649,6 +3665,9 @@
 
                             ${(() => {
                                 if (!GX()) return "";
+                                const nsIdx = cellFilterIndex("Native Status");
+                                const nsVal = nsIdx >= 0 ? String(r[nsIdx] || "").trim() : "";
+                                if (nsVal) return `<div style="margin-top:4px;">${GX().renderOriginPills({ Native_Status: nsVal })}</div>`;
                                 if (r._extraPlant) return `<div style="margin-top:4px;">${GX().renderOriginPills(r._extraPlant)}</div>`;
                                 const bm = window._wcppBcOriginMap;
                                 const obc = bm && (bm.get(sci.toLowerCase()) || bm.get(com.toLowerCase()));
@@ -3713,7 +3732,14 @@
 
 
 
-            let h = `<table class="comparison-matrix" data-cols="${activeSlots.length}">${colgroupHtml}<thead>${stickyTitleRow}${photoBannerRow}</thead><tbody>`;
+            const cultivarTokensRow = `<tr id="cultivarTokensRow" class="cultivar-tokens-row" style="display:none;"><td>🌸 Cultivars &amp; Subspecies</td>${activeSlots.map(item => {
+                const r = rows.find(row => (row[currentNameIndex] || "").trim() === item.name) || [];
+                const sci = (r[0] || "").trim();
+                const com = (r[1] || item.name).trim();
+                return `<td><div class="cultivar-tokens-slot cell-pill-grid" data-latin="${orgEsc(sci)}" data-com="${orgEsc(com)}"></div></td>`;
+            }).join("")}</tr>`;
+
+            let h = `<table class="comparison-matrix" data-cols="${activeSlots.length}">${colgroupHtml}<thead>${stickyTitleRow}${photoBannerRow}</thead><tbody>${cultivarTokensRow}`;
 
 
 
@@ -3753,6 +3779,40 @@
 
             return h + "</tbody></table>";
 
+        }
+
+        async function hydrateCultivarTokensRow() {
+            const rowEl = document.getElementById("cultivarTokensRow");
+            if (!rowEl || !GX() || typeof GX().getVariantsForBase !== "function") return;
+            const slots = Array.from(rowEl.querySelectorAll(".cultivar-tokens-slot"));
+            if (!slots.length) return;
+            const LIMIT = 12;
+            let anyFound = false;
+            await Promise.all(slots.map(async slotEl => {
+                const latin = (slotEl.getAttribute("data-latin") || "").trim();
+                if (!latin) { slotEl.innerHTML = '<span style="color:var(--text-muted);">—</span>'; return; }
+                try {
+                    const list = (await GX().getVariantsForBase(latin)) || [];
+                    if (!list.length) { slotEl.innerHTML = '<span style="color:var(--text-muted);">—</span>'; return; }
+                    anyFound = true;
+                    const pillHtml = v => {
+                        const cls = v._kind === "subspecies" ? "origin-subspecies" : "origin-cultivar";
+                        const label = v._vname || v.Common_Name || v.Latin_Name || "";
+                        const slug = String(v.URL_Slug || "").replace(/'/g, "\\'");
+                        return `<button type="button" class="origin-pill ${cls}" style="cursor:pointer; border:none;" onclick="quickAddExtra('${slug}')" title="Compare ${orgEsc(v.Latin_Name || label)} in planner">${orgEsc(label)}</button>`;
+                    };
+                    if (list.length <= LIMIT) {
+                        slotEl.innerHTML = list.map(pillHtml).join("");
+                    } else {
+                        const visible = list.slice(0, LIMIT).map(pillHtml).join("");
+                        const extra = list.slice(LIMIT).map(pillHtml).join("");
+                        slotEl.innerHTML = `${visible}<span class="cultivar-extra-pills" style="display:none; gap:4px; flex-wrap:wrap;">${extra}</span><button type="button" class="ui-plant-pill clickable" style="font-size:0.72rem;" onclick="const e=this.previousElementSibling; const open=e.style.display!=='none'; e.style.display=open?'none':'contents'; this.textContent=open?'+${list.length - LIMIT} more':'Show less';">+${list.length - LIMIT} more</button>`;
+                    }
+                } catch (e) {
+                    slotEl.innerHTML = '<span style="color:var(--text-muted);">—</span>';
+                }
+            }));
+            if (anyFound) rowEl.style.display = "";
         }
 
 
@@ -3905,6 +3965,8 @@
                 return rows.find(r => (r[currentNameIndex] || "").trim() === selName || (r[1] || "").trim() === selName);
             }
 
+            const NATIVE_STATUS_OPTIONS = ["", "Native", "Non-Native", "Naturalized", "Cultivar/Hybrid"];
+
             window.openGardenCellEditor = function(colTitle, selName) {
                 if (!window.WCPPAdmin) return;
                 const row = findGardenRowBySelectedName(selName);
@@ -3912,6 +3974,7 @@
                 if (!row || !colMeta) return;
                 const commonKey = (row[1] || row[0] || selName).trim();
                 const curVal = row[colMeta.colIndex] || "";
+                const isNativeStatus = colTitle.toLowerCase() === "native status";
                 window.WCPPAdmin.openCellEditor({
                     datasetKey: "garden_crops",
                     recordId: commonKey,
@@ -3919,6 +3982,7 @@
                     colKey: colTitle,
                     colLabel: colTitle,
                     currentValue: curVal,
+                    options: isNativeStatus ? NATIVE_STATUS_OPTIONS : undefined,
                     onSave: () => { if (window.rebuildGardenFromBase) window.rebuildGardenFromBase(); }
                 });
             };
@@ -3934,13 +3998,17 @@
                         if (!h) return;
                         initial[h] = row[i] || "";
                     });
-                    const priority = ["Common Name", "Latin Name", "Family", "Lifecycle", "Light", "Water Needs", "Suitable Soil", "pH", "Spacing", "Companion Plants", "Worst Companion Plants", "Companion Plants to Repel/Deter Harmful Insects", "General Information"];
+                    const priority = ["Common Name", "Latin Name", "Native Status", "Family", "Lifecycle", "Light", "Water Needs", "Suitable Soil", "pH", "Spacing", "Companion Plants", "Worst Companion Plants", "Companion Plants to Repel/Deter Harmful Insects", "General Information"];
                     const seen = new Set();
                     priority.forEach(k => {
                         const exact = hdr.find(h => h.toLowerCase() === k.toLowerCase());
                         if (exact && !seen.has(exact)) {
                             seen.add(exact);
-                            fields.push({ key: exact, label: exact, type: (exact.includes("Information") || exact.includes("Companion")) ? "textarea" : "text" });
+                            if (exact.toLowerCase() === "native status") {
+                                fields.push({ key: exact, label: exact, type: "select", options: NATIVE_STATUS_OPTIONS });
+                            } else {
+                                fields.push({ key: exact, label: exact, type: (exact.includes("Information") || exact.includes("Companion")) ? "textarea" : "text" });
+                            }
                         }
                     });
                     columnNames.forEach(c => {

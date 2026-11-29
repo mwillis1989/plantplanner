@@ -2255,6 +2255,146 @@
         return _catalogPromise;
     }
 
+    function deriveExtraPlantDisplayName(extraPlant) {
+        if (!extraPlant) return "";
+        const cn = String(extraPlant.Common_Name_Primary || "").trim();
+        const ln = String(extraPlant.Latin_Name || "").trim();
+        const vn = String(extraPlant._vname || "").trim();
+        if (vn) {
+            const vnBare = vn.replace(/^['‘’"]+|['‘’"]+$/g, "").trim();
+            if (cn && vnBare && cn.toLowerCase().indexOf(vnBare.toLowerCase()) !== -1) {
+                return cn;
+            }
+            if (cn && cn.toLowerCase().indexOf(vn.toLowerCase()) === -1) {
+                return (cn + " " + vn).replace(/\s+/g, " ").trim();
+            }
+            return ln || (cn + " " + vn).trim();
+        }
+        return cn || ln;
+    }
+
+    function registerExtraPlantCrop(catalog, extraPlant) {
+        const targetCat = catalog || _cachedCatalog;
+        if (!targetCat || !targetCat.cropMap || !extraPlant) return null;
+
+        const cropMap = targetCat.cropMap;
+        const aliasMap = targetCat.aliasMap || cropMap._aliases;
+        const displayName = deriveExtraPlantDisplayName(extraPlant) || String(extraPlant.name || "").trim();
+        if (!displayName) return null;
+
+        // Never overwrite an existing calibrated/core crop
+        if (Object.prototype.hasOwnProperty.call(cropMap, displayName)) {
+            return cropMap[displayName];
+        }
+
+        const latin = String(extraPlant.Latin_Name || extraPlant.latin || "").trim();
+        const family = String(extraPlant.Family || extraPlant.family || "Ornamental").trim() || "Ornamental";
+        const tags = String(extraPlant.Plant_Type_Tags || extraPlant.plantTypeTags || "").toLowerCase();
+        let category = "Flower";
+        if (/tree|shrub|conifer|bamboo/i.test(tags)) category = "Shrub";
+        else if (/herb|culinary/i.test(tags)) category = "Herb";
+        else if (/vegetable|edible|fruit|berry/i.test(tags)) category = "Fruit";
+        else if (/grass|sedge|fern|groundcover|perennial|bulb|vine|climber/i.test(tags)) category = "Flower";
+
+        const rotCycles = targetCat.rotationCyclesByFamily || DEFAULT_ROTATION_CYCLES;
+        const usedCodes = targetCat._usedCodes || new Set();
+        const crop = buildEstimatedCropDefaults(displayName, latin, family, category, null, null, rotCycles, usedCodes);
+
+        const hMax = parseFirstNumber(extraPlant.Height_Max_cm);
+        const hMin = parseFirstNumber(extraPlant.Height_Min_cm);
+        const sMax = parseFirstNumber(extraPlant.Spread_Max_cm);
+        const sMin = parseFirstNumber(extraPlant.Spread_Min_cm);
+
+        if (hMax && hMax > 0) crop.Height_Max_cm = Math.round(hMax);
+        if (hMin && hMin > 0) crop.Height_Min_cm = Math.round(hMin);
+        if (sMax && sMax > 0) crop.Spread_Max_cm = Math.round(sMax);
+        if (sMin && sMin > 0) crop.Spread_Min_cm = Math.round(sMin);
+        if (isMeaningful(extraPlant.Height_Display)) crop.Height_Display = String(extraPlant.Height_Display).trim();
+        if (isMeaningful(extraPlant.Supplemental_Spread)) crop.Spread = String(extraPlant.Supplemental_Spread).trim();
+        if (isMeaningful(extraPlant.Supplemental_Spacing)) crop.Spacing = String(extraPlant.Supplemental_Spacing).trim();
+
+        // Derive realistic bed spacing from real Spread_Max_cm (or plant type)
+        const refSpread = (sMin && sMax) ? Math.round((sMin + sMax) / 2) : (sMax || sMin || null);
+        if (refSpread && refSpread > 4) {
+            const sp = clamp(Math.round(refSpread), 10, 250);
+            if (/tree|shrub/i.test(tags) || sp >= 75) {
+                crop.rowsPerBed = 1;
+                crop.inRowCm = clamp(sp, 45, 220);
+                crop.betweenRowCm = clamp(Math.max(75, sp), 75, 220);
+                crop.method = "Transplant";
+                crop.nurseryWeeks = 6;
+                crop.dtmDays = 110;
+            } else if (sp >= 40) {
+                crop.rowsPerBed = 2;
+                crop.inRowCm = clamp(sp, 30, 75);
+                crop.betweenRowCm = clamp(Math.round(sp * 0.9), 30, 75);
+                crop.method = "Transplant";
+                crop.nurseryWeeks = 5;
+                crop.dtmDays = 85;
+            } else {
+                crop.rowsPerBed = sp <= 24 ? 3 : 2;
+                crop.inRowCm = clamp(sp, 10, 40);
+                crop.betweenRowCm = Math.max(20, Math.round(70 / crop.rowsPerBed));
+                crop.method = /annual/i.test(tags) ? "Direct Seed" : "Transplant";
+                crop.nurseryWeeks = crop.method === "Transplant" ? 5 : 0;
+                crop.dtmDays = 70;
+            }
+        } else if (/tree|shrub/i.test(tags)) {
+            crop.rowsPerBed = 1;
+            crop.inRowCm = 90;
+            crop.betweenRowCm = 90;
+            crop.method = "Transplant";
+            crop.nurseryWeeks = 6;
+            crop.dtmDays = 110;
+        }
+
+        if (isMeaningful(extraPlant.Light_Tags)) crop.light = String(extraPlant.Light_Tags).replace(/;\s*/g, ", ");
+        if (isMeaningful(extraPlant.Moisture_Tags)) crop.waterNeeds = String(extraPlant.Moisture_Tags).replace(/;\s*/g, ", ");
+        if (isMeaningful(extraPlant.Bloom_Months)) crop.bloomMonths = String(extraPlant.Bloom_Months).trim();
+        if (isMeaningful(extraPlant.Plant_Type_Tags)) crop.plantTypeTags = String(extraPlant.Plant_Type_Tags).trim();
+        if (isMeaningful(extraPlant.Canadian_Hardiness_Zone)) crop.Canadian_Hardiness_Zone = String(extraPlant.Canadian_Hardiness_Zone).trim();
+        if (isMeaningful(extraPlant.Key_Features_Tags)) crop.Key_Features_Tags = String(extraPlant.Key_Features_Tags).trim();
+        if (isMeaningful(extraPlant.URL_Slug)) crop.URL_Slug = String(extraPlant.URL_Slug).trim();
+
+        // Strictly respect BC Origin accuracy: extended-catalog entries are never stamped BC Native
+        crop.isNativeBC = false;
+        crop.isExtraCatalog = true;
+        crop.extraKind = extraPlant._kind || "species";
+        crop.extraBase = extraPlant._base || "";
+        crop.extraNativeBase = Boolean(extraPlant._nativeBase);
+
+        cropMap[crop.name] = crop;
+        if (aliasMap) {
+            registerAlias(aliasMap, crop.name, crop);
+            if (latin) registerAlias(aliasMap, latin, crop);
+            if (crop.URL_Slug) registerAlias(aliasMap, crop.URL_Slug, crop);
+        }
+        return crop;
+    }
+
+    function hydrateExtraPlantingsInState(state, catalog) {
+        const targetCat = catalog || _cachedCatalog;
+        if (!state || !state.seasons || !targetCat || !targetCat.cropMap) return;
+        const cropMap = targetCat.cropMap;
+        Object.keys(state.seasons).forEach(function (yr) {
+            const season = state.seasons[yr];
+            if (!season || !Array.isArray(season.plantings)) return;
+            season.plantings.forEach(function (p) {
+                if (!p || !p.cropName) return;
+                if (resolveCrop(cropMap, p.cropName)) return;
+                if (!p.extraSlug && !p.extraHeightMaxCm && !p.extraSpreadMaxCm && !p.extraLatin) return;
+                registerExtraPlantCrop(targetCat, {
+                    Common_Name_Primary: p.cropName,
+                    Latin_Name: p.extraLatin || "",
+                    URL_Slug: p.extraSlug || "",
+                    _kind: p.extraKind || "species",
+                    Height_Max_cm: p.extraHeightMaxCm || null,
+                    Spread_Max_cm: p.extraSpreadMaxCm || p.inRowCm || null
+                });
+            });
+        });
+    }
+
     // =========================================================================
     // 2. CLIMATE & EFFECTIVE DTM + BACKWARD HARVEST SCHEDULING
     // =========================================================================
@@ -5787,7 +5927,7 @@
         const placedCountOverride = (p.placedCountOverride !== undefined && p.placedCountOverride !== null && Number(p.placedCountOverride) > 0)
             ? Math.max(1, Math.round(Number(p.placedCountOverride)))
             : undefined;
-        return {
+        const out = {
             id: p.id || generateId("pl_" + idx),
             cropName: cropName,
             label: p.label || "",
@@ -5819,6 +5959,12 @@
             seederPreset: p.seederPreset || undefined,
             notes: p.notes || ""
         };
+        if (typeof p.extraSlug === "string" && p.extraSlug.trim()) out.extraSlug = p.extraSlug.trim();
+        if (typeof p.extraLatin === "string" && p.extraLatin.trim()) out.extraLatin = p.extraLatin.trim();
+        if (typeof p.extraKind === "string" && p.extraKind.trim()) out.extraKind = p.extraKind.trim();
+        if (Number(p.extraHeightMaxCm) > 0) out.extraHeightMaxCm = Math.round(Number(p.extraHeightMaxCm));
+        if (Number(p.extraSpreadMaxCm) > 0) out.extraSpreadMaxCm = Math.round(Number(p.extraSpreadMaxCm));
+        return out;
     }
 
     function extractCropMap(catalogOrMap) {
@@ -6834,6 +6980,7 @@
         const restored = normalizeStateInPlace(cloneState(entry.state));
         restored.planId = entry.id;
         restored.planName = entry.name;
+        hydrateExtraPlantingsInState(restored, catalog || _cachedCatalog);
         const cropMap = (catalog && catalog.cropMap) || (_cachedCatalog && _cachedCatalog.cropMap) || null;
         if (cropMap) {
             Object.keys(restored.seasons || {}).forEach(function (yr) {
@@ -6975,6 +7122,7 @@
                         try { writeRawPlansLibrary(lib); } catch (_) {}
                     }
                     _activePlanId = entry.id;
+                    hydrateExtraPlantingsInState(restored, catalog || _cachedCatalog);
                     const cropMap = (catalog && catalog.cropMap) || (_cachedCatalog && _cachedCatalog.cropMap) || null;
                     if (cropMap) {
                         Object.keys(restored.seasons).forEach(function (yr) {
@@ -7217,6 +7365,7 @@
                 undoStack: [],
                 redoStack: []
             };
+            hydrateExtraPlantingsInState(restored, catalog || _cachedCatalog);
             const cropMap = (catalog && catalog.cropMap) || (_cachedCatalog && _cachedCatalog.cropMap) || null;
             if (cropMap) {
                 Object.keys(restored.seasons).forEach(function (yr) {
@@ -13486,6 +13635,8 @@
         normalizeBlock: normalizeBlock,
         normalizeSeason: normalizeSeason,
         normalizePlanting: normalizePlanting,
+        registerExtraPlantCrop: registerExtraPlantCrop,
+        hydrateExtraPlantingsInState: hydrateExtraPlantingsInState,
         pushUndo: pushUndo,
         undo: undo,
         redo: redo,

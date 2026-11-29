@@ -1731,6 +1731,7 @@
         getAll: () => _invCatalog.slice(),
         isLoaded: () => _invLoaded,
         match: matchInventoryItems,
+        getOrderableVariants: matchInventoryItems, // all local starts/pre-orders for a species (e.g. each Tomato cultivar)
         getSummary: getInventorySummary,
         renderBadge: renderInventoryBadge,
         renderCardBox: renderInventoryCardBox,

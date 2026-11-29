@@ -1565,6 +1565,12 @@
 
         .companion-pill { background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
         body.dark-mode .companion-pill { background: #064e3b; color: #4ade80; }
+        /* dropdown options: never clip the stock / pre-order / companion tokens in the narrow plant slots */
+        .ts-wrapper .ts-dropdown { min-width: 290px; max-width: min(92vw, 430px); }
+        #dropdown3 + .ts-wrapper .ts-dropdown, #dropdown4 + .ts-wrapper .ts-dropdown { left: auto; right: 0; }
+        .ts-dropdown .option > div { flex-wrap: wrap; }
+        .ts-dropdown .option .wcpp-preorder-btn, .ts-dropdown .option .wcpp-inv-badge, .ts-dropdown .option .origin-pill,
+        .ts-dropdown .option .companion-pill, .ts-dropdown .option .conflict-pill, .ts-dropdown .option .host-pill { white-space: nowrap; }
         .origin-pill { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; display: inline-block; }
         .origin-native { background: #dcfce7; color: #166534; }
         .origin-extra { background: #e0e7ff; color: #3730a3; }
@@ -2351,6 +2357,16 @@ function getPlantBySlug(slug) {
 }
 
 /* ---- Lazy-loaded non-native catalog (data/extra/) ---- */
+(function prefetchExtrasForSharedLink() {
+    // a shared link may name a cultivar / subspecies: fetch the catalog in parallel with the 22 MB native data
+    try {
+        const sp = new URLSearchParams(window.location.search);
+        if (![1, 2, 3, 4].some(i => sp.get("p" + i)) || !window.WCPPExtraPlants) return;
+        window.WCPPExtraPlants.loadSpeciesIndex().catch(() => {});
+        window.WCPPExtraPlants.loadVariantsIndex().catch(() => {});
+    } catch (_) {}
+})();
+
 let extraOpts = { cultivars: true, subspecies: true };   // searchable by default; users can switch off
 
 function escVar(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -2393,18 +2409,27 @@ function injectExtraOptions() {
     });
 }
 
+// the follow-up work must run exactly once, whether the catalog arrived via a prefetch or via the normal idle/focus load
+let extrasApplied = false;
+function applyExtrasOnce() {
+    if (extrasApplied || !plants.length || !Object.keys(tsInstances).length) return;
+    extrasApplied = true;
+    updateVariantNote();
+    wireExtraCompanions();
+    injectExtraOptions();
+    updatePlantCountBadge();
+    restoreUnresolvedUrlPlants();
+    updateResults();
+}
+
 let extrasLoading = null;
 function ensureExtrasLoaded() {
     const X = window.WCPPExtraPlants;
     if (!X) return Promise.resolve(false);
-    if (X.isIndexLoaded()) return Promise.resolve(true);
+    if (X.isIndexLoaded()) { applyExtrasOnce(); return Promise.resolve(true); }
     if (!extrasLoading) {
         extrasLoading = X.loadIndex().then(() => {
-            updateVariantNote();
-            wireExtraCompanions();
-            injectExtraOptions();
-            updatePlantCountBadge();
-            if (plants.length) { restoreUnresolvedUrlPlants(); updateResults(); }
+            applyExtrasOnce();
             return true;
         }).catch(() => { extrasLoading = null; return false; });
     }
@@ -3061,7 +3086,7 @@ function populateDropdowns() {
             });
             tsInstances[id].on('change', (val) => {
                 if (id === "dropdown1") {
-                    DROPDOWN_IDS.slice(1).forEach(oId => { if (tsInstances[oId]) tsInstances[oId].clearCache(); });
+                    DROPDOWN_IDS.slice(1).forEach(oId => { if (tsInstances[oId]) { tsInstances[oId].clearCache(); tsInstances[oId].refreshOptions(false); } });
                 }
                 updateResults();
                 saveStateToURL();

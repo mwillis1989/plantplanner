@@ -1103,16 +1103,18 @@
         if (INV_NAME_ALIASES[base]) out.add(INV_NAME_ALIASES[base]);
         if (base.endsWith("es") && base.length > 4) out.add(base.slice(0, -2));
         if (base.endsWith("s") && base.length > 3) out.add(base.slice(0, -1));
-        if (base.includes("tomato")) out.add("tomato");
-        if (base.includes("pepper")) out.add("sweet bell pepper");
-        if (base.includes("basil")) out.add("genovese sweet basil");
-        if (base.includes("kale")) out.add("lacinato kale");
-        if (base.includes("garlic")) out.add("hardneck seed garlic");
-        if (base.includes("rosemary")) out.add("hardy upright rosemary");
-        if (base.includes("sword fern")) out.add("western sword fern");
-        if (base.includes("saskatoon")) out.add("saskatoon serviceberry");
-        if (base.includes("yarrow")) out.add("common yarrow");
-        if (base.includes("garry oak")) out.add("garry oak");
+        // whole-word checks only: "Kaleidoscope" must not alias to kale, "Peppermint" must not alias to pepper
+        const hasWord = (w) => new RegExp("(^|\\s)" + w + "(s|es)?(\\s|$)").test(base);
+        if (hasWord("tomato")) out.add("tomato");
+        if (hasWord("pepper")) out.add("sweet bell pepper");
+        if (hasWord("basil")) out.add("genovese sweet basil");
+        if (hasWord("kale")) out.add("lacinato kale");
+        if (hasWord("garlic")) out.add("hardneck seed garlic");
+        if (hasWord("rosemary")) out.add("hardy upright rosemary");
+        if (hasWord("sword fern")) out.add("western sword fern");
+        if (hasWord("saskatoon")) out.add("saskatoon serviceberry");
+        if (hasWord("yarrow")) out.add("common yarrow");
+        if (hasWord("garry oak")) out.add("garry oak");
         return Array.from(out);
     }
 

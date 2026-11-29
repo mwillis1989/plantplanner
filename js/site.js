@@ -6925,7 +6925,7 @@
         _bedSimLoaderStarted = true;
         global._wcppBedSimLoaderStarted = true;
 
-        const ASSET_VER = "20261127e";
+        const ASSET_VER = "20261129d";
         let _bundlePromise = null;
         let _compatObserver = null;
 
@@ -7123,6 +7123,7 @@
             }
             _bundlePromise = Promise.all([
                 loadCssAsset(`css/bed-simulator.css?v=${ASSET_VER}`),
+                loadScriptSeq(`js/extra-plants.js?v=${ASSET_VER}`, () => Boolean(global.WCPPExtraPlants)).catch(() => {}),
                 loadScriptSeq(`js/bed-simulator-core.js?v=${ASSET_VER}`, () => Boolean(global.WCPPBedSimCore))
                     .then(() => loadScriptSeq(`js/bed-simulator-ui.js?v=${ASSET_VER}`, () => Boolean(global.WCPPBedSimulatorUI)))
             ]).then(() => {

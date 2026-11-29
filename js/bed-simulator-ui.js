@@ -92,6 +92,16 @@
     let _plantingDraft = null;
     let _cropDropdownOpen = false;
     let _cropSearchText = "";
+    let _extraPickerOpen = false;
+    let _extraSearchText = "";
+    let _extraIncludeCultivars = true;
+    let _extraIncludeSubspecies = true;
+    let _extraLoading = false;
+    let _extraResults = [];
+    let _extraVariantDrawerOpen = false;
+    let _extraVariantsForCrop = [];
+    let _extraVariantsLoading = false;
+    let _extraSearchTimer = null;
     let _conflictPayload = null;
     let _rotationModalState = null;
     let _renamingPlanId = null;
@@ -454,6 +464,10 @@
 
     function rehydrateAllSeasons() {
         if (!_state || !_catalog) return;
+        const c = core();
+        if (c && typeof c.hydrateExtraPlantingsInState === "function") {
+            c.hydrateExtraPlantingsInState(_state, _catalog);
+        }
         Object.keys(_state.seasons || {}).forEach(function (yr) {
             rehydrateSeason(_state.seasons[yr], _catalog.cropMap, _state.climateAdjusted);
         });
@@ -4243,13 +4257,32 @@
                 potCells: Number((existing && existing.pottingUp && existing.pottingUp.cells) || (crop && crop.pottingUp && crop.pottingUp.cells) || 18),
                 potWeeks: Number((existing && existing.pottingUp && existing.pottingUp.weeks) || (crop && crop.pottingUp && crop.pottingUp.weeks) || 3),
                 notes: (existing && existing.notes) || "",
+                extraSlug: (existing && existing.extraSlug) || "",
+                extraLatin: (existing && existing.extraLatin) || "",
+                extraKind: (existing && existing.extraKind) || "",
+                extraHeightMaxCm: (existing && existing.extraHeightMaxCm) ? Number(existing.extraHeightMaxCm) : null,
+                extraSpreadMaxCm: (existing && existing.extraSpreadMaxCm) ? Number(existing.extraSpreadMaxCm) : null,
                 successionCount: 1,
                 successionIntervalDays: 14
             };
             _cropSearchText = _plantingDraft.cropName;
             _cropDropdownOpen = false;
+            _extraPickerOpen = false;
+            _extraSearchText = "";
+            _extraResults = [];
+            _extraVariantDrawerOpen = false;
+            _extraVariantsForCrop = [];
+            _extraVariantsLoading = false;
             _modalMode = "planting";
             renderModal();
+            // Lazily load tiny variant_counts.json (~20 KB gz) so current crop can offer Cultivar quick-picker
+            if (global.WCPPExtraPlants && typeof global.WCPPExtraPlants.loadVariantCounts === "function" && !global.WCPPExtraPlants.isCountsLoaded()) {
+                global.WCPPExtraPlants.loadVariantCounts().then(function () {
+                    if (_modalMode === "planting" && _plantingDraft) {
+                        refreshExtraVariantQuickChip();
+                    }
+                }).catch(function () {});
+            }
         });
     }
 
@@ -4479,13 +4512,17 @@
                     '<strong style="font-size:1rem;">' + escHtml(com) + "</strong>" +
                     (sci ? '<em style="font-size:0.84rem; color:var(--bs-muted);">' + escHtml(sci) + "</em>" : "") +
                     (crop && crop.family ? '<span class="wcpp-bs-badge">' + escHtml(crop.family) + "</span>" : "") +
-                    (crop && crop.isNativeBC ? '<span class="wcpp-bs-badge wcpp-bs-status-ok">BC Native</span>' : "") +
+                    (crop && crop.isExtraCatalog
+                        ? ('<span class="wcpp-bs-badge wcpp-bs-badge-extra">Non-Native Plant</span>' +
+                            (crop.extraKind === "cultivar" ? '<span class="wcpp-bs-badge wcpp-bs-badge-cultivar">Cultivar</span>' : "") +
+                            (crop.extraKind === "subspecies" ? '<span class="wcpp-bs-badge wcpp-bs-badge-subspecies">Subspecies / Var.</span>' : ""))
+                        : (crop && crop.isNativeBC ? '<span class="wcpp-bs-badge wcpp-bs-status-ok">BC Native</span>' : "")) +
                     '<span class="wcpp-bs-badge" id="wcppBsModalPhotoSource">' + escHtml(sourceTxt) + "</span>" +
                 "</div>" +
                 (salishPills.length ? '<div style="display:flex; flex-wrap:wrap; gap:5px;">' + salishPills.join("") + "</div>" : "") +
                 '<div class="wcpp-bs-hero-links">' +
                     (sci ? '<a class="wcpp-bs-latin-link" href="latin.html?q=' + encodeURIComponent(sci) + '" target="_blank" rel="noopener">Decode Latin Name \u2197</a>' : "") +
-                    (prof && prof.urlSlug ? '<a class="wcpp-bs-latin-link" href="species-' + encodeURIComponent(prof.urlSlug) + '.html" target="_blank" rel="noopener">Species Page \u2197</a>' : "") +
+                    (prof && prof.urlSlug && !(crop && crop.isExtraCatalog) ? '<a class="wcpp-bs-latin-link" href="species-' + encodeURIComponent(prof.urlSlug) + '.html" target="_blank" rel="noopener">Species Page \u2197</a>' : "") +
                     '<span id="wcppBsModalInvBadge">' + invBadgeHtml + "</span>" +
                 "</div>" +
             "</div>" +
@@ -4700,6 +4737,250 @@
         "</div>";
     }
 
+    function formatExtraDimTag(hMax, sMax, isImp) {
+        const c = core();
+        const parts = [];
+        if (hMax && Number(hMax) > 0) {
+            const h = Math.round(Number(hMax));
+            parts.push("H " + (isImp ? (c.cmToIn(h) + '"') : (h + " cm")));
+        }
+        if (sMax && Number(sMax) > 0) {
+            const s = Math.round(Number(sMax));
+            parts.push("S " + (isImp ? (c.cmToIn(s) + '"') : (s + " cm")));
+        }
+        return parts.join(" \u00b7 ");
+    }
+
+    function formatExtraPlantLabel(extra) {
+        if (!extra) return "";
+        const cn = String(extra.Common_Name_Primary || "").trim();
+        const ln = String(extra.Latin_Name || "").trim();
+        const vn = String(extra._vname || "").trim();
+        if (vn) {
+            const vnBare = vn.replace(/^['‘’"]+|['‘’"]+$/g, "").trim();
+            if (cn && vnBare && cn.toLowerCase().indexOf(vnBare.toLowerCase()) !== -1) {
+                return cn;
+            }
+            if (cn && cn.toLowerCase().indexOf(vn.toLowerCase()) === -1) {
+                return (cn + " " + vn).replace(/\s+/g, " ").trim();
+            }
+            return ln || (cn + " " + vn).trim();
+        }
+        return cn || ln;
+    }
+
+    function renderExtraOptionRowHtml(item, isImp) {
+        const disp = formatExtraPlantLabel(item);
+        const dimTxt = formatExtraDimTag(item.Height_Max_cm, item.Spread_Max_cm, isImp);
+        const kindTag = item._kind === "cultivar"
+            ? '<span class="wcpp-bs-badge wcpp-bs-badge-cultivar">Cultivar</span>'
+            : (item._kind === "subspecies"
+                ? '<span class="wcpp-bs-badge wcpp-bs-badge-subspecies">Subspecies / Var.</span>'
+                : '<span class="wcpp-bs-badge wcpp-bs-badge-extra">Extended</span>');
+        const subMeta = [item.Latin_Name && item.Latin_Name !== disp ? item.Latin_Name : "", item.Plant_Type_Tags || ""].filter(Boolean).join(" \u00b7 ");
+        return '<div class="wcpp-bs-crop-option wcpp-bs-extra-option" data-action="pick-extra-plant" data-extra-slug="' + escHtml(item.URL_Slug) + '">' +
+            '<div style="min-width:0;flex:1;">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>' + escHtml(disp) + "</strong>" + kindTag + "</div>" +
+                (subMeta ? '<small style="color:var(--bs-muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(subMeta) + "</small>" : "") +
+            "</div>" +
+            (dimTxt ? '<span class="wcpp-bs-badge" title="Mature Height &amp; Spread">' + escHtml(dimTxt) + "</span>" : "") +
+        "</div>";
+    }
+
+    function refreshExtraVariantQuickChip() {
+        const host = document.getElementById("wcppBsExtraQuickChipHost");
+        if (!host || !_plantingDraft || !_catalog) return;
+        const c = core();
+        const crop = c.resolveCrop(_catalog.cropMap, _plantingDraft.cropName);
+        if (!crop || !crop.latin || !global.WCPPExtraPlants || typeof global.WCPPExtraPlants.getVariantCounts !== "function" || !global.WCPPExtraPlants.isCountsLoaded()) {
+            host.innerHTML = "";
+            return;
+        }
+        const counts = global.WCPPExtraPlants.getVariantCounts(crop.latin, crop.name);
+        const botTotal = (counts.cultivars || 0) + (counts.subspecies || 0);
+        if (botTotal <= 0) {
+            host.innerHTML = "";
+            return;
+        }
+        host.innerHTML = '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs wcpp-bs-extra-chip-btn" id="wcppBsCultivarQuickBtn" data-action="toggle-crop-variants">' +
+            (_extraVariantDrawerOpen ? "Hide " : "Browse ") + botTotal + " Cultivar" + (botTotal === 1 ? "" : "s") + " / Variants" +
+        "</button>";
+    }
+
+    function renderExtraResultsHtml(isImp) {
+        if (_extraLoading) {
+            return '<div class="wcpp-bs-extra-empty">Loading extended plant catalog...</div>';
+        }
+        if (!_extraSearchText || _extraSearchText.trim().length < 2) {
+            return '<div class="wcpp-bs-extra-empty">Type 2+ characters to search 14,800+ species, cultivars &amp; subspecies (lazy-loaded on demand).</div>';
+        }
+        if (!_extraResults.length) {
+            return '<div class="wcpp-bs-extra-empty">No matching extended species or cultivars found for "' + escHtml(_extraSearchText.trim()) + '".</div>';
+        }
+        return _extraResults.map(function (it) { return renderExtraOptionRowHtml(it, isImp); }).join("");
+    }
+
+    function renderExtraPickerSectionHtml(d, crop, isImp) {
+        if (!global.WCPPExtraPlants) return "";
+
+        let botTotal = 0;
+        if (crop && crop.latin && typeof global.WCPPExtraPlants.getVariantCounts === "function" && global.WCPPExtraPlants.isCountsLoaded()) {
+            const counts = global.WCPPExtraPlants.getVariantCounts(crop.latin, crop.name);
+            botTotal = (counts.cultivars || 0) + (counts.subspecies || 0);
+        }
+
+        const activeDim = formatExtraDimTag(d.extraHeightMaxCm, d.extraSpreadMaxCm, isImp);
+        const activeBanner = (d.extraSlug || activeDim)
+            ? ('<div class="wcpp-bs-extra-active-bar">' +
+                '<span><strong>Extended Selection:</strong> ' + escHtml(d.label || d.cropName) +
+                    (activeDim ? (' <span class="wcpp-bs-badge">' + escHtml(activeDim) + "</span>") : "") +
+                "</span>" +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="clear-extra-plant">Clear</button>' +
+              "</div>")
+            : "";
+
+        const variantDrawer = _extraVariantDrawerOpen
+            ? ('<div class="wcpp-bs-extra-results" id="wcppBsCropVariantsList">' +
+                (_extraVariantsLoading
+                    ? '<div class="wcpp-bs-extra-empty">Loading cultivars &amp; subspecies...</div>'
+                    : (_extraVariantsForCrop.length
+                        ? _extraVariantsForCrop.slice(0, 40).map(function (it) { return renderExtraOptionRowHtml(it, isImp); }).join("")
+                        : '<div class="wcpp-bs-extra-empty">No botanical cultivars or subspecies listed for this species.</div>')) +
+              "</div>")
+            : "";
+
+        const searchPanel = _extraPickerOpen
+            ? ('<div class="wcpp-bs-extra-panel">' +
+                '<div class="wcpp-bs-extra-controls">' +
+                    '<input type="text" class="wcpp-bs-input" id="wcppModalExtraSearch" value="' + escHtml(_extraSearchText) + '" placeholder="Search cultivar or species (e.g. Abelia Edward Goucher, Moonshine, Hosta)..." autocomplete="off">' +
+                    '<div class="wcpp-bs-extra-toggles">' +
+                        '<label><input type="checkbox" data-extra-filter="cultivars"' + (_extraIncludeCultivars ? " checked" : "") + "> Cultivars</label>" +
+                        '<label><input type="checkbox" data-extra-filter="subspecies"' + (_extraIncludeSubspecies ? " checked" : "") + "> Subspecies / Var.</label>" +
+                    "</div>" +
+                "</div>" +
+                '<div class="wcpp-bs-extra-results" id="wcppModalExtraResults">' +
+                    renderExtraResultsHtml(isImp) +
+                "</div>" +
+              "</div>")
+            : "";
+
+        return '<div class="wcpp-bs-extra-picker-wrap">' +
+            '<div class="wcpp-bs-extra-bar">' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" id="wcppBsToggleExtraPickerBtn" data-action="toggle-extra-picker">' +
+                    (_extraPickerOpen ? "Hide Extended Catalog Picker" : "+ Extended Plant &amp; Cultivar Picker (14,800+)") +
+                "</button>" +
+                '<span id="wcppBsExtraQuickChipHost">' +
+                    (botTotal > 0
+                        ? '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs wcpp-bs-extra-chip-btn" id="wcppBsCultivarQuickBtn" data-action="toggle-crop-variants">' +
+                            (_extraVariantDrawerOpen ? "Hide " : "Browse ") + botTotal + " Cultivar" + (botTotal === 1 ? "" : "s") + " / Variants" +
+                          "</button>"
+                        : "") +
+                "</span>" +
+            "</div>" +
+            activeBanner +
+            variantDrawer +
+            searchPanel +
+        "</div>";
+    }
+
+    function runExtraCatalogSearch(query) {
+        if (!global.WCPPExtraPlants) return;
+        const q = String(query || "").trim();
+        const isImp = _state && _state.units === "imperial";
+        const host = document.getElementById("wcppModalExtraResults");
+        if (q.length < 2) {
+            _extraResults = [];
+            _extraLoading = false;
+            if (host) host.innerHTML = renderExtraResultsHtml(isImp);
+            return;
+        }
+        const needVariants = _extraIncludeCultivars || _extraIncludeSubspecies || global.WCPPExtraPlants.queryLooksLikeVariant(q);
+        const alreadyLoaded = global.WCPPExtraPlants.isSpeciesLoaded() && (!needVariants || global.WCPPExtraPlants.isVariantsLoaded());
+        if (!alreadyLoaded) {
+            _extraLoading = true;
+            if (host) host.innerHTML = renderExtraResultsHtml(isImp);
+        }
+        global.WCPPExtraPlants.loadIndex({
+            includeCultivars: needVariants,
+            includeSubspecies: needVariants
+        }).then(function () {
+            _extraLoading = false;
+            if (_extraSearchText.trim() !== q) return;
+            _extraResults = global.WCPPExtraPlants.search(q, {
+                includeSpecies: true,
+                includeCultivars: _extraIncludeCultivars,
+                includeSubspecies: _extraIncludeSubspecies,
+                limit: 25
+            });
+            const el = document.getElementById("wcppModalExtraResults");
+            if (el) el.innerHTML = renderExtraResultsHtml(_state && _state.units === "imperial");
+        }).catch(function () {
+            _extraLoading = false;
+            const el = document.getElementById("wcppModalExtraResults");
+            if (el) el.innerHTML = '<div class="wcpp-bs-extra-empty">Unable to load extended catalog right now.</div>';
+        });
+    }
+
+    function applyExtraPlantToDraft(extra) {
+        if (!extra || !_plantingDraft || !_catalog) return;
+        const c = core();
+        const displayLabel = formatExtraPlantLabel(extra);
+        const hMax = Number(extra.Height_Max_cm) > 0 ? Math.round(Number(extra.Height_Max_cm)) : null;
+        const sMax = Number(extra.Spread_Max_cm) > 0 ? Math.round(Number(extra.Spread_Max_cm)) : null;
+
+        // Check if base species already exists as a core calibrated/native crop
+        let baseCoreCrop = null;
+        const tryBaseNames = [extra._base, extra.Latin_Name, extra.Common_Name_Primary].filter(Boolean);
+        for (let i = 0; i < tryBaseNames.length; i++) {
+            const hit = c.resolveCrop(_catalog.cropMap, tryBaseNames[i]);
+            if (hit && !hit.isExtraCatalog) {
+                baseCoreCrop = hit;
+                break;
+            }
+        }
+
+        if (baseCoreCrop) {
+            _plantingDraft.cropName = baseCoreCrop.name;
+            _plantingDraft.label = displayLabel;
+            if (sMax && sMax > 4) {
+                const sp = Math.max(10, Math.min(220, sMax));
+                _plantingDraft.inRowCm = sp;
+                _plantingDraft.betweenRowCm = Math.max(20, Math.min(220, sp >= 75 ? sp : Math.round(sp * 0.9)));
+                _plantingDraft.rowsPerBed = sp >= 75 ? 1 : (sp >= 40 ? 2 : (sp <= 24 ? 3 : 2));
+            }
+        } else if (typeof c.registerExtraPlantCrop === "function") {
+            const reg = c.registerExtraPlantCrop(_catalog, extra);
+            if (reg) {
+                _plantingDraft.cropName = reg.name;
+                _plantingDraft.label = displayLabel;
+                _plantingDraft.method = reg.method || "Transplant";
+                _plantingDraft.rowsPerBed = reg.rowsPerBed || 2;
+                _plantingDraft.inRowCm = reg.inRowCm || 30;
+                _plantingDraft.betweenRowCm = reg.betweenRowCm || 35;
+                _plantingDraft.dtmDaysOverride = reg.dtmDays || 85;
+                _plantingDraft.nurseryWeeksOverride = reg.nurseryWeeks || 5;
+                _plantingDraft.trayCells = reg.trayCells || 72;
+                _plantingDraft.seedsPerCell = reg.seedsPerCell || 1;
+                _plantingDraft.potUpEnabled = Boolean(reg.pottingUp);
+                _plantingDraft.targetHarvestDate = c.addDaysIso(_plantingDraft.startDate, _plantingDraft.dtmDaysOverride);
+            }
+        }
+
+        _plantingDraft.extraSlug = extra.URL_Slug || "";
+        _plantingDraft.extraLatin = extra.Latin_Name || "";
+        _plantingDraft.extraKind = extra._kind || "species";
+        _plantingDraft.extraHeightMaxCm = hMax;
+        _plantingDraft.extraSpreadMaxCm = sMax;
+
+        _cropSearchText = _plantingDraft.cropName;
+        _cropDropdownOpen = false;
+        _extraPickerOpen = false;
+        _extraVariantDrawerOpen = false;
+        renderModal();
+        const dimTxt = formatExtraDimTag(hMax, sMax, _state && _state.units === "imperial");
+        showToast("Selected " + displayLabel + (dimTxt ? (" (" + dimTxt + ")") : ""));
+    }
+
     function renderPlantingModalHtml() {
         const c = core();
         const season = c.getActiveSeason(_state);
@@ -4777,6 +5058,7 @@
                             "</div>" +
                             (crop && crop.isEstimatedDefault ? '<small style="color:var(--bs-muted);">Category-level agronomic spacing defaults applied (editable below).</small>' : "") +
                         "</div>" +
+                        renderExtraPickerSectionHtml(d, crop, isImp) +
                         '<div class="wcpp-bs-form-grid">' +
                             '<div class="wcpp-bs-field"><label>Planting Label / Cultivar</label><input class="wcpp-bs-input" type="text" data-draft="label" value="' + escHtml(d.label) + '"></div>' +
                             '<div class="wcpp-bs-field"><label>Method</label><select class="wcpp-bs-select" data-draft="method"><option value="Direct Seed"' + (d.method === "Direct Seed" ? " selected" : "") + '>Direct Seed</option><option value="Transplant"' + (d.method === "Transplant" ? " selected" : "") + ">Transplant</option></select></div>" +
@@ -5136,6 +5418,11 @@
         };
         if (d.harvestWindowOverride) obj.harvestWindowOverride = d.harvestWindowOverride;
         if (d.notes) obj.notes = d.notes;
+        if (d.extraSlug) obj.extraSlug = String(d.extraSlug).trim();
+        if (d.extraLatin) obj.extraLatin = String(d.extraLatin).trim();
+        if (d.extraKind) obj.extraKind = String(d.extraKind).trim();
+        if (Number(d.extraHeightMaxCm) > 0) obj.extraHeightMaxCm = Math.round(Number(d.extraHeightMaxCm));
+        if (Number(d.extraSpreadMaxCm) > 0) obj.extraSpreadMaxCm = Math.round(Number(d.extraSpreadMaxCm));
         return obj;
     }
 
@@ -6662,10 +6949,61 @@
                         _plantingDraft.potWeeks = crop.pottingUp.weeks || 3;
                     }
                     _plantingDraft.targetHarvestDate = c.addDaysIso(_plantingDraft.startDate, _plantingDraft.dtmDaysOverride);
+                    _plantingDraft.extraSlug = "";
+                    _plantingDraft.extraLatin = "";
+                    _plantingDraft.extraKind = "";
+                    _plantingDraft.extraHeightMaxCm = null;
+                    _plantingDraft.extraSpreadMaxCm = null;
                     _cropSearchText = crop.name;
                     _cropDropdownOpen = false;
+                    _extraVariantDrawerOpen = false;
+                    _extraVariantsForCrop = [];
                     renderModal();
                 }
+            } else if (act === "toggle-extra-picker" && _plantingDraft) {
+                _extraPickerOpen = !_extraPickerOpen;
+                renderModal();
+                if (_extraPickerOpen) {
+                    const inp = document.getElementById("wcppModalExtraSearch");
+                    if (inp) inp.focus();
+                }
+            } else if (act === "toggle-crop-variants" && _plantingDraft) {
+                _extraVariantDrawerOpen = !_extraVariantDrawerOpen;
+                if (_extraVariantDrawerOpen && global.WCPPExtraPlants && typeof global.WCPPExtraPlants.getVariantsForBase === "function") {
+                    const curCrop = c.resolveCrop(_catalog.cropMap, _plantingDraft.cropName);
+                    if (curCrop && curCrop.latin) {
+                        _extraVariantsLoading = true;
+                        _extraVariantsForCrop = [];
+                        renderModal();
+                        global.WCPPExtraPlants.getVariantsForBase(curCrop.latin).then(function (list) {
+                            _extraVariantsLoading = false;
+                            _extraVariantsForCrop = Array.isArray(list) ? list : [];
+                            if (_modalMode === "planting" && _extraVariantDrawerOpen) {
+                                renderModal();
+                            }
+                        }).catch(function () {
+                            _extraVariantsLoading = false;
+                            if (_modalMode === "planting" && _extraVariantDrawerOpen) renderModal();
+                        });
+                        return;
+                    }
+                }
+                renderModal();
+            } else if (act === "pick-extra-plant" && _plantingDraft) {
+                const slug = actEl.getAttribute("data-extra-slug");
+                if (slug && global.WCPPExtraPlants && typeof global.WCPPExtraPlants.get === "function") {
+                    const extra = global.WCPPExtraPlants.get(slug);
+                    if (extra) {
+                        applyExtraPlantToDraft(extra);
+                    }
+                }
+            } else if (act === "clear-extra-plant" && _plantingDraft) {
+                _plantingDraft.extraSlug = "";
+                _plantingDraft.extraLatin = "";
+                _plantingDraft.extraKind = "";
+                _plantingDraft.extraHeightMaxCm = null;
+                _plantingDraft.extraSpreadMaxCm = null;
+                renderModal();
             } else if (act === "add-companion-strip" && _plantingDraft) {
                 const compName = actEl.getAttribute("data-crop");
                 const compMode = actEl.getAttribute("data-mode") || "border";
@@ -6861,6 +7199,14 @@
                     return;
                 }
             }
+            if (t.id === "wcppModalExtraSearch") {
+                _extraSearchText = t.value;
+                clearTimeout(_extraSearchTimer);
+                _extraSearchTimer = setTimeout(function () {
+                    runExtraCatalogSearch(_extraSearchText);
+                }, 110);
+                return;
+            }
             if (t.id === "wcppModalCropSearch") {
                 _cropSearchText = t.value;
                 _cropDropdownOpen = true;
@@ -6874,6 +7220,15 @@
                         "</div>";
                     }).join("");
                     dd.hidden = false;
+                }
+                return;
+            }
+            const extraFilter = t.getAttribute("data-extra-filter");
+            if (extraFilter) {
+                if (extraFilter === "cultivars") _extraIncludeCultivars = Boolean(t.checked);
+                if (extraFilter === "subspecies") _extraIncludeSubspecies = Boolean(t.checked);
+                if (_extraSearchText && _extraSearchText.trim().length >= 2) {
+                    runExtraCatalogSearch(_extraSearchText);
                 }
                 return;
             }
@@ -6912,6 +7267,15 @@
                 if (mods && typeof mods.handleModalChange === "function" && mods.handleModalChange(getStudioModalCtx(), _modalMode, t, backdrop)) {
                     return;
                 }
+            }
+            const extraFilter = t.getAttribute("data-extra-filter");
+            if (extraFilter) {
+                if (extraFilter === "cultivars") _extraIncludeCultivars = Boolean(t.checked);
+                if (extraFilter === "subspecies") _extraIncludeSubspecies = Boolean(t.checked);
+                if (_extraSearchText && _extraSearchText.trim().length >= 2) {
+                    runExtraCatalogSearch(_extraSearchText);
+                }
+                return;
             }
             const field = t.getAttribute("data-draft");
             if (!field || !_plantingDraft) return;

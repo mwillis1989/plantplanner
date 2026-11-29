@@ -56,7 +56,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/site.css?v=20261121i" />
-  <link rel="stylesheet" href="./plant-planner.css?v=20261121i" />
+  <link rel="stylesheet" href="./plant-planner.css?v=20261129c" />
   <script src="./js/admin.js?v=20261121i"></script>
   <script src="./js/site.js?v=20261121i"></script>
   <script type="application/ld+json">
@@ -2948,6 +2948,21 @@
               aria-label="Search native plants across botanical and First Nations names"
             />
             <p class="search-hint">Supports ASCII equivalents for Coast Salish characters (e.g. qway -&gt; qʷəy, sxl -> sx̌ʷł).</p>
+            <div class="extra-toggle-bar" id="extraToggleBar">
+              <label class="extra-toggle-chk" title="Include ~6,688 non-native garden &amp; ornamental species when searching">
+                <input type="checkbox" id="includeExtraSpeciesChk" checked />
+                <span>Include Extended Catalog</span>
+              </label>
+              <label class="extra-toggle-chk" title="Include named cultivars (e.g. 'Ruby', 'Blue Mist') in search results">
+                <input type="checkbox" id="includeCultivarsChk" />
+                <span>Cultivars</span>
+              </label>
+              <label class="extra-toggle-chk" title="Include subspecies &amp; botanical varieties (ssp., var.) in search results">
+                <input type="checkbox" id="includeSubspeciesChk" />
+                <span>Subspecies / Var.</span>
+              </label>
+              <span id="extraCatalogNote" class="extra-catalog-note" aria-live="polite"></span>
+            </div>
           </div>
           <div class="toolbar-controls">
             <select id="datasetSelect" class="sort-select" aria-label="Select native plants catalog">
@@ -2971,7 +2986,7 @@
         <div class="results-meta-bar">
           <div class="results-count-wrap">
             <span id="resultCount" class="result-count">Loading BC flora species...</span>
-            <span class="native-border-legend" title="Cards with a thin green border and 🌿 BC Native badge are indigenous to British Columbia"><span class="legend-dot"></span> Green Border = BC Native Species</span>
+            <span class="native-border-legend" title="Cards with a thin green border and Native Plant badge are indigenous to British Columbia"><span class="legend-dot"></span> Green Border = Native Plant (BC)</span>
           </div>
           <div id="activeFilterChips" class="active-chips-row"></div>
         </div>
@@ -3257,6 +3272,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="footer-container" data-src="footer.html?v=20261121i"></div>
 
-  <script src="./plant-planner-search.js?v=20261121i"></script>
+  <script src="./js/extra-plants.js?v=20261129c"></script>
+  <script src="./plant-planner-search.js?v=20261129c"></script>
 </body>
 </html>

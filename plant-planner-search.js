@@ -477,14 +477,218 @@
       sortBy: 'common-asc',
       viewMode: 'cards', // 'cards' | 'table'
       comparedSlugs: new Set(),
-      originFilter: 'all', // 'all' | 'native' | 'introduced'
+      originFilter: 'all', // 'all' | 'native' | 'introduced' | 'extra'
       localStockFilter: 'all', // 'all' | 'any-local' | 'in-stock' | 'pre-order'
+      includeExtraSpecies: true,
+      includeCultivars: false,
+      includeSubspecies: false,
+      extraLoading: false,
       activeModalSlug: null,
       activeModalTab: 'tab-overview',
       visibleCount: CONFIG.pageSize,
       simMonth: -1, // -1 = All Year, 0..11 = Jan..Dec
       simSort: 'height-asc', // 'height-asc' | 'bloom-asc' | 'name-asc'
     };
+
+    const extraPrepared = new WeakSet();
+
+    function isNativeBC(p) {
+      return Boolean(p && !p._extra && String(p.Origin_BC || '').trim().toLowerCase() === 'native');
+    }
+
+    function getDisplayCommonName(p) {
+      if (!p) return '';
+      if (p._extra && p._vname) {
+        return p.Common_Name_Primary ? `${p.Common_Name_Primary} ${p._vname}` : (p.Latin_Name || '');
+      }
+      return p.Common_Name_Primary || p.Latin_Name || '';
+    }
+
+    function renderOriginPillsHtml(p) {
+      if (global.WCPPExtraPlants && typeof global.WCPPExtraPlants.renderOriginPills === 'function') {
+        return global.WCPPExtraPlants.renderOriginPills(p);
+      }
+      if (p && p._extra) {
+        const out = ['<span class="origin-pill origin-extra">Non-Native Plant</span>'];
+        if (p._kind === 'cultivar') out.push('<span class="origin-pill origin-cultivar">Cultivar</span>');
+        else if (p._kind === 'subspecies') out.push('<span class="origin-pill origin-subspecies">Subspecies / Var.</span>');
+        return out.join(' ');
+      }
+      if (isNativeBC(p)) {
+        return '<span class="origin-pill origin-native">Native Plant</span>';
+      }
+      return '<span class="origin-pill origin-introduced" title="Documented in BC flora as an introduced (non-native) species">Introduced in BC</span>';
+    }
+
+    function taxonRank(p) {
+      if (!p) return 9;
+      if (p._extra) {
+        if (p._kind === 'cultivar') return 4;
+        if (p._kind === 'subspecies') return 3;
+        return 2;
+      }
+      const sub = String(p.Present_Subtaxa_BC || '').trim();
+      const lat = String(p.Latin_Name || '').trim();
+      return (sub && sub !== lat) ? 1 : 0;
+    }
+
+    function prepareExtraStub(p, force) {
+      if (!p || (!force && extraPrepared.has(p))) return p;
+      const hMaxNum = parseFloat(p.Height_Max_cm) || 0;
+      const sMaxNum = parseFloat(p.Spread_Max_cm) || 0;
+      const layerInfo = classifyGardenLayer(p);
+      const haystackRaw = [
+        p.URL_Slug,
+        p.Latin_Name,
+        p.Common_Name_Primary,
+        p.Common_Names_Alt,
+        p._vname,
+        p._base,
+        p.Family,
+        p.Plant_Type_Tags,
+        p.Key_Features_Tags,
+        p.Light_Tags,
+        p.Moisture_Tags,
+        p.Flower_Colour_Tags,
+        p.Canadian_Hardiness_Zone,
+        p.Pollinators,
+        p.Supplemental_Attracts,
+        p.Supplemental_Garden_Styles,
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      p._normSearch = normalizeText(haystackRaw);
+      p._hMin = parseFloat(p.Height_Min_cm) || 0;
+      p._hMax = hMaxNum;
+      p._sMin = parseFloat(p.Spread_Min_cm) || 0;
+      p._sMax = sMaxNum;
+      p._lepCount = parseInt(p.Total_Lepidoptera_Host_Count, 10) || 0;
+      p._bloomList = parseList(p.Bloom_Months);
+      p._beeVisitors = String(p.Common_Bee_Visitors || p.Pollinators || p.Supplemental_Attracts || '');
+      p._subtaxonShort = p._vname || '';
+      p._layerRank = layerInfo.rank;
+      p._layerLabel = layerInfo.label;
+      p._layerZone = layerInfo.zone;
+      p._isAggressiveSpreader = layerInfo.aggressive;
+      extraPrepared.add(p);
+      return p;
+    }
+
+    function getPlantBySlug(slug) {
+      if (!slug) return null;
+      const core = state.plants.find((p) => p.URL_Slug === slug);
+      if (core) return core;
+      if (global.WCPPExtraPlants) {
+        const ex = global.WCPPExtraPlants.get(slug);
+        if (ex) return prepareExtraStub(ex);
+      }
+      return null;
+    }
+
+    function getComparedPlants() {
+      const out = [];
+      state.comparedSlugs.forEach((slug) => {
+        const p = getPlantBySlug(slug);
+        if (p) out.push(p);
+      });
+      return out;
+    }
+
+    function updateExtraCatalogNote(customMsg) {
+      const el = document.getElementById('extraCatalogNote');
+      if (!el) return;
+      if (customMsg) {
+        el.textContent = customMsg;
+        return;
+      }
+      if (!global.WCPPExtraPlants || !state.includeExtraSpecies) {
+        el.textContent = '';
+        return;
+      }
+      if (state.extraLoading) {
+        el.textContent = 'Loading extended catalog...';
+        return;
+      }
+      const spLoaded = global.WCPPExtraPlants.isSpeciesLoaded();
+      const varLoaded = global.WCPPExtraPlants.isVariantsLoaded();
+      if (varLoaded && (state.includeCultivars || state.includeSubspecies)) {
+        el.textContent = `+${global.WCPPExtraPlants.allSpecies().length.toLocaleString()} extended species & ${global.WCPPExtraPlants.allVariants().length.toLocaleString()} cultivars/var. ready`;
+      } else if (spLoaded) {
+        el.textContent = `+${global.WCPPExtraPlants.allSpecies().length.toLocaleString()} extended species ready`;
+      } else {
+        el.textContent = '';
+      }
+    }
+
+    function shouldIncludeExtraInPool() {
+      if (!global.WCPPExtraPlants || !state.includeExtraSpecies) return false;
+      if (state.originFilter === 'introduced') return false;
+      const hasQuery = String(state.search || '').trim().length >= 2;
+      return hasQuery || state.originFilter === 'extra' || state.includeCultivars || state.includeSubspecies;
+    }
+
+    function ensureExtraSpeciesLoaded(rerender) {
+      if (!global.WCPPExtraPlants) return Promise.resolve([]);
+      if (global.WCPPExtraPlants.isSpeciesLoaded()) {
+        updateExtraCatalogNote();
+        return Promise.resolve(global.WCPPExtraPlants.allSpecies());
+      }
+      state.extraLoading = true;
+      updateExtraCatalogNote('Loading extended catalog...');
+      return global.WCPPExtraPlants.loadSpeciesIndex()
+        .then((list) => {
+          state.extraLoading = false;
+          updateExtraCatalogNote();
+          if (rerender) applyFiltersAndRender();
+          return list;
+        })
+        .catch(() => {
+          state.extraLoading = false;
+          updateExtraCatalogNote('');
+          return [];
+        });
+    }
+
+    function ensureVariantsLoaded(rerender) {
+      if (!global.WCPPExtraPlants) return Promise.resolve([]);
+      if (global.WCPPExtraPlants.isSpeciesLoaded() && global.WCPPExtraPlants.isVariantsLoaded()) {
+        updateExtraCatalogNote();
+        return Promise.resolve(global.WCPPExtraPlants.allVariants());
+      }
+      state.extraLoading = true;
+      updateExtraCatalogNote('Loading cultivars & subspecies...');
+      return Promise.all([
+        global.WCPPExtraPlants.loadSpeciesIndex(),
+        global.WCPPExtraPlants.loadVariantsIndex(),
+      ])
+        .then((res) => {
+          state.extraLoading = false;
+          updateExtraCatalogNote();
+          if (rerender) applyFiltersAndRender();
+          return res[1];
+        })
+        .catch(() => {
+          state.extraLoading = false;
+          updateExtraCatalogNote('');
+          return [];
+        });
+    }
+
+    function triggerLazyExtraIfNeeded() {
+      if (!global.WCPPExtraPlants || !state.includeExtraSpecies) return;
+      const q = String(state.search || '').trim();
+      const looksVariant = q.length >= 2 && global.WCPPExtraPlants.queryLooksLikeVariant(q);
+      const needVariants = state.includeCultivars || state.includeSubspecies || looksVariant;
+      if (needVariants) {
+        if (!global.WCPPExtraPlants.isVariantsLoaded() || !global.WCPPExtraPlants.isSpeciesLoaded()) {
+          ensureVariantsLoaded(true);
+        }
+      } else if (q.length >= 2 || state.originFilter === 'extra') {
+        if (!global.WCPPExtraPlants.isSpeciesLoaded()) {
+          ensureExtraSpeciesLoaded(true);
+        }
+      }
+    }
 
     FACET_GROUPS.forEach((fg) => {
       state.facets[fg.key] = new Set();
@@ -596,6 +800,13 @@
           sel.forEach((choice) => {
             if (vals.includes(choice)) hit = true;
             else if (fg.key === 'Pollinators' && rawLow.includes(choice.toLowerCase())) hit = true;
+            else if (p._extra && fg.key === 'Light_Tags') {
+              if (choice === 'Part Shade' && (rawLow.includes('partial') || rawLow.includes('part sun'))) hit = true;
+            } else if (p._extra && fg.key === 'Moisture_Tags') {
+              if (choice === 'Dry' && rawLow.includes('low')) hit = true;
+              else if (choice === 'Moist' && (rawLow.includes('average') || rawLow.includes('medium'))) hit = true;
+              else if (choice === 'Wet' && rawLow.includes('high')) hit = true;
+            }
           });
           if (!hit) return false;
         }
@@ -610,9 +821,12 @@
       if (p._hMax > 0 && p._hMax > state.heightMaxFilter) return false;
       if (p._sMax > 0 && p._sMax > state.spreadMaxFilter) return false;
       if (state.originFilter && state.originFilter !== 'all') {
-        const isNative = String(p.Origin_BC || '').toLowerCase() === 'native';
-        if (state.originFilter === 'native' && !isNative) return false;
-        if (state.originFilter === 'introduced' && isNative) return false;
+        if (state.originFilter === 'native') {
+          const allowExtraSearch = p._extra && state.includeExtraSpecies && (String(state.search || '').trim().length >= 2 || state.includeCultivars || state.includeSubspecies);
+          if (!isNativeBC(p) && !allowExtraSearch) return false;
+        }
+        if (state.originFilter === 'introduced' && (p._extra || isNativeBC(p))) return false;
+        if (state.originFilter === 'extra' && !p._extra) return false;
       }
       if (state.localStockFilter && state.localStockFilter !== 'all' && global.WCPPInventory && global.WCPPInventory.isLoaded()) {
         const sum = global.WCPPInventory.getSummary({
@@ -627,9 +841,32 @@
       return true;
     }
 
+    function searchMatchTier(p, qNorm) {
+      if (!qNorm) return 2;
+      const cn = normalizeText(getDisplayCommonName(p));
+      const ln = normalizeText(p.Latin_Name);
+      if (cn === qNorm || ln === qNorm) return 0;
+      if (cn.startsWith(qNorm) || ln.startsWith(qNorm)) return 1;
+      return 2;
+    }
+
     function sortFiltered() {
       const mode = state.sortBy;
+      const phrases = getSearchPhrases(state.search);
+      const primaryQ = phrases.length === 1 ? phrases[0] : '';
       state.filtered.sort((a, b) => {
+        if (primaryQ) {
+          const ta = searchMatchTier(a, primaryQ);
+          const tb = searchMatchTier(b, primaryQ);
+          if (ta !== tb) return ta - tb;
+          const ra = taxonRank(a);
+          const rb = taxonRank(b);
+          if (ra !== rb) return ra - rb;
+        } else if (state.includeCultivars || state.includeSubspecies) {
+          const ra = taxonRank(a);
+          const rb = taxonRank(b);
+          if (ra !== rb) return ra - rb;
+        }
         if (mode === 'latin-asc') {
           return (a.Latin_Name || '').localeCompare(b.Latin_Name || '');
         }
@@ -637,9 +874,9 @@
           return (a._hMax || 999999) - (b._hMax || 999999);
         }
         if (mode === 'hosts-desc') {
-          return b._lepCount - a._lepCount || (a.Common_Name_Primary || '').localeCompare(b.Common_Name_Primary || '');
+          return b._lepCount - a._lepCount || getDisplayCommonName(a).localeCompare(getDisplayCommonName(b));
         }
-        return (a.Common_Name_Primary || '').localeCompare(b.Common_Name_Primary || '');
+        return getDisplayCommonName(a).localeCompare(getDisplayCommonName(b));
       });
     }
 
@@ -703,7 +940,27 @@
     }
 
     function applyFiltersAndRender() {
-      state.filtered = state.plants.filter(matchesFilters);
+      triggerLazyExtraIfNeeded();
+      const coreMatches = state.plants.filter(matchesFilters);
+      let combined = coreMatches;
+      if (shouldIncludeExtraInPool() && global.WCPPExtraPlants && global.WCPPExtraPlants.isSpeciesLoaded()) {
+        const coreSlugs = new Set(state.plants.map((p) => p.URL_Slug));
+        const looksVariant = global.WCPPExtraPlants.queryLooksLikeVariant(state.search);
+        const extraPool = global.WCPPExtraPlants.getLoaded({
+          includeSpecies: true,
+          includeCultivars: state.includeCultivars || looksVariant,
+          includeSubspecies: state.includeSubspecies || looksVariant,
+        });
+        const extraMatches = [];
+        for (let i = 0; i < extraPool.length; i++) {
+          const ep = extraPool[i];
+          if (coreSlugs.has(ep.URL_Slug)) continue;
+          prepareExtraStub(ep);
+          if (matchesFilters(ep)) extraMatches.push(ep);
+        }
+        combined = coreMatches.concat(extraMatches);
+      }
+      state.filtered = combined;
       sortFiltered();
       const phrases = getSearchPhrases(state.search);
       if (phrases.length > 1) {
@@ -739,7 +996,7 @@
       const box = document.getElementById('plannerRelatedArticles');
       if (!box || !global.WCPPArticles) return;
       const sourceList = state.comparedSlugs.size
-        ? state.plants.filter((p) => state.comparedSlugs.has(p.URL_Slug))
+        ? getComparedPlants()
         : state.filtered.slice(0, 5);
       if (!sourceList.length) {
         box.innerHTML = '';
@@ -762,8 +1019,9 @@
       if (originBox) {
         const originOpts = [
           ['all', 'All Species'],
-          ['native', '🌿 BC Native Only'],
-          ['introduced', 'Introduced / Non-Native'],
+          ['native', '🌿 Native Plant (BC)'],
+          ['introduced', 'Introduced in BC'],
+          ['extra', 'Non-Native (Extended Catalog)'],
         ];
         originBox.innerHTML = originOpts
           .map(([val, lbl]) => {
@@ -846,9 +1104,26 @@
     function renderActiveChips() {
       const countEl = document.getElementById('resultCount');
       if (countEl) {
-        const nativeCount = state.filtered.filter((p) => String(p.Origin_BC || '').toLowerCase() === 'native').length;
-        const introCount = state.filtered.length - nativeCount;
-        countEl.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${state.plants.length.toLocaleString()} species (${nativeCount.toLocaleString()} BC Native • ${introCount.toLocaleString()} Introduced / Non-Native)`;
+        let nativeCount = 0;
+        let introCount = 0;
+        let extraCount = 0;
+        for (let i = 0; i < state.filtered.length; i++) {
+          const item = state.filtered[i];
+          if (item._extra) extraCount++;
+          else if (isNativeBC(item)) nativeCount++;
+          else introCount++;
+        }
+        const parts = [`${nativeCount.toLocaleString()} Native Plant`];
+        if (introCount > 0) parts.push(`${introCount.toLocaleString()} Introduced in BC`);
+        if (extraCount > 0) parts.push(`${extraCount.toLocaleString()} Non-Native`);
+        const totalPool = state.plants.length + (shouldIncludeExtraInPool() && global.WCPPExtraPlants && global.WCPPExtraPlants.isSpeciesLoaded()
+          ? global.WCPPExtraPlants.getLoaded({
+              includeSpecies: true,
+              includeCultivars: state.includeCultivars,
+              includeSubspecies: state.includeSubspecies,
+            }).length
+          : 0);
+        countEl.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${totalPool.toLocaleString()} plants (${parts.join(' • ')})`;
       }
       const bar = document.getElementById('activeFilterChips');
       if (!bar) return;
@@ -857,7 +1132,8 @@
         chips.push(`<button type="button" class="active-chip" data-clear="search">Search: "${escapeHTML(state.search)}" ×</button>`);
       }
       if (state.originFilter && state.originFilter !== 'all') {
-        const origLbl = state.originFilter === 'native' ? 'BC Native Only' : 'Introduced / Non-Native';
+        const origLblMap = { native: 'Native Plant (BC)', introduced: 'Introduced in BC', extra: 'Non-Native (Extended Catalog)' };
+        const origLbl = origLblMap[state.originFilter] || state.originFilter;
         chips.push(`<button type="button" class="active-chip" data-clear-origin="1">Origin: ${escapeHTML(origLbl)} ×</button>`);
       }
       if (state.localStockFilter && state.localStockFilter !== 'all') {
@@ -901,17 +1177,37 @@
       const lights = parseList(p.Light_Tags);
       const moist = parseList(p.Moisture_Tags);
       const blooms = p._bloomList.length ? p._bloomList.join(', ') : (types.includes('Fern') ? 'Spores' : '—');
-      const spreadTxt = p.Spread_Min_cm && p.Spread_Max_cm ? `${p.Spread_Min_cm}–${p.Spread_Max_cm} cm` : '—';
+      const spreadTxt = p.Spread_Min_cm && p.Spread_Max_cm
+        ? `${p.Spread_Min_cm}–${p.Spread_Max_cm} cm`
+        : (p.Supplemental_Spread || (p.Spread_Max_cm ? `up to ${p.Spread_Max_cm} cm` : '—'));
       const firstNursery = parseList(p.Nursery_Product_URLs)[0] || '';
       const isCompared = state.comparedSlugs.has(p.URL_Slug);
-      const isNative = String(p.Origin_BC || '').toLowerCase() === 'native';
+      const isNative = isNativeBC(p);
       const showCdc = isNative && p.BC_CDC_Status && String(p.BC_CDC_Status).toLowerCase() !== 'exotic';
       const cdcTip = showCdc ? getCdcTooltip(p.BC_CDC_Status) : '';
+      const dispCommon = getDisplayCommonName(p);
       const invBadge = (global.WCPPInventory && global.WCPPInventory.isLoaded())
         ? global.WCPPInventory.renderBadge({ commonName: p.Common_Name_Primary, latinName: p.Latin_Name, slug: p.URL_Slug }, { compact: true, showPreorderFallback: true, pageTheme: 'plant-planner' })
         : '';
 
-      return `<article class="plant-card ${isNative ? 'is-native-card' : 'is-introduced-card'}" data-slug="${escapeHTML(p.URL_Slug)}">
+      let variantBtnHtml = '';
+      if (global.WCPPExtraPlants && (!p._extra || p._kind === 'species')) {
+        const vc = global.WCPPExtraPlants.getVariantCounts(p.Latin_Name, p.Common_Name_Primary);
+        const totalVar = vc.cultivars + vc.subspecies;
+        if (totalVar > 0) {
+          variantBtnHtml = `<button type="button" class="card-variants-btn open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}" data-focus-variants="1" title="View cultivars &amp; subspecies for ${escapeHTML(p.Latin_Name)}">🧬 ${totalVar} ${totalVar === 1 ? 'variant' : 'variants'}</button>`;
+        }
+      }
+
+      const cardClass = isNative ? 'is-native-card' : (p._extra ? 'is-extra-card' : 'is-introduced-card');
+      const summaryText = p.Summary_Public || p.Description_Botanical || (p._extra
+        ? [
+            p.Canadian_Hardiness_Zone ? `Hardiness Zones ${p.Canadian_Hardiness_Zone}` : '',
+            p.Key_Features_Tags ? parseList(p.Key_Features_Tags).slice(0, 4).join(' • ') : '',
+          ].filter(Boolean).join(' — ') || 'Click "Details & 5 Tabs" to load full botanical profile.'
+        : '');
+
+      return `<article class="plant-card ${cardClass}" data-slug="${escapeHTML(p.URL_Slug)}">
         <div class="plant-card-header">
           <div class="plant-thumb">${generateHerbariumSVG(p)}</div>
           <div class="plant-titles">
@@ -921,34 +1217,33 @@
               </div>
               <div class="card-badges-line card-badges-status-line">
                 ${showCdc ? `<span class="cdc-badge cdc-${escapeHTML(p.BC_CDC_Status.toLowerCase())} has-tooltip" tabindex="0" data-tooltip="${escapeHTML(cdcTip)}" title="${escapeHTML(cdcTip)}">BC CDC: ${escapeHTML(p.BC_CDC_Status)}</span>` : ''}
-                ${isNative
-                  ? `<span class="origin-badge origin-native" title="Indigenous BC Native Species">🌿 BC Native</span>`
-                  : `<span class="origin-badge origin-introduced" title="Introduced / Non-Native in British Columbia">Introduced / Non-Native</span>`}
+                ${renderOriginPillsHtml(p)}
               </div>
             </div>
-            <h3 class="plant-common">${escapeHTML(p.Common_Name_Primary || p.Latin_Name)}</h3>
-            <p class="plant-latin"><em>${escapeHTML(p.Latin_Name)}</em>${p._subtaxonShort ? ` <span class="subtaxon-tag">${escapeHTML(p._subtaxonShort)}</span>` : ''}</p>
+            <h3 class="plant-common">${escapeHTML(dispCommon)}</h3>
+            <p class="plant-latin"><em>${escapeHTML(p.Latin_Name)}</em>${!p._extra && p._subtaxonShort ? ` <span class="subtaxon-tag">${escapeHTML(p._subtaxonShort)}</span>` : ''}</p>
             ${p.Family ? `<p class="plant-family">${escapeHTML(p.Family)}</p>` : ''}
           </div>
         </div>
         ${renderFirstNationsBar(p)}
         <div class="plant-card-body">
-          <p class="plant-summary">${escapeHTML(p.Summary_Public || p.Description_Botanical || '')}</p>
+          <p class="plant-summary">${escapeHTML(summaryText)}</p>
           <dl class="quick-stats">
             <div><dt>Light</dt><dd>${escapeHTML(lights.join(' / ') || '—')}</dd></div>
             <div><dt>Moisture</dt><dd>${escapeHTML(moist.join(' / ') || '—')}</dd></div>
             <div><dt>Height</dt><dd>${escapeHTML(p.Height_Display || '—')}</dd></div>
             <div><dt>Spread</dt><dd>${escapeHTML(spreadTxt)}</dd></div>
             <div><dt>Bloom</dt><dd>${escapeHTML(blooms)}</dd></div>
-            <div><dt>Lep. Hosts</dt><dd>${p._lepCount} species</dd></div>
+            <div><dt>${p._extra ? 'Zone' : 'Lep. Hosts'}</dt><dd>${p._extra ? escapeHTML(p.Canadian_Hardiness_Zone || '—') : `${p._lepCount} species`}</dd></div>
           </dl>
         </div>
         <div class="plant-card-footer">
           <button type="button" class="btn btn-primary open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}">Details &amp; 5 Tabs</button>
           <button type="button" class="btn btn-ghost compare-toggle-btn ${isCompared ? 'active' : ''}" data-compare-slug="${escapeHTML(p.URL_Slug)}">${isCompared ? '✓ Comparing' : '+ Compare'}</button>
-          ${isCuratorUnlocked() ? `<button type="button" class="btn btn-ghost quick-edit-plant-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}" title="Quick edit this plant in Curator Mode">✏️ Quick Edit</button>` : ''}
+          ${variantBtnHtml}
+          ${!p._extra && isCuratorUnlocked() ? `<button type="button" class="btn btn-ghost quick-edit-plant-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}" title="Quick edit this plant in Curator Mode">✏️ Quick Edit</button>` : ''}
           ${invBadge}
-          ${global.WCPPGardenPlan ? global.WCPPGardenPlan.renderButton({ commonName: p.Common_Name_Primary, latinName: p.Latin_Name, slug: p.URL_Slug, category: 'native' }, { compact: true }) : ''}
+          ${global.WCPPGardenPlan ? global.WCPPGardenPlan.renderButton({ commonName: dispCommon, latinName: p.Latin_Name, slug: p.URL_Slug, category: p._extra ? 'garden' : 'native' }, { compact: true }) : ''}
           <div class="card-ext-links">
             ${p.EFlora_BC_URL ? `<a href="${escapeHTML(p.EFlora_BC_URL)}" target="_blank" rel="noopener noreferrer" title="E-Flora BC">E-Flora</a>` : ''}
             ${p.Burke_Herbarium_URL ? `<a href="${escapeHTML(p.Burke_Herbarium_URL)}" target="_blank" rel="noopener noreferrer" title="Burke Herbarium">Burke</a>` : ''}
@@ -1019,7 +1314,7 @@
 
     function renderComparisonTable(container) {
       const list = state.comparedSlugs.size
-        ? state.plants.filter((p) => state.comparedSlugs.has(p.URL_Slug))
+        ? getComparedPlants()
         : state.filtered.slice(0, 12);
       if (!list.length) {
         container.innerHTML = '<p class="empty-note">Select species to compare or broaden filters.</p>';
@@ -1038,16 +1333,15 @@
           ${list
             .map(
               (p) => {
-                const isNat = String(p.Origin_BC || '').toLowerCase() === 'native';
                 return `<tr>
             <td>
-              <button type="button" class="link-btn open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}"><strong>${escapeHTML(p.Common_Name_Primary)}</strong><br><em>${escapeHTML(p.Latin_Name)}</em>${p._subtaxonShort ? ` <small>${escapeHTML(p._subtaxonShort)}</small>` : ''}</button>
+              <button type="button" class="link-btn open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}"><strong>${escapeHTML(getDisplayCommonName(p))}</strong><br><em>${escapeHTML(p.Latin_Name)}</em>${!p._extra && p._subtaxonShort ? ` <small>${escapeHTML(p._subtaxonShort)}</small>` : ''}</button>
               <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-                <span class="origin-badge ${isNat ? 'origin-native' : 'origin-introduced'}">${isNat ? '🌿 BC Native' : 'Introduced'}</span>
-                ${isCuratorUnlocked() ? `<button type="button" class="inline-field-edit-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}">✏️ Edit</button>` : ''}
+                ${renderOriginPillsHtml(p)}
+                ${!p._extra && isCuratorUnlocked() ? `<button type="button" class="inline-field-edit-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}">✏️ Edit</button>` : ''}
               </div>
             </td>
-            <td>${escapeHTML(p._layerLabel || '—')}<br><small>${escapeHTML(p.Height_Display || '—')} • Spread ${escapeHTML(p.Spread_Min_cm)}–${escapeHTML(p.Spread_Max_cm)} cm</small></td>
+            <td>${escapeHTML(p._layerLabel || '—')}<br><small>${escapeHTML(p.Height_Display || '—')}${p.Spread_Min_cm && p.Spread_Max_cm ? ` • Spread ${escapeHTML(p.Spread_Min_cm)}–${escapeHTML(p.Spread_Max_cm)} cm` : (p.Supplemental_Spread ? ` • Spread ${escapeHTML(p.Supplemental_Spread)}` : '')}</small></td>
             <td>${escapeHTML([p.Hulquminum_Primary, p.SENCOTEN_Primary].filter(Boolean).join(' / ') || '—')}</td>
             <td>${escapeHTML(parseList(p.Light_Tags).join(', '))}<br><small>${escapeHTML(parseList(p.Moisture_Tags).join(', '))} • Drought: ${escapeHTML(p.Drought_Tolerance || '—')}</small></td>
             <td><small>${escapeHTML(p._beeVisitors || '—')}${p.Host_Bees_Insects_Damage ? `<br><strong style="color:var(--primary-color);">Host Insects:</strong> ${escapeHTML(String(p.Host_Bees_Insects_Damage).slice(0, 140))}${String(p.Host_Bees_Insects_Damage).length > 140 ? '…' : ''}` : ''}</small></td>
@@ -1065,7 +1359,7 @@
       const box = document.getElementById('bloomSimulatorGrid');
       if (!box) return;
       const baseSample = state.comparedSlugs.size
-        ? state.plants.filter((p) => state.comparedSlugs.has(p.URL_Slug))
+        ? getComparedPlants()
         : state.filtered.slice(0, 14);
       if (!baseSample.length) {
         box.innerHTML = '';
@@ -1348,7 +1642,7 @@
       const eqMatch = (tok) =>
         tok === target || tok.replace(/[-–]+/g, ' ').replace(/\s+/g, ' ').trim() === targetLoose;
 
-      return (
+      const coreHit =
         state.plants.find(
           (p) =>
             eqMatch(normalizeText(p.Common_Name_Primary)) ||
@@ -1370,21 +1664,96 @@
                 )
               );
             })
-          : undefined)
-      );
+          : undefined);
+      if (coreHit) return coreHit;
+      if (global.WCPPExtraPlants) {
+        const extraSlug = global.WCPPExtraPlants.findSlugByName(compName);
+        if (extraSlug) return prepareExtraStub(global.WCPPExtraPlants.get(extraSlug));
+      }
+      return undefined;
     }
 
-    function openPlantModal(slug) {
-      const plant = state.plants.find((p) => p.URL_Slug === slug);
+    function loadAndRenderModalVariants(plant, expandAll) {
+      const slot = document.getElementById('modalVariantsSlot');
+      if (!slot || !global.WCPPExtraPlants || !plant) return;
+      const baseLatin = global.WCPPExtraPlants.parseBaseSpecies(plant.Latin_Name) || plant._base || plant.Latin_Name;
+      if (!baseLatin) return;
+      const vc = global.WCPPExtraPlants.getVariantCounts(baseLatin, plant.Common_Name_Primary);
+      if (vc.cultivars + vc.subspecies === 0 && (!plant._extra || plant._kind === 'species')) {
+        slot.innerHTML = '';
+        return;
+      }
+      slot.innerHTML = `<div class="detail-item"><h4>Cultivars &amp; Subspecies of <em>${escapeHTML(baseLatin)}</em></h4><p style="font-size:0.84rem;color:var(--text-muted);">Loading variants...</p></div>`;
+      const activeSlug = plant.URL_Slug;
+      Promise.all([
+        global.WCPPExtraPlants.getVariantsForBase(baseLatin),
+        global.WCPPExtraPlants.isSpeciesLoaded() ? Promise.resolve() : global.WCPPExtraPlants.loadSpeciesIndex().catch(() => {}),
+      ]).then(([variants]) => {
+        if (state.activeModalSlug !== activeSlug) return;
+        const list = Array.isArray(variants) ? variants : [];
+        // Also find base species entry (core BC flora or extended species)
+        const baseNorm = normalizeText(baseLatin);
+        const coreBase = state.plants.find((p) => normalizeText(p.Latin_Name) === baseNorm);
+        let extraBase = null;
+        if (!coreBase) {
+          const baseSlug = global.WCPPExtraPlants.findSlugByName(baseLatin);
+          if (baseSlug) {
+            const candidate = global.WCPPExtraPlants.get(baseSlug);
+            if (candidate && candidate._kind === 'species') extraBase = candidate;
+          }
+        }
+        const baseEntry = coreBase || extraBase;
+        if (!list.length && (!baseEntry || baseEntry.URL_Slug === activeSlug)) {
+          slot.innerHTML = '';
+          return;
+        }
+        const maxInitial = expandAll ? list.length : 20;
+        const shown = list.slice(0, maxInitial);
+        const pills = [];
+        if (baseEntry) {
+          const isCur = baseEntry.URL_Slug === activeSlug;
+          pills.push(`<button type="button" class="modal-variant-pill ${isCur ? 'is-active' : ''}" data-variant-slug="${escapeHTML(baseEntry.URL_Slug)}">Base Species: ${escapeHTML(baseEntry.Latin_Name)}</button>`);
+        }
+        shown.forEach((v) => {
+          const isCur = v.URL_Slug === activeSlug;
+          const lbl = v._vname || v.Latin_Name;
+          const tag = v._kind === 'subspecies' ? ' (subsp./var.)' : '';
+          pills.push(`<button type="button" class="modal-variant-pill ${isCur ? 'is-active' : ''}" data-variant-slug="${escapeHTML(v.URL_Slug)}" title="${escapeHTML(v.Latin_Name)}">${escapeHTML(lbl)}${tag}</button>`);
+        });
+        if (!expandAll && list.length > maxInitial) {
+          pills.push(`<button type="button" class="modal-variant-pill" id="modalShowAllVariantsBtn">+ Show all ${list.length} variants</button>`);
+        }
+        slot.innerHTML = `<div class="detail-item">
+          <h4><span>Cultivars &amp; Subspecies of <em>${escapeHTML(baseLatin)}</em> (${list.length})</span></h4>
+          <div class="modal-variants-list">${pills.join('')}</div>
+        </div>`;
+        const showAllBtn = document.getElementById('modalShowAllVariantsBtn');
+        if (showAllBtn) {
+          showAllBtn.addEventListener('click', () => loadAndRenderModalVariants(plant, true));
+        }
+      }).catch(() => {
+        if (state.activeModalSlug === activeSlug) slot.innerHTML = '';
+      });
+    }
+
+    function openPlantModal(slug, opts) {
+      let plant = getPlantBySlug(slug);
+      if (!plant && global.WCPPExtraPlants && slug) {
+        global.WCPPExtraPlants.resolveSlugAsync(slug).then((resolved) => {
+          if (resolved) openPlantModal(resolved, opts);
+        }).catch(() => {});
+        return;
+      }
       if (!plant) return;
-      state.activeModalSlug = slug;
+      state.activeModalSlug = plant.URL_Slug;
+      const keepTab = opts && opts.preserveTab ? state.activeModalTab : 'tab-overview';
 
       if (global.WCPPAnalytics) {
         global.WCPPAnalytics.track('view_item', {
           items: [{
             item_id: plant.URL_Slug || plant.Row_ID || slug,
-            item_name: plant.Common_Name_Primary || plant.Latin_Name,
-            item_category: plant.Plant_Type || 'Native Plant',
+            item_name: getDisplayCommonName(plant),
+            item_category: plant._extra ? 'Extended Catalog' : (plant.Plant_Type || 'Native Plant'),
             item_variant: plant.Latin_Name || ''
           }]
         });
@@ -1393,33 +1762,57 @@
       const modal = document.getElementById('plantDetailModal');
       if (!modal) return;
 
-      const isNative = String(plant.Origin_BC || '').toLowerCase() === 'native';
+      const isNative = isNativeBC(plant);
       const showCdc = isNative && plant.BC_CDC_Status && String(plant.BC_CDC_Status).toLowerCase() !== 'exotic';
+      const dispCommon = getDisplayCommonName(plant);
 
-      document.getElementById('modalCommonName').textContent = plant.Common_Name_Primary || plant.Latin_Name;
-      document.getElementById('modalLatinAuth').innerHTML = `<div><em>${escapeHTML(plant.Latin_Name)}</em>${plant._subtaxonShort ? ` <span class="subtaxon-tag">${escapeHTML(plant._subtaxonShort)}</span>` : ''} ${escapeHTML(plant.Taxonomic_Authority || '')}</div>${plant.Family ? `<div class="modal-family-line">${escapeHTML(plant.Family)}</div>` : ''}`;
+      document.getElementById('modalCommonName').textContent = dispCommon;
+      document.getElementById('modalLatinAuth').innerHTML = `<div><em>${escapeHTML(plant.Latin_Name)}</em>${!plant._extra && plant._subtaxonShort ? ` <span class="subtaxon-tag">${escapeHTML(plant._subtaxonShort)}</span>` : ''} ${escapeHTML(plant.Taxonomic_Authority || '')}</div>${plant.Family ? `<div class="modal-family-line">${escapeHTML(plant.Family)}</div>` : ''}`;
       const modalCdcTip = showCdc ? getCdcTooltip(plant.BC_CDC_Status) : '';
       document.getElementById('modalSubMeta').innerHTML = [
-        isNative
-          ? `<span class="origin-badge origin-native">🌿 BC Native</span>`
-          : `<span class="origin-badge origin-introduced">Introduced / Non-Native</span>`,
+        renderOriginPillsHtml(plant),
         showCdc ? `<span class="cdc-badge cdc-${escapeHTML(plant.BC_CDC_Status.toLowerCase())} has-tooltip" tabindex="0" data-tooltip="${escapeHTML(modalCdcTip)}" title="${escapeHTML(modalCdcTip)}">BC CDC: ${escapeHTML(plant.BC_CDC_Status)}</span>` : '',
         plant.USDA_Symbol ? `USDA: ${escapeHTML(plant.USDA_Symbol)}` : '',
+        plant._extra && plant.Supplemental_Native_Region ? `Recorded Native Region(s): ${escapeHTML(plant.Supplemental_Native_Region)}` : '',
       ]
         .filter(Boolean)
         .join(' &nbsp;|&nbsp; ');
 
-      const curUnlocked = isCuratorUnlocked();
+      const curUnlocked = !plant._extra && isCuratorUnlocked();
       const modalQuickEditBtn = document.getElementById('modalQuickEditBtn');
       if (modalQuickEditBtn) {
         modalQuickEditBtn.setAttribute('data-edit-slug', plant.URL_Slug);
         modalQuickEditBtn.hidden = !curUnlocked;
       }
 
+      // Lazy detail hydration for extended catalog plants
+      if (plant._extra && !plant._detailLoaded && global.WCPPExtraPlants) {
+        document.getElementById('tab-overview').innerHTML = `<div class="detail-item"><h4>Loading Botanical Profile</h4><p>Fetching full details for <strong>${escapeHTML(dispCommon)}</strong> (<em>${escapeHTML(plant.Latin_Name)}</em>)...</p></div><div id="modalVariantsSlot"></div>`;
+        ['tab-indigenous', 'tab-wildlife', 'tab-botany', 'tab-propagation'].forEach((tid) => {
+          const el = document.getElementById(tid);
+          if (el) el.innerHTML = '<div class="detail-item"><p>Loading details...</p></div>';
+        });
+        switchModalTab(keepTab);
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+        const loadingSlug = plant.URL_Slug;
+        global.WCPPExtraPlants.loadDetail(plant).then((hydrated) => {
+          if (hydrated) prepareExtraStub(hydrated, true);
+          if (state.activeModalSlug === loadingSlug) {
+            openPlantModal(loadingSlug, { preserveTab: true });
+          }
+        }).catch(() => {
+          if (state.activeModalSlug === loadingSlug) {
+            document.getElementById('tab-overview').innerHTML = `<div class="detail-item"><h4>Summary</h4><p>Could not load extended details right now. Showing index summary.</p></div>`;
+          }
+        });
+        return;
+      }
+
       // Tab 1: Overview & Garden Design
       const companions = parseList(plant.Companion_Plants);
       const compHtml = companions.length
-        ? `<div class="detail-item"><h4><span>Compatible Native Companions (Click to Explore)</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Companion_Plants" data-edit-cell-label="Compatible Native Companions">✏️ Edit</button>` : ''}</h4>
+        ? `<div class="detail-item"><h4><span>Compatible Companions (Click to Explore)</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Companion_Plants" data-edit-cell-label="Compatible Native Companions">✏️ Edit</button>` : ''}</h4>
             <div class="companion-pills">${companions
               .map((c) => {
                 const match = findPlantByCompanionName(c);
@@ -1435,47 +1828,80 @@
         ? `<div class="detail-item"><h4>Surrey Royal Heights Live Stock &amp; Pre-Orders</h4>${stockBoxInner}</div>`
         : '';
 
+      const extraOriginLine = plant._extra
+        ? (plant.Supplemental_Native_Region
+            ? `Non-Native in BC • Recorded Native Region(s): ${plant.Supplemental_Native_Region}`
+            : (plant._nativeBase
+                ? (plant._kind === 'subspecies'
+                    ? `Subspecies/Var. of BC Native ${plant._base} (check regional range)`
+                    : `Cultivar of BC Native ${plant._base}`)
+                : 'Non-Native Plant (Extended Catalog)'))
+        : '';
+
       const subjectCtx = buildCardArticleSubject(plant);
+      const spreadFormStr = [plant.Growth_Form, [plant.Root_Formation, plant.Spread_Behavior].filter(Boolean).join(' — ')].filter(Boolean).join(' (') + (plant.Growth_Form && (plant.Root_Formation || plant.Spread_Behavior) ? ')' : '');
 
       document.getElementById('tab-overview').innerHTML = `
         ${localStockBox}
+        <div id="modalVariantsSlot"></div>
         ${renderFieldRow('Garden Summary', plant.Summary_Public, true, 'Summary_Public')}
+        ${extraOriginLine ? renderFieldRow('Origin & Regional Context', extraOriginLine, false) : ''}
         <div class="meta-pills-row">
           ${parseList(plant.Garden_Use_Tags).map((u) => `<span class="meta-tag">${escapeHTML(u)}</span>`).join('')}
           ${parseList(plant.Key_Features_Tags).map((f) => `<span class="meta-tag accent">${escapeHTML(f)}</span>`).join('')}
+          ${parseList(plant.Supplemental_Garden_Styles).map((g) => `<span class="meta-tag">${escapeHTML(g)}</span>`).join('')}
         </div>
+        ${renderFieldRow('Height & Spread', [plant.Height_Display, plant.Supplemental_Spread ? `Spread: ${plant.Supplemental_Spread}` : '', plant.Supplemental_Spacing ? `Spacing: ${plant.Supplemental_Spacing}` : ''].filter(Boolean).join(' • '), false)}
+        ${renderFieldRow('Season of Interest', plant.Season_of_Interest, false)}
         ${renderFieldRow('Summer Watering Once Established', plant.Summer_Watering, false, 'Summer_Watering')}
         ${renderFieldRow('Moisture & Hydrology', `${plant.Moisture_Tags || ''} — ${plant.Moisture_Notes || ''}`.replace(/^ — | — $/g, ''), false, 'Moisture_Notes')}
         ${renderFieldRow('Drought Tolerance', plant.Drought_Tolerance, false, 'Drought_Tolerance')}
         ${renderFieldRow('Canadian Hardiness Zone', plant.Canadian_Hardiness_Zone, false, 'Canadian_Hardiness_Zone')}
-        ${renderFieldRow('Soil Preferences & Texture', [plant.Soil_Texture_Tags, plant.Soil_Preferences_Narrative, plant.pH_Range ? `pH ${plant.pH_Range}` : ''].filter(Boolean).join(' • '), false, 'Soil_Preferences_Narrative')}
+        ${renderFieldRow('Soil Preferences, Drainage & Texture', [plant.Soil_Texture_Tags, plant.Supplemental_Soil_Drainage, plant.Soil_Preferences_Narrative, plant.pH_Range ? `pH ${plant.pH_Range}` : ''].filter(Boolean).join(' • '), false, 'Soil_Preferences_Narrative')}
+        ${renderFieldRow('Tolerances & Site Adaptability', plant.Supplemental_Tolerances, false)}
         ${renderFieldRow('Mycorrhizal & Root Symbiosis', plant.Mycorrhizal_Association, false, 'Mycorrhizal_Association')}
         ${renderFieldRow('Coastal Salinity / Calcareous Tolerance', [plant.Salinity_Coastal_Tolerance, plant.CaCO3_Tolerance].filter(Boolean).join(' • '), false, 'Salinity_Coastal_Tolerance')}
-        ${renderFieldRow('Garden Spread & Form', `${plant.Growth_Form || ''} (${plant.Root_Formation || ''} — ${plant.Spread_Behavior || ''})`, false, 'Growth_Form')}
+        ${spreadFormStr ? renderFieldRow('Garden Spread & Form', spreadFormStr, false, 'Growth_Form') : ''}
         ${renderFieldRow('Allelopathy & Competition Notes', plant.Allelopathy_Competition_Notes, false, 'Allelopathy_Competition_Notes')}
         ${compHtml}
       `;
 
-      // Tab 2: Coast Salish & Indigenous Knowledge
-      document.getElementById('tab-indigenous').innerHTML = `
-        <div class="salish-grid">
-          <div class="salish-box"><span>Island Hul’qumi’num${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Primary" data-edit-cell-label="Island Hul'qumi'num">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Primary || 'Not documented')}</strong></div>
-          <div class="salish-box"><span>Upriver Halq̓eméylem${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Halqemeylem_Primary" data-edit-cell-label="Upriver Halq̓eméylem">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Halqemeylem_Primary || 'Not documented')}</strong></div>
-          <div class="salish-box"><span>Downriver hən̓q̓əmin̓əm̓${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Downriver_Primary" data-edit-cell-label="Downriver hən̓q̓əmin̓əm̓">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Downriver_Primary || 'Not documented')}</strong></div>
-          <div class="salish-box"><span>SENĆOŦEN${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="SENCOTEN_Primary" data-edit-cell-label="SENĆOŦEN">✏️</button>` : ''}</span><strong>${escapeHTML(plant.SENCOTEN_Primary || 'Not documented')}</strong></div>
-        </div>
-        ${renderFieldRow('Dialect & Alternate Spellings', plant.Salishan_Alternates_Dialects, false, 'Salishan_Alternates_Dialects')}
-        ${renderFieldRow('Harvested Plant Part Terms', plant.Indigenous_Part_Morphemes, false, 'Indigenous_Part_Morphemes')}
-        ${renderFieldRow('Other BC & PNW First Nations Names', plant.Other_First_Nations_Names, false, 'Other_First_Nations_Names')}
-        ${renderFieldRow('Linguistic Commentary', plant.Salishan_Linguistic_Notes, true, 'Salishan_Linguistic_Notes')}
-        <div class="ethno-cards-grid">
-          <div class="ethno-card"><h4><span>Culinary & Food Preservation</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Culinary_Food" data-edit-cell-label="Culinary & Food Preservation">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Culinary_Food || 'No culinary records in consolidated sources.')}</p>${plant.Edible_Parts_Flavor ? `<p class="sub-note"><strong>Edibility (${escapeHTML(plant.Edibility_Status)}):</strong> ${escapeHTML(plant.Edible_Parts_Flavor)}</p>` : ''}</div>
-          <div class="ethno-card"><h4><span>Medicinal Applications</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Medicinal" data-edit-cell-label="Medicinal Applications">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Medicinal || 'No medicinal records in consolidated sources.')}</p></div>
-          <div class="ethno-card"><h4><span>Material Technology, Cordage & Woodwork</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Material_Tech" data-edit-cell-label="Material Technology & Woodwork">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Material_Tech || 'No material technology records in consolidated sources.')}</p></div>
-          <div class="ethno-card"><h4><span>Ceremonial, Spiritual & Oral Tradition</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Ceremonial_Spiritual" data-edit-cell-label="Ceremonial & Oral Tradition">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Ceremonial_Spiritual || 'No ceremonial records in consolidated sources.')}</p></div>
-        </div>
-        ${renderFieldRow('Safety, Livestock & Pests / Warnings', [plant.Pet_Child_Livestock_Safety, plant.Warnings_Toxicity_Pests].filter(Boolean).join(' — '), false, 'Warnings_Toxicity_Pests')}
-      `;
+      loadAndRenderModalVariants(plant, false);
+
+      // Tab 2: Coast Salish & Indigenous Knowledge (and Safety / Toxicity)
+      const safetyCombined = plant.Pet_Child_Livestock_Safety && plant.Warnings_Toxicity_Pests && plant.Pet_Child_Livestock_Safety !== plant.Warnings_Toxicity_Pests
+        ? `${plant.Pet_Child_Livestock_Safety} — ${plant.Warnings_Toxicity_Pests}`
+        : (plant.Pet_Child_Livestock_Safety || plant.Warnings_Toxicity_Pests || '');
+
+      if (plant._extra) {
+        document.getElementById('tab-indigenous').innerHTML = `
+          <div class="detail-item">
+            <h4>Indigenous &amp; Regional Context</h4>
+            <p>Coast Salish linguistic and ethnobotanical records are documented for Indigenous British Columbia flora. This entry is part of the extended garden catalog (non-native in BC).</p>
+          </div>
+          ${renderFieldRow('Safety, Pets, Livestock & Warnings', safetyCombined, false)}
+        `;
+      } else {
+        document.getElementById('tab-indigenous').innerHTML = `
+          <div class="salish-grid">
+            <div class="salish-box"><span>Island Hul’qumi’num${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Primary" data-edit-cell-label="Island Hul'qumi'num">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Primary || 'Not documented')}</strong></div>
+            <div class="salish-box"><span>Upriver Halq̓eméylem${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Halqemeylem_Primary" data-edit-cell-label="Upriver Halq̓eméylem">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Halqemeylem_Primary || 'Not documented')}</strong></div>
+            <div class="salish-box"><span>Downriver hən̓q̓əmin̓əm̓${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Downriver_Primary" data-edit-cell-label="Downriver hən̓q̓əmin̓əm̓">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Downriver_Primary || 'Not documented')}</strong></div>
+            <div class="salish-box"><span>SENĆOŦEN${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="SENCOTEN_Primary" data-edit-cell-label="SENĆOŦEN">✏️</button>` : ''}</span><strong>${escapeHTML(plant.SENCOTEN_Primary || 'Not documented')}</strong></div>
+          </div>
+          ${renderFieldRow('Dialect & Alternate Spellings', plant.Salishan_Alternates_Dialects, false, 'Salishan_Alternates_Dialects')}
+          ${renderFieldRow('Harvested Plant Part Terms', plant.Indigenous_Part_Morphemes, false, 'Indigenous_Part_Morphemes')}
+          ${renderFieldRow('Other BC & PNW First Nations Names', plant.Other_First_Nations_Names, false, 'Other_First_Nations_Names')}
+          ${renderFieldRow('Linguistic Commentary', plant.Salishan_Linguistic_Notes, true, 'Salishan_Linguistic_Notes')}
+          <div class="ethno-cards-grid">
+            <div class="ethno-card"><h4><span>Culinary & Food Preservation</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Culinary_Food" data-edit-cell-label="Culinary & Food Preservation">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Culinary_Food || 'No culinary records in consolidated sources.')}</p>${plant.Edible_Parts_Flavor ? `<p class="sub-note"><strong>Edibility (${escapeHTML(plant.Edibility_Status)}):</strong> ${escapeHTML(plant.Edible_Parts_Flavor)}</p>` : ''}</div>
+            <div class="ethno-card"><h4><span>Medicinal Applications</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Medicinal" data-edit-cell-label="Medicinal Applications">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Medicinal || 'No medicinal records in consolidated sources.')}</p></div>
+            <div class="ethno-card"><h4><span>Material Technology, Cordage & Woodwork</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Material_Tech" data-edit-cell-label="Material Technology & Woodwork">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Material_Tech || 'No material technology records in consolidated sources.')}</p></div>
+            <div class="ethno-card"><h4><span>Ceremonial, Spiritual & Oral Tradition</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Ceremonial_Spiritual" data-edit-cell-label="Ceremonial & Oral Tradition">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Ceremonial_Spiritual || 'No ceremonial records in consolidated sources.')}</p></div>
+          </div>
+          ${renderFieldRow('Safety, Livestock & Pests / Warnings', safetyCombined, false, 'Warnings_Toxicity_Pests')}
+        `;
+      }
 
       // Tab 3: Pollinators, Butterflies & Wildlife
       const bfCom = parseList(plant.Host_Butterflies_Common);
@@ -1495,40 +1921,47 @@
         return `<ul class="host-list">${li}</ul>`;
       };
 
+      const lepBannerHtml = (plant.Lepidoptera_Host_Genera || plant._lepCount > 0)
+        ? `<div class="lep-summary-banner">Documented Larval Host Genus: <strong><em>${escapeHTML(plant.Lepidoptera_Host_Genera || plant.Supplemental_Genus || '')}</em></strong> — <strong>${plant._lepCount}</strong> species catalogued</div>`
+        : '';
+
       document.getElementById('tab-wildlife').innerHTML = `
         ${renderFieldRow('Common Bee Visitors (BC Native Apoidea)', plant.Common_Bee_Visitors || plant._beeVisitors, false, 'Common_Bee_Visitors')}
         ${renderFieldRow('Host Bees & Insects (Genus species)', plant.Host_Bees_Insects_Damage, false, 'Host_Bees_Insects_Damage')}
-        ${renderFieldRow('Pollinators & Scent', [plant.Pollinators, plant.Scent_Profile].filter(Boolean).join(' • '), false, 'Pollinators')}
+        ${renderFieldRow('Pollinators, Wildlife Attracted & Scent', [plant.Pollinators || plant.Supplemental_Attracts, plant.Scent_Profile].filter(Boolean).join(' • '), false, 'Pollinators')}
         ${renderFieldRow('Bird Interactions', plant.Birds_Interactions, false, 'Birds_Interactions')}
-        ${renderFieldRow('Mammals & Browse Value', `${plant.Mammals_Browse_Wildlife || ''} (Deer Resistant: ${escapeHTML(plant.Deer_Resistant || 'No')})`, false, 'Mammals_Browse_Wildlife')}
-        <div class="lep-summary-banner">Documented Larval Host Genus: <strong><em>${escapeHTML(plant.Lepidoptera_Host_Genera)}</em></strong> — <strong>${plant._lepCount}</strong> species catalogued</div>
-        <details class="collapsible-host" open>
+        ${renderFieldRow('Mammals & Browse Value', `${plant.Mammals_Browse_Wildlife || ''} (Deer Resistant: ${escapeHTML(plant.Deer_Resistant || 'Not specified')})`.replace(/^\s+/, ''), false, 'Mammals_Browse_Wildlife')}
+        ${lepBannerHtml}
+        ${!plant._extra || bfCom.length || bfSci.length ? `<details class="collapsible-host" open>
           <summary>Butterfly Larval Hosts (${Math.max(bfCom.length, bfSci.length)})</summary>
           ${pairHosts(bfCom, bfSci)}
-        </details>
-        <details class="collapsible-host">
+        </details>` : ''}
+        ${!plant._extra || mCom.length || mSci.length ? `<details class="collapsible-host">
           <summary>Moth Larval Hosts (${Math.max(mCom.length, mSci.length)})</summary>
           ${pairHosts(mCom, mSci)}
-        </details>
+        </details>` : ''}
       `;
 
       const modalRelEl = document.getElementById('modalRelatedArticles');
       if (modalRelEl) {
         modalRelEl.innerHTML = global.WCPPArticles
-          ? global.WCPPArticles.renderSectionHTML(subjectCtx, { maxCount: 3, strip: true, title: `📰 Related Articles for ${plant.Common_Name_Primary || plant.Latin_Name}` })
+          ? global.WCPPArticles.renderSectionHTML(subjectCtx, { maxCount: 3, strip: true, title: `📰 Related Articles for ${dispCommon}` })
           : '';
       }
 
       // Tab 4: Botanical Morphology & Ecology
       document.getElementById('tab-botany').innerHTML = `
-        ${renderFieldRow('Technical Botanical Description', plant.Description_Botanical, false, 'Description_Botanical')}
+        ${renderFieldRow('Technical Botanical Description', plant.Description_Botanical || plant.Summary_Public, false, 'Description_Botanical')}
+        ${renderFieldRow('Family & Genus', [plant.Family, plant.Supplemental_Genus ? `Genus: ${plant.Supplemental_Genus}` : ''].filter(Boolean).join(' • '), false)}
+        ${renderFieldRow('Characteristics & Ornamental Features', plant.Supplemental_Characteristics, false)}
         ${renderFieldRow('Stems, Twigs & Bark', plant.Stems_Bark_Morphology, false, 'Stems_Bark_Morphology')}
-        ${renderFieldRow('Leaf Arrangement & Dimensions', [plant.Leaf_Type_Arrangement, plant.Leaf_Dimensions_cm_mm].filter(Boolean).join(' • '), false, 'Leaf_Type_Arrangement')}
-        ${renderFieldRow('Flower Architecture & Dimensions', [plant.Flower_Inflorescence_Type, plant.Flower_Measurements_mm_cm].filter(Boolean).join(' • '), false, 'Flower_Inflorescence_Type')}
+        ${renderFieldRow('Leaf Arrangement & Dimensions', [plant.Leaf_Type_Arrangement, plant.Leaf_Dimensions_cm_mm, plant.Foliage_Persistence].filter(Boolean).join(' • '), false, 'Leaf_Type_Arrangement')}
+        ${renderFieldRow('Flower Architecture & Dimensions', [plant.Flower_Inflorescence_Type, plant.Flower_Measurements_mm_cm, plant.Flower_Colour_Tags].filter(Boolean).join(' • '), false, 'Flower_Inflorescence_Type')}
         ${renderFieldRow('Fruit & Seed Morphology', plant.Fruit_Seed_Type_Dimensions, false, 'Fruit_Seed_Type_Dimensions')}
         ${renderFieldRow('Maturity Timeline & Lifespan', plant.Maturity_Timeline_Lifespan, false, 'Maturity_Timeline_Lifespan')}
         ${renderFieldRow('USDA Guide & Research Insights', plant.Discovered_Drive_Details, false, 'Discovered_Drive_Details')}
-        ${renderFieldRow('Natural Habitat & Continental Range', plant.Natural_Habitat_Narrative, false, 'Natural_Habitat_Narrative')}
+        ${renderFieldRow('Natural Habitat & Continental Range', plant.Natural_Habitat_Narrative || (plant.Supplemental_Native_Region ? `Recorded Native Region(s): ${plant.Supplemental_Native_Region}` : ''), false, 'Natural_Habitat_Narrative')}
+        ${renderFieldRow('Site Type & Exposure', plant.Supplemental_Site_type, false)}
         ${renderFieldRow('BC Biogeoclimatic Zones, Range & Elevation', [plant.Biogeoclimatic_Zone, plant.BC_Regional_Range, plant.Elevation_Belts_Range].filter(Boolean).join(' • '), false, 'BC_Regional_Range')}
         ${renderFieldRow('Successional Role, Fire Ecology & Niche', [plant.Successional_Role, plant.Fire_Ecology, plant.Special_Ecological_Niche, plant.Plant_Guild_Associations].filter(Boolean).join(' • '), false, 'Special_Ecological_Niche')}
         ${renderFieldRow('1960s Saanich Peninsula Vegetation Study', plant.Saanich_Study_Data, false, 'Saanich_Study_Data')}
@@ -1562,6 +1995,7 @@
           </div>
           <div id="seedCalcOutput" class="calc-result" aria-live="polite"></div>
         </div>
+        ${renderFieldRow('Maintenance & Ease of Care', [plant.Maintenance_Level, plant.Supplemental_Ease_of_care].filter(Boolean).join(' • '), false, 'Maintenance_Level')}
         ${renderFieldRow('Seed Collection & Cleaning', plant.Seed_Collection_Harvest, false, 'Seed_Collection_Harvest')}
         ${renderFieldRow('Stratification & Dormancy Protocol', plant.Stratification_Dormancy, false, 'Stratification_Dormancy')}
         ${renderFieldRow('Sowing Guidelines & Timing', plant.Sowing_Protocol_Time, false, 'Sowing_Protocol_Time')}
@@ -1647,7 +2081,7 @@
         citEl.textContent = plant.Bibliography_Citations ? `Sources: ${plant.Bibliography_Citations}` : '';
       }
 
-      switchModalTab('tab-overview');
+      switchModalTab(keepTab);
       modal.hidden = false;
       document.body.classList.add('modal-open');
     }
@@ -1682,6 +2116,9 @@
       if (state.sortBy !== 'common-asc') params.set('sort', state.sortBy);
       if (state.originFilter && state.originFilter !== 'all') params.set('origin', state.originFilter);
       if (state.localStockFilter && state.localStockFilter !== 'all') params.set('stock', state.localStockFilter);
+      if (!state.includeExtraSpecies) params.set('extra', '0');
+      if (state.includeCultivars) params.set('cultivars', '1');
+      if (state.includeSubspecies) params.set('subspecies', '1');
       if (state.bloomMonths.size) params.set('bloom', Array.from(state.bloomMonths).join(','));
       FACET_GROUPS.forEach((fg) => {
         if (state.facets[fg.key].size) params.set(fg.key, Array.from(state.facets[fg.key]).join('|'));
@@ -1717,10 +2154,19 @@
       }
       if (params.get('origin')) {
         const ov = params.get('origin');
-        if (['all', 'native', 'introduced'].includes(ov)) {
+        if (['all', 'native', 'introduced', 'extra'].includes(ov)) {
           state.originFilter = ov;
         }
       }
+      if (params.get('extra') === '0') state.includeExtraSpecies = false;
+      if (params.get('cultivars') === '1') state.includeCultivars = true;
+      if (params.get('subspecies') === '1') state.includeSubspecies = true;
+      const exChk = document.getElementById('includeExtraSpeciesChk');
+      if (exChk) exChk.checked = state.includeExtraSpecies;
+      const cultChk = document.getElementById('includeCultivarsChk');
+      if (cultChk) cultChk.checked = state.includeCultivars;
+      const sspChk = document.getElementById('includeSubspeciesChk');
+      if (sspChk) sspChk.checked = state.includeSubspecies;
       if (params.get('stock')) {
         const sv = params.get('stock');
         if (['all', 'any-local', 'in-stock', 'pre-order'].includes(sv)) {
@@ -1740,13 +2186,23 @@
       state.search = '';
       state.originFilter = 'all';
       state.localStockFilter = 'all';
+      state.includeExtraSpecies = true;
+      state.includeCultivars = false;
+      state.includeSubspecies = false;
       const inp = document.getElementById('universalSearchInput');
       if (inp) inp.value = '';
+      const exChk = document.getElementById('includeExtraSpeciesChk');
+      if (exChk) exChk.checked = true;
+      const cultChk = document.getElementById('includeCultivarsChk');
+      if (cultChk) cultChk.checked = false;
+      const sspChk = document.getElementById('includeSubspeciesChk');
+      if (sspChk) sspChk.checked = false;
       FACET_GROUPS.forEach((fg) => state.facets[fg.key].clear());
       state.bloomMonths.clear();
       state.heightMaxFilter = state.heightMaxLimit;
       state.spreadMaxFilter = state.spreadMaxLimit;
       state.visibleCount = CONFIG.pageSize;
+      updateExtraCatalogNote();
       renderFacets();
       applyFiltersAndRender();
     }
@@ -1790,6 +2246,11 @@
     function bindEvents() {
       const searchEl = document.getElementById('universalSearchInput');
       if (searchEl) {
+        searchEl.addEventListener('focus', () => {
+          if (state.includeExtraSpecies && global.WCPPExtraPlants && !global.WCPPExtraPlants.isSpeciesLoaded()) {
+            ensureExtraSpeciesLoaded(false);
+          }
+        });
         searchEl.addEventListener('input', (e) => {
           state.search = e.target.value;
           state.visibleCount = CONFIG.pageSize;
@@ -1801,6 +2262,40 @@
               dataset: state.datasetKey
             }, 750);
           }
+        });
+      }
+
+      const exChk = document.getElementById('includeExtraSpeciesChk');
+      if (exChk) {
+        exChk.addEventListener('change', (e) => {
+          state.includeExtraSpecies = Boolean(e.target.checked);
+          state.visibleCount = CONFIG.pageSize;
+          updateExtraCatalogNote();
+          applyFiltersAndRender();
+        });
+      }
+      const cultChk = document.getElementById('includeCultivarsChk');
+      if (cultChk) {
+        cultChk.addEventListener('change', (e) => {
+          state.includeCultivars = Boolean(e.target.checked);
+          if (state.includeCultivars && !state.includeExtraSpecies) {
+            state.includeExtraSpecies = true;
+            if (exChk) exChk.checked = true;
+          }
+          state.visibleCount = CONFIG.pageSize;
+          applyFiltersAndRender();
+        });
+      }
+      const sspChk = document.getElementById('includeSubspeciesChk');
+      if (sspChk) {
+        sspChk.addEventListener('change', (e) => {
+          state.includeSubspecies = Boolean(e.target.checked);
+          if (state.includeSubspecies && !state.includeExtraSpecies) {
+            state.includeExtraSpecies = true;
+            if (exChk) exChk.checked = true;
+          }
+          state.visibleCount = CONFIG.pageSize;
+          applyFiltersAndRender();
         });
       }
 
@@ -1978,6 +2473,12 @@
           renderExplorerRelatedArticles();
           return;
         }
+        const varPill = e.target.closest('.modal-variant-pill[data-variant-slug]');
+        if (varPill) {
+          const vSlug = varPill.getAttribute('data-variant-slug');
+          if (vSlug) openPlantModal(vSlug);
+          return;
+        }
         const compPill = e.target.closest('.companion-pill');
         if (compPill) {
           const targetSlug = compPill.getAttribute('data-companion-slug');
@@ -1992,11 +2493,23 @@
           if (targetSlug) {
             openPlantModal(targetSlug);
           } else if (compName) {
-            closePlantModal();
-            state.search = compName;
-            const inp = document.getElementById('universalSearchInput');
-            if (inp) inp.value = compName;
-            applyFiltersAndRender();
+            const fallbackSearch = () => {
+              closePlantModal();
+              state.search = compName;
+              const inp = document.getElementById('universalSearchInput');
+              if (inp) inp.value = compName;
+              applyFiltersAndRender();
+            };
+            if (global.WCPPExtraPlants) {
+              global.WCPPExtraPlants.resolveSlugAsync(compName)
+                .then((resolvedSlug) => {
+                  if (resolvedSlug) openPlantModal(resolvedSlug);
+                  else fallbackSearch();
+                })
+                .catch(fallbackSearch);
+            } else {
+              fallbackSearch();
+            }
           }
           return;
         }
@@ -2162,6 +2675,13 @@
       bindEvents();
       syncCuratorToolbarButtons();
       applyFiltersAndRender();
+      if (global.WCPPExtraPlants && typeof global.WCPPExtraPlants.loadVariantCounts === 'function') {
+        global.WCPPExtraPlants.loadVariantCounts()
+          .then(() => {
+            renderResults();
+          })
+          .catch(() => {});
+      }
     }
 
     return {

@@ -415,16 +415,22 @@
         set('Common Name', dispCommon);
         set('Family', p.Family);
         set('Lifecycle', [p.Plant_Type_Tags, p.Foliage_Persistence, p.Supplemental_Dormancy].filter(Boolean).join(' • '));
-        set('General Information', p.Description_Botanical || p.Summary_Public);
+        set('General Information', p.Summary_Public || p.Description_Botanical);
         set('Origin', p.Supplemental_Native_Region
             ? ('Non-Native in BC • Native to: ' + p.Supplemental_Native_Region)
             : (p._nativeBase ? ('Variant of BC Native ' + p._base) : 'Non-Native Plant (Extended Catalog)'));
-        set('Characteristics / Uses', [p.Garden_Use_Tags, p.Key_Features_Tags, p.Supplemental_Characteristics, p.Supplemental_Garden_Styles].filter(Boolean).join('; '));
+        const seenTok = new Set(), uses = [];
+        [p.Garden_Use_Tags, p.Key_Features_Tags, p.Supplemental_Characteristics, p.Supplemental_Garden_Styles].forEach(function (src) {
+            String(src || '').split(/[;,]/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (tok) {
+                const k = tok.toLowerCase(); if (!seenTok.has(k)) { seenTok.add(k); uses.push(tok); }
+            });
+        });
+        set('Characteristics / Uses', uses.join('; '));
         set('Pollinators Attracted', p.Pollinators || p.Supplemental_Attracts);
-        set('Disease Suceptibility', p.Pet_Child_Livestock_Safety);
+        set('Toxicity & Pet Safety', p.Pet_Child_Livestock_Safety ? String(p.Pet_Child_Livestock_Safety).replace(/\s*\|\s*/g, '; ') : '');
         set('Deer Resistance', p.Deer_Resistant);
         set('Height', p.Height_Display || p.Supplemental_Size);
-        set('Spread', p.Supplemental_Spread || (p.Spread_Min_cm && p.Spread_Max_cm ? (p.Spread_Min_cm + '–' + p.Spread_Max_cm + ' cm') : ''));
+        set('Spread', p.Supplemental_Spread);
         set('Spacing', p.Supplemental_Spacing);
         set('Maintenance', p.Maintenance_Level || p.Supplemental_Ease_of_care);
         set('Hardiness Zone (Canada)', p.Canadian_Hardiness_Zone);

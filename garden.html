@@ -1608,7 +1608,7 @@
                         if (!colTitle) continue;
                         if (refIdx !== -1 && idx > refIdx) {
                             const ovCols = (window.WCPPAdmin && window.WCPPAdmin.getOverrides("garden_crops").addedColumns) || [];
-                            if (!ovCols.includes(colTitle) && colTitle !== "Biocontrol Options by Pest") continue;   // site-added column (biocontrol merge)
+                            if (!ovCols.includes(colTitle) && colTitle !== "Biocontrol Options by Pest" && colTitle !== "Toxicity & Pet Safety") continue;   // site-added column (biocontrol merge)
                         }
                         const sampleVals = rows.map(r => String(r[idx] || "").trim().toLowerCase()).filter(Boolean);
                         const isBooleanMatrixCol = sampleVals.length > 0 && sampleVals.every(v => v === "no" || v === "yes" || v === "false" || v === "true");
@@ -3444,6 +3444,8 @@
         function categorizeColumn(colName) {
 
             const c = (colName || "").toLowerCase();
+
+            if (c.includes("toxicity")) return { id: "names", title: "1. Identity, Taxonomy & Overview" };
 
             if (c.includes("name") || c.includes("family") || c.includes("latin") || c.includes("meaning") || c.includes("lifecycle") || c.includes("origin") || c.includes("general")) return { id: "names", title: "1. Identity, Taxonomy & Overview" };
 

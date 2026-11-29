@@ -5436,6 +5436,46 @@
             };
         }
 
+        // Added from the biocontrol supplier-catalogue merge (facts only, own wording)
+        rawDatabase.push(
+            {
+                id: "phasmarhabditis-californica",
+                category: "Beneficial Insects & Mites",
+                metabolite: "Phasmarhabditis californica",
+                scientificName: "Phasmarhabditis californica",
+                taxonomy: "Phylum Nematoda • Order Rhabditida • Family Rhabditidae (slug-parasitic nematode)",
+                origin: "Soil-dwelling nematode used as a biological control agent against slugs.",
+                crops: "Cucumber, Eggplant, Pepper",
+                effects: "Parasitic nematode that infects slugs and small snails in the soil and kills them. It is applied as a water drench so the nematodes can reach slugs in moist soil.",
+                targets: "Slug, Snail",
+                conditions: "Active between roughly 5°C and 30°C, with an optimum around 15°C; needs moist soil to move and infect."
+            },
+            {
+                id: "amblyseius-degenerans",
+                category: "Beneficial Insects & Mites",
+                metabolite: "Amblyseius degenerans",
+                scientificName: "Amblyseius degenerans",
+                taxonomy: "Order Mesostigmata • Family Phytoseiidae (predatory mite; also known as Iphiseius degenerans)",
+                origin: "Generalist predatory mite used in protected crops; it also feeds on pollen, so it can persist when pests are scarce.",
+                crops: "Eggplant, Pepper",
+                effects: "Predatory mite that feeds on young thrips larvae and on spider mites, and supplements its diet with pollen.",
+                targets: "Thrips, Spider mite",
+                conditions: "Works best at roughly 20–28°C."
+            },
+            {
+                id: "bombus-impatiens",
+                category: "Beneficial Insects & Mites",
+                metabolite: "Bombus impatiens",
+                scientificName: "Bombus impatiens",
+                taxonomy: "Order Hymenoptera • Family Apidae (common eastern bumblebee)",
+                origin: "Bumblebee native to eastern North America, reared commercially as a managed pollinator for greenhouse and orchard crops.",
+                crops: "Apple, Blackberry, Blueberry, Cucumber",
+                effects: "Managed pollinator used to improve fruit set on crops such as apple, blackberry, blueberry, cranberry and cucumber. A pollinator, not a pest-control agent.",
+                targets: "",
+                conditions: "Colonies are supplied in hives and placed in or beside the crop."
+            }
+        );
+
         const baseDatabase = expandAndNormalizeDatabase(rawDatabase).map(normalizeBioRecord);
         let database = baseDatabase.slice();
 

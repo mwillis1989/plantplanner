@@ -526,8 +526,9 @@
         body.dark-mode .comparison-matrix .ui-bio-pill.org-tone-pollinator:hover { background: #f59e0b; color: #1f1300; }
         .ui-bio-pill.org-filter { cursor: pointer; }
         .ui-bio-pill.org-filter:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-        .org-filter-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--primary-color); border-radius: 6px; font-size: 0.7rem; font-weight: 800; padding: 1px 5px; margin-left: 2px; cursor: pointer; line-height: 1.3; }
-        .org-filter-btn:hover { background: var(--primary-color); color: #fff; }
+        .org-filter-btn { border: 0; background: transparent; color: var(--text-muted); border-radius: 6px; padding: 2px 3px; margin: 0 4px 0 0; cursor: pointer; line-height: 0; opacity: .55; vertical-align: middle; }
+        .org-filter-btn svg { display: block; }
+        .org-filter-btn:hover, .org-filter-btn:focus-visible { opacity: 1; color: var(--primary-color); background: var(--toggle-bg, rgba(0,0,0,.06)); }
         .org-more { margin-top: 2px; }
         .org-more > summary { cursor: pointer; font-size: 0.78rem; font-weight: 800; color: var(--primary-color); padding: 4px 2px; }
         .org-more[open] > summary { margin-bottom: 6px; }
@@ -1335,6 +1336,9 @@
 
         };
 
+        // organism links added by the biocontrol merge (only entries that exist on the Biologicals page)
+        Object.assign(bioLinkMap, {"anagyrus vladimiri": "bios.html?entry=anagyrus-vladimiri", "bombus impatiens": "bios.html?entry=bombus-impatiens", "amblyseius swirskii": "bios.html?entry=amblyseius-swirskii", "eretmocerus eremicus": "bios.html?entry=eretmocerus-eremicus", "feltiella acarisuga": "bios.html?entry=feltiella-acarisuga", "phasmarhabditis californica": "bios.html?entry=phasmarhabditis-californica", "aphidius matricariae": "bios.html?entry=aphidius-matricariae", "amblyseius andersoni": "bios.html?entry=amblyseius-andersoni", "aphidius ervi": "bios.html?entry=aphidius-ervi", "chrysoperla carnea": "bios.html?entry=chrysoperla-carnea", "delphastus catalinae": "bios.html?entry=delphastus-catalinae", "amblyseius degenerans": "bios.html?entry=amblyseius-degenerans", "diglyphus isaea": "bios.html?entry=diglyphus-isaea", "stratiolaelaps scimitus": "bios.html?entry=stratiolaelaps-scimitus", "aphidius colemani": "bios.html?entry=aphidius-colemani", "dalotia coriaria": "bios.html?entry=dalotia-coriaria", "cryptolaemus montrouzieri": "bios.html?entry=cryptolaemus-montrouzieri", "encarsia formosa": "bios.html?entry=encarsia-formosa", "dacnusa sibirica": "bios.html?entry=dacnusa-sibirica", "aphidoletes aphidimyza": "bios.html?entry=aphidoletes-aphidimyza", "steinernema feltiae": "bios.html?entry=steinernema-feltiae", "aphelinus abdominalis": "bios.html?entry=aphelinus-abdominalis", "neoseiulus californicus": "bios.html?entry=neoseiulus-californicus", "phytoseiulus persimilis": "bios.html?entry=phytoseiulus-persimilis", "steinernema carpocapsae": "bios.html?entry=steinernema-carpocapsae", "neoseiulus cucumeris": "bios.html?entry=neoseiulus-cucumeris", "amblydromalus limonicus": "bios.html?entry=amblydromalus-limonicus", "transeius montdorensis": "bios.html?entry=transeius-montdorensis", "orius laevigatus": "bios.html?entry=orius-laevigatus", "orius insidiosus": "bios.html?entry=orius-insidiosus", "orius strigicollis": "bios.html?entry=orius-strigicollis", "macrocheles robustulus": "bios.html?entry=macrocheles-robustulus", "iphiseius degenerans": "bios.html?entry=iphiseius-degenerans", "neoseiulus fallacis": "bios.html?entry=neoseiulus-fallacis", "gaeolaelaps gillespiei": "bios.html?entry=gaeolaelaps-gillespiei", "anystis baccarum": "bios.html?entry=anystis-baccarum", "galendromus occidentalis": "bios.html?entry=galendromus-occidentalis", "mesoseiulus longipes": "bios.html?entry=mesoseiulus-longipes", "orius majusculus": "bios.html?entry=orius-majusculus", "heterorhabditis bacteriophora": "bios.html?entry=heterorhabditis-bacteriophora", "macrolophus pygmaeus": "bios.html?entry=macrolophus-pygmaeus", "nesidiocoris tenuis": "bios.html?entry=nesidiocoris-tenuis", "praon volucre": "bios.html?entry=praon-volucre", "ephedrus cerasicola": "bios.html?entry=ephedrus-cerasicola", "adalia bipunctata": "bios.html?entry=adalia-bipunctata", "dicyphus hesperus": "bios.html?entry=dicyphus-hesperus", "nabis americoferus": "bios.html?entry=nabis-americoferus", "podisus maculiventris": "bios.html?entry=podisus-maculiventris", "chrysoperla rufilabris": "bios.html?entry=chrysoperla-rufilabris", "micromus variegatus": "bios.html?entry=micromus-variegatus", "eupeodes americanus": "bios.html?entry=eupeodes-americanus", "hippodamia convergens": "bios.html?entry=hippodamia-convergens", "coleomegilla maculata": "bios.html?entry=coleomegilla-maculata", "didion longulum": "bios.html?entry=didion-longulum", "harmonia axyridis": "bios.html?entry=harmonia-axyridis", "lindorus lophanthae": "bios.html?entry=lindorus-lophanthae", "stethorus punctillum": "bios.html?entry=stethorus-punctillum", "hydrotaea aenescens": "bios.html?entry=hydrotaea-aenescens", "eretmocerus mundus": "bios.html?entry=eretmocerus-mundus", "leptomastix dactylopii": "bios.html?entry=leptomastix-dactylopii", "aphytis melinus": "bios.html?entry=aphytis-melinus", "trichogramma brassicae": "bios.html?entry=trichogramma-brassicae", "trichogramma minutum": "bios.html?entry=trichogramma-minutum", "trichogramma ostriniae": "bios.html?entry=trichogramma-ostriniae", "trichogramma pretiosum": "bios.html?entry=trichogramma-pretiosum", "trichogramma platneri": "bios.html?entry=trichogramma-platneri", "cotesia marginiventris": "bios.html?entry=cotesia-marginiventris", "cotesia vestalis": "bios.html?entry=cotesia-vestalis", "cotesia glomerata": "bios.html?entry=cotesia-glomerata", "tamarixia triozae": "bios.html?entry=tamarixia-triozae", "muscidifurax raptorellus": "bios.html?entry=muscidifurax-raptorellus"});
+
         const sortedBioKeys = Object.keys(bioLinkMap).sort((a, b) => b.length - a.length);
 
         const bioRegex = new RegExp(`\\b(${sortedBioKeys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'gi');
@@ -1604,7 +1608,7 @@
                         if (!colTitle) continue;
                         if (refIdx !== -1 && idx > refIdx) {
                             const ovCols = (window.WCPPAdmin && window.WCPPAdmin.getOverrides("garden_crops").addedColumns) || [];
-                            if (!ovCols.includes(colTitle)) continue;
+                            if (!ovCols.includes(colTitle) && colTitle !== "Biocontrol Options by Pest") continue;   // site-added column (biocontrol merge)
                         }
                         const sampleVals = rows.map(r => String(r[idx] || "").trim().toLowerCase()).filter(Boolean);
                         const isBooleanMatrixCol = sampleVals.length > 0 && sampleVals.every(v => v === "no" || v === "yes" || v === "false" || v === "true");
@@ -2204,11 +2208,11 @@
             return { name: name, notes: notes.filter(Boolean) };
         }
 
-        const ORG_FILTER_COLS = new Set(["pest deterred", "pest repelled", "pest attracted / trapped", "host bees & insects (genus species & damage)", "biopesticide produced chemical", "natural predators attracted", "pollinators attracted"]);
+        const ORG_FILTER_COLS = new Set(["biocontrol options by pest", "pest deterred", "pest repelled", "pest attracted / trapped", "host bees & insects (genus species & damage)", "biopesticide produced chemical", "natural predators attracted", "pollinators attracted"]);
         let orgFilterCol = "", orgTone = "";
         function orgToneCls() { return orgTone ? ` org-tone-${orgTone}` : ""; }
         function orgFilterAttrs(val) { return orgFilterCol ? ` data-fcol="${orgEsc(orgFilterCol)}" data-fval="${orgEsc(val)}" title="Show plants with ${orgEsc(orgFilterCol)}: ${orgEsc(val)}"` : ""; }
-        function orgFilterBtn(val) { return orgFilterCol ? `<button type="button" class="org-filter-btn" data-fcol="${orgEsc(orgFilterCol)}" data-fval="${orgEsc(val)}" title="Show plants with ${orgEsc(orgFilterCol)}: ${orgEsc(val)}">⌕</button>` : ""; }
+        function orgFilterBtn(val) { return orgFilterCol ? `<button type="button" class="org-filter-btn" data-fcol="${orgEsc(orgFilterCol)}" data-fval="${orgEsc(val)}" title="Show plants with ${orgEsc(orgFilterCol)}: ${orgEsc(val)}" aria-label="Filter plants by ${orgEsc(val)}"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="10.6" y1="10.6" x2="14" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>` : ""; }
 
         function orgNamePill(name) {
             const clean = sanitizeSpreadsheetTypos(name).replace(/\.$/, "").trim();
@@ -2342,7 +2346,7 @@
                 if (lowCol.includes("host bees")) return formatHostInsectCell(raw);
                 if (lowCol.includes("biopesticide")) return formatBiopesticideCell(raw);
                 if (lowCol.includes("attracted / trapped") || lowCol.includes("attracted/trapped")) return formatTrapCell(raw);
-                if (lowCol.includes("natural predators") || lowCol.includes("pollinators attracted")) return formatPredatorPollinatorCell(raw);
+                if (lowCol.includes("natural predators") || lowCol.includes("pollinators attracted") || lowCol.includes("biocontrol options")) return formatPredatorPollinatorCell(raw);
             } catch (e) { /* fall back to the plain pill grid */ }
             return null;
         }
@@ -3445,7 +3449,7 @@
 
             if (c.includes("companion")) return { id: "companions", title: "2. Companion Planting, Trap Crops & Antagonists" };
 
-            if (c.includes("pest") || c.includes("predator") || c.includes("pollinator") || c.includes("biopesticide") || c.includes("insect") || c.includes("beneficial") || c.includes("bee") || c.includes("host")) return { id: "pests", title: "3. Pests, Natural Predators & Pollinators" };
+            if (c.includes("pest") || c.includes("predator") || c.includes("pollinator") || c.includes("biopesticide") || c.includes("biocontrol") || c.includes("insect") || c.includes("beneficial") || c.includes("bee") || c.includes("host")) return { id: "pests", title: "3. Pests, Natural Predators & Pollinators" };
 
             if (c.includes("light") || c.includes("sun") || c.includes("temp") || c.includes("zone") || c.includes("frost") || c.includes("water") || c.includes("moisture") || c.includes("drought")) return { id: "climate", title: "4. Sunlight, Temperature & Water Needs" };
 

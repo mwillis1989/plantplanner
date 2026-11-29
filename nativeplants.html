@@ -2431,7 +2431,7 @@ function injectVariantMatches(ts, query) {
     if (!ts || !X || !X.isVariantsLoaded() || !(extraOpts.cultivars || extraOpts.subspecies)) return;
     const q = String(query || "").trim();
     if (q.length < 2) return;
-    const hits = X.search(q, { includeSpecies: false, includeCultivars: extraOpts.cultivars, includeSubspecies: extraOpts.subspecies, limit: 60 })
+    const hits = X.search(q, { includeSpecies: false, includeCultivars: extraOpts.cultivars, includeSubspecies: extraOpts.subspecies, limit: 100 })
         .filter(rowMatchesFilters);
     const fresh = hits.filter(h => !ts.options[h.URL_Slug]);
     if (!fresh.length) return;
@@ -2973,6 +2973,13 @@ function findNativeSlugByFuzzyName(qName) {
     return partial ? partial.URL_Slug : null;
 }
 
+function taxonBoost(p) {
+    // species-level entry first, then subspecies / varieties, then cultivars (applied when scores are close)
+    if (p._extra) return p._kind === "cultivar" ? 1 : (p._kind === "subspecies" ? 1.6 : 2.5);
+    const sub = (p.Present_Subtaxa_BC || "").trim(), lat = (p.Latin_Name || "").trim();
+    return (sub && sub !== lat) ? 1.6 : 2.5;
+}
+
 function buildOptionItem(p) {
     const salishSummary = [p.Hulquminum_Primary, p.Halqemeylem_Primary, p.Hulquminum_Downriver_Primary, p.SENCOTEN_Primary].filter(Boolean).slice(0, 2).join(" / ");
     return {
@@ -2986,7 +2993,8 @@ function buildOptionItem(p) {
         extra: !!p._extra,
         kind: p._kind || "",
         nativeBase: p._nativeBase || 0,
-        base: p._base || ""
+        base: p._base || "",
+        boost: taxonBoost(p)
     };
 }
 
@@ -3018,6 +3026,10 @@ function populateDropdowns() {
                 valueField: 'value',
                 labelField: 'text',
                 searchField: ['text', 'latin', 'common', 'omniSearch'],
+                score: function(search) {
+                    const sc = this.getScoreFunction(search);
+                    return function(item) { return sc(item) * (item.boost || 1); };
+                },
                 render: {
                     option: function(data, escape) {
                         const anchorVal = tsInstances["dropdown1"] ? tsInstances["dropdown1"].getValue() : "";

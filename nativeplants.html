@@ -1573,9 +1573,11 @@
         .ts-dropdown .option .companion-pill, .ts-dropdown .option .conflict-pill, .ts-dropdown .option .host-pill { white-space: nowrap; }
         .origin-pill { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; display: inline-block; }
         .origin-native { background: #dcfce7; color: #166534; }
+        .origin-introduced { background: #fef3c7; color: #92400e; }
         .origin-extra { background: #e0e7ff; color: #3730a3; }
         .origin-cultivar { background: #fce7f3; color: #9d174d; }
         .origin-subspecies { background: #ffedd5; color: #9a3412; }
+        body.dark-mode .origin-introduced { background: #78350f; color: #fde68a; }
         body.dark-mode .origin-cultivar { background: #831843; color: #fbcfe8; }
         body.dark-mode .origin-subspecies { background: #7c2d12; color: #fed7aa; }
         .variant-toggle { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
@@ -1874,7 +1876,7 @@
 <div id="footer-container"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
-<script src="js/extra-plants.js?v=20261128a"></script>
+<script src="js/extra-plants.js?v=20261129b"></script>
 
 <script>
 /* =========================================================================
@@ -2374,7 +2376,11 @@ function escVar(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").re
 function originPillHtml(p) {
     const X = window.WCPPExtraPlants;
     if (X && X.renderOriginPills) return X.renderOriginPills(p || {});
-    return p && p._extra ? `<span class="origin-pill origin-extra">Non-Native Plant</span>` : `<span class="origin-pill origin-native">Native Plant</span>`;
+    if (p && p._extra) return `<span class="origin-pill origin-extra">Non-Native Plant</span>`;
+    const obc = String((p && p.Origin_BC) || "").trim().toLowerCase();
+    return (obc && obc !== "native")
+        ? `<span class="origin-pill origin-introduced">Introduced in BC</span>`
+        : `<span class="origin-pill origin-native">Native Plant</span>`;
 }
 
 function wireExtraCompanions() {
@@ -2575,7 +2581,11 @@ function updatePlantCountBadge() {
     const badgeEl = document.getElementById("plant-count-badge");
     const X = window.WCPPExtraPlants;
     if (!badgeEl || activeFilters.size > 0) return;
-    badgeEl.textContent = `${plants.length.toLocaleString()} Native Species`;
+    const natCount = plants.filter(p => String(p.Origin_BC || "").trim().toLowerCase() === "native").length;
+    const introCount = plants.length - natCount;
+    badgeEl.textContent = introCount > 0
+        ? `${plants.length.toLocaleString()} BC Flora (${natCount.toLocaleString()} Native • ${introCount.toLocaleString()} Introduced)`
+        : `${plants.length.toLocaleString()} Native Species`;
     if (X && X.isIndexLoaded()) badgeEl.textContent += ` + ${X.all().length.toLocaleString()} Non-Native Plants in search`;
 }
 
@@ -3016,6 +3026,7 @@ function buildOptionItem(p) {
         lepCount: p._lepCount || 0,
         omniSearch: p._omniSearch,
         extra: !!p._extra,
+        originBC: (p.Origin_BC || "").trim(),
         kind: p._kind || "",
         nativeBase: p._nativeBase || 0,
         base: p._base || "",
@@ -3029,10 +3040,11 @@ function populateDropdowns() {
 
     const badgeEl = document.getElementById("plant-count-badge");
     if (badgeEl) {
-        badgeEl.textContent = activeFilters.size > 0
-            ? `Showing ${matchingPlants.length.toLocaleString()} of ${plants.length.toLocaleString()} species`
-            : `${plants.length.toLocaleString()} Native Species`;
-        updatePlantCountBadge();
+        if (activeFilters.size > 0) {
+            badgeEl.textContent = `Showing ${matchingPlants.length.toLocaleString()} of ${plants.length.toLocaleString()} BC flora`;
+        } else {
+            updatePlantCountBadge();
+        }
     }
 
     // Build shared options array once instead of 4 * 4581 addOption() calls
@@ -3068,8 +3080,7 @@ function populateDropdowns() {
                         const sub = data.latin && data.latin !== data.text
                             ? `<small style="color:var(--text-muted); font-style:italic; display:block;">${escape(data.latin)}${salishSub}</small>`
                             : (salishSub ? `<small style="display:block;">${salishSub}</small>` : '');
-                        const originBadge = (window.WCPPExtraPlants && window.WCPPExtraPlants.isIndexLoaded())
-                            ? originPillHtml({ _extra: data.extra, _kind: data.kind, _nativeBase: data.nativeBase, _base: data.base }) : '';
+                        const originBadge = originPillHtml({ _extra: data.extra, _kind: data.kind, _nativeBase: data.nativeBase, _base: data.base, Origin_BC: data.originBC });
                         return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <div><span style="font-weight:700; color:var(--primary-color);">${escape(data.text)}</span>${sub}</div>
                             <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">${originBadge}${invBadge}${hostBadge}${compBadge}</div>
@@ -3635,7 +3646,6 @@ function buildTable(activeSlots, hide, rowFilter) {
             let label = "Reference";
             if (href.includes("usda.gov")) label = "USDA PLANTS";
             else if (href.includes("pfaf.org")) label = "PFAF";
-            else if (href.includes("calscape.org")) label = "Calscape";
             else {
                 try { label = new URL(href).hostname.replace(/^www\./i, ""); } catch (_) {}
             }

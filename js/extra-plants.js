@@ -21,8 +21,10 @@
     'use strict';
 
     const BASE = 'data/extra/';
+    const DATA_VER = '20261129b';
     const LABELS = {
         native: 'Native Plant',
+        introduced: 'Introduced in BC',
         extra: 'Non-Native Plant',
         cultivar: 'Cultivar',
         subspecies: 'Subspecies / Var.',
@@ -82,7 +84,8 @@
     }
 
     function fetchJson(url) {
-        return fetch(url).then(function (r) {
+        const sep = url.indexOf('?') === -1 ? '?' : '&';
+        return fetch(url + sep + 'v=' + DATA_VER).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url);
             return r.json();
         });
@@ -372,23 +375,30 @@
         return /['‘’]|\b(var\.|ssp\.|subsp\.|f\.|cultivar|subspecies|variety)\b/i.test(String(q));
     }
 
-    /** Render consistent origin + taxon pills (Native Plant / Non-Native Plant + Cultivar / Subspecies). */
+    /** Render consistent origin + taxon pills (Native Plant / Introduced in BC / Non-Native Plant + Cultivar / Subspecies). */
     function renderOriginPills(p, opts) {
         const showNative = !opts || opts.showNative !== false;
         const pills = [];
         if (p && p._extra) {
-            if (p._nativeBase && p._kind === 'subspecies') {
-                pills.push('<span class="origin-pill origin-native" title="Subspecies/variety of a BC native species">' + LABELS.native + '</span>');
-            } else {
-                pills.push('<span class="origin-pill origin-extra"' + (p._nativeBase ? ' title="Cultivar of BC native species ' + escHtml(p._base || '') + '"' : '') + '>' + LABELS.extra + '</span>');
-            }
+            const title = p._nativeBase
+                ? (p._kind === 'subspecies'
+                    ? ' title="Subspecies/variety of BC native species ' + escHtml(p._base || '') + '; check regional range"'
+                    : ' title="Cultivar of BC native species ' + escHtml(p._base || '') + '"')
+                : '';
+            pills.push('<span class="origin-pill origin-extra"' + title + '>' + LABELS.extra + '</span>');
             if (p._kind === 'cultivar') {
                 pills.push('<span class="origin-pill origin-cultivar">' + LABELS.cultivar + '</span>');
             } else if (p._kind === 'subspecies') {
                 pills.push('<span class="origin-pill origin-subspecies">' + LABELS.subspecies + '</span>');
             }
         } else if (showNative) {
-            pills.push('<span class="origin-pill origin-native">' + LABELS.native + '</span>');
+            const obc = String((p && (p.Origin_BC || p.Origin_Status_BC)) || '').trim().toLowerCase();
+            const isIntroduced = obc && obc !== 'native';
+            if (isIntroduced) {
+                pills.push('<span class="origin-pill origin-introduced" title="Documented in BC flora as an introduced (non-native) species">' + LABELS.introduced + '</span>');
+            } else {
+                pills.push('<span class="origin-pill origin-native">' + LABELS.native + '</span>');
+            }
             if (p && p.Present_Subtaxa_BC && p.Present_Subtaxa_BC !== p.Latin_Name) {
                 pills.push('<span class="origin-pill origin-subspecies">' + LABELS.subspecies + '</span>');
             }
@@ -417,8 +427,12 @@
         set('Lifecycle', [p.Plant_Type_Tags, p.Foliage_Persistence, p.Supplemental_Dormancy].filter(Boolean).join(' • '));
         set('General Information', p.Summary_Public || p.Description_Botanical);
         set('Origin', p.Supplemental_Native_Region
-            ? ('Non-Native in BC • Native to: ' + p.Supplemental_Native_Region)
-            : (p._nativeBase ? ('Variant of BC Native ' + p._base) : 'Non-Native Plant (Extended Catalog)'));
+            ? ('Non-Native in BC • Recorded Native Region(s): ' + p.Supplemental_Native_Region)
+            : (p._nativeBase
+                ? (p._kind === 'subspecies'
+                    ? ('Subspecies/Var. of BC Native ' + p._base + ' (check regional range)')
+                    : ('Cultivar of BC Native ' + p._base))
+                : 'Non-Native Plant (Extended Catalog)'));
         const seenTok = new Set(), uses = [];
         [p.Garden_Use_Tags, p.Key_Features_Tags, p.Supplemental_Characteristics, p.Supplemental_Garden_Styles].forEach(function (src) {
             String(src || '').split(/[;,]/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (tok) {

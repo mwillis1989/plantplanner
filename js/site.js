@@ -1992,15 +1992,6 @@
             _isFallback: true
         },
         {
-            Title: "Calscape Pacific Habitat Guides: Lepidoptera Caterpillar Hosts & Native Bee Webs",
-            URL: "https://calscape.org",
-            Description: "West Coast native plant-insect ecology profiling specialist butterflies, moth larval host genera, native solitary bees, drought-tolerant coastal scrub, and oak woodlands.",
-            Tags: "bees, butterfly, moth, lepidoptera, host plant, oak, meadow, pollinator, insects, drought",
-            Category: "Bees & Other Insects",
-            _feedKey: "bees_insects",
-            _isFallback: true
-        },
-        {
             Title: "USDA PLANTS Database: Conservation Guides, Erosion Control & Wetland Ecology",
             URL: "https://plants.sc.egov.usda.gov",
             Description: "Plant fact sheets covering root formation, erosion control, riparian stabilization, fire ecology, salinity tolerance, nitrogen fixation, and wetland indicator regions.",

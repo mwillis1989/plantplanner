@@ -1632,7 +1632,6 @@
           let label = href.replace(/^https?:\/\/(?:www\.)?([^/]+).*$/, '$1');
           if (href.includes('usda.gov')) label = 'USDA PLANTS';
           else if (href.includes('pfaf.org')) label = 'PFAF';
-          else if (href.includes('calscape.org')) label = 'Calscape';
           else {
             try { label = new URL(href).hostname.replace(/^www\./i, ''); } catch (_) {}
           }

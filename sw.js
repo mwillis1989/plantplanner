@@ -5,7 +5,7 @@
    - Instant (<2ms) Stale-While-Revalidate for HTML pages, partials, site.css & data JSONs
    - Zero DOM/iframe rewriting — 100% of sidebar widgets & data remain untouched
    ========================================================================= */
-const CACHE_NAME = "wcpp-cache-v20261127e";
+const CACHE_NAME = "wcpp-cache-v20261129b";
 const PRECACHE_URLS = [
     "./",
     "./index.html",
@@ -21,7 +21,7 @@ const PRECACHE_URLS = [
 ];
 
 const SHELL_PATH_RE = /\/(header\.html|sidebar\.html|footer\.html|css\/site\.css|js\/site\.js|js\/admin\.js|manifest\.json|favicon\.ico|icon\.svg)$/i;
-const NETWORK_FIRST_RE = /\/(css\/site\.css|js\/site\.js|css\/bed-simulator\.css|js\/bed-simulator-core\.js|js\/bed-simulator-ui\.js|js\/bed-simulator-studio-modals\.js|js\/bed-simulator-v6\.js)$/i;
+const NETWORK_FIRST_RE = /\/(css\/site\.css|js\/site\.js|js\/extra-plants\.js|css\/bed-simulator\.css|js\/bed-simulator-core\.js|js\/bed-simulator-ui\.js|js\/bed-simulator-studio-modals\.js|js\/bed-simulator-v6\.js)$/i;
 const DATA_JSON_RE = /\/data\/(bios_base|bed_simulator_crops|calendar_base|garden_crops|plants_212)\.json$/i;
 
 function canonicalCacheRequest(url, req, isNavigation) {
@@ -37,8 +37,9 @@ function canonicalCacheRequest(url, req, isNavigation) {
 
 function shouldCacheResponse(url, res) {
     if (!res || !res.ok || res.status !== 200) return false;
-    // Skip caching >8MB master JSON in SW CacheStorage so storage stays nimble
+    // Skip caching >8MB master JSON and lazy extended-catalog shards in SW CacheStorage
     if (/plants_master_4590\.json/i.test(url.pathname)) return false;
+    if (/\/data\/extra\//i.test(url.pathname)) return false;
     return true;
 }
 

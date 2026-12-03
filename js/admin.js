@@ -106,27 +106,27 @@
         return _overrides[datasetKey];
     }
 
+    function isServerAdmin() {
+        return Boolean(global.__WCPP_SESSION__ && global.__WCPP_SESSION__.role === "ADMIN");
+    }
+
     function isLoggedIn() {
-        return sessionStorage.getItem(SS_AUTH_KEY) === "true" || localStorage.getItem(LS_STAY_KEY) === "true";
+        return isServerAdmin();
     }
 
-    function verifyPassphrase(candidate) {
-        const stored = localStorage.getItem(LS_PASS_KEY) || DEFAULT_HASH;
-        return hashStr(String(candidate || "")) === stored;
+    function verifyPassphrase() {
+        return isServerAdmin();
     }
 
-    function setLoggedIn(active, stayLoggedIn) {
-        if (active) {
-            sessionStorage.setItem(SS_AUTH_KEY, "true");
-            if (stayLoggedIn) localStorage.setItem(LS_STAY_KEY, "true");
-            else localStorage.removeItem(LS_STAY_KEY);
-        } else {
+    function setLoggedIn(active) {
+        const nextActive = Boolean(active) && isServerAdmin();
+        if (!nextActive) {
             sessionStorage.removeItem(SS_AUTH_KEY);
             localStorage.removeItem(LS_STAY_KEY);
             sessionStorage.removeItem(SS_GH_TOKEN);
         }
         syncUIState();
-        global.dispatchEvent(new CustomEvent("wcpp:curator-changed", { detail: { loggedIn: active } }));
+        global.dispatchEvent(new CustomEvent("wcpp:curator-changed", { detail: { loggedIn: nextActive } }));
     }
 
     function countDatasetChanges(datasetKey) {

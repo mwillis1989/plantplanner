@@ -2677,7 +2677,20 @@
         if (!item) return { saved: false, items: readGardenPlanRaw() };
         if (hasInGardenPlan(item)) {
             removeFromGardenPlan(item);
+            if (global.WCPPCloudSync && typeof global.WCPPCloudSync.handlePlantToggle === "function") {
+                global.WCPPCloudSync.handlePlantToggle(item, false, function () {
+                    addToGardenPlan(item);
+                });
+            }
             return { saved: false, item, items: readGardenPlanRaw() };
+        }
+        if (global.WCPPCloudSync && typeof global.WCPPCloudSync.handlePlantToggle === "function") {
+            const res = global.WCPPCloudSync.handlePlantToggle(item, true, function () {
+                removeFromGardenPlan(item);
+            });
+            if (res && res.intercepted) {
+                return { saved: false, item, items: readGardenPlanRaw() };
+            }
         }
         addToGardenPlan(item);
         return { saved: true, item, items: readGardenPlanRaw() };

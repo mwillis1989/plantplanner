@@ -6963,6 +6963,9 @@
         writePlansLibrary(lib);
         syncLegacyStorageFromState(serializable);
         writePrefsCookie({ activePlanId: planId });
+        if (global.WCPPCloudSync && typeof global.WCPPCloudSync.syncBedSave === "function") {
+            global.WCPPCloudSync.syncBedSave(planId, cleanName, serializable);
+        }
         return buildPlanMeta(lib.plans[planId], planId);
     }
 
@@ -7004,6 +7007,9 @@
         writePlansLibrary(lib);
         if (lib.activePlanId === planId && entry.state) {
             syncLegacyStorageFromState(entry.state);
+        }
+        if (global.WCPPCloudSync && typeof global.WCPPCloudSync.syncBedRename === "function") {
+            global.WCPPCloudSync.syncBedRename(planId, trimmed);
         }
         return buildPlanMeta(entry, lib.activePlanId);
     }
@@ -7053,6 +7059,9 @@
             syncLegacyStorageFromState(nextEntry ? nextEntry.state : null);
         }
         writePlansLibrary(lib);
+        if (global.WCPPCloudSync && typeof global.WCPPCloudSync.syncBedDelete === "function") {
+            global.WCPPCloudSync.syncBedDelete(planId);
+        }
         return {
             deleted: true,
             activePlanId: lib.activePlanId,

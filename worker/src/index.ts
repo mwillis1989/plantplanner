@@ -10,6 +10,7 @@ import {
 import { sanitizeCallbackUrl } from "./lib/redirect";
 import { requirePageAuth, sessionMiddleware } from "./middleware/session";
 import { authRoutes } from "./routes/auth";
+import { billingRoutes } from "./routes/billing";
 import { renderAuthErrorPage } from "./views/error";
 import { AUTH_ASSET_VERSION, serializeSessionForClient } from "./views/layout";
 import { renderLoginPage } from "./views/login";
@@ -99,6 +100,7 @@ app.get("/auth/error", (c) => {
 });
 
 app.route("/", authRoutes);
+app.route("/", billingRoutes);
 
 app.all("*", async (c) => {
   const res = await c.env.ASSETS.fetch(c.req.raw);

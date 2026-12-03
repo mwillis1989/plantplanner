@@ -5,7 +5,7 @@
    - Instant (<2ms) Stale-While-Revalidate for HTML pages, partials, site.css & data JSONs
    - Zero DOM/iframe rewriting — 100% of sidebar widgets & data remain untouched
    ========================================================================= */
-const CACHE_NAME = "wcpp-cache-v20261202a";
+const CACHE_NAME = "wcpp-cache-v20261202b";
 const PRECACHE_URLS = [
     "./",
     "./index.html",
@@ -89,7 +89,7 @@ self.addEventListener("fetch", (event) => {
     // Network-First (with offline cache fallback) for site.js, Bed Designer bundle & explicit reloads
     if (forceFresh || isNetworkFirst) {
         event.respondWith(
-            fetch(req, { cache: "no-cache" })
+            fetch(req, { cache: "no-cache", redirect: isNavigation ? "manual" : "follow" })
                 .then((res) => {
                     if (shouldCacheResponse(url, res)) {
                         const copy = res.clone();
@@ -106,7 +106,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
         caches.open(CACHE_NAME).then((cache) =>
             cache.match(cacheKey).then((cached) => {
-                const networkFetch = fetch(req, { cache: "no-cache" })
+                const networkFetch = fetch(req, { cache: "no-cache", redirect: isNavigation ? "manual" : "follow" })
                     .then((res) => {
                         if (shouldCacheResponse(url, res)) {
                             cache.put(cacheKey, res.clone()).catch(() => {});

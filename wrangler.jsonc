@@ -3,9 +3,16 @@
   "name": "plantproject",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-05-03",
+  "workers_dev": true,
   "vars": {
     "ENVIRONMENT": "production"
   },
+  "routes": [
+    {
+      "pattern": "www.plantproject.ca",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {

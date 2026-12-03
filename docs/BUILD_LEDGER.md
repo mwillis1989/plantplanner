@@ -27,6 +27,10 @@
   - `subscriptions`: `id` (PK), `user_id` (UNIQUE FK -> `users.id` CASCADE), `stripe_customer_id` (UNIQUE), `stripe_subscription_id` (UNIQUE nullable), `stripe_price_id`, `plan_id`, `status` (`active`|`trialing`|`past_due`|`canceled`|`unpaid`|`incomplete`), `interval`, `current_period_start`, `current_period_end`, `cancel_at_period_end`, `created_at`, `updated_at`.
   - `processed_webhook_events`: `event_id` (PK), `event_type`, `processed_at`.
 
+- **`migrations/0003_garden_workspace.sql`** (applied local & remote) + `worker/src/db/schema.ts`:
+  - `saved_plants`: `id` (PK), `user_id` (FK -> `users.id` CASCADE), `plant_id`, `common_name`, `latin_name`, `category` (`native`|`garden`), `nickname`, `notes`, `created_at`, `updated_at`, UNIQUE `(user_id, plant_id)`.
+  - `garden_bed_designs`: `id` (PK), `user_id` (FK -> `users.id` CASCADE), `name`, `width` (real), `length` (real), `unit` (`ft`|`m`|`in`), `layout_data` (JSON text), `notes`, `created_at`, `updated_at`.
+
 ## Endpoints, Auth UI & Client Exports
 - **`GET /api/health`:** `200 OK`, `{"ok":true,"db":"connected"}`, `Cache-Control: no-store`.
 - **Auth API Routes (`worker/src/routes/auth.ts`):**
@@ -41,14 +45,18 @@
 - **Zero-Flicker Navbar & Client (`js/wcpp-auth.js`, `header.html`, `worker/src/index.ts`):**
   - `HTMLRewriter` injects `window.__WCPP_SESSION__` (display fields only, never tokens) + `/js/wcpp-auth.js?v=20261202d` into `<head>` (`Cache-Control: private, no-cache` when session cookie present).
   - Mounts `#wcppAuthNavSlot` and `#wcppMobileAuthSlot` with pulse skeleton fallback, accessible `role="menu"` dropdown (Profile, Billing, Pricing, Switch Account, Sign Out), `BroadcastChannel("wcpp_auth")` cross-tab sync, and global `window.WCPPToast.show(msg, type)` / `window.WCPPAuth.mount()`.
-- **Service Worker (`sw.js`):** Bypasses `/api`, `/auth`, `/login`, `/profile`, `/dashboard`, `/settings`, `/pricing`, `/admin`, `/unsubscribe`; `js/wcpp-auth.js` in `NETWORK_FIRST_RE`; `CACHE_NAME = "wcpp-cache-v20261202d"`.
+- **Service Worker (`sw.js`):** Bypasses `/api`, `/auth`, `/login`, `/profile`, `/dashboard`, `/settings`, `/pricing`, `/admin`, `/unsubscribe`; `js/wcpp-auth.js` & `js/wcpp-cloud-sync.js` in `NETWORK_FIRST_RE`; `CACHE_NAME = "wcpp-cache-v20261202e"`.
+- **Workspace APIs & SSR Dashboards (`worker/src/routes/{saved-plants,garden-beds}.ts`, `worker/src/views/dashboard-{plants,beds}.ts`, `js/wcpp-cloud-sync.js`):**
+  - `GET/POST /api/saved-plants`, `PATCH/DELETE /api/saved-plants/:id` (25-plant Free limit -> `402 LIMIT_REACHED`); `GET /dashboard/plants` (`requirePageAuth`).
+  - `GET/POST /api/garden-beds`, `GET/PATCH/DELETE /api/garden-beds/:id` (2-bed Free limit -> `402`, strict cross-user `404`), `POST /api/garden-beds/:id/duplicate` & `export-check` (Pro-only -> `403 PRO_REQUIRED`); `GET /dashboard/beds` (`requirePageAuth`).
+  - `js/wcpp-cloud-sync.js` (injected via `HTMLRewriter` + `layout.ts`): optimistic heart sync + `pending_saved_plant` guest rescue (`js/site.js`), Bed Designer cloud bridge + `pending_bed_draft` rescue + Pro export/duplicate gating (`bed-simulator-core.js`, `bed-simulator-ui.js`).
 - **Billing Plan Config (`worker/src/config/plans.ts`):** Exports `PLANS` (`free`: \$0, 25 plants, 2 beds; `pro`: \$6 CAD/mo, \$49 CAD/yr, unlimited + duplicate/export), `isPlanId`, `isBillingInterval`, `getStripePriceIdForPlan`, `resolvePlanFromStripePriceId`.
-- **Server Entitlements (`worker/src/lib/entitlements.ts`):** Exports `getUserEntitlements(db, userId, now?)`, `hasFeatureAccess(db, userId, featureKey, now?)`, `checkUsageLimit(db, userId, resource, currentCount, now?)`, `requireFeature(db, userId, featureKey, now?)`, `getUserUsageCounts(db, userId)`. Enforces 3-day `past_due` grace period, `canceled` access until `currentPeriodEnd`, and non-destructive downgrades.
+- **Server Entitlements (`worker/src/lib/entitlements.ts`):** Exports `getUserEntitlements(db, userId, now?)`, `hasFeatureAccess(db, userId, featureKey, now?)`, `checkUsageLimit(db, userId, resource, currentCount, now?)`, `requireFeature(db, userId, featureKey, now?)`, `getUserUsageCounts(db, userId)` (queries `saved_plants` & `garden_bed_designs`). Enforces 3-day `past_due` grace period, `canceled` access until `currentPeriodEnd`, and non-destructive downgrades.
 - **Billing & Stripe Routes (`worker/src/routes/billing.ts`, `worker/src/lib/stripe.ts`, `worker/src/views/{pricing,billing}.ts`):**
   - `GET /pricing`: SSR CAD Monthly/Yearly toggle (`Save ~32%`), Free vs Pro cards from `plans.ts`, Checkout CTA (`POST /api/billing/checkout`), `?checkout=canceled` notice, FAQ.
   - `GET /settings/billing` (`requirePageAuth`): current plan badge, status pill (`Cancels on [Date]`, `Past due — grace period`), renewal date, live usage bars, Billing Portal CTA (`POST /api/billing/portal`), read-only `?checkout=success` banner.
   - `POST /api/billing/checkout` & `POST /api/billing/portal` (auth + CSRF); `POST /api/webhooks/stripe` (CSRF-exempt, raw body, idempotent `D1.batch`).
-- **Checks:** `typecheck` PASS, `lint` PASS, `test` PASS (39/39 Vitest), `build` PASS.
+- **Checks:** `typecheck` PASS, `lint` PASS, `test` PASS (41/41 Vitest), `build` PASS.
 
 ## Conversation Log
 - **Conv 1 (`feat/conv-1-worker-d1-bootstrap`):** Scaffolded Worker + Static Assets + D1 + Drizzle + Biome + Vitest, fixed `sw.js`, provisioned `plantproject-db`, deployed staging.
@@ -56,6 +64,7 @@
 - **Conv 3 (`feat/mission-1-google-auth` -> merged to `main`):** Built SSR `/login`, `/profile`, `/auth/error`, `HTMLRewriter` session injection, zero-flicker navbar (`header.html` + `js/wcpp-auth.js`), `WCPPToast`, `BroadcastChannel` sync, deployed & verified staging.
 - **Conv 4 (`feat/mission-2-stripe-billing`):** Added `plans.ts`, `0002_billing.sql` (local & remote), Stripe SDK (`createFetchHttpClient`, `sk_test_` guard), checkout/portal/webhook routes, and 4 Vitest webhook/checkout tests.
 - **Conv 5 (`feat/mission-2-stripe-billing` -> merged to `main`):** Added server entitlements (`entitlements.ts` + 4 unit tests), SSR `/pricing` & `/settings/billing` views, dropdown Billing/Pricing links, deployed & verified staging.
+- **Conv 6 (`feat/mission-3-garden-workspace-and-ops`):** Added `0003_garden_workspace.sql` (local & remote), `saved-plants.ts` & `garden-beds.ts` APIs, SSR `/dashboard/plants` & `/dashboard/beds`, `js/wcpp-cloud-sync.js` + surgical hooks, `workspace.test.ts` (41/41 tests).
 
 ## Lessons Learned
 1. **Static Assets `run_worker_first` for `HTMLRewriter`:** Include `"/"` (and exclude HTML partials `!/header.html`, `!/sidebar.html`, `!/footer.html`) in `wrangler.jsonc` `run_worker_first` so the Worker intercepts HTML navigations while static assets bypass it.

@@ -1,6 +1,6 @@
 import type { AuthUser } from "../lib/auth";
 
-export const AUTH_ASSET_VERSION = "20261202d";
+export const AUTH_ASSET_VERSION = "20261202e";
 
 export type ClientSession = {
   firstName: string;
@@ -66,6 +66,7 @@ export function renderLayout(options: {
     window.__WCPP_SESSION__ = ${sessionJson};
   </script>
   <script src="/js/wcpp-auth.js?v=${AUTH_ASSET_VERSION}" defer></script>
+  <script src="/js/wcpp-cloud-sync.js?v=${AUTH_ASSET_VERSION}" defer></script>
   <style>
     :root {
       --hdr-bg: #ffffff;

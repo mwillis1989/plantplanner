@@ -5968,46 +5968,74 @@
             } else if (act === "print") {
                 global.print();
             } else if (act === "export-csv") {
-                const csv = "\uFEFF" + c.exportScheduleCsv(_state, _catalog.cropMap);
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-                a.download = "wcpp-bed-designer-" + _state.activeSeason + ".csv";
-                a.click();
+                const runExportCsv = function () {
+                    const csv = "\uFEFF" + c.exportScheduleCsv(_state, _catalog.cropMap);
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+                    a.download = "wcpp-bed-designer-" + _state.activeSeason + ".csv";
+                    a.click();
+                };
+                if (global.WCPPCloudSync && typeof global.WCPPCloudSync.gateExport === "function") {
+                    global.WCPPCloudSync.gateExport(runExportCsv);
+                } else {
+                    runExportCsv();
+                }
             } else if (act === "export-media-csv") {
-                if (typeof c.exportGrowingMediaCsv !== "function") return;
-                const csvBody = c.exportGrowingMediaCsv(_state);
-                if (!csvBody) {
-                    showToast("No growing media mix data to export yet.");
-                    return;
+                const runExportMediaCsv = function () {
+                    if (typeof c.exportGrowingMediaCsv !== "function") return;
+                    const csvBody = c.exportGrowingMediaCsv(_state);
+                    if (!csvBody) {
+                        showToast("No growing media mix data to export yet.");
+                        return;
+                    }
+                    const csv = "\uFEFF" + csvBody;
+                    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "wcpp-growing-media-" + _state.activeSeason + ".csv";
+                    a.click();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    showToast("Downloaded Growing Media CSV.");
+                };
+                if (global.WCPPCloudSync && typeof global.WCPPCloudSync.gateExport === "function") {
+                    global.WCPPCloudSync.gateExport(runExportMediaCsv);
+                } else {
+                    runExportMediaCsv();
                 }
-                const csv = "\uFEFF" + csvBody;
-                const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "wcpp-growing-media-" + _state.activeSeason + ".csv";
-                a.click();
-                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                showToast("Downloaded Growing Media CSV.");
             } else if (act === "export-tasks-ics") {
-                if (typeof c.exportTasksToIcs !== "function") return;
-                const icsBody = c.exportTasksToIcs(_state, _catalog.cropMap);
-                if (!icsBody) {
-                    showToast("No scheduled nursery or field tasks to export yet.");
-                    return;
+                const runExportIcs = function () {
+                    if (typeof c.exportTasksToIcs !== "function") return;
+                    const icsBody = c.exportTasksToIcs(_state, _catalog.cropMap);
+                    if (!icsBody) {
+                        showToast("No scheduled nursery or field tasks to export yet.");
+                        return;
+                    }
+                    const icsUrl = URL.createObjectURL(new Blob([icsBody], { type: "text/calendar;charset=utf-8" }));
+                    const a = document.createElement("a");
+                    a.href = icsUrl;
+                    a.download = "wcpp-garden-schedule-" + (_state.activeSeason || 2026) + ".ics";
+                    a.click();
+                    setTimeout(function () { URL.revokeObjectURL(icsUrl); }, 1000);
+                    showToast("Downloaded " + a.download);
+                };
+                if (global.WCPPCloudSync && typeof global.WCPPCloudSync.gateExport === "function") {
+                    global.WCPPCloudSync.gateExport(runExportIcs);
+                } else {
+                    runExportIcs();
                 }
-                const icsUrl = URL.createObjectURL(new Blob([icsBody], { type: "text/calendar;charset=utf-8" }));
-                const a = document.createElement("a");
-                a.href = icsUrl;
-                a.download = "wcpp-garden-schedule-" + (_state.activeSeason || 2026) + ".ics";
-                a.click();
-                setTimeout(function () { URL.revokeObjectURL(icsUrl); }, 1000);
-                showToast("Downloaded " + a.download);
             } else if (act === "export-json") {
-                const json = JSON.stringify(c.cloneState(_state), null, 2);
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-                a.download = "wcpp-bed-designer-" + _state.activeSeason + ".json";
-                a.click();
+                const runExportJson = function () {
+                    const json = JSON.stringify(c.cloneState(_state), null, 2);
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+                    a.download = "wcpp-bed-designer-" + _state.activeSeason + ".json";
+                    a.click();
+                };
+                if (global.WCPPCloudSync && typeof global.WCPPCloudSync.gateExport === "function") {
+                    global.WCPPCloudSync.gateExport(runExportJson);
+                } else {
+                    runExportJson();
+                }
             } else if (act === "import-json") {
                 const inp = document.getElementById("wcppBsImportJsonInput");
                 if (inp) inp.click();
@@ -7125,12 +7153,19 @@
                 }
             } else if (act === "duplicate-plan") {
                 const pid = actEl.getAttribute("data-plan-id");
-                const meta = c.duplicateSavedPlan(pid);
-                if (meta) {
-                    syncSavedTabDot();
-                    renderSimulator();
-                    renderModal();
-                    showToast("Duplicated plan: " + meta.name);
+                const runDuplicate = function () {
+                    const meta = c.duplicateSavedPlan(pid);
+                    if (meta) {
+                        syncSavedTabDot();
+                        renderSimulator();
+                        renderModal();
+                        showToast("Duplicated plan: " + meta.name);
+                    }
+                };
+                if (global.WCPPCloudSync && typeof global.WCPPCloudSync.gateDuplicate === "function") {
+                    global.WCPPCloudSync.gateDuplicate(pid, runDuplicate);
+                } else {
+                    runDuplicate();
                 }
             } else if (act === "copy-plan-link") {
                 const pid = actEl.getAttribute("data-plan-id");

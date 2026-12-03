@@ -13,11 +13,17 @@ import { requirePageAuth, sessionMiddleware } from "./middleware/session";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import {
+  type GardenBedDbRow,
+  gardenBedsRoutes,
+  toGardenBedApi,
+} from "./routes/garden-beds";
+import {
   type SavedPlantDbRow,
   savedPlantsRoutes,
   toSavedPlantApi,
 } from "./routes/saved-plants";
 import { renderBillingPage } from "./views/billing";
+import { renderDashboardBedsPage } from "./views/dashboard-beds";
 import { renderDashboardPlantsPage } from "./views/dashboard-plants";
 import { renderAuthErrorPage } from "./views/error";
 import { AUTH_ASSET_VERSION, serializeSessionForClient } from "./views/layout";
@@ -162,9 +168,31 @@ app.get("/dashboard/plants", requirePageAuth, async (c) => {
   return c.html(renderDashboardPlantsPage({ user, entitlements, items }), 200);
 });
 
+app.get("/dashboard/beds", requirePageAuth, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fdashboard%2Fbeds", 302);
+  }
+  const [rowsResult, entitlements] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT id, user_id, name, width, length, unit, layout_data, notes, created_at, updated_at
+       FROM garden_bed_designs
+       WHERE user_id = ?
+       ORDER BY updated_at DESC`,
+    )
+      .bind(user.id)
+      .all<GardenBedDbRow>(),
+    getUserEntitlements(c.env.DB, user.id),
+  ]);
+  const items = (rowsResult.results ?? []).map(toGardenBedApi);
+  return c.html(renderDashboardBedsPage({ user, entitlements, items }), 200);
+});
+
 app.route("/", authRoutes);
 app.route("/", billingRoutes);
 app.route("/", savedPlantsRoutes);
+app.route("/", gardenBedsRoutes);
 
 app.all("*", async (c) => {
   const res = await c.env.ASSETS.fetch(c.req.raw);

@@ -188,7 +188,11 @@
   function mount() {
     injectStyles();
     var user = typeof window.__WCPP_SESSION__ === "object" ? window.__WCPP_SESSION__ : null;
-    renderDesktop(document.getElementById("wcppAuthNavSlot"), user);
+    var dSlot = document.getElementById("wcppAuthNavSlot");
+    if (dSlot) {
+      dSlot.setAttribute("data-wcpp-mounted", "1");
+      renderDesktop(dSlot, user);
+    }
     renderMobile(document.getElementById("wcppMobileAuthSlot"), user);
     syncCuratorVisibility(user);
     wireLogoutForms(document);
@@ -207,7 +211,7 @@
 
   var obs = new MutationObserver(function () {
     var d = document.getElementById("wcppAuthNavSlot");
-    if (d && d.querySelector(".wcpp-auth-skel")) mount();
+    if (d && d.getAttribute("data-wcpp-mounted") !== "1") mount();
   });
   obs.observe(document.documentElement, { childList: true, subtree: true });
 })();

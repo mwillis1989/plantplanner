@@ -115,6 +115,8 @@
       '<div class="wcpp-menu-hdr"><div style="font-weight:800;font-size:.9rem;">' + esc(user.name || user.firstName) + '</div>' +
       '<div style="font-size:.78rem;opacity:.75;word-break:break-all;">' + esc(user.email) + "</div></div>" +
       '<a class="wcpp-menu-item" role="menuitem" href="/profile">My Profile</a>' +
+      '<a class="wcpp-menu-item" role="menuitem" href="/settings/billing">Billing</a>' +
+      '<a class="wcpp-menu-item" role="menuitem" href="/pricing">Pricing</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/auth/google/start?callbackUrl=' + cb + '">Switch Google Account</a>' +
       '<form method="POST" action="/auth/logout" data-wcpp-logout-form="1" style="margin:0;">' +
       '<button type="submit" class="wcpp-menu-item danger" role="menuitem">Sign Out</button></form></div>';
@@ -155,6 +157,9 @@
     slot.innerHTML =
       '<div style="display:flex;flex-direction:column;gap:6px;">' +
       '<a class="header-util-btn" style="display:flex;align-items:center;gap:8px;text-decoration:none;" href="/profile">' + avatarHtml(user) + '<span>' + esc(user.name || user.firstName) + " (Profile)</span></a>" +
+      '<div style="display:flex;gap:6px;">' +
+      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/settings/billing">Billing</a>' +
+      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/pricing">Pricing</a></div>' +
       '<form method="POST" action="/auth/logout" data-wcpp-logout-form="1" style="margin:0;"><button type="submit" class="header-util-btn" style="width:100%;color:#dc2626;">Sign Out</button></form></div>';
     wireLogoutForms(slot);
   }

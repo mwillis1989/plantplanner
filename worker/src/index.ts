@@ -7,13 +7,16 @@ import {
   getGoogleCredentials,
   SESSION_COOKIE_NAME,
 } from "./lib/auth";
+import { getUserEntitlements, getUserUsageCounts } from "./lib/entitlements";
 import { sanitizeCallbackUrl } from "./lib/redirect";
 import { requirePageAuth, sessionMiddleware } from "./middleware/session";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
+import { renderBillingPage } from "./views/billing";
 import { renderAuthErrorPage } from "./views/error";
 import { AUTH_ASSET_VERSION, serializeSessionForClient } from "./views/layout";
 import { renderLoginPage } from "./views/login";
+import { renderPricingPage } from "./views/pricing";
 import { renderProfilePage } from "./views/profile";
 
 export type Bindings = AuthBindings;
@@ -82,6 +85,39 @@ app.get("/profile", requirePageAuth, (c) => {
     return c.redirect("/login?callbackUrl=%2Fprofile", 302);
   }
   return c.html(renderProfilePage(user), 200);
+});
+
+app.get("/pricing", async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  const entitlements = user
+    ? await getUserEntitlements(c.env.DB, user.id)
+    : null;
+  const html = renderPricingPage({
+    user,
+    entitlements,
+    checkoutCanceled: c.req.query("checkout") === "canceled",
+  });
+  return c.html(html, 200);
+});
+
+app.get("/settings/billing", requirePageAuth, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fsettings%2Fbilling", 302);
+  }
+  const [entitlements, usage] = await Promise.all([
+    getUserEntitlements(c.env.DB, user.id),
+    getUserUsageCounts(c.env.DB, user.id),
+  ]);
+  const html = renderBillingPage({
+    user,
+    entitlements,
+    usage,
+    checkoutSuccess: c.req.query("checkout") === "success",
+  });
+  return c.html(html, 200);
 });
 
 app.get("/auth/error", (c) => {

@@ -966,7 +966,7 @@
         "Pest Repelled",
         "Pest Attracted / Trapped",
         "Biopesticide Produced Chemical",
-        "Disease Suceptibility",
+        "Disease Susceptibility",
         "Root Formation",
         "Nutrient Feeding Type",
         "pH",
@@ -11150,7 +11150,7 @@
     }
 
     function extractCleanDiseases(crop) {
-        const rawPrimary = crop && (crop["Disease Suceptibility"] || crop["Disease Susceptibility"]);
+        const rawPrimary = crop && (crop["Disease Susceptibility"] || crop["Disease Susceptibility"]);
         if (isMeaningful(rawPrimary)) {
             return splitSemicolonOrCommaClean(rawPrimary);
         }

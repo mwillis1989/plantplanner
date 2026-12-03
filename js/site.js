@@ -506,7 +506,7 @@
         document.querySelectorAll("#desktop-nav a[href], #mobile-drawer a[href]").forEach(a => {
             const href = a.getAttribute("href") || "";
             if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("http")) return;
-            const linkFile = href.split("/").pop().split("?")[0].split("#")[0];
+            const linkFile = (href.split("/").pop().split("?")[0].split("#")[0]) || "index.html";
             if (linkFile === currentFile && !a.classList.contains("cta-button")) {
                 a.classList.add("active");
             } else {
@@ -917,7 +917,7 @@
     }
 
     function buildSeasonalFallbackWeather(info) {
-        const monthTemps = [4.5, 6.0, 8.5, 11.5, 15.0, 18.0, 21.0, 21.0, 17.0, 11.5, 7.0, 4.5];
+        const monthTemps = [4.5, 6.0, 8.5, 11.5, 15.0, 18.0, 21.0, 21.0, 17.0, 11.5, 7.0, 7.0];
         const m = new Date().getMonth();
         const temp = monthTemps[m] != null ? monthTemps[m] : 11.0;
         const rh = m >= 5 && m <= 8 ? 64 : 78;

@@ -754,7 +754,7 @@
           _isAggressiveSpreader: layerInfo.aggressive,
         });
       });
-      state.heightMaxLimit = Math.max(300, Math.min(8000, maxH));
+      state.heightMaxLimit = Math.max(300, Math.min(10000, maxH));
       state.spreadMaxLimit = Math.max(150, Math.min(3000, maxS));
       state.heightMaxFilter = state.heightMaxLimit;
       state.spreadMaxFilter = state.spreadMaxLimit;
@@ -818,8 +818,8 @@
         });
         if (!mHit) return false;
       }
-      if (p._hMax > 0 && p._hMax > state.heightMaxFilter) return false;
-      if (p._sMax > 0 && p._sMax > state.spreadMaxFilter) return false;
+      if (state.heightMaxFilter < state.heightMaxLimit && p._hMax > 0 && p._hMax > state.heightMaxFilter) return false;
+      if (state.spreadMaxFilter < state.spreadMaxLimit && p._sMax > 0 && p._sMax > state.spreadMaxFilter) return false;
       if (state.originFilter && state.originFilter !== 'all') {
         if (state.originFilter === 'native') {
           const allowExtraSearch = p._extra && state.includeExtraSpecies && (String(state.search || '').trim().length >= 2 || state.includeCultivars || state.includeSubspecies);

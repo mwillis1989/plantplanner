@@ -23,22 +23,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="description" content="Browse in-stock live plants, vegetable starts, and seasonal pre-orders, place an order synced with Google Sheets, and get Interac e-Transfer and pickup directions." />
-    <link rel="canonical" href="https://www.plantproject.ca/orders.html" />
+    <link rel="canonical" href="https://www.plantproject.ca/orders.html">
     <meta name="theme-color" content="#166534" />
     <meta property="og:site_name" content="West Coast Plant Project" />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Live Plant Orders &amp; Pre-Orders | West Coast Plant Project" />
     <meta property="og:description" content="Browse in-stock live plants, vegetable starts, and seasonal pre-orders, place an order synced with Google Sheets, and get Interac e-Transfer and pickup directions." />
-    <meta property="og:url" content="https://www.plantproject.ca/orders.html" />
-    <meta property="og:image" content="https://www.plantproject.ca/images/og-orders.jpg" />
+    <meta property="og:url" content="https://www.plantproject.ca/orders.html">
+    <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="675" />
     <meta property="og:image:alt" content="Potted native BC plants for local pickup: Nootka rose, red-flowering currant, sword fern, camas and vegetable starts" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Live Plant Orders &amp; Pre-Orders | West Coast Plant Project" />
     <meta name="twitter:description" content="Browse in-stock live plants, vegetable starts, and seasonal pre-orders for local Surrey BC pickup." />
-    <meta name="twitter:image" content="https://www.plantproject.ca/images/og-orders.jpg" />
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
     <title>Live Plant Orders &amp; Pre-Orders | West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
@@ -2437,6 +2437,13 @@
             padding: 16px;
             margin-bottom: 16px;
         }
+        body:not(.curator-unlocked) .curator-only,
+        body:not(.curator-unlocked) .curator-only-block,
+        body:not(.curator-unlocked) #curatorSheetConfig,
+        body:not(.curator-unlocked) #sheet-setup,
+        body:not(.curator-unlocked) #ordersQueueSection {
+            display: none !important;
+        }
 
         .directions-grid {
             display: grid;
@@ -3103,8 +3110,8 @@
                         base = mergeCatalogByPlantId(base, parsed);
                         sourceNote = `Synced with Google Sheet Inventory (${base.length} live plant items)`;
                     }
-                } catch (err) {
-                    sourceNote = `Could not fetch Inventory Google Sheet (${err.message}); showing saved site inventory`;
+                } catch (_) {
+                    sourceNote = "";
                 }
             } else if (webhookUrl) {
                 try {
@@ -3116,8 +3123,8 @@
                         base = mergeCatalogByPlantId(base, json.inventory);
                         sourceNote = `Synced live with Google Sheet Apps Script (${base.length} live plant items)`;
                     }
-                } catch (err) {
-                    sourceNote = `Could not read Inventory from Apps Script (${err.message}); showing saved site inventory`;
+                } catch (_) {
+                    sourceNote = "";
                 }
             }
 
@@ -4519,15 +4526,21 @@ function doPost(e) {
                 renderCatalogGrid();
             });
 
+            const syncCuratorUiGate = () => {
+                const unlocked = Boolean(window.WCPPAdmin && window.WCPPAdmin.isCuratorUnlocked === true);
+                document.body.classList.toggle("curator-unlocked", unlocked);
+            };
             if (window.WCPPAdmin && window.WCPPAdmin.ready) {
                 await window.WCPPAdmin.ready.catch(() => {});
             }
+            syncCuratorUiGate();
             await loadCatalogData();
             applyOrderDeepLinks();
             await loadOrdersData(false);
         });
 
         window.addEventListener("wcpp:curator-changed", () => {
+            document.body.classList.toggle("curator-unlocked", Boolean(window.WCPPAdmin && window.WCPPAdmin.isCuratorUnlocked === true));
             loadCatalogData();
             loadOrdersData(false);
         });

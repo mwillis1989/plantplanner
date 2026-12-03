@@ -439,11 +439,25 @@ app.all("*", async (c) => {
   if (c.req.path.startsWith("/api/")) {
     return c.json({ error: "Not found" }, 404);
   }
-  const res = await c.env.ASSETS.fetch(c.req.raw);
+  const url = new URL(c.req.url);
+  const pathname = url.pathname;
+  const assetReq =
+    pathname === "/"
+      ? new Request(new URL("/index.html", url.origin), c.req.raw)
+      : c.req.raw;
+  const res = await c.env.ASSETS.fetch(assetReq);
   const contentType = res.headers.get("content-type") ?? "";
-  const pathname = new URL(c.req.url).pathname;
 
   if (res.status === 404) {
+    if (/^\/[a-z0-9-]+$/i.test(pathname)) {
+      const htmlUrl = new URL(`${pathname}.html`, url.origin);
+      const htmlProbe = await c.env.ASSETS.fetch(
+        new Request(htmlUrl, { method: "HEAD" }),
+      );
+      if (htmlProbe.status === 200) {
+        return c.redirect(`${pathname}.html${url.search}`, 301);
+      }
+    }
     return c.html(renderNotFoundPage(c.get("user")), 404);
   }
 

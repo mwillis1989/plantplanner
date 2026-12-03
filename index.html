@@ -36,7 +36,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="West Coast Plant Project">
     <meta property="og:description" content="BC native plants, garden planners & planting calendars for Metro Vancouver and the Fraser Valley. Local plant orders and a free seed library in Surrey, BC.">
-    <meta property="og:image" content="https://www.plantproject.ca/images/og-home.jpg">
+    <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="675">
     <meta property="og:image:alt" content="Native West Coast pollinator garden with red-flowering currant, camas, yarrow, a bumblebee and a swallowtail butterfly">
@@ -44,7 +44,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="West Coast Plant Project">
     <meta name="twitter:description" content="BC native plants, garden planners & planting calendars for Metro Vancouver and the Fraser Valley. Local plant orders and a free seed library in Surrey, BC.">
-    <meta name="twitter:image" content="https://www.plantproject.ca/images/og-home.jpg">
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
 
     <title>West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
@@ -1273,7 +1273,8 @@
 
         function normalizeTag(tag) {
             if (!tag) return '';
-            let clean = tag.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, ' ');
+            let clean = tag.trim().toLowerCase().replace(/^#/, '').replace(/\.+$/, '').replace(/\s+/g, ' ');
+            if (clean === 'pee') clean = 'urine-fertilizer';
             const canonicalMap = {
                 "bee": "Bees", "bees": "Bees", "honey bee": "Bees", "honey bees": "Bees", "honeybee": "Bees", "bumblebee": "Bees", "bumblebees": "Bees",
                 "ecosystem": "Ecosystems", "ecosystems": "Ecosystems", "environment": "Environments", "environments": "Environments",
@@ -1564,9 +1565,30 @@
             });
         }
 
+        const _dirDecodeEl = document.createElement('textarea');
+        function sanitizeDirText(raw) {
+            let s = String(raw == null ? '' : raw);
+            for (let i = 0; i < 3; i++) {
+                _dirDecodeEl.innerHTML = s;
+                const next = _dirDecodeEl.value;
+                if (next === s) break;
+                s = next;
+            }
+            return s.replace(/<\/?[a-zA-Z][^>]*>/g, '').replace(/D'AMOUR/g, "D'Amour").trim();
+        }
+        function escapeDirHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
         function dirDisplayResources() {
             dirResourceList.innerHTML = '';
             const itemsToShow = dirFilteredResources.slice(0, dirVisibleCount);
+            if (itemsToShow.length > 0) {
+                if (dirLoadingState) dirLoadingState.classList.add('dir-hidden');
+                if (dirEmptyState) dirEmptyState.classList.add('dir-hidden');
+            }
 
             itemsToShow.forEach((item, index) => {
                 const card = document.createElement('div'); 
@@ -1592,19 +1614,22 @@
                 let domainName = 'Resource';
                 try { domainName = new URL(item.URL).hostname.replace('www.', ''); } catch(e) {}
 
+                const safeTitle = escapeDirHtml(sanitizeDirText(item.Title));
+                const safeDesc = escapeDirHtml(sanitizeDirText(item.Description));
+
                 card.innerHTML = `
                     <div class="dir-img-container">
                         <div class="dir-domain-badge">${domainName}</div>
-                        <a href="${item.URL}" target="_blank" rel="noopener noreferrer" aria-label="Open ${item.Title} website">
-                            <img src="${imgSrc}" alt="${item.Title}" width="480" height="270" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1416879598555-22709e3e3b3a?auto=format&fit=crop&w=500&q=80';">
+                        <a href="${item.URL}" target="_blank" rel="noopener noreferrer" aria-label="Open ${safeTitle} website">
+                            <img src="${imgSrc}" alt="${safeTitle}" width="480" height="270" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1416879598555-22709e3e3b3a?auto=format&fit=crop&w=500&q=80';">
                         </a>
                     </div>
                     <div class="dir-card-content">
                         <div class="dir-card-tags">${displayTagsHtml}</div>
-                        <h3><a href="${item.URL}" target="_blank" rel="noopener noreferrer">${item.Title}</a></h3>
-                        <p title="${item.Description}">${item.Description}</p>
+                        <h3><a href="${item.URL}" target="_blank" rel="noopener noreferrer">${safeTitle}</a></h3>
+                        <p title="${safeDesc}">${safeDesc}</p>
                         <div class="dir-card-actions">
-                            <a href="${item.URL}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${item.Title}">Visit Site ↗</a>
+                            <a href="${item.URL}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${safeTitle}">Visit Site ↗</a>
                             <button class="dir-copy-btn" onclick="dirCopyToClipboard('${item.URL}', this)">Copy Link</button>
                         </div>
                     </div>

@@ -54,58 +54,94 @@
 <link rel="manifest" href="manifest.json?v=20261121i">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
+      "@type": "WebApplication",
+      "@id": "https://www.plantproject.ca/calculators.html#app",
+      "name": "Horticulture & Climate Calculators",
+      "description": "Interactive horticulture and greenhouse calculators for VPD, dew point, growing degree days (GDD), germination rates, seeding density, fertilizer mixing, and frost risk.",
+      "url": "https://www.plantproject.ca/calculators.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "inLanguage": "en-CA",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CAD",
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "0.00",
+            "currency": "CAD"
+          },
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "CA",
+            "addressRegion": "BC"
+          },
+          "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 2,
+              "unitCode": "DAY"
+            },
+            "transitTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 1,
+              "unitCode": "DAY"
+            }
+          }
+        },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "CA",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": 7,
+          "returnMethod": "https://schema.org/ReturnInStore",
+          "returnFees": "https://schema.org/FreeReturn"
+        }
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "West Coast Plant Project",
+        "url": "https://www.plantproject.ca/"
+      },
+      "featureList": [
+        "Vapor Pressure Deficit (VPD) & Dew Point Calculator",
+        "Daily Light Integral (DLI) & PPFD / Lux / Footcandle Converter",
+        "Growing Degree Days (GDD) & Frost Risk Estimator",
+        "Germination Rate, Pure Live Seed (PLS) & Seeding Density Calculator",
+        "Fertilizer PPM / EC Mixing & Dilution Calculator",
+        "Greenhouse Heating, Ventilation & Water H2O2 Dosing Tools"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
         {
-          "@type": "WebApplication",
-          "@id": "https://www.plantproject.ca/calculators.html#app",
-          "name": "Horticulture & Climate Calculators",
-          "description": "Interactive horticulture and greenhouse calculators for VPD, dew point, growing degree days (GDD), germination rates, seeding density, fertilizer mixing, and frost risk.",
-          "url": "https://www.plantproject.ca/calculators.html",
-          "applicationCategory": "UtilitiesApplication",
-          "operatingSystem": "Any",
-          "isAccessibleForFree": true,
-          "inLanguage": "en-CA",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "CAD"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "name": "West Coast Plant Project",
-            "url": "https://www.plantproject.ca/"
-          },
-          "featureList": [
-            "Vapor Pressure Deficit (VPD) & Dew Point Calculator",
-            "Daily Light Integral (DLI) & PPFD / Lux / Footcandle Converter",
-            "Growing Degree Days (GDD) & Frost Risk Estimator",
-            "Germination Rate, Pure Live Seed (PLS) & Seeding Density Calculator",
-            "Fertilizer PPM / EC Mixing & Dilution Calculator",
-            "Greenhouse Heating, Ventilation & Water H2O2 Dosing Tools"
-          ]
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.plantproject.ca/"
         },
         {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.plantproject.ca/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Horticulture Calculators",
-              "item": "https://www.plantproject.ca/calculators.html"
-            }
-          ]
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Horticulture Calculators",
+          "item": "https://www.plantproject.ca/calculators.html"
         }
       ]
     }
-    </script>
+  ]
+}
+</script>
 <style>
 :root {
     --bg-color: #f8fafc;
@@ -474,8 +510,6 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                     </optgroup>
                     <optgroup label="Indoors">
                         <option value="indoorMicrogreens">Microgreens</option>
-                        <option value="indoorVeg">Leafy Greens / Herbs (Veg)</option>
-                        <option value="indoorFlower">Flowering Crops</option>
                     </optgroup>
                     <optgroup label="Common Edibles">
                         <option value="tomato">Tomato</option>
@@ -2549,7 +2583,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         if (statusEl) {
-            statusEl.innerHTML = `${w.icon} <strong>${w.city}</strong>: ${w.temp.toFixed(1)}°C &bull; ${Math.round(w.rh)}% RH &bull; Est. VPD ${w.vpdKpa} kPa <span style="opacity:0.75; font-weight:600;">(${w.desc}${w.isFallback ? ' baseline' : ''})</span>`;
+            statusEl.innerHTML = `${w.icon} <strong>${w.city}</strong>: ${w.temp.toFixed(1)}°C &bull; ${Math.round(w.rh)}% RH &bull; Est. VPD ${w.vpdKpa} kPa <span style="opacity:0.75; font-weight:600;">(${w.desc}${w.isFallback && !/baseline/i.test(w.desc || '') ? ' baseline' : ''})</span>`;
         }
 
         // 1. VPD Calculator

@@ -43,4 +43,36 @@ describe("worker routes", () => {
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("static ok");
   });
+
+  it("rewrites GET / to /index.html when fetching from ASSETS", async () => {
+    const fetchAsset = vi.fn().mockResolvedValue(
+      new Response("<html><head></head><body>home</body></html>", {
+        status: 200,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+    );
+    const env = createMockEnv();
+    env.ASSETS = { fetch: fetchAsset } as unknown as Fetcher;
+
+    const res = await app.request("/", {}, env);
+    expect(res.status).toBe(200);
+    const fetchedReq = fetchAsset.mock.calls[0]?.[0] as Request;
+    expect(new URL(fetchedReq.url).pathname).toBe("/index.html");
+  });
+
+  it("redirects extensionless HTML routes like /articles to /articles.html when present", async () => {
+    const fetchAsset = vi.fn().mockImplementation((req: Request) => {
+      const path = new URL(req.url).pathname;
+      if (path === "/articles.html") {
+        return Promise.resolve(new Response(null, { status: 200 }));
+      }
+      return Promise.resolve(new Response("not found", { status: 404 }));
+    });
+    const env = createMockEnv();
+    env.ASSETS = { fetch: fetchAsset } as unknown as Fetcher;
+
+    const res = await app.request("/articles?tab=latest", {}, env);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("/articles.html?tab=latest");
+  });
 });

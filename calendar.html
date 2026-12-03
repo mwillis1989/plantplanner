@@ -54,55 +54,91 @@
     <link rel="manifest" href="manifest.json?v=20261121i">
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
+      "@type": "WebApplication",
+      "@id": "https://www.plantproject.ca/calendar.html#app",
+      "name": "South Coastal BC Planting Calendar",
+      "description": "Interactive South Coastal BC planting calendar with indoor seed-starting, direct sow, transplant, and overwintering schedules calibrated by city frost dates.",
+      "url": "https://www.plantproject.ca/calendar.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "inLanguage": "en-CA",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CAD",
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "0.00",
+            "currency": "CAD"
+          },
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "CA",
+            "addressRegion": "BC"
+          },
+          "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 2,
+              "unitCode": "DAY"
+            },
+            "transitTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 1,
+              "unitCode": "DAY"
+            }
+          }
+        },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "CA",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": 7,
+          "returnMethod": "https://schema.org/ReturnInStore",
+          "returnFees": "https://schema.org/FreeReturn"
+        }
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "West Coast Plant Project",
+        "url": "https://www.plantproject.ca/"
+      },
+      "featureList": [
+        "Month-by-Month Indoor Seed Starting, Direct Sow & Transplant Schedules",
+        "City-Calibrated South Coastal BC Frost Dates (Surrey, Vancouver, Victoria, Chilliwack)",
+        "Native Wildflower Bloom Succession & Winter Overwintering Calendar"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
         {
-          "@type": "WebApplication",
-          "@id": "https://www.plantproject.ca/calendar.html#app",
-          "name": "South Coastal BC Planting Calendar",
-          "description": "Interactive South Coastal BC planting calendar with indoor seed-starting, direct sow, transplant, and overwintering schedules calibrated by city frost dates.",
-          "url": "https://www.plantproject.ca/calendar.html",
-          "applicationCategory": "UtilitiesApplication",
-          "operatingSystem": "Any",
-          "isAccessibleForFree": true,
-          "inLanguage": "en-CA",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "CAD"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "name": "West Coast Plant Project",
-            "url": "https://www.plantproject.ca/"
-          },
-          "featureList": [
-            "Month-by-Month Indoor Seed Starting, Direct Sow & Transplant Schedules",
-            "City-Calibrated South Coastal BC Frost Dates (Surrey, Vancouver, Victoria, Chilliwack)",
-            "Native Wildflower Bloom Succession & Winter Overwintering Calendar"
-          ]
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.plantproject.ca/"
         },
         {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.plantproject.ca/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Planting Calendar",
-              "item": "https://www.plantproject.ca/calendar.html"
-            }
-          ]
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Planting Calendar",
+          "item": "https://www.plantproject.ca/calendar.html"
         }
       ]
     }
-    </script>
+  ]
+}
+</script>
 
     <style>
         :root {
@@ -689,7 +725,7 @@
                     <span>🔓 <strong>Curator Mode Active</strong> (Add crops or edit planting windows locally; export via Data Studio)</span>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <button type="button" class="curator-btn primary" id="curatorAddCalBtn">➕ Add Calendar Crop</button>
-                        <a href="admin.html?dataset=calendar_data" class="curator-btn" style="text-decoration:none;">🛠️ Open Data Studio</a>
+                        <a href="admin.html?dataset=calendar_data" class="curator-btn" style="text-decoration:none;" rel="nofollow">🛠️ Open Data Studio</a>
                     </div>
                 </div>
             </div>
@@ -994,7 +1030,7 @@
             banner.innerHTML = `
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
                     <span style="font-weight:800;">${w.icon} Live ${w.city}: ${w.temp.toFixed(1)}°C &bull; ${Math.round(w.rh)}% RH &bull; VPD ${w.vpdKpa} kPa</span>
-                    <span style="opacity:0.92;">(${w.desc}${w.isFallback ? " baseline" : ""}) &bull; ${soilGuidance}</span>
+                    <span style="opacity:0.92;">(${w.desc}${w.isFallback && !/baseline/i.test(w.desc || "") ? " baseline" : ""}) &bull; ${soilGuidance}</span>
                 </div>
                 <a href="calculators.html?weather=live&city=${encodeURIComponent(city)}" class="cal-xref-mini" style="background:#ffffff; color:#14532d; border-color:#ffffff; padding:5px 11px; font-size:0.76rem; white-space:nowrap;">🧮 Use Live Weather in Calculators →</a>
             `;
@@ -1374,9 +1410,10 @@
                         const rows = await res.json();
                         if (Array.isArray(rows)) {
                             BASE_NATIVE_DATA = rows
-                                .filter(r => String(r.category || "").toLowerCase() === "native")
+                                .filter(r => /native/i.test(String(r.category || "").trim()))
                                 .map(r => ({
                                     ...r,
+                                    category: "native",
                                     traits: typeof r.traits === "string" ? r.traits.split(",").map(s => s.trim()).filter(Boolean) : (r.traits || [])
                                 }));
                         }
@@ -1418,7 +1455,7 @@
                         const rec = { ...item, m: sched };
                         if (cat === "flowers") FLOWER_DATA.push(rec);
                         else if (cat === "herbs") HERB_DATA.push(rec);
-                        else if (cat === "native") NATIVE_DATA.push(rec);
+                        else if (/native/i.test(cat)) NATIVE_DATA.push(rec);
                         else VEGGIE_DATA.push(rec);
                     }
                 });

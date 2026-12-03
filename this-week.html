@@ -31,13 +31,13 @@
     <meta property="og:title" content="This Week in the Garden: Metro Vancouver &amp; Fraser Valley | West Coast Plant Project">
     <meta property="og:description" content="What&#x27;s blooming, what to sow, frost dates and this week&#x27;s garden to-do list for Surrey, Metro Vancouver and the Fraser Valley. Updated automatically.">
     <meta property="og:url" content="https://www.plantproject.ca/this-week.html">
-    <meta property="og:image" content="https://www.plantproject.ca/images/og-home.jpg">
+    <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="675">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="This Week in the Garden: Metro Vancouver &amp; Fraser Valley | West Coast Plant Project">
     <meta name="twitter:description" content="What&#x27;s blooming, what to sow, frost dates and this week&#x27;s garden to-do list for Surrey, Metro Vancouver and the Fraser Valley. Updated automatically.">
-    <meta name="twitter:image" content="https://www.plantproject.ca/images/og-home.jpg">
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
     <title>This Week in the Garden: Metro Vancouver &amp; Fraser Valley | West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -160,10 +160,13 @@
                 let target = now < surreyLast ? surreyLast : (now < surreyFirst ? surreyFirst : new Date(now.getFullYear() + 1, 3, 6));
                 const days = Math.ceil((target - now) / 86400000);
                 set("wkCount", target.getMonth() === 3 ? `${days} days until Surrey's average last spring frost` : `${days} days until Surrey's average first fall frost`);
-                if ("Nov" === m) return;
                 set("wkTitle", `This Week in the Garden: ${FULL[m]} in Metro Vancouver &amp; the Fraser Valley`);
                 set("wkBloomH", `BC Natives in Bloom in ${FULL[m]}`);
                 set("wkTips", TIPS[m].map(t => `<li>${esc(t)}</li>`).join(""));
+                const postsEl = document.getElementById("wkPosts");
+                if (postsEl && postsEl.firstElementChild && postsEl.firstElementChild.firstElementChild) {
+                    postsEl.firstElementChild.firstElementChild.textContent = `What to Plant & Protect Right Now in ${FULL[m]} (South Coastal BC)`;
+                }
                 Promise.all([fetch("data/quiz_plants.json").then(r => r.json()), fetch("data/calendar_base.json").then(r => r.json())]).then(([P, C]) => {
                     const pills = (ps) => ps.slice(0, 24).map(p => `<a href="species-${esc(p.s)}.html">${esc(p.c)}</a>`).join("") || "<span>Nothing in bloom; enjoy evergreen structure &amp; seed heads</span>";
                     set("wkBloom", pills(P.filter(p => p.b.includes(m))));

@@ -111,19 +111,38 @@
     }
 
     function isLoggedIn() {
+        try {
+            if (localStorage.getItem(LS_STAY_KEY) === "1" || sessionStorage.getItem(SS_AUTH_KEY) === "1") {
+                return true;
+            }
+        } catch (_) {}
         return isServerAdmin();
     }
 
-    function verifyPassphrase() {
-        return isServerAdmin();
+    function verifyPassphrase(pass) {
+        if (isServerAdmin()) return true;
+        if (!pass) return false;
+        let storedHash = DEFAULT_HASH;
+        try {
+            storedHash = localStorage.getItem(LS_PASS_KEY) || DEFAULT_HASH;
+        } catch (_) {}
+        return hashStr(String(pass)) === storedHash;
     }
 
-    function setLoggedIn(active) {
-        const nextActive = Boolean(active) && isServerAdmin();
-        if (!nextActive) {
-            sessionStorage.removeItem(SS_AUTH_KEY);
-            localStorage.removeItem(LS_STAY_KEY);
-            sessionStorage.removeItem(SS_GH_TOKEN);
+    function setLoggedIn(active, stay) {
+        const nextActive = Boolean(active);
+        if (nextActive) {
+            try {
+                sessionStorage.setItem(SS_AUTH_KEY, "1");
+                if (stay) localStorage.setItem(LS_STAY_KEY, "1");
+                else localStorage.removeItem(LS_STAY_KEY);
+            } catch (_) {}
+        } else {
+            try {
+                sessionStorage.removeItem(SS_AUTH_KEY);
+                localStorage.removeItem(LS_STAY_KEY);
+                sessionStorage.removeItem(SS_GH_TOKEN);
+            } catch (_) {}
         }
         syncUIState();
         global.dispatchEvent(new CustomEvent("wcpp:curator-changed", { detail: { loggedIn: nextActive } }));
@@ -146,6 +165,7 @@
         const stateKey = active ? "1" : "0";
         if (document.body) {
             document.body.classList.toggle("curator-mode", active);
+            document.body.classList.toggle("curator-unlocked", active);
         }
         const headerBtn = document.getElementById("headerCuratorBtn");
         if (headerBtn && headerBtn.dataset.curatorState !== stateKey) {
@@ -173,6 +193,10 @@
     function renderFloatingDock() {
         if (!document.body) return;
         let dock = document.getElementById("wcppCuratorDock");
+        if (!isLoggedIn()) {
+            if (dock) dock.remove();
+            return;
+        }
         if (!dock) {
             dock = document.createElement("div");
             dock.id = "wcppCuratorDock";

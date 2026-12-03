@@ -750,7 +750,7 @@
 
             <div id="gh-planting-now-box"></div>
 
-            <a href="calendar.html" class="gh-btn-primary" style="margin-top: 12px;">
+            <a href="/calendar.html" class="gh-btn-primary" style="margin-top: 12px;">
                 Open Full Planting Calendar →
             </a>
 
@@ -1208,12 +1208,12 @@
             }
         });
 
-        let url = "calendar.html";
+        let url = "/calendar.html";
         if (nativeQueries.length > 0) {
-            url = `plant-planner.html?q=${encodeURIComponent(nativeQueries.join(", "))}`;
+            url = `/plant-planner.html?q=${encodeURIComponent(nativeQueries.join(", "))}`;
         } else if (gardenCrops.length > 0) {
             const queryParts = gardenCrops.map((c, idx) => `p${idx + 1}=${encodeURIComponent(c)}`);
-            url = `garden.html?${queryParts.join("&")}`;
+            url = `/garden.html?${queryParts.join("&")}`;
         }
 
         return {
@@ -1273,6 +1273,7 @@
 
     // 3B. SIDEBAR SINGLE-POST SEASONAL PLANTING BLOG SPOT
     let _sidebarBlogIdx = 0;
+    let _sidebarBlogInitialized = false;
     let _sidebarBlogList = [];
     function renderSidebarBlogSpot(posts) {
         const host = document.getElementById("gh-sidebar-blog-spot");
@@ -1282,6 +1283,15 @@
         if (!list.length) {
             host.innerHTML = `<div class="gh-sidebar-blog-card" style="font-size:0.78rem;color:var(--text-muted,#64748b);">Seasonal planting articles loading...</div>`;
             return;
+        }
+        if (!_sidebarBlogInitialized) {
+            _sidebarBlogInitialized = true;
+            const curMonthName = new Date().toLocaleString("en-CA", { month: "long" }).toLowerCase();
+            const matchIdx = list.findIndex(item =>
+                String(item.Month_Season || "").toLowerCase().includes(curMonthName) ||
+                String(item.Title || "").toLowerCase().includes(curMonthName)
+            );
+            if (matchIdx >= 0) _sidebarBlogIdx = matchIdx;
         }
         if (_sidebarBlogIdx >= list.length) _sidebarBlogIdx = 0;
         if (_sidebarBlogIdx < 0) _sidebarBlogIdx = list.length - 1;
@@ -1452,10 +1462,23 @@
             if (dEl) dEl.innerText = desc;
             if (rEl) rEl.innerText = typeof rh === "number" ? `${Math.round(rh)}% RH` : "— RH";
         } catch (err) {
+            const m = new Date().getMonth();
+            const monthTemps = [4.5, 6.0, 8.5, 11.5, 15.0, 18.0, 21.0, 21.0, 17.0, 11.5, 7.0, 7.0];
+            const fbTemp = monthTemps[m] != null ? monthTemps[m] : 7.0;
+            const fbRh = m >= 5 && m <= 8 ? 64 : 78;
+            const fbIcon = m >= 5 && m <= 8 ? "⛅" : "🌤️";
+            const tEl = document.getElementById("weather-temp");
+            const lEl = document.getElementById("weather-location-title");
+            const fEl = document.getElementById("frost-alert");
+            const iEl = document.getElementById("weather-icon");
             const dEl = document.getElementById("weather-desc");
             const rEl = document.getElementById("weather-rh");
-            if (dEl) dEl.innerText = "Weather unavailable";
-            if (rEl) rEl.innerText = "";
+            if (tEl) tEl.innerText = `${fbTemp.toFixed(1)}°C`;
+            if (fEl) fEl.classList.toggle("gh-hidden", fbTemp >= 4);
+            if (lEl) lEl.innerText = `${locName} Weather`;
+            if (iEl) iEl.innerText = fbIcon;
+            if (dEl) dEl.innerText = "Coastal seasonal baseline";
+            if (rEl) rEl.innerText = `${fbRh}% RH`;
         }
     }
 
@@ -1587,7 +1610,7 @@
         const rawSheetImg = "";
         const fallbackSvg = generateBotanicalSVG(sci, common);
         const targetSlug = pick.URL_Slug || common || sci;
-        const plannerLink = `nativeplants.html?p1=${encodeURIComponent(targetSlug)}`;
+        const plannerLink = `/nativeplants.html?p1=${encodeURIComponent(targetSlug)}`;
         const safeTargetName = (common || sci).replace(/'/g, "\\'");
         const modalClickAttr = `onclick="if(typeof window.openPlantModal==='function'){event.preventDefault(); window.openPlantModal('${safeTargetName}');}"`;
 

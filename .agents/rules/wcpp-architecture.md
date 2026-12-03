@@ -23,7 +23,7 @@
 
 ## Security, `.assetsignore` & `sw.js` Rules
 - **`.assetsignore`:** Must always exclude `.dev.vars*`, `.env*`, `worker/`, `migrations/`, `scripts/`, `docs/`, `.agents/`, `node_modules/`, `.git/`, `dist/`, `package*.json`, `wrangler.jsonc`, `tsconfig.json`, `vitest.config.ts`, `drizzle.config.ts`, `biome.json`, `GEMINI.md`, `*.py`.
-- **`sw.js`:** Bypass fetch handler completely for `/^\/(api|auth|login|profile|dashboard|settings|pricing|admin|unsubscribe)(\/|$)/i`. Never cache responses with `Cache-Control: no-store` or `Set-Cookie`. Always bump `CACHE_NAME` after asset/SW edits.
+- **`sw.js`:** Bypass fetch handler completely for all HTML document navigations (`if (req.mode === "navigate") return;`) and for `/^\/(api|auth|login|profile|dashboard|settings|pricing|admin|unsubscribe)(\/|$)/i`. Never precache or SW-cache HTML pages (they carry Worker-injected `window.__WCPP_SESSION__` state), and never call `fetch(req, { redirect: "manual" })` on navigation requests (causes Chrome `ERR_FAILED`). Never cache responses with `Cache-Control: no-store` or `Set-Cookie`. Always bump `CACHE_NAME` after asset/SW edits.
 - **Secrets:** Never read or print `.env*` or `.dev.vars` values (inspect keys with `cut -d= -f1` only). Never commit `.dev.vars`. Never run destructive DB commands.
 - **Media:** Never generate or embed AI images/artwork (real botanical photography + clean `<svg>` UI icons only).
 

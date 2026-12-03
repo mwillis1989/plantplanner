@@ -647,6 +647,10 @@
                     <datalist id="topicSuggestions"></datalist>
                 </div>
 
+                <div class="tags-toolbar" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                    <input type="text" id="tagSearchInput" placeholder="Filter tags (e.g. soil, bees, native)..." style="flex:0 1 240px; padding:6px 10px; border-radius:8px; border:1px solid var(--border-color,#cbd5e1); background:var(--card-bg,#fff); color:var(--text-color,#0f172a); font-size:0.82rem;" aria-label="Filter tags">
+                    <button type="button" id="toggleAllTagsBtn" class="tag-btn hidden" style="font-weight:700;">Show all tags</button>
+                </div>
                 <div class="tags-container" id="tagsContainer">
                     <button id="clearFiltersBtn" class="tag-btn clear-btn hidden">Clear All ✕</button>
                 </div>
@@ -657,7 +661,7 @@
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="curator-btn primary" id="curatorAddArticleBtn">➕ Add Article / Resource</button>
                     <button type="button" class="curator-btn" id="curatorAddArticleCatBtn">🏷️ + Add Category</button>
-                    <a href="admin.html?dataset=articles_custom" class="curator-btn" style="text-decoration:none;">🛠️ Open Data Studio</a>
+                    <a href="admin.html?dataset=articles_custom" class="curator-btn" style="text-decoration:none;" rel="nofollow">🛠️ Open Data Studio</a>
                 </div>
             </div>
 
@@ -1070,33 +1074,97 @@
             });
         }
 
-        function toggleTag(tag) {
-            if (selectedTags.has(tag)) selectedTags.delete(tag);
-            else selectedTags.add(tag);
-
-            document.querySelectorAll('.filter-tag').forEach(btn => {
-                const btnTag = btn.textContent.replace('#', '');
-                btn.classList.toggle('active', selectedTags.has(btnTag));
-            });
-            filterAndDisplay();
+        function normalizeTag(raw) {
+            let t = String(raw || '').trim().toLowerCase().replace(/^#/, '').replace(/\.+$/, '');
+            if (t === 'pee') t = 'urine-fertilizer';
+            return t;
         }
 
-        function generateTagButtons() {
+        const _decodeEl = document.createElement('textarea');
+        function sanitizeText(raw) {
+            let s = String(raw == null ? '' : raw);
+            for (let i = 0; i < 3; i++) {
+                _decodeEl.innerHTML = s;
+                const next = _decodeEl.value;
+                if (next === s) break;
+                s = next;
+            }
+            return s.replace(/<\/?[a-zA-Z][^>]*>/g, '').replace(/D'AMOUR/g, "D'Amour").trim();
+        }
+
+        let _showAllTags = false;
+        let _allSortedTags = [];
+        const tagSearchInput = document.getElementById('tagSearchInput');
+        const toggleAllTagsBtn = document.getElementById('toggleAllTagsBtn');
+
+        function renderTagButtons() {
             document.querySelectorAll('.filter-tag').forEach(btn => btn.remove());
-            const allTags = new Set();
-            resources.forEach(item => {
-                if (item.Tags) {
-                    const tagsArray = item.Tags.split(',').map(t => t.trim().toLowerCase().replace(/^#/, ''));
-                    tagsArray.forEach(tag => { if (tag) allTags.add(tag); });
-                }
-            });
-            Array.from(allTags).sort().forEach(tag => {
+            const q = (tagSearchInput ? tagSearchInput.value : '').trim().toLowerCase().replace(/^#/, '');
+            const filteredTags = q
+                ? _allSortedTags.filter(t => t.includes(q))
+                : _allSortedTags;
+
+            const TOP_LIMIT = 20;
+            let visibleTags;
+            if (q || _showAllTags) {
+                visibleTags = filteredTags;
+            } else {
+                const topSet = new Set(filteredTags.slice(0, TOP_LIMIT));
+                selectedTags.forEach(t => { if (filteredTags.includes(t)) topSet.add(t); });
+                visibleTags = Array.from(topSet);
+            }
+
+            visibleTags.forEach(tag => {
                 const btn = document.createElement('button');
                 btn.className = 'tag-btn filter-tag' + (selectedTags.has(tag) ? ' active' : '');
                 btn.textContent = `#${tag}`;
                 btn.addEventListener('click', () => toggleTag(tag));
                 tagsContainer.insertBefore(btn, clearFiltersBtn);
             });
+
+            if (toggleAllTagsBtn) {
+                const remaining = Math.max(0, filteredTags.length - TOP_LIMIT);
+                if (!q && remaining > 0) {
+                    toggleAllTagsBtn.classList.remove('hidden');
+                    toggleAllTagsBtn.textContent = _showAllTags ? 'Show fewer tags' : `Show all tags (+${remaining})`;
+                } else {
+                    toggleAllTagsBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        if (toggleAllTagsBtn) {
+            toggleAllTagsBtn.addEventListener('click', () => {
+                _showAllTags = !_showAllTags;
+                renderTagButtons();
+            });
+        }
+        if (tagSearchInput) {
+            tagSearchInput.addEventListener('input', () => renderTagButtons());
+        }
+
+        function toggleTag(tag) {
+            const norm = normalizeTag(tag);
+            if (!norm) return;
+            if (selectedTags.has(norm)) selectedTags.delete(norm);
+            else selectedTags.add(norm);
+
+            renderTagButtons();
+            filterAndDisplay();
+        }
+
+        function generateTagButtons() {
+            const counts = new Map();
+            resources.forEach(item => {
+                if (item.Tags) {
+                    const tagsArray = item.Tags.split(',').map(normalizeTag).filter(Boolean);
+                    tagsArray.forEach(tag => { counts.set(tag, (counts.get(tag) || 0) + 1); });
+                }
+            });
+            _allSortedTags = Array.from(counts.entries())
+                .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]))
+                .map(entry => entry[0]);
+            renderTagButtons();
         }
 
         clearFiltersBtn.addEventListener('click', () => {
@@ -1117,7 +1185,7 @@
                 const matchesText = !searchTerm || titleMatch || descMatch || tagsTextMatch || catMatch;
                 let matchesTags = true;
                 if (selectedTags.size > 0) {
-                    const itemTags = item.Tags ? item.Tags.split(',').map(t => t.trim().toLowerCase().replace(/^#/, '')) : [];
+                    const itemTags = item.Tags ? item.Tags.split(',').map(normalizeTag).filter(Boolean) : [];
                     matchesTags = Array.from(selectedTags).every(selectedTag => itemTags.includes(selectedTag));
                 }
                 return matchesText && matchesTags;
@@ -1183,6 +1251,10 @@
 
         function displayResources(items) {
             resourceList.innerHTML = '';
+            if (items && items.length > 0) {
+                if (loadingState) loadingState.classList.add('hidden');
+                if (emptyState) emptyState.classList.add('hidden');
+            }
             items.forEach(item => {
                 const card = document.createElement('div'); card.className = 'card';
                 const imgSrc = item['Image URL'] || 'https://images.unsplash.com/photo-1416879598555-22709e3e3b3a?auto=format&fit=crop&w=500&q=80';
@@ -1191,7 +1263,7 @@
                     displayTagsHtml += `<span class="card-tag" style="background:var(--primary-color,#166534);color:#fff;">${escapeAttr(item.Category)}</span>`;
                 }
                 if (item.Tags) {
-                    const tagsArray = item.Tags.split(',').map(t => t.trim().toLowerCase().replace(/^#/, ''));
+                    const tagsArray = item.Tags.split(',').map(normalizeTag).filter(Boolean);
                     tagsArray.forEach(tag => {
                         if (tag) displayTagsHtml += `<span class="card-tag" onclick="toggleTag('${escapeAttr(tag)}')">#${escapeAttr(tag)}</span>`;
                     });
@@ -1199,8 +1271,8 @@
                 let domainName = 'Link';
                 try { domainName = new URL(item.URL).hostname.replace('www.', ''); } catch(e) {}
                 const safeUrl = escapeAttr(item.URL);
-                const safeTitle = escapeAttr(item.Title);
-                const safeDesc = escapeAttr(item.Description);
+                const safeTitle = escapeAttr(sanitizeText(item.Title));
+                const safeDesc = escapeAttr(sanitizeText(item.Description));
                 const encUrl = encodeURIComponent(item.URL);
 
                 card.innerHTML = `

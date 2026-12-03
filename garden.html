@@ -50,50 +50,86 @@
 
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebApplication",
-          "@id": "https://www.plantproject.ca/garden.html#app",
-          "name": "Garden Bed Plant Planner",
-          "description": "Compare vegetables, herbs, and companion crops side-by-side across 73 agronomic attributes with live companion compatibility checking.",
-          "url": "https://www.plantproject.ca/garden.html",
-          "applicationCategory": "UtilitiesApplication",
-          "operatingSystem": "Any",
-          "isAccessibleForFree": true,
-          "inLanguage": "en-CA",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "CAD"
+      "@type": "WebApplication",
+      "@id": "https://www.plantproject.ca/garden.html#app",
+      "name": "Garden Bed Plant Planner",
+      "description": "Compare vegetables, herbs, and companion crops side-by-side across 73 agronomic attributes with live companion compatibility checking.",
+      "url": "https://www.plantproject.ca/garden.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "inLanguage": "en-CA",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CAD",
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "0.00",
+            "currency": "CAD"
           },
-          "publisher": {
-            "@type": "Organization",
-            "name": "West Coast Plant Project (Surrey Royal Heights Seed & Book Library)",
-            "url": "https://www.plantproject.ca/"
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "CA",
+            "addressRegion": "BC"
+          },
+          "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 2,
+              "unitCode": "DAY"
+            },
+            "transitTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 1,
+              "unitCode": "DAY"
+            }
           }
         },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "CA",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": 7,
+          "returnMethod": "https://schema.org/ReturnInStore",
+          "returnFees": "https://schema.org/FreeReturn"
+        }
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "West Coast Plant Project (Surrey Royal Heights Seed & Book Library)",
+        "url": "https://www.plantproject.ca/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
         {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://www.plantproject.ca/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Garden Bed Planner",
-              "item": "https://www.plantproject.ca/garden.html"
-            }
-          ]
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.plantproject.ca/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Garden Bed Planner",
+          "item": "https://www.plantproject.ca/garden.html"
         }
       ]
     }
-    </script>
+  ]
+}
+</script>
 
     <style>
 
@@ -1542,7 +1578,7 @@
                             setCell(nr, "Worst Companion Plants", p.Allelopathy_Competition_Notes);
                             setCell(nr, "Pollinators Attracted", [p.Common_Bee_Visitors, p.Pollinators, p.Birds_Interactions].filter(Boolean).join("; "));
                             setCell(nr, "Host Bees & Insects (Genus species & Damage)", p.Host_Bees_Insects_Damage);
-                            setCell(nr, "Disease Suceptibility", p.Warnings_Toxicity_Pests);
+                            setCell(nr, "Disease Susceptibility", p.Warnings_Toxicity_Pests);
                             setCell(nr, "Root Formation", [p.Root_Formation, p.Mycorrhizal_Association ? `Mycorrhizae: ${p.Mycorrhizal_Association}` : ""].filter(Boolean).join(" • "));
                             setCell(nr, "Deer Resistance", p.Deer_Resistant);
                             setCell(nr, "Height", p.Height_Display);
@@ -4018,7 +4054,7 @@
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <button type="button" class="curator-btn primary" id="curatorAddGardenCropBtn">➕ Add Crop</button>
                             <button type="button" class="curator-btn" id="curatorAddGardenColBtn">➕ Add Attribute Column</button>
-                            <a href="admin.html?dataset=garden_crops" class="curator-btn" style="text-decoration:none;">🛠️ Open Data Studio</a>
+                            <a href="admin.html?dataset=garden_crops" class="curator-btn" style="text-decoration:none;" rel="nofollow">🛠️ Open Data Studio</a>
                         </div>
                     </div>
                 `);

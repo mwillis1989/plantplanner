@@ -5,7 +5,7 @@
    - Instant (<2ms) Stale-While-Revalidate for HTML pages, partials, site.css & data JSONs
    - Zero DOM/iframe rewriting — 100% of sidebar widgets & data remain untouched
    ========================================================================= */
-const CACHE_NAME = "wcpp-cache-v20261129d";
+const CACHE_NAME = "wcpp-cache-v20261202a";
 const PRECACHE_URLS = [
     "./",
     "./index.html",
@@ -37,6 +37,9 @@ function canonicalCacheRequest(url, req, isNavigation) {
 
 function shouldCacheResponse(url, res) {
     if (!res || !res.ok || res.status !== 200) return false;
+    const cacheControl = res.headers.get("Cache-Control") || "";
+    if (/no-store/i.test(cacheControl)) return false;
+    if (res.headers.has("Set-Cookie")) return false;
     // Skip caching >8MB master JSON and lazy extended-catalog shards in SW CacheStorage
     if (/plants_master_4590\.json/i.test(url.pathname)) return false;
     if (/\/data\/extra\//i.test(url.pathname)) return false;
@@ -75,6 +78,7 @@ self.addEventListener("fetch", (event) => {
 
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
+    if (/^\/(api|auth|login|profile|dashboard|settings|pricing|admin|unsubscribe)(\/|$)/i.test(url.pathname)) return;
     if (/\/(sitemap\.xml|robots\.txt)$/i.test(url.pathname)) return;
 
     const isNavigation = req.mode === "navigate";

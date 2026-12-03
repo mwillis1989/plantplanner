@@ -14,6 +14,11 @@ type SessionJoinRow = {
   email: string;
   name: string | null;
   avatar_url: string | null;
+  newsletter_opt_in: number | null;
+  newsletter_updated_at: string | null;
+  onboarding_completed_at: string | null;
+  role: string | null;
+  suspended_at: string | null;
   last_sign_in_at: string | null;
   created_at: string;
 };
@@ -39,6 +44,11 @@ export const sessionMiddleware = createMiddleware<AppEnv>(async (c, next) => {
         u.email AS email,
         u.name AS name,
         u.avatar_url AS avatar_url,
+        u.newsletter_opt_in AS newsletter_opt_in,
+        u.newsletter_updated_at AS newsletter_updated_at,
+        u.onboarding_completed_at AS onboarding_completed_at,
+        u.role AS role,
+        u.suspended_at AS suspended_at,
         u.last_sign_in_at AS last_sign_in_at,
         u.created_at AS created_at
       FROM sessions s
@@ -57,6 +67,11 @@ export const sessionMiddleware = createMiddleware<AppEnv>(async (c, next) => {
         name: row.name,
         firstName: deriveFirstName(row.name, row.email),
         avatarUrl: row.avatar_url,
+        newsletterOptIn: Number(row.newsletter_opt_in ?? 0) === 1,
+        newsletterUpdatedAt: row.newsletter_updated_at ?? null,
+        onboardingCompletedAt: row.onboarding_completed_at ?? null,
+        role: row.role ?? "USER",
+        suspendedAt: row.suspended_at ?? null,
         lastSignInAt: row.last_sign_in_at,
         createdAt: row.created_at,
       });

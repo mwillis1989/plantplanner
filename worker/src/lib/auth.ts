@@ -26,6 +26,11 @@ export type AuthUser = {
   name: string | null;
   firstName: string;
   avatarUrl: string | null;
+  newsletterOptIn: boolean;
+  newsletterUpdatedAt: string | null;
+  onboardingCompletedAt: string | null;
+  role: string;
+  suspendedAt: string | null;
   lastSignInAt: string | null;
   createdAt: string;
 };
@@ -131,6 +136,12 @@ export function generateSessionToken(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return bytesToBase64Url(bytes);
+}
+
+export function generateNewsletterUnsubscribeToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return bytesToHex(bytes);
 }
 
 export function generateOAuthNonce(): string {

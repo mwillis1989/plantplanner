@@ -28,12 +28,17 @@ import { renderDashboardPlantsPage } from "./views/dashboard-plants";
 import { renderAuthErrorPage } from "./views/error";
 import { AUTH_ASSET_VERSION, serializeSessionForClient } from "./views/layout";
 import { renderLoginPage } from "./views/login";
+import { renderOnboardingPage } from "./views/onboarding";
 import { renderPricingPage } from "./views/pricing";
 import { renderProfilePage } from "./views/profile";
+import { renderUnsubscribePage } from "./views/unsubscribe";
 
 export type Bindings = AuthBindings;
 
-const CSRF_EXEMPT_PATHS = new Set<string>(["/api/webhooks/stripe"]);
+const CSRF_EXEMPT_PATHS = new Set<string>([
+  "/api/webhooks/stripe",
+  "/unsubscribe",
+]);
 const PARTIAL_HTML_PATHS = new Set<string>([
   "/header.html",
   "/sidebar.html",
@@ -145,6 +150,127 @@ app.get("/auth/error", (c) => {
     callbackUrl: safeCallback,
   });
   return c.html(html, 200);
+});
+
+app.get("/onboarding", requirePageAuth, (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fonboarding", 302);
+  }
+  if (user.onboardingCompletedAt) {
+    return c.redirect("/dashboard", 302);
+  }
+  return c.html(renderOnboardingPage(user), 200);
+});
+
+app.post("/onboarding", requirePageAuth, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fonboarding", 302);
+  }
+  const body = await c.req.parseBody();
+  const isSkip = body.action === "skip";
+  const rawName =
+    typeof body.displayName === "string" ? body.displayName.trim() : "";
+  const nextName =
+    !isSkip && rawName.length > 0 ? rawName.slice(0, 80) : user.name;
+  const optIn = !isSkip && body.newsletterOptIn === "1";
+  const nowIso = new Date().toISOString();
+
+  await c.env.DB.prepare(
+    `UPDATE users
+     SET name = ?,
+         newsletter_opt_in = ?,
+         newsletter_updated_at = ?,
+         onboarding_completed_at = ?,
+         updated_at = ?
+     WHERE id = ?`,
+  )
+    .bind(
+      nextName,
+      optIn ? 1 : 0,
+      optIn ? nowIso : user.newsletterUpdatedAt,
+      nowIso,
+      nowIso,
+      user.id,
+    )
+    .run();
+
+  const rawNext = typeof body.next === "string" ? body.next : "/dashboard";
+  const redirectTarget = isSkip
+    ? "/dashboard"
+    : sanitizeCallbackUrl(rawNext, "/dashboard");
+  return c.redirect(redirectTarget, 302);
+});
+
+async function handlePublicUnsubscribe(
+  c: import("hono").Context<AppEnv>,
+  rawToken: string | undefined,
+) {
+  c.header("Cache-Control", "no-store");
+  const token = rawToken?.trim() ?? "";
+  if (!token || token.length < 16) {
+    return c.html(
+      renderUnsubscribePage({ user: c.get("user"), status: "invalid" }),
+      400,
+    );
+  }
+
+  const found = await c.env.DB.prepare(
+    "SELECT id, email FROM users WHERE newsletter_unsubscribe_token = ? LIMIT 1",
+  )
+    .bind(token)
+    .first<{ id: string; email: string }>();
+
+  if (!found) {
+    return c.html(
+      renderUnsubscribePage({ user: c.get("user"), status: "invalid" }),
+      400,
+    );
+  }
+
+  const nowIso = new Date().toISOString();
+  await c.env.DB.prepare(
+    `UPDATE users
+     SET newsletter_opt_in = 0,
+         newsletter_updated_at = ?,
+         updated_at = ?
+     WHERE id = ?`,
+  )
+    .bind(nowIso, nowIso, found.id)
+    .run();
+
+  return c.html(
+    renderUnsubscribePage({
+      user: c.get("user"),
+      status: "unsubscribed",
+      email: found.email,
+    }),
+    200,
+  );
+}
+
+app.get("/unsubscribe", (c) => {
+  return handlePublicUnsubscribe(c, c.req.query("token"));
+});
+
+app.post("/unsubscribe", async (c) => {
+  let token = c.req.query("token");
+  if (!token) {
+    const contentType = c.req.header("content-type") ?? "";
+    if (
+      contentType.includes("application/x-www-form-urlencoded") ||
+      contentType.includes("multipart/form-data")
+    ) {
+      const body = await c.req.parseBody();
+      if (typeof body.token === "string") {
+        token = body.token;
+      }
+    }
+  }
+  return handlePublicUnsubscribe(c, token);
 });
 
 app.get("/dashboard/plants", requirePageAuth, async (c) => {

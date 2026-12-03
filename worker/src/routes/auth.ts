@@ -4,6 +4,7 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import {
   type AppEnv,
   createGoogleClient,
+  generateNewsletterUnsubscribeToken,
   generateOAuthArtifacts,
   generateSessionToken,
   getGoogleCredentials,
@@ -188,16 +189,18 @@ authRoutes.get("/auth/google/callback", async (c) => {
 
       const userId = crypto.randomUUID();
       const oauthAccountId = crypto.randomUUID();
+      const unsubscribeToken = generateNewsletterUnsubscribeToken();
 
       await c.env.DB.batch([
         c.env.DB.prepare(
-          `INSERT INTO users (id, email, name, avatar_url, created_at, updated_at, last_sign_in_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO users (id, email, name, avatar_url, newsletter_opt_in, newsletter_unsubscribe_token, role, created_at, updated_at, last_sign_in_at)
+           VALUES (?, ?, ?, ?, 0, ?, 'USER', ?, ?, ?)`,
         ).bind(
           userId,
           profile.email,
           profile.name,
           profile.avatarUrl,
+          unsubscribeToken,
           nowIso,
           nowIso,
           nowIso,

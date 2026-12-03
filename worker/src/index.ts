@@ -1,12 +1,28 @@
 import { Hono } from "hono";
+import { getCookie } from "hono/cookie";
 import { csrf } from "hono/csrf";
-import type { AppEnv, AuthBindings } from "./lib/auth";
-import { sessionMiddleware } from "./middleware/session";
+import {
+  type AppEnv,
+  type AuthBindings,
+  getGoogleCredentials,
+  SESSION_COOKIE_NAME,
+} from "./lib/auth";
+import { sanitizeCallbackUrl } from "./lib/redirect";
+import { requirePageAuth, sessionMiddleware } from "./middleware/session";
 import { authRoutes } from "./routes/auth";
+import { renderAuthErrorPage } from "./views/error";
+import { AUTH_ASSET_VERSION, serializeSessionForClient } from "./views/layout";
+import { renderLoginPage } from "./views/login";
+import { renderProfilePage } from "./views/profile";
 
 export type Bindings = AuthBindings;
 
 const CSRF_EXEMPT_PATHS = new Set<string>(["/api/webhooks/stripe"]);
+const PARTIAL_HTML_PATHS = new Set<string>([
+  "/header.html",
+  "/sidebar.html",
+  "/footer.html",
+]);
 const csrfProtection = csrf();
 
 const app = new Hono<AppEnv>();
@@ -40,10 +56,88 @@ app.get("/api/health", async (c) => {
   }
 });
 
+app.get("/login", (c) => {
+  c.header("Cache-Control", "no-store");
+  const rawCallback = c.req.query("callbackUrl");
+  const callbackUrl = sanitizeCallbackUrl(rawCallback, "/profile");
+  const user = c.get("user");
+  if (user) {
+    return c.redirect(callbackUrl, 302);
+  }
+  const { clientId } = getGoogleCredentials(c.env);
+  const html = renderLoginPage({
+    user: null,
+    callbackUrl,
+    hasCallbackParam: Boolean(rawCallback && rawCallback.trim().length > 0),
+    isUnconfigured: clientId.startsWith("UNCONFIGURED_"),
+  });
+  return c.html(html, 200);
+});
+
+app.get("/profile", requirePageAuth, (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fprofile", 302);
+  }
+  return c.html(renderProfilePage(user), 200);
+});
+
+app.get("/auth/error", (c) => {
+  c.header("Cache-Control", "no-store");
+  const rawCallback = c.req.query("callbackUrl");
+  const safeCallback =
+    rawCallback && rawCallback.trim().length > 0
+      ? sanitizeCallbackUrl(rawCallback, "/profile")
+      : null;
+  const html = renderAuthErrorPage({
+    user: c.get("user"),
+    errorCode: c.req.query("error"),
+    callbackUrl: safeCallback,
+  });
+  return c.html(html, 200);
+});
+
 app.route("/", authRoutes);
 
-app.all("*", (c) => {
-  return c.env.ASSETS.fetch(c.req.raw);
+app.all("*", async (c) => {
+  const res = await c.env.ASSETS.fetch(c.req.raw);
+  const contentType = res.headers.get("content-type") ?? "";
+  const pathname = new URL(c.req.url).pathname;
+
+  if (
+    res.status !== 200 ||
+    !contentType.includes("text/html") ||
+    PARTIAL_HTML_PATHS.has(pathname)
+  ) {
+    return res;
+  }
+
+  const user = c.get("user");
+  const hasSessionCookie = Boolean(getCookie(c, SESSION_COOKIE_NAME));
+  const headers = new Headers(res.headers);
+  if (hasSessionCookie || user) {
+    headers.set("Cache-Control", "private, no-cache");
+  }
+
+  const sessionScript = `<script>window.__WCPP_SESSION__=${serializeSessionForClient(user)};</script><script src="/js/wcpp-auth.js?v=${AUTH_ASSET_VERSION}" defer></script>`;
+  const baseResponse = new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+
+  if (typeof HTMLRewriter === "undefined") {
+    return baseResponse;
+  }
+
+  return new HTMLRewriter()
+    .on("head", {
+      element(el) {
+        el.append(sessionScript, { html: true });
+      },
+    })
+    .transform(baseResponse);
 });
 
 export default app;

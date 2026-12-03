@@ -539,6 +539,7 @@
             <span aria-hidden="true">🔒</span>
             <span class="btn-label-desktop">Curator</span>
         </button>
+        <div id="wcppAuthNavSlot" class="wcpp-auth-slot"><span class="wcpp-auth-skel" aria-hidden="true"></span></div>
         <button type="button" id="headerThemeToggleBtn" class="header-util-btn icon-only" onclick="if(window.toggleSiteTheme) window.toggleSiteTheme();" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
@@ -609,6 +610,7 @@
 
     <div class="m-drawer-body">
         <div class="mobile-util-bar">
+            <div id="wcppMobileAuthSlot" class="wcpp-mobile-auth-slot" style="grid-column: 1 / -1;"><span class="wcpp-auth-skel" aria-hidden="true"></span></div>
             <button type="button" id="mobileInstallBtn" class="header-util-btn" style="grid-column: 1 / -1; background: var(--hdr-btn-bg); color: #ffffff; border-color: transparent;" onclick="closeDrawer(); if(window.triggerWCPPInstall) window.triggerWCPPInstall();">📲 Install App (Add to Home Screen)</button>
             <button type="button" id="mobileGardenPlanBtn" class="header-util-btn" style="grid-column: 1 / -1;" onclick="closeDrawer(); if(window.WCPPGardenPlan) window.WCPPGardenPlan.openModal();">⭐ My Garden Plan <span class="wcpp-garden-count" data-zero="1">0</span></button>
             <button type="button" id="mobileSearchBtn" class="header-util-btn" style="grid-column: 1 / -1;" onclick="closeDrawer(); if(window.openGlobalSearchModal) window.openGlobalSearchModal();">🔍 Quick Search Plants &amp; Orders</button>

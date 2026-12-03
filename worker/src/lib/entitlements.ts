@@ -232,7 +232,7 @@ export async function requireFeature(
 
 async function safeCountForUser(
   db: D1Database,
-  tableName: "saved_plants" | "garden_beds",
+  tableName: "saved_plants" | "garden_bed_designs",
   userId: string,
 ): Promise<number> {
   try {
@@ -253,7 +253,7 @@ export async function getUserUsageCounts(
 ): Promise<{ savedPlants: number; savedGardenBeds: number }> {
   const [savedPlants, savedGardenBeds] = await Promise.all([
     safeCountForUser(db, "saved_plants", userId),
-    safeCountForUser(db, "garden_beds", userId),
+    safeCountForUser(db, "garden_bed_designs", userId),
   ]);
   return { savedPlants, savedGardenBeds };
 }

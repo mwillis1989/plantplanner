@@ -12,7 +12,13 @@ import { sanitizeCallbackUrl } from "./lib/redirect";
 import { requirePageAuth, sessionMiddleware } from "./middleware/session";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
+import {
+  type SavedPlantDbRow,
+  savedPlantsRoutes,
+  toSavedPlantApi,
+} from "./routes/saved-plants";
 import { renderBillingPage } from "./views/billing";
+import { renderDashboardPlantsPage } from "./views/dashboard-plants";
 import { renderAuthErrorPage } from "./views/error";
 import { AUTH_ASSET_VERSION, serializeSessionForClient } from "./views/layout";
 import { renderLoginPage } from "./views/login";
@@ -135,8 +141,30 @@ app.get("/auth/error", (c) => {
   return c.html(html, 200);
 });
 
+app.get("/dashboard/plants", requirePageAuth, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fdashboard%2Fplants", 302);
+  }
+  const [rowsResult, entitlements] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT id, user_id, plant_id, common_name, latin_name, category, nickname, notes, created_at, updated_at
+       FROM saved_plants
+       WHERE user_id = ?
+       ORDER BY updated_at DESC`,
+    )
+      .bind(user.id)
+      .all<SavedPlantDbRow>(),
+    getUserEntitlements(c.env.DB, user.id),
+  ]);
+  const items = (rowsResult.results ?? []).map(toSavedPlantApi);
+  return c.html(renderDashboardPlantsPage({ user, entitlements, items }), 200);
+});
+
 app.route("/", authRoutes);
 app.route("/", billingRoutes);
+app.route("/", savedPlantsRoutes);
 
 app.all("*", async (c) => {
   const res = await c.env.ASSETS.fetch(c.req.raw);
@@ -158,7 +186,7 @@ app.all("*", async (c) => {
     headers.set("Cache-Control", "private, no-cache");
   }
 
-  const sessionScript = `<script>window.__WCPP_SESSION__=${serializeSessionForClient(user)};</script><script src="/js/wcpp-auth.js?v=${AUTH_ASSET_VERSION}" defer></script>`;
+  const sessionScript = `<script>window.__WCPP_SESSION__=${serializeSessionForClient(user)};</script><script src="/js/wcpp-auth.js?v=${AUTH_ASSET_VERSION}" defer></script><script src="/js/wcpp-cloud-sync.js?v=${AUTH_ASSET_VERSION}" defer></script>`;
   const baseResponse = new Response(res.body, {
     status: res.status,
     statusText: res.statusText,

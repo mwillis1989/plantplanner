@@ -20,16 +20,29 @@
 | `db:migrate:remote` | `wrangler d1 migrations apply plantproject-db --remote` |
 | `deploy` | `wrangler deploy` |
 
-## Endpoints & Verification Status
-- **`GET /api/health`:** `200 OK`, `{"ok":true,"db":"connected"}`, `Cache-Control: no-store` (verified locally & on staging via `SELECT 1`).
-- **Static Asset Security (`.assetsignore`):** `/.dev.vars`, `/.dev.vars.example`, `/wrangler.jsonc`, `/worker/src/index.ts` all return `404` locally and on staging.
-- **Service Worker (`sw.js`):** Bypasses `/api`, `/auth`, `/login`, `/profile`, `/dashboard`, `/settings`, `/pricing`, `/admin`, `/unsubscribe`; skips caching `no-store` and `Set-Cookie`; preserves `redirect: "manual"` on navigation fetches; `CACHE_NAME = "wcpp-cache-v20261202b"`.
-- **Checks:** `typecheck` PASS, `lint` PASS, `test` PASS (3/3 Vitest), `build` PASS, Playwright `/` & `/garden.html` 0 console/page errors (local & staging).
+## D1 Schema & Migrations
+- **`migrations/0001_auth.sql`** (applied local & remote) + `worker/src/db/schema.ts`:
+  - `users`: `id` (UUID PK), `email` (UNIQUE NOT NULL), `name`, `avatar_url`, `created_at`, `updated_at`, `last_sign_in_at`.
+  - `oauth_accounts`: `id` (PK), `user_id` (FK -> `users.id` CASCADE), `provider`, `provider_account_id`, `created_at`, UNIQUE `(provider, provider_account_id)`.
+  - `sessions`: `id` (PK), `user_id` (FK -> `users.id` CASCADE), `token_hash` (SHA-256 UNIQUE), `expires_at`, `created_at`.
+
+## Endpoints, Auth & Middleware
+- **`GET /api/health`:** `200 OK`, `{"ok":true,"db":"connected"}`, `Cache-Control: no-store`.
+- **Auth Routes (`worker/src/routes/auth.ts`):**
+  - `POST /auth/google` (CSRF-checked) & `GET /auth/google/start`: PKCE `S256` + `state` + `nonce` in `HttpOnly; SameSite=Lax` cookies; redirects to Google with `scope=openid email profile` & `prompt=select_account`.
+  - `GET /auth/google/callback`: verifies `state`, exchanges code via `arctic`, verifies ID token (`aud`/`iss`/`nonce`) via `jose` JWKS, enforces `email_verified === true` (`/auth/error?error=Verification`), refuses email auto-linking (`/auth/error?error=OAuthAccountNotLinked`), upserts via `D1.batch(...)`, sets `wcpp_session` + `wcpp_toast=welcome`.
+  - `POST /auth/logout` (CSRF-checked): deletes session in D1, clears `wcpp_session`, sets `wcpp_toast=signed_out`.
+  - `GET /api/auth/me`: returns `{ user | null }` with `Cache-Control: no-store`.
+- **Middleware & Helpers:** `sessionMiddleware`, `requirePageAuth` (`302` -> `/login?callbackUrl=...`), `requireApiAuth` (`401` JSON) in `worker/src/middleware/session.ts`; `sanitizeCallbackUrl` in `worker/src/lib/redirect.ts`; Hono `csrf()` on `POST`/`PATCH`/`DELETE` with `/api/webhooks/stripe` exempted.
+- **Static Asset Security (`.assetsignore`):** `/.dev.vars`, `/.dev.vars.example`, `/wrangler.jsonc`, `/worker/src/index.ts` return `404`.
+- **Service Worker (`sw.js`):** Bypasses `/api`, `/auth`, `/login`, `/profile`, `/dashboard`, `/settings`, `/pricing`, `/admin`, `/unsubscribe`; `CACHE_NAME = "wcpp-cache-v20261202b"`.
+- **Checks:** `typecheck` PASS, `lint` PASS, `test` PASS (31/31 Vitest), `build` PASS.
 
 ## Conversation Log
-- **Conv 1 (`feat/conv-1-worker-d1-bootstrap`):** Installed Node 20 LTS via nvm, scaffolded Cloudflare Worker + Static Assets + D1 + Drizzle + Biome + Vitest, fixed `sw.js` dynamic-route bypass, provisioned `plantproject-db`, deployed staging Worker, installed persistent learning rules & ledger.
+- **Conv 1 (`feat/conv-1-worker-d1-bootstrap`):** Scaffolded Worker + Static Assets + D1 + Drizzle + Biome + Vitest, fixed `sw.js`, provisioned `plantproject-db`, deployed staging.
+- **Conv 2 (`feat/mission-1-google-auth`):** Added `0001_auth.sql` + Drizzle schema (applied local & remote), `sanitizeCallbackUrl` + 22 unit tests, Google OAuth 2.0 (`arctic` + `jose`) + CSRF + D1 sessions + 6 integration tests, uploaded `AUTH_SECRET`.
 
 ## Lessons Learned
-1. **Wrangler `compatibility_date` ceiling:** Local `workerd` in Wrangler 4.86.0 supports up to `"2026-05-03"`; a newer date prevents `wrangler dev` from booting.
-2. **Root-directory asset watch loop:** Because `assets.directory` is `"."`, local `wrangler dev` triggers reload loops when writing D1 state into `.wrangler/`; pass `--persist-to /tmp/plantproject-wrangler` for stable local dev.
-3. **SW navigation redirects on Cloudflare Assets:** Cloudflare Static Assets redirects `*.html` (e.g. `/garden.html` -> `307 /garden`); `sw.js` must pass `redirect: isNavigation ? "manual" : "follow"` to `fetch(req, ...)` or Chromium aborts navigation with `net::ERR_FAILED`.
+1. **Wrangler `compatibility_date` ceiling:** Local `workerd` in Wrangler 4.86.0 supports up to `"2026-05-03"`.
+2. **Root-directory asset watch loop:** Pass `--persist-to /tmp/plantproject-wrangler` to `wrangler dev` to avoid `.wrangler/` reload loops.
+3. **Arctic `fetch` stubbing in Vitest:** `arctic` passes a `Request` object (not a string/URL) to `fetch`; mocks must read `input.url` when `input instanceof Request`.

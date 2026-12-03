@@ -74,11 +74,21 @@
 
   function consumeToastCookie(user) {
     var m = document.cookie.match(/(?:^|;\s*)wcpp_toast=([^;]+)/);
-    if (!m) return;
-    document.cookie = "wcpp_toast=; Max-Age=0; Path=/; SameSite=Lax";
-    var val = decodeURIComponent(m[1]);
-    if (val === "welcome" && user) showToast("Welcome, " + user.firstName + "!", "success");
-    else if (val === "signed_out") showToast("Signed out successfully", "info");
+    if (m) {
+      document.cookie = "wcpp_toast=; Max-Age=0; Path=/; SameSite=Lax";
+      var val = decodeURIComponent(m[1]);
+      if (val === "welcome" && user) showToast("Welcome, " + user.firstName + "!", "success");
+      else if (val === "signed_out") showToast("Signed out successfully", "info");
+    }
+    try {
+      var params = new URLSearchParams(location.search);
+      if (params.get("deleted") === "1") {
+        showToast("Your account has been permanently deleted.", "info");
+        params.delete("deleted");
+        var clean = location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash;
+        if (history && typeof history.replaceState === "function") history.replaceState(null, "", clean);
+      }
+    } catch (e) {}
   }
 
   function avatarHtml(u) {
@@ -114,7 +124,9 @@
       '<div class="wcpp-menu" id="wcppUserMenu" role="menu" data-open="0">' +
       '<div class="wcpp-menu-hdr"><div style="font-weight:800;font-size:.9rem;">' + esc(user.name || user.firstName) + '</div>' +
       '<div style="font-size:.78rem;opacity:.75;word-break:break-all;">' + esc(user.email) + "</div></div>" +
+      '<a class="wcpp-menu-item" role="menuitem" href="/dashboard">Dashboard</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/profile">My Profile</a>' +
+      '<a class="wcpp-menu-item" role="menuitem" href="/settings">Settings</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/settings/billing">Billing</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/pricing">Pricing</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/auth/google/start?callbackUrl=' + cb + '">Switch Google Account</a>' +
@@ -156,10 +168,10 @@
     }
     slot.innerHTML =
       '<div style="display:flex;flex-direction:column;gap:6px;">' +
-      '<a class="header-util-btn" style="display:flex;align-items:center;gap:8px;text-decoration:none;" href="/profile">' + avatarHtml(user) + '<span>' + esc(user.name || user.firstName) + " (Profile)</span></a>" +
+      '<a class="header-util-btn" style="display:flex;align-items:center;gap:8px;text-decoration:none;" href="/dashboard">' + avatarHtml(user) + '<span>' + esc(user.name || user.firstName) + " (Dashboard)</span></a>" +
       '<div style="display:flex;gap:6px;">' +
-      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/settings/billing">Billing</a>' +
-      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/pricing">Pricing</a></div>' +
+      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/settings">Settings</a>' +
+      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/settings/billing">Billing</a></div>' +
       '<form method="POST" action="/auth/logout" data-wcpp-logout-form="1" style="margin:0;"><button type="submit" class="header-util-btn" style="width:100%;color:#dc2626;">Sign Out</button></form></div>';
     wireLogoutForms(slot);
   }

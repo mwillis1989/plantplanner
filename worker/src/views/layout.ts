@@ -1,6 +1,6 @@
 import type { AuthUser } from "../lib/auth";
 
-export const AUTH_ASSET_VERSION = "20261202e";
+export const AUTH_ASSET_VERSION = "20261202f";
 
 export type ClientSession = {
   firstName: string;

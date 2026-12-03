@@ -10,6 +10,7 @@ import {
 import { getUserEntitlements, getUserUsageCounts } from "./lib/entitlements";
 import { sanitizeCallbackUrl } from "./lib/redirect";
 import { requirePageAuth, sessionMiddleware } from "./middleware/session";
+import { accountRoutes } from "./routes/account";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import {
@@ -23,6 +24,7 @@ import {
   toSavedPlantApi,
 } from "./routes/saved-plants";
 import { renderBillingPage } from "./views/billing";
+import { renderDashboardPage } from "./views/dashboard";
 import { renderDashboardBedsPage } from "./views/dashboard-beds";
 import { renderDashboardPlantsPage } from "./views/dashboard-plants";
 import { renderAuthErrorPage } from "./views/error";
@@ -31,6 +33,7 @@ import { renderLoginPage } from "./views/login";
 import { renderOnboardingPage } from "./views/onboarding";
 import { renderPricingPage } from "./views/pricing";
 import { renderProfilePage } from "./views/profile";
+import { renderSettingsPage } from "./views/settings";
 import { renderUnsubscribePage } from "./views/unsubscribe";
 
 export type Bindings = AuthBindings;
@@ -273,6 +276,55 @@ app.post("/unsubscribe", async (c) => {
   return handlePublicUnsubscribe(c, token);
 });
 
+app.get("/dashboard", requirePageAuth, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fdashboard", 302);
+  }
+  const [entitlements, usage, bedsRes, plantsRes] = await Promise.all([
+    getUserEntitlements(c.env.DB, user.id),
+    getUserUsageCounts(c.env.DB, user.id),
+    c.env.DB.prepare(
+      `SELECT id, user_id, name, width, length, unit, layout_data, notes, created_at, updated_at
+       FROM garden_bed_designs
+       WHERE user_id = ?
+       ORDER BY updated_at DESC
+       LIMIT 6`,
+    )
+      .bind(user.id)
+      .all<GardenBedDbRow>(),
+    c.env.DB.prepare(
+      `SELECT id, user_id, plant_id, common_name, latin_name, category, nickname, notes, created_at, updated_at
+       FROM saved_plants
+       WHERE user_id = ?
+       ORDER BY updated_at DESC
+       LIMIT 6`,
+    )
+      .bind(user.id)
+      .all<SavedPlantDbRow>(),
+  ]);
+  return c.html(
+    renderDashboardPage({
+      user,
+      entitlements,
+      usage,
+      recentBeds: (bedsRes.results ?? []).map(toGardenBedApi),
+      recentPlants: (plantsRes.results ?? []).map(toSavedPlantApi),
+    }),
+    200,
+  );
+});
+
+app.get("/settings", requirePageAuth, (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.redirect("/login?callbackUrl=%2Fsettings", 302);
+  }
+  return c.html(renderSettingsPage(user), 200);
+});
+
 app.get("/dashboard/plants", requirePageAuth, async (c) => {
   c.header("Cache-Control", "no-store");
   const user = c.get("user");
@@ -316,6 +368,7 @@ app.get("/dashboard/beds", requirePageAuth, async (c) => {
 });
 
 app.route("/", authRoutes);
+app.route("/", accountRoutes);
 app.route("/", billingRoutes);
 app.route("/", savedPlantsRoutes);
 app.route("/", gardenBedsRoutes);

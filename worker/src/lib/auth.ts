@@ -33,9 +33,15 @@ export type AuthUser = {
 export type AuthBindings = {
   DB: D1Database;
   ASSETS: Fetcher;
+  ENVIRONMENT?: string;
   AUTH_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_PUBLISHABLE_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_PRO_MONTHLY?: string;
+  STRIPE_PRICE_PRO_YEARLY?: string;
 };
 
 export type AuthVariables = {

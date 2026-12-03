@@ -3,7 +3,7 @@
 ## Environment & Staging
 - **Cloudflare Account:** `Willismdr@gmail.com's Account` (`b887a5c42ea84a307e04abed98835313`)
 - **Staging Worker URL:** `https://plantproject.willismdr.workers.dev` (Version `d68eb223-15ed-4a9c-98c4-6cf0a0a4d4d8` — verified live)
-- **Production DNS (untouched):** `https://www.plantproject.ca` (GitHub Pages)
+- **Production Custom Domain (LIVE):** `https://www.plantproject.ca` (Cloudflare Workers Custom Domain, Version `2b6c0340-bb19-460f-8d63-ffc1d71690e3`, `ENVIRONMENT="production"`, Stripe Live Mode active, `willismdr@gmail.com` granted `ADMIN`)
 - **D1 Database:** `plantproject-db` (`80682cff-aee0-4f65-9790-5f7d89d9a767`, region `WNAM`, binding `DB`)
 - **Node Tooling:** Node `v20.20.2` LTS / npm `10.8.2` via `nvm` (`~/.config/nvm`)
 

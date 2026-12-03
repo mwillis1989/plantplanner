@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { csrf } from "hono/csrf";
+import { HTTPException } from "hono/http-exception";
 import {
   type AppEnv,
   type AuthBindings,
@@ -11,6 +12,7 @@ import { getUserEntitlements, getUserUsageCounts } from "./lib/entitlements";
 import { sanitizeCallbackUrl } from "./lib/redirect";
 import { requirePageAuth, sessionMiddleware } from "./middleware/session";
 import { accountRoutes } from "./routes/account";
+import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import {
@@ -28,7 +30,13 @@ import { renderDashboardPage } from "./views/dashboard";
 import { renderDashboardBedsPage } from "./views/dashboard-beds";
 import { renderDashboardPlantsPage } from "./views/dashboard-plants";
 import { renderAuthErrorPage } from "./views/error";
+import { renderNotFoundPage, renderServerErrorPage } from "./views/errors";
 import { AUTH_ASSET_VERSION, serializeSessionForClient } from "./views/layout";
+import {
+  renderContactPage,
+  renderPrivacyPage,
+  renderTermsPage,
+} from "./views/legal";
 import { renderLoginPage } from "./views/login";
 import { renderOnboardingPage } from "./views/onboarding";
 import { renderPricingPage } from "./views/pricing";
@@ -367,16 +375,54 @@ app.get("/dashboard/beds", requirePageAuth, async (c) => {
   return c.html(renderDashboardBedsPage({ user, entitlements, items }), 200);
 });
 
+app.get("/privacy", (c) => {
+  return c.html(renderPrivacyPage(c.get("user")), 200);
+});
+
+app.get("/terms", (c) => {
+  return c.html(renderTermsPage(c.get("user")), 200);
+});
+
+app.get("/contact", (c) => {
+  return c.html(renderContactPage(c.get("user")), 200);
+});
+
 app.route("/", authRoutes);
 app.route("/", accountRoutes);
 app.route("/", billingRoutes);
 app.route("/", savedPlantsRoutes);
 app.route("/", gardenBedsRoutes);
+app.route("/", adminRoutes);
+
+app.notFound((c) => {
+  if (c.req.path.startsWith("/api/")) {
+    return c.json({ error: "Not found" }, 404);
+  }
+  return c.html(renderNotFoundPage(c.get("user")), 404);
+});
+
+app.onError((err, c) => {
+  if (err instanceof HTTPException) {
+    return err.getResponse();
+  }
+  console.error("Unhandled Worker error:", err.message);
+  if (c.req.path.startsWith("/api/")) {
+    return c.json({ error: "Internal server error" }, 500);
+  }
+  return c.html(renderServerErrorPage(c.get("user")), 500);
+});
 
 app.all("*", async (c) => {
+  if (c.req.path.startsWith("/api/")) {
+    return c.json({ error: "Not found" }, 404);
+  }
   const res = await c.env.ASSETS.fetch(c.req.raw);
   const contentType = res.headers.get("content-type") ?? "";
   const pathname = new URL(c.req.url).pathname;
+
+  if (res.status === 404) {
+    return c.html(renderNotFoundPage(c.get("user")), 404);
+  }
 
   if (
     res.status !== 200 ||

@@ -6,6 +6,7 @@ import {
   hashSessionToken,
   SESSION_COOKIE_NAME,
 } from "../lib/auth";
+import { renderForbiddenPage } from "../views/errors";
 
 type SessionJoinRow = {
   session_id: string;
@@ -91,6 +92,10 @@ export const requirePageAuth = createMiddleware<AppEnv>(async (c, next) => {
     const target = `${url.pathname}${url.search}`;
     return c.redirect(`/login?callbackUrl=${encodeURIComponent(target)}`, 302);
   }
+  if (user.suspendedAt) {
+    c.header("Cache-Control", "no-store");
+    return c.html(renderForbiddenPage(user, "suspended"), 403);
+  }
   await next();
 });
 
@@ -99,6 +104,45 @@ export const requireApiAuth = createMiddleware<AppEnv>(async (c, next) => {
   if (!user) {
     c.header("Cache-Control", "no-store");
     return c.json({ error: "Unauthorized" }, 401);
+  }
+  if (user.suspendedAt) {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "Account suspended" }, 403);
+  }
+  await next();
+});
+
+export const requireAdminPage = createMiddleware<AppEnv>(async (c, next) => {
+  const user = c.get("user");
+  if (!user) {
+    const url = new URL(c.req.url);
+    const target = `${url.pathname}${url.search}`;
+    return c.redirect(`/login?callbackUrl=${encodeURIComponent(target)}`, 302);
+  }
+  if (user.suspendedAt) {
+    c.header("Cache-Control", "no-store");
+    return c.html(renderForbiddenPage(user, "suspended"), 403);
+  }
+  if (user.role !== "ADMIN") {
+    c.header("Cache-Control", "no-store");
+    return c.html(renderForbiddenPage(user, "forbidden"), 403);
+  }
+  await next();
+});
+
+export const requireAdminApi = createMiddleware<AppEnv>(async (c, next) => {
+  const user = c.get("user");
+  if (!user) {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  if (user.suspendedAt) {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "Account suspended" }, 403);
+  }
+  if (user.role !== "ADMIN") {
+    c.header("Cache-Control", "no-store");
+    return c.json({ error: "Forbidden" }, 403);
   }
   await next();
 });

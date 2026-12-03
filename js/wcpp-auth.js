@@ -129,6 +129,7 @@
       '<a class="wcpp-menu-item" role="menuitem" href="/settings">Settings</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/settings/billing">Billing</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/pricing">Pricing</a>' +
+      (user.role === "ADMIN" ? '<a class="wcpp-menu-item" role="menuitem" href="/admin">Admin Console</a>' : "") +
       '<a class="wcpp-menu-item" role="menuitem" href="/auth/google/start?callbackUrl=' + cb + '">Switch Google Account</a>' +
       '<form method="POST" action="/auth/logout" data-wcpp-logout-form="1" style="margin:0;">' +
       '<button type="submit" class="wcpp-menu-item danger" role="menuitem">Sign Out</button></form></div>';
@@ -176,11 +177,20 @@
     wireLogoutForms(slot);
   }
 
+  function syncCuratorVisibility(user) {
+    var isAdmin = Boolean(user && user.role === "ADMIN");
+    ["headerCuratorBtn", "desktopDdCuratorBtn", "mobileCuratorBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = isAdmin ? "" : "none";
+    });
+  }
+
   function mount() {
     injectStyles();
     var user = typeof window.__WCPP_SESSION__ === "object" ? window.__WCPP_SESSION__ : null;
     renderDesktop(document.getElementById("wcppAuthNavSlot"), user);
     renderMobile(document.getElementById("wcppMobileAuthSlot"), user);
+    syncCuratorVisibility(user);
     wireLogoutForms(document);
     consumeToastCookie(user);
   }

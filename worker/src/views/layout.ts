@@ -1,6 +1,6 @@
 import type { AuthUser } from "../lib/auth";
 
-export const AUTH_ASSET_VERSION = "20261203a";
+export const AUTH_ASSET_VERSION = "20261203b";
 
 export type AccountNavKey =
   | "dashboard"

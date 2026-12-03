@@ -510,6 +510,53 @@
             font-size: 0.85rem;
         }
     }
+
+    #wcppAuthNavSlot {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    #wcppAuthNavSlot .wcpp-signin-link,
+    #wcppAuthNavSlot .wcpp-signin-link:visited {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 15px;
+        border-radius: 999px;
+        border: 1px solid #0f766e;
+        background: linear-gradient(135deg, #166534 0%, #0f766e 100%);
+        color: #ffffff !important;
+        font-family: inherit;
+        font-size: 0.84rem;
+        font-weight: 800;
+        line-height: 1;
+        text-decoration: none !important;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(15, 118, 110, 0.22);
+        transition: filter 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+        box-sizing: border-box;
+    }
+
+    #wcppAuthNavSlot .wcpp-signin-link:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(15, 118, 110, 0.28);
+    }
+
+    #wcppAuthNavSlot .wcpp-signin-link:focus-visible {
+        outline: 2px solid #0f766e;
+        outline-offset: 2px;
+    }
+
+    body.dark-mode #wcppAuthNavSlot .wcpp-signin-link,
+    html.dark-mode #wcppAuthNavSlot .wcpp-signin-link {
+        background: linear-gradient(135deg, #22c55e 0%, #14b8a6 100%);
+        border-color: #2dd4bf;
+        color: #052e16 !important;
+    }
 </style>
 
 <div class="gh-header-inner">
@@ -539,7 +586,7 @@
             <span aria-hidden="true">🔒</span>
             <span class="btn-label-desktop">Curator</span>
         </button>
-        <div id="wcppAuthNavSlot" class="wcpp-auth-slot"><a class="wcpp-signin-link" href="/login" aria-label="Sign in to West Coast Plant Project"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Sign in</span></a></div>
+        <div id="wcppAuthNavSlot" class="wcpp-auth-slot"><a class="header-util-btn wcpp-signin-link" href="/login" aria-label="Sign in to West Coast Plant Project"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Sign in</span></a></div>
         <button type="button" id="headerThemeToggleBtn" class="header-util-btn icon-only" onclick="if(window.toggleSiteTheme) window.toggleSiteTheme();" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>

@@ -7,6 +7,15 @@
   var bc = typeof BroadcastChannel === "function" ? new BroadcastChannel(CHANNEL_NAME) : null;
   var PALETTE = ["#166534", "#0f766e", "#1d4ed8", "#7c3aed", "#b45309", "#be123c"];
 
+  var USER_ICON_SVG =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>' +
+    '<circle cx="12" cy="7" r="4"></circle></svg>';
+
+  var CHEVRON_SVG =
+    '<svg class="wcpp-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<polyline points="6 9 12 15 18 9"></polyline></svg>';
+
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -29,24 +38,49 @@
     var st = document.createElement("style");
     st.id = "wcpp-auth-styles";
     st.textContent =
-      ".wcpp-auth-slot{position:relative;display:inline-flex;align-items:center;min-width:86px;min-height:34px;}" +
-      ".wcpp-auth-skel{display:inline-block;width:86px;height:32px;border-radius:999px;background:rgba(15,118,110,.14);animation:wcppPulse 1.2s ease-in-out infinite;}" +
+      ".wcpp-auth-slot{position:relative;display:inline-flex;align-items:center;min-height:36px;}" +
+      ".wcpp-auth-skel{display:inline-block;width:90px;height:36px;border-radius:9px;background:rgba(15,118,110,.14);animation:wcppPulse 1.2s ease-in-out infinite;}" +
       "@keyframes wcppPulse{0%,100%{opacity:.5}50%{opacity:1}}" +
-      ".wcpp-signin-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--hdr-primary,#166534);color:#fff!important;font-weight:700;font-size:.84rem;text-decoration:none;white-space:nowrap;}" +
-      ".wcpp-signin-link:hover{filter:brightness(1.08);}" +
-      ".wcpp-user-btn{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid rgba(15,118,110,.25);background:var(--hdr-bg,#fff);color:inherit;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;}" +
-      ".wcpp-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block;}" +
-      ".wcpp-avatar-fb{width:28px;height:28px;border-radius:50%;color:#fff;font-size:.74rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}" +
-      ".wcpp-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:230px;background:var(--hdr-bg,#fff);border:1px solid rgba(148,163,184,.35);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.16);padding:6px;z-index:2000;display:none;}" +
+      ".wcpp-signin-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 13px;border-radius:9px;border:1px solid #166534;background:linear-gradient(135deg,#166534 0%,#15803d 100%);color:#ffffff!important;font-family:inherit;font-weight:700;font-size:.84rem;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 1px 3px rgba(22,101,52,.22);transition:background .16s ease,box-shadow .16s ease,transform .12s ease;box-sizing:border-box;}" +
+      ".wcpp-signin-link:hover{background:linear-gradient(135deg,#14532d 0%,#166534 100%);box-shadow:0 3px 10px rgba(22,101,52,.28);transform:translateY(-1px);}" +
+      ".wcpp-signin-link:focus-visible{outline:2px solid #0f766e;outline-offset:2px;}" +
+      "html.dark-mode .wcpp-signin-link,body.dark-mode .wcpp-signin-link{background:linear-gradient(135deg,#22c55e 0%,#16a34a 100%);border-color:#22c55e;color:#052e16!important;box-shadow:0 1px 4px rgba(34,197,94,.25);}" +
+      "html.dark-mode .wcpp-signin-link:hover,body.dark-mode .wcpp-signin-link:hover{background:linear-gradient(135deg,#4ade80 0%,#22c55e 100%);}" +
+      ".wcpp-user-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 10px 0 5px;border-radius:9px;border:1px solid var(--hdr-border,rgba(148,163,184,.4));background:var(--hdr-surface,var(--hdr-bg,#fff));color:var(--hdr-text,var(--text-main,#1f2937));font-family:inherit;font-size:.84rem;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;box-sizing:border-box;}" +
+      ".wcpp-user-btn:hover{border-color:var(--hdr-secondary,#0f766e);background:var(--hdr-soft-bg,rgba(15,118,110,.08));}" +
+      ".wcpp-user-btn:focus-visible{outline:2px solid var(--hdr-secondary,#0f766e);outline-offset:2px;}" +
+      ".wcpp-user-btn[aria-expanded='true'] .wcpp-chevron{transform:rotate(180deg);}" +
+      ".wcpp-chevron{transition:transform .16s ease;opacity:.7;flex-shrink:0;}" +
+      ".wcpp-user-name{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
+      ".wcpp-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(15,118,110,.25);}" +
+      ".wcpp-avatar-fb{width:26px;height:26px;border-radius:50%;color:#fff;font-size:.72rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}" +
+      ".wcpp-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:248px;background:var(--card-bg,var(--hdr-bg,#fff));border:1px solid var(--border-soft,rgba(148,163,184,.35));border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:6px;z-index:2000;display:none;color:var(--text-main,var(--hdr-text,#1f2937));}" +
       ".wcpp-menu[data-open='1']{display:block;}" +
-      "body.dark-mode .wcpp-menu{background:#111827;border-color:#374151;color:#f3f4f6;}" +
-      ".wcpp-menu-hdr{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.25);margin-bottom:4px;}" +
-      ".wcpp-menu-item{display:flex;align-items:center;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:.88rem;font-weight:700;text-decoration:none;cursor:pointer;text-align:left;}" +
-      ".wcpp-menu-item:hover,.wcpp-menu-item:focus{background:rgba(15,118,110,.12);outline:none;}" +
+      "html.dark-mode .wcpp-menu,body.dark-mode .wcpp-menu{background:#111827;border-color:#374151;color:#f3f4f6;box-shadow:0 16px 36px rgba(0,0,0,.5);}" +
+      ".wcpp-menu-hdr{padding:9px 10px 10px;border-bottom:1px solid var(--border-soft,rgba(148,163,184,.22));margin-bottom:4px;}" +
+      ".wcpp-menu-hdr-name{font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}" +
+      ".wcpp-menu-hdr-email{font-size:.77rem;color:var(--text-muted,#64748b);word-break:break-all;margin-top:2px;}" +
+      ".wcpp-admin-chip{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:999px;background:rgba(22,101,52,.14);color:#166534;}" +
+      "html.dark-mode .wcpp-admin-chip,body.dark-mode .wcpp-admin-chip{background:rgba(34,197,94,.2);color:#86efac;}" +
+      ".wcpp-menu-sep{height:1px;background:var(--border-soft,rgba(148,163,184,.22));margin:4px 6px;}" +
+      ".wcpp-menu-item{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:inherit;font-family:inherit;font-size:.86rem;font-weight:700;text-decoration:none;cursor:pointer;text-align:left;transition:background .12s ease;box-sizing:border-box;}" +
+      ".wcpp-menu-item:hover,.wcpp-menu-item:focus-visible{background:rgba(15,118,110,.12);outline:none;}" +
+      ".wcpp-menu-item:focus-visible{box-shadow:inset 0 0 0 2px var(--hdr-secondary,#0f766e);}" +
       ".wcpp-menu-item.danger{color:#dc2626;}" +
+      "html.dark-mode .wcpp-menu-item.danger,body.dark-mode .wcpp-menu-item.danger{color:#fca5a5;}" +
+      ".wcpp-mob-auth-card{display:flex;flex-direction:column;gap:8px;}" +
+      ".wcpp-mob-signin{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,#166534 0%,#15803d 100%);color:#ffffff!important;font-weight:800;font-size:.9rem;text-decoration:none;border:1px solid #166534;box-sizing:border-box;}" +
+      "html.dark-mode .wcpp-mob-signin,body.dark-mode .wcpp-mob-signin{background:linear-gradient(135deg,#22c55e 0%,#16a34a 100%);border-color:#22c55e;color:#052e16!important;}" +
+      ".wcpp-mob-user-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--hdr-border,rgba(148,163,184,.35));background:var(--hdr-surface,transparent);color:inherit;text-decoration:none;box-sizing:border-box;}" +
+      ".wcpp-mob-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}" +
+      ".wcpp-mob-link{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--hdr-border,rgba(148,163,184,.35));background:transparent;color:inherit;font-family:inherit;font-size:.84rem;font-weight:700;text-decoration:none;cursor:pointer;box-sizing:border-box;}" +
+      ".wcpp-mob-link:hover,.wcpp-mob-link:focus-visible{background:rgba(15,118,110,.1);outline:none;}" +
+      ".wcpp-mob-link.danger{color:#dc2626;border-color:rgba(220,38,38,.35);width:100%;}" +
+      "html.dark-mode .wcpp-mob-link.danger,body.dark-mode .wcpp-mob-link.danger{color:#fca5a5;border-color:rgba(252,165,165,.35);}" +
       "#wcppToastWrap{position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:320px;}" +
       ".wcpp-toast{padding:10px 14px;border-radius:10px;background:#166534;color:#fff;font-size:.88rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;}" +
-      ".wcpp-toast.info{background:#0f766e;}.wcpp-toast.error{background:#b91c1c;}.wcpp-toast.show{opacity:1;transform:translateY(0);}";
+      ".wcpp-toast.info{background:#0f766e;}.wcpp-toast.error{background:#b91c1c;}.wcpp-toast.show{opacity:1;transform:translateY(0);}" +
+      "@media (prefers-reduced-motion:reduce){.wcpp-auth-skel{animation:none;}.wcpp-signin-link,.wcpp-user-btn,.wcpp-chevron,.wcpp-menu-item,.wcpp-toast{transition:none;}}";
     document.head.appendChild(st);
   }
 
@@ -115,21 +149,41 @@
     if (!slot) return;
     var cb = encodeURIComponent(location.pathname + location.search);
     if (!user) {
-      slot.innerHTML = '<a class="wcpp-signin-link" href="/login?callbackUrl=' + cb + '">Sign in</a>';
+      slot.innerHTML =
+        '<a class="wcpp-signin-link" href="/login?callbackUrl=' + cb + '" aria-label="Sign in to West Coast Plant Project">' +
+        USER_ICON_SVG + "<span>Sign in</span></a>";
       return;
     }
+
+    var isAdmin = user.role === "ADMIN";
+    var adminSection = isAdmin
+      ? '<div class="wcpp-menu-sep" role="separator"></div>' +
+        '<a class="wcpp-menu-item" role="menuitem" href="/admin">Admin Console</a>' +
+        '<a class="wcpp-menu-item" role="menuitem" href="/admin/curator">Curator Studio</a>'
+      : "";
+
     slot.innerHTML =
-      '<button type="button" class="wcpp-user-btn" id="wcppUserMenuBtn" aria-haspopup="menu" aria-expanded="false">' +
-      avatarHtml(user) + "<span>" + esc(user.firstName) + "</span></button>" +
-      '<div class="wcpp-menu" id="wcppUserMenu" role="menu" data-open="0">' +
-      '<div class="wcpp-menu-hdr"><div style="font-weight:800;font-size:.9rem;">' + esc(user.name || user.firstName) + '</div>' +
-      '<div style="font-size:.78rem;opacity:.75;word-break:break-all;">' + esc(user.email) + "</div></div>" +
+      '<button type="button" class="wcpp-user-btn" id="wcppUserMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="wcppUserMenu">' +
+      avatarHtml(user) +
+      '<span class="wcpp-user-name">' + esc(user.firstName) + "</span>" +
+      CHEVRON_SVG +
+      "</button>" +
+      '<div class="wcpp-menu" id="wcppUserMenu" role="menu" aria-labelledby="wcppUserMenuBtn" data-open="0">' +
+      '<div class="wcpp-menu-hdr">' +
+      '<div class="wcpp-menu-hdr-name"><span>' + esc(user.name || user.firstName) + "</span>" +
+      (isAdmin ? '<span class="wcpp-admin-chip">Admin</span>' : "") +
+      "</div>" +
+      '<div class="wcpp-menu-hdr-email">' + esc(user.email) + "</div>" +
+      "</div>" +
       '<a class="wcpp-menu-item" role="menuitem" href="/dashboard">Dashboard</a>' +
+      '<a class="wcpp-menu-item" role="menuitem" href="/dashboard/plants">Saved Plants</a>' +
+      '<a class="wcpp-menu-item" role="menuitem" href="/dashboard/beds">Garden Beds</a>' +
+      '<div class="wcpp-menu-sep" role="separator"></div>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/profile">My Profile</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/settings">Settings</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/settings/billing">Billing</a>' +
-      '<a class="wcpp-menu-item" role="menuitem" href="/pricing">Pricing</a>' +
-      (user.role === "ADMIN" ? '<a class="wcpp-menu-item" role="menuitem" href="/admin">Admin Console</a>' : "") +
+      adminSection +
+      '<div class="wcpp-menu-sep" role="separator"></div>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/auth/google/start?callbackUrl=' + cb + '">Switch Google Account</a>' +
       '<form method="POST" action="/auth/logout" data-wcpp-logout-form="1" style="margin:0;">' +
       '<button type="submit" class="wcpp-menu-item danger" role="menuitem">Sign Out</button></form></div>';
@@ -146,6 +200,15 @@
       var next = menu.getAttribute("data-open") !== "1";
       setOpen(next);
       if (next && items()[0]) items()[0].focus();
+    });
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+        if (menu.getAttribute("data-open") !== "1") {
+          e.preventDefault();
+          setOpen(true);
+          if (items()[0]) items()[0].focus();
+        }
+      }
     });
     menu.addEventListener("keydown", function (e) {
       var list = items();
@@ -164,16 +227,34 @@
     if (!slot) return;
     var cb = encodeURIComponent(location.pathname + location.search);
     if (!user) {
-      slot.innerHTML = '<a class="header-util-btn" style="display:flex;justify-content:center;text-decoration:none;background:var(--hdr-primary,#166534);color:#fff;border-color:transparent;" href="/login?callbackUrl=' + cb + '">Sign in with Google</a>';
+      slot.innerHTML =
+        '<a class="wcpp-mob-signin" href="/login?callbackUrl=' + cb + '">' +
+        USER_ICON_SVG + "<span>Sign in with Google</span></a>";
       return;
     }
+    var isAdmin = user.role === "ADMIN";
     slot.innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:6px;">' +
-      '<a class="header-util-btn" style="display:flex;align-items:center;gap:8px;text-decoration:none;" href="/dashboard">' + avatarHtml(user) + '<span>' + esc(user.name || user.firstName) + " (Dashboard)</span></a>" +
-      '<div style="display:flex;gap:6px;">' +
-      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/settings">Settings</a>' +
-      '<a class="header-util-btn" style="flex:1;display:flex;justify-content:center;text-decoration:none;" href="/settings/billing">Billing</a></div>' +
-      '<form method="POST" action="/auth/logout" data-wcpp-logout-form="1" style="margin:0;"><button type="submit" class="header-util-btn" style="width:100%;color:#dc2626;">Sign Out</button></form></div>';
+      '<div class="wcpp-mob-auth-card">' +
+      '<a class="wcpp-mob-user-row" href="/dashboard">' +
+      avatarHtml(user) +
+      '<div style="min-width:0;flex:1;">' +
+      '<div style="font-weight:800;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(user.name || user.firstName) + "</div>" +
+      '<div style="font-size:.75rem;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(user.email) + "</div>" +
+      "</div></a>" +
+      '<div class="wcpp-mob-grid">' +
+      '<a class="wcpp-mob-link" href="/dashboard">Dashboard</a>' +
+      '<a class="wcpp-mob-link" href="/profile">My Profile</a>' +
+      '<a class="wcpp-mob-link" href="/dashboard/plants">Saved Plants</a>' +
+      '<a class="wcpp-mob-link" href="/dashboard/beds">Garden Beds</a>' +
+      '<a class="wcpp-mob-link" href="/settings">Settings</a>' +
+      '<a class="wcpp-mob-link" href="/settings/billing">Billing</a>' +
+      (isAdmin
+        ? '<a class="wcpp-mob-link" href="/admin">Admin Console</a>' +
+          '<a class="wcpp-mob-link" href="/admin/curator">Curator Studio</a>'
+        : "") +
+      "</div>" +
+      '<form method="POST" action="/auth/logout" data-wcpp-logout-form="1" style="margin:0;">' +
+      '<button type="submit" class="wcpp-mob-link danger">Sign Out</button></form></div>';
     wireLogoutForms(slot);
   }
 

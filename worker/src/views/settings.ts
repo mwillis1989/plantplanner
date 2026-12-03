@@ -1,5 +1,5 @@
 import type { AuthUser } from "../lib/auth";
-import { escapeHtml, renderLayout } from "./layout";
+import { escapeHtml, renderAccountShell, renderLayout } from "./layout";
 
 function formatUpdatedDate(iso: string | null): string {
   if (!iso) return "Never updated";
@@ -20,16 +20,11 @@ export function renderSettingsPage(user: AuthUser): string {
   const statusText = user.newsletterOptIn ? "Subscribed" : "Not subscribed";
   const updatedText = escapeHtml(formatUpdatedDate(user.newsletterUpdatedAt));
 
-  const body = `
-    <div style="width:100%;max-width:720px;display:flex;flex-direction:column;gap:1.25rem;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+  const content = `
+      <div class="wcpp-account-page-head">
         <div>
-          <h1 style="margin:0;font-size:1.55rem;font-weight:800;">Account Settings</h1>
-          <p style="margin:0.2rem 0 0;color:var(--text-muted);font-size:0.9rem;">Manage your profile, newsletter preferences, and account security.</p>
-        </div>
-        <div style="display:flex;gap:0.5rem;">
-          <a href="/dashboard" class="wcpp-btn wcpp-btn-secondary" style="width:auto;padding:0.5rem 0.9rem;font-size:0.86rem;">Dashboard</a>
-          <a href="/settings/billing" class="wcpp-btn wcpp-btn-secondary" style="width:auto;padding:0.5rem 0.9rem;font-size:0.86rem;">Billing</a>
+          <h1>Account Settings</h1>
+          <p class="wcpp-account-page-sub">Manage your profile, newsletter preferences, and account security.</p>
         </div>
       </div>
 
@@ -115,7 +110,6 @@ export function renderSettingsPage(user: AuthUser): string {
           </button>
         </form>
       </section>
-    </div>
 
     <script>
       (function () {
@@ -233,6 +227,6 @@ export function renderSettingsPage(user: AuthUser): string {
   return renderLayout({
     title: "Account Settings",
     user,
-    body,
+    body: renderAccountShell({ user, activeNav: "settings", content }),
   });
 }

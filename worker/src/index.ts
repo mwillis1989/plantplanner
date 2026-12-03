@@ -106,13 +106,14 @@ app.get("/login", (c) => {
   return c.html(html, 200);
 });
 
-app.get("/profile", requirePageAuth, (c) => {
+app.get("/profile", requirePageAuth, async (c) => {
   c.header("Cache-Control", "no-store");
   const user = c.get("user");
   if (!user) {
     return c.redirect("/login?callbackUrl=%2Fprofile", 302);
   }
-  return c.html(renderProfilePage(user), 200);
+  const entitlements = await getUserEntitlements(c.env.DB, user.id);
+  return c.html(renderProfilePage(user, entitlements), 200);
 });
 
 app.get("/pricing", async (c) => {

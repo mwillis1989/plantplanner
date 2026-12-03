@@ -1,7 +1,7 @@
 import type { AuthUser } from "../lib/auth";
 import type { UserEntitlements } from "../lib/entitlements";
 import type { GardenBedApiItem } from "../routes/garden-beds";
-import { escapeHtml, renderLayout } from "./layout";
+import { escapeHtml, renderAccountShell, renderLayout } from "./layout";
 
 function formatShortDate(iso: string): string {
   const ms = Date.parse(iso);
@@ -90,17 +90,12 @@ export function renderDashboardBedsPage(options: {
     .wcpp-empty-actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1rem; }
   </style>`;
 
-  const body = `<main class="wcpp-dash-wrap">
+  const content = `<div class="wcpp-dash-wrap" style="margin:0;padding:0;">
     <div class="wcpp-dash-head">
       <div>
         <h1>My Garden Beds</h1>
         <p class="wcpp-dash-sub">Your cloud-synced raised bed layouts from the Garden Bed Designer.</p>
       </div>
-      <nav class="wcpp-dash-nav" aria-label="Workspace navigation">
-        <a class="wcpp-dash-pill" href="/dashboard/plants">Saved Plants</a>
-        <a class="wcpp-dash-pill active" href="/dashboard/beds">Garden Beds</a>
-        <a class="wcpp-dash-pill" href="/settings/billing">Billing</a>
-      </nav>
     </div>
 
     <div class="wcpp-toolbar">
@@ -108,10 +103,10 @@ export function renderDashboardBedsPage(options: {
       <a class="wcpp-btn-primary" href="/garden.html">+ New Garden Bed</a>
     </div>
 
-    <section class="wcpp-beds-grid" id="wcppBedsGrid">
+    <section class="wcpp-beds-grid" id="wcppBedsGrid" aria-label="Saved garden beds list">
       ${cardsHtml}
     </section>
-  </main>
+  </div>
   <script>
   (function () {
     const grid = document.getElementById("wcppBedsGrid");
@@ -200,7 +195,7 @@ export function renderDashboardBedsPage(options: {
   return renderLayout({
     title: "My Garden Beds",
     user,
-    body,
+    body: renderAccountShell({ user, activeNav: "beds", content }),
     extraHead,
   });
 }

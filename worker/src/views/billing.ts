@@ -1,7 +1,7 @@
 import { PLANS } from "../config/plans";
 import type { AuthUser } from "../lib/auth";
 import type { UserEntitlements } from "../lib/entitlements";
-import { escapeHtml, renderLayout } from "./layout";
+import { escapeHtml, renderAccountShell, renderLayout } from "./layout";
 
 function formatDate(iso: string | null): string {
   if (!iso) return "—";
@@ -102,7 +102,7 @@ export function renderBillingPage(options: {
       : "";
 
   const extraHead = `<style>
-    .wcpp-billing-wrap { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+    .wcpp-billing-wrap { width: 100%; display: flex; flex-direction: column; gap: 1.25rem; }
     .wcpp-billing-card {
       background: var(--card-bg); border: 1px solid var(--border-soft);
       border-radius: 16px; padding: 1.75rem; box-shadow: var(--shadow-card);
@@ -220,7 +220,11 @@ export function renderBillingPage(options: {
   return renderLayout({
     title: "Billing & Subscription",
     user: options.user,
-    body,
+    body: renderAccountShell({
+      user: options.user,
+      activeNav: "billing",
+      content: body,
+    }),
     extraHead,
   });
 }

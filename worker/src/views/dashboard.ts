@@ -2,7 +2,7 @@ import type { AuthUser } from "../lib/auth";
 import type { UserEntitlements } from "../lib/entitlements";
 import type { GardenBedApiItem } from "../routes/garden-beds";
 import type { SavedPlantApiItem } from "../routes/saved-plants";
-import { escapeHtml, renderLayout } from "./layout";
+import { escapeHtml, renderAccountShell, renderLayout } from "./layout";
 
 function formatLimit(used: number, max: number): string {
   return Number.isFinite(max) ? `${used} / ${max}` : `${used} / Unlimited`;
@@ -75,8 +75,7 @@ export function renderDashboardPage(options: {
             .join("")}
         </div>`;
 
-  const body = `
-    <div style="width:100%;max-width:980px;display:flex;flex-direction:column;gap:1.5rem;">
+  const content = `
       <section class="wcpp-card" style="max-width:none;padding:1.5rem;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
           <div>
@@ -84,10 +83,10 @@ export function renderDashboardPage(options: {
             <p style="margin:0.25rem 0 0;color:var(--text-muted);font-size:0.92rem;">Your West Coast garden workspace and saved collections.</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
-            <a href="${planHref}" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.8rem;border-radius:999px;font-size:0.82rem;font-weight:800;text-decoration:none;background:${entitlements.isPro ? "rgba(22,101,52,0.14)" : "rgba(15,118,110,0.12)"};color:${entitlements.isPro ? "#166534" : "var(--hdr-secondary)"};border:1px solid rgba(22,101,52,0.22);">
+            <a href="${planHref}" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.85rem;border-radius:999px;font-size:0.82rem;font-weight:800;text-decoration:none;background:${entitlements.isPro ? "rgba(22,101,52,0.16)" : "rgba(15,118,110,0.12)"};color:${entitlements.isPro ? "var(--hdr-primary)" : "var(--hdr-secondary)"};border:1px solid rgba(22,101,52,0.25);">
               ${planLabel}
             </a>
-            <a href="/settings" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.8rem;border-radius:999px;font-size:0.82rem;font-weight:700;text-decoration:none;background:var(--page-bg);color:var(--text-muted);border:1px solid var(--border-soft);">
+            <a href="/settings" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.85rem;border-radius:999px;font-size:0.82rem;font-weight:700;text-decoration:none;background:var(--page-bg);color:var(--text-muted);border:1px solid var(--border-soft);">
               ${newsletterLabel}
             </a>
           </div>
@@ -121,12 +120,11 @@ export function renderDashboardPage(options: {
         </div>
         ${plantCards}
       </section>
-    </div>
   `;
 
   return renderLayout({
     title: "Dashboard",
     user,
-    body,
+    body: renderAccountShell({ user, activeNav: "dashboard", content }),
   });
 }

@@ -1,7 +1,7 @@
 import type { AuthUser } from "../lib/auth";
 import type { UserEntitlements } from "../lib/entitlements";
 import type { SavedPlantApiItem } from "../routes/saved-plants";
-import { escapeHtml, renderLayout } from "./layout";
+import { escapeHtml, renderAccountShell, renderLayout } from "./layout";
 
 export function renderDashboardPlantsPage(options: {
   user: AuthUser;
@@ -95,17 +95,12 @@ export function renderDashboardPlantsPage(options: {
     .wcpp-empty-actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
   </style>`;
 
-  const body = `<main class="wcpp-dash-wrap">
+  const content = `<div class="wcpp-dash-wrap" style="margin:0;padding:0;">
     <div class="wcpp-dash-head">
       <div>
         <h1>My Saved Plants</h1>
         <p class="wcpp-dash-sub">Your cloud-synced plant list across Native Plants, Bios, and Garden Calendar.</p>
       </div>
-      <nav class="wcpp-dash-nav" aria-label="Workspace navigation">
-        <a class="wcpp-dash-pill active" href="/dashboard/plants">Saved Plants</a>
-        <a class="wcpp-dash-pill" href="/dashboard/beds">Garden Beds</a>
-        <a class="wcpp-dash-pill" href="/settings/billing">Billing</a>
-      </nav>
     </div>
 
     <div class="wcpp-toolbar">
@@ -118,10 +113,10 @@ export function renderDashboardPlantsPage(options: {
       <span class="wcpp-usage-tag" id="wcppPlantsUsage">${escapeHtml(usageLabel)}</span>
     </div>
 
-    <section class="wcpp-plants-grid" id="wcppPlantsGrid">
+    <section class="wcpp-plants-grid" id="wcppPlantsGrid" aria-label="Saved plants list">
       ${cardsHtml}
     </section>
-  </main>
+  </div>
   <script>
   (function () {
     const searchInput = document.getElementById("wcppPlantsSearch");
@@ -198,7 +193,7 @@ export function renderDashboardPlantsPage(options: {
   return renderLayout({
     title: "My Saved Plants",
     user,
-    body,
+    body: renderAccountShell({ user, activeNav: "plants", content }),
     extraHead,
   });
 }

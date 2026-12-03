@@ -39,22 +39,50 @@ export function renderLoginPage(options: {
 
     <form id="wcppGoogleLoginForm" method="POST" action="/auth/google">
       <input type="hidden" name="callbackUrl" value="${safeCallback}" />
-      <button type="submit" id="wcppGoogleBtn" class="wcpp-btn" style="background:#ffffff;color:#1f2937;border-color:#d1d5db;box-shadow:0 1px 2px rgba(0,0,0,0.06);">
+      <button type="submit" id="wcppGoogleBtn" class="wcpp-btn wcpp-google-btn">
         <span id="wcppGoogleBtnIcon">${GOOGLE_G_SVG}</span>
         <span id="wcppGoogleBtnText">Continue with Google</span>
       </button>
     </form>
 
-    <p style="margin:1.25rem 0 0; text-align:center; font-size:0.82rem; color:var(--text-muted);">
+    <p style="margin:1.1rem 0 0; text-align:center; font-size:0.8rem; color:var(--text-muted); line-height:1.45;">
+      Sync your saved plants and raised bed designs across devices. By continuing, you agree to our
+      <a href="/terms" style="color:var(--hdr-secondary); font-weight:700;">Terms</a> and
+      <a href="/privacy" style="color:var(--hdr-secondary); font-weight:700;">Privacy Policy</a>.
+    </p>
+
+    <p style="margin:1.15rem 0 0; text-align:center; font-size:0.84rem; color:var(--text-muted);">
       <a href="/" style="color:var(--hdr-secondary); text-decoration:none; font-weight:700;">← Back to Home</a>
     </p>
   </section>
   <style>
+    .wcpp-google-btn {
+      background: #ffffff;
+      color: #1f2937;
+      border-color: #d1d5db;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      min-height: 46px;
+    }
+    .wcpp-google-btn:hover {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+    html.dark-mode .wcpp-google-btn, body.dark-mode .wcpp-google-btn {
+      background: #1f2937;
+      color: #f9fafb;
+      border-color: #374151;
+    }
+    html.dark-mode .wcpp-google-btn:hover, body.dark-mode .wcpp-google-btn:hover {
+      background: #374151;
+    }
     @keyframes wcpp-spin { to { transform: rotate(360deg); } }
     .wcpp-spinner {
       width: 18px; height: 18px; border-radius: 50%;
       border: 2.2px solid #d1d5db; border-top-color: #166534;
       display: inline-block; animation: wcpp-spin 0.7s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wcpp-spinner { animation: none; }
     }
   </style>
   <script>

@@ -4845,9 +4845,9 @@
             statsStrip.className = "hero-stats-strip";
             statsStrip.setAttribute("aria-label", "Project Highlights");
             statsStrip.innerHTML = `
-                <div class="hero-stat-item"><span class="hero-stat-num">3,000+</span><span class="hero-stat-lbl">Native BC Flora Species</span></div>
-                <div class="hero-stat-item"><span class="hero-stat-num">4,500+</span><span class="hero-stat-lbl">Total BC Flora Records</span></div>
-                <div class="hero-stat-item"><span class="hero-stat-num">Coast Salish</span><span class="hero-stat-lbl">Plant Names &amp; Lore</span></div>
+                <div class="hero-stat-item"><span class="hero-stat-num">3,083</span><span class="hero-stat-lbl">Native BC Flora Species</span></div>
+                <div class="hero-stat-item"><span class="hero-stat-num">19,450</span><span class="hero-stat-lbl">Total Plant Records</span></div>
+                <div class="hero-stat-item"><span class="hero-stat-num">Coast Salish</span><span class="hero-stat-lbl">Plant Names &amp; Life</span></div>
                 <div class="hero-stat-item"><span class="hero-stat-num">Surrey, BC</span><span class="hero-stat-lbl">Free Seed Library &amp; Open Data</span></div>
             `;
             heroCard.appendChild(statsStrip);

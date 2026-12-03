@@ -1,0 +1,257 @@
+import type { AuthUser } from "../lib/auth";
+
+export const AUTH_ASSET_VERSION = "20261202c";
+
+export type ClientSession = {
+  firstName: string;
+  name: string | null;
+  email: string;
+  avatarUrl: string | null;
+  role: "member";
+};
+
+export function toClientSession(user: AuthUser | null): ClientSession | null {
+  if (!user) return null;
+  return {
+    firstName: user.firstName,
+    name: user.name,
+    email: user.email,
+    avatarUrl: user.avatarUrl,
+    role: "member",
+  };
+}
+
+export function serializeSessionForClient(user: AuthUser | null): string {
+  return JSON.stringify(toClientSession(user))
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function renderLayout(options: {
+  title: string;
+  user: AuthUser | null;
+  body: string;
+  extraHead?: string;
+}): string {
+  const sessionJson = serializeSessionForClient(options.user);
+  const title = escapeHtml(options.title);
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://lh3.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self';" />
+  <title>${title} — West Coast Plant Project</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      if (localStorage.getItem("theme") === "dark") {
+        document.documentElement.classList.add("dark-mode");
+      }
+    } catch (e) {}
+    window.__WCPP_SESSION__ = ${sessionJson};
+  </script>
+  <script src="/js/wcpp-auth.js?v=${AUTH_ASSET_VERSION}" defer></script>
+  <style>
+    :root {
+      --hdr-bg: #ffffff;
+      --hdr-primary: #166534;
+      --hdr-secondary: #0f766e;
+      --page-bg: #f6f8f5;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --border-soft: #e5e7eb;
+      --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    html.dark-mode, body.dark-mode {
+      --hdr-bg: #111827;
+      --hdr-primary: #22c55e;
+      --hdr-secondary: #2dd4bf;
+      --page-bg: #0b1120;
+      --card-bg: #111827;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-soft: #1f2937;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--page-bg);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+    }
+    .wcpp-ssr-header {
+      background: var(--hdr-bg);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .wcpp-ssr-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .wcpp-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .wcpp-brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #166534, #0f766e);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wcpp-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .wcpp-theme-btn {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .wcpp-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+    }
+    .wcpp-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--shadow-card);
+    }
+    .wcpp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border-soft);
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+    .wcpp-btn:disabled { opacity: 0.7; cursor: wait; }
+    .wcpp-btn-primary {
+      background: #166534;
+      color: #ffffff;
+      border-color: #166534;
+    }
+    .wcpp-btn-primary:hover { background: #14532d; }
+    .wcpp-btn-secondary {
+      background: transparent;
+      color: var(--text-main);
+    }
+    .wcpp-btn-secondary:hover { background: rgba(15, 118, 110, 0.08); }
+    .wcpp-banner {
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+    .wcpp-banner-info {
+      background: rgba(15, 118, 110, 0.1);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      color: var(--text-main);
+    }
+    .wcpp-banner-warn {
+      background: rgba(217, 119, 6, 0.12);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: var(--text-main);
+    }
+  </style>
+  ${options.extraHead ?? ""}
+</head>
+<body>
+  <script>
+    if (document.documentElement.classList.contains("dark-mode")) {
+      document.body.classList.add("dark-mode");
+    }
+  </script>
+  <header class="wcpp-ssr-header">
+    <div class="wcpp-ssr-header-inner">
+      <a href="/" class="wcpp-brand">
+        <span class="wcpp-brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+        </span>
+        <span>West Coast Plant Project</span>
+      </a>
+      <div class="wcpp-header-actions">
+        <div id="wcppAuthNavSlot" class="wcpp-auth-slot"><span class="wcpp-auth-skel" aria-hidden="true"></span></div>
+        <button type="button" class="wcpp-theme-btn" id="wcppSsrThemeBtn" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wcpp-main">
+    ${options.body}
+  </main>
+  <script>
+    (function () {
+      var btn = document.getElementById("wcppSsrThemeBtn");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var dark = !document.body.classList.contains("dark-mode");
+        document.documentElement.classList.toggle("dark-mode", dark);
+        document.body.classList.toggle("dark-mode", dark);
+        try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>`;
+}

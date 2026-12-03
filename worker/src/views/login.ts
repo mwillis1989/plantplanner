@@ -13,8 +13,16 @@ export function renderLoginPage(options: {
   callbackUrl: string;
   hasCallbackParam: boolean;
   isUnconfigured: boolean;
+  mode?: "login" | "signup";
 }): string {
   const safeCallback = escapeHtml(options.callbackUrl);
+  const isSignup = options.mode === "signup";
+  const heading = isSignup
+    ? "Create your free account"
+    : "Sign in or create an account";
+  const subtitle = isSignup
+    ? "Continue with Google to create your free West Coast Plant Project account in seconds."
+    : "New here? Continuing with Google automatically creates your free account.";
 
   const continueBanner = options.hasCallbackParam
     ? `<div class="wcpp-banner wcpp-banner-info" role="status">Please sign in to continue.</div>`
@@ -30,8 +38,8 @@ export function renderLoginPage(options: {
       <div class="wcpp-brand-badge" style="width:48px;height:48px;border-radius:14px;margin:0 auto 0.85rem;">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
       </div>
-      <h1 id="loginHeading" style="margin:0 0 0.35rem; font-size:1.5rem; font-weight:800;">Sign in to West Coast Plant Project</h1>
-      <p style="margin:0; color:var(--text-muted); font-size:0.93rem;">Access your profile and Pacific Northwest garden tools.</p>
+      <h1 id="loginHeading" style="margin:0 0 0.35rem; font-size:1.5rem; font-weight:800;">${heading}</h1>
+      <p style="margin:0; color:var(--text-muted); font-size:0.93rem; line-height:1.45;">${subtitle}</p>
     </div>
 
     ${continueBanner}
@@ -44,6 +52,12 @@ export function renderLoginPage(options: {
         <span id="wcppGoogleBtnText">Continue with Google</span>
       </button>
     </form>
+
+    <ul style="margin:1.15rem 0 0; padding:0.85rem 1rem 0.85rem 1.9rem; border-radius:12px; background:var(--page-bg); border:1px solid var(--border-soft); font-size:0.83rem; color:var(--text-muted); line-height:1.55;">
+      <li>Save up to <strong>25 native &amp; garden plants</strong> with personal notes</li>
+      <li>Cloud-sync <strong>2 raised garden bed designs</strong> across devices</li>
+      <li>No separate password to remember — instant setup via Google</li>
+    </ul>
 
     <p style="margin:1.1rem 0 0; text-align:center; font-size:0.8rem; color:var(--text-muted); line-height:1.45;">
       Sync your saved plants and raised bed designs across devices. By continuing, you agree to our
@@ -101,7 +115,7 @@ export function renderLoginPage(options: {
   </script>`;
 
   return renderLayout({
-    title: "Sign In",
+    title: isSignup ? "Create Account" : "Sign In",
     user: options.user,
     body,
   });

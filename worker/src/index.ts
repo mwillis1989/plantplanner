@@ -102,9 +102,31 @@ app.get("/login", (c) => {
     callbackUrl,
     hasCallbackParam: Boolean(rawCallback && rawCallback.trim().length > 0),
     isUnconfigured: clientId.startsWith("UNCONFIGURED_"),
+    mode: "login",
   });
   return c.html(html, 200);
 });
+
+for (const signupPath of ["/signup", "/register"]) {
+  app.get(signupPath, (c) => {
+    c.header("Cache-Control", "no-store");
+    const rawCallback = c.req.query("callbackUrl");
+    const callbackUrl = sanitizeCallbackUrl(rawCallback, "/dashboard");
+    const user = c.get("user");
+    if (user) {
+      return c.redirect(callbackUrl, 302);
+    }
+    const { clientId } = getGoogleCredentials(c.env);
+    const html = renderLoginPage({
+      user: null,
+      callbackUrl,
+      hasCallbackParam: Boolean(rawCallback && rawCallback.trim().length > 0),
+      isUnconfigured: clientId.startsWith("UNCONFIGURED_"),
+      mode: "signup",
+    });
+    return c.html(html, 200);
+  });
+}
 
 app.get("/profile", requirePageAuth, async (c) => {
   c.header("Cache-Control", "no-store");

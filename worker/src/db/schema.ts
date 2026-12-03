@@ -1,4 +1,10 @@
-import { index, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -47,6 +53,49 @@ export const sessions = sqliteTable(
   ],
 );
 
+export const subscriptions = sqliteTable(
+  "subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: "cascade" }),
+    stripeCustomerId: text("stripe_customer_id").notNull().unique(),
+    stripeSubscriptionId: text("stripe_subscription_id").unique(),
+    stripePriceId: text("stripe_price_id"),
+    planId: text("plan_id").notNull().default("free"),
+    status: text("status").notNull().default("incomplete"),
+    interval: text("interval"),
+    currentPeriodStart: text("current_period_start"),
+    currentPeriodEnd: text("current_period_end"),
+    cancelAtPeriodEnd: integer("cancel_at_period_end").notNull().default(0),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_subscriptions_stripe_customer_id").on(table.stripeCustomerId),
+    index("idx_subscriptions_stripe_subscription_id").on(
+      table.stripeSubscriptionId,
+    ),
+  ],
+);
+
+export const processedWebhookEvents = sqliteTable(
+  "processed_webhook_events",
+  {
+    eventId: text("event_id").primaryKey(),
+    eventType: text("event_type").notNull(),
+    processedAt: text("processed_at").notNull(),
+  },
+  (table) => [
+    index("idx_processed_webhook_events_processed_at").on(table.processedAt),
+  ],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type OAuthAccountRow = typeof oauthAccounts.$inferSelect;
 export type SessionRow = typeof sessions.$inferSelect;
+export type SubscriptionRow = typeof subscriptions.$inferSelect;
+export type ProcessedWebhookEventRow =
+  typeof processedWebhookEvents.$inferSelect;

@@ -505,17 +505,41 @@
     };
 
     // Standard Drawer Helpers (safe to override or share across all pages)
+    let _drawerLastFocus = null;
     global.openDrawer = function () {
         const d = document.getElementById("mobile-drawer");
         const bd = document.getElementById("mobile-drawer-backdrop");
-        if (d) { d.classList.add("active"); document.body.style.overflow = "hidden"; }
+        const toggle = document.getElementById("mobile-toggle");
+        if (!d) return;
+        _drawerLastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : toggle;
+        d.removeAttribute("inert");
+        d.inert = false;
+        d.setAttribute("aria-hidden", "false");
+        d.classList.add("active");
+        document.body.style.overflow = "hidden";
         if (bd) bd.classList.add("active");
+        if (toggle) toggle.setAttribute("aria-expanded", "true");
+        const closeBtn = d.querySelector(".m-close-btn");
+        if (closeBtn) requestAnimationFrame(() => closeBtn.focus());
     };
     global.closeDrawer = function () {
         const d = document.getElementById("mobile-drawer");
         const bd = document.getElementById("mobile-drawer-backdrop");
-        if (d) { d.classList.remove("active"); document.body.style.overflow = "auto"; }
+        const toggle = document.getElementById("mobile-toggle");
+        if (d) {
+            d.classList.remove("active");
+            d.setAttribute("aria-hidden", "true");
+            d.inert = true;
+            d.setAttribute("inert", "");
+            document.body.style.overflow = "auto";
+        }
         if (bd) bd.classList.remove("active");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+        const target = (_drawerLastFocus && _drawerLastFocus.isConnected) ? _drawerLastFocus : toggle;
+        _drawerLastFocus = null;
+        if (target && typeof target.focus === "function") {
+            try { target.focus(); } catch (_) {}
+        }
     };
     function handleMpanelToggle(id, btnEl) {
         const el = document.getElementById(id);
@@ -660,6 +684,39 @@
                         dd.classList.remove("open");
                         dd.setAttribute("aria-expanded", "false");
                     });
+                }
+            });
+        }
+        const drawerElInit = document.getElementById("mobile-drawer");
+        if (drawerElInit && !drawerElInit.classList.contains("active")) {
+            drawerElInit.setAttribute("aria-hidden", "true");
+            drawerElInit.inert = true;
+            drawerElInit.setAttribute("inert", "");
+        }
+        if (!global._wcppDrawerKeyBound) {
+            global._wcppDrawerKeyBound = true;
+            document.addEventListener("keydown", (e) => {
+                const d = document.getElementById("mobile-drawer");
+                if (!d || !d.classList.contains("active")) return;
+                if (e.key === "Escape") {
+                    e.preventDefault();
+                    global.closeDrawer();
+                    return;
+                }
+                if (e.key === "Tab") {
+                    const focusables = Array.from(
+                        d.querySelectorAll('a[href], button:not([disabled]):not([hidden]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+                    ).filter(el => el.offsetParent !== null || getComputedStyle(el).position === "fixed");
+                    if (!focusables.length) return;
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    if (e.shiftKey && (document.activeElement === first || !d.contains(document.activeElement))) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && (document.activeElement === last || !d.contains(document.activeElement))) {
+                        e.preventDefault();
+                        first.focus();
+                    }
                 }
             });
         }

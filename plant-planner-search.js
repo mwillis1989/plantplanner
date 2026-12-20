@@ -394,13 +394,24 @@
     return { rank: 1, label: 'Front Edge / Groundcover', zone: 'Front Sunny Edge (<30 cm)', aggressive };
   }
 
-  function getFlowerColorHex(colorTags) {
+  function getFlowerColorPair(colorTags) {
     const first = (parseList(colorTags)[0] || 'Green').toLowerCase();
     const map = {
-      white: '#dce5df', yellow: '#d9a404', orange: '#e07a2f', pink: '#c95c78',
-      red: '#c0392b', purple: '#7d4e9e', blue: '#3b73a8', green: '#2d6a4f', brown: '#8d6e63',
+      white: { bg: '#dce5df', fg: '#102219' },
+      yellow: { bg: '#e5b822', fg: '#102219' },
+      orange: { bg: '#ea8c3e', fg: '#102219' },
+      pink: { bg: '#b03a5a', fg: '#ffffff' },
+      red: { bg: '#b33025', fg: '#ffffff' },
+      purple: { bg: '#6e3f8f', fg: '#ffffff' },
+      blue: { bg: '#2c5e8f', fg: '#ffffff' },
+      green: { bg: '#2d6a4f', fg: '#ffffff' },
+      brown: { bg: '#6d4c41', fg: '#ffffff' },
     };
-    return map[first] || '#2d6a4f';
+    return map[first] || { bg: '#2d6a4f', fg: '#ffffff' };
+  }
+
+  function getFlowerColorHex(colorTags) {
+    return getFlowerColorPair(colorTags).bg;
   }
 
   function generateHerbariumSVG(plant) {
@@ -1455,11 +1466,11 @@
         .map((p) => {
           const isBloomingSelected = !activeMonthName || p._bloomList.includes(activeMonthName);
           const barPct = p._hMax > 0 ? Math.max(8, Math.round((Math.log10(p._hMax + 10) / Math.log10(maxSimH + 10)) * 100)) : 12;
-          const swatch = getFlowerColorHex(p.Flower_Colour_Tags);
+          const swatch = getFlowerColorPair(p.Flower_Colour_Tags);
           const bars = MONTHS.map((m, idx) => {
             const on = p._bloomList.includes(m);
             const colSel = state.simMonth === idx ? 'sim-col-active' : '';
-            const styleAttr = on ? `style="background:${swatch};border-color:${swatch};color:#102219;"` : '';
+            const styleAttr = on ? `style="background:${swatch.bg};border-color:${swatch.bg};color:${swatch.fg};"` : '';
             return `<span class="bloom-cell ${on ? 'on' : ''} ${colSel}" ${styleAttr} title="${escapeHTML(p.Common_Name_Primary)}: ${m}${on ? ' (Blooming)' : ''}">${on ? m[0] : ''}</span>`;
           }).join('');
           return `<div class="bloom-row ${isBloomingSelected ? '' : 'dimmed'}">

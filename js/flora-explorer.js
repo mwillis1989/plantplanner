@@ -987,6 +987,9 @@
     }
 
     els.grid.appendChild(frag);
+    for (let i = cardPhotoQueue.length - 1; i >= 0; i--) {
+      if (!cardPhotoQueue[i].el || !cardPhotoQueue[i].el.isConnected) cardPhotoQueue.splice(i, 1);
+    }
     if (pendingPhotoSlots.length) observePlantCardPhotos(pendingPhotoSlots);
     renderedCount = startIdx + slice.length;
 
@@ -1327,8 +1330,16 @@
     renderProfile(plant, details, wiki);
   }
 
+  function cleanupProfileObserver() {
+    if (window._feProfileObserver && typeof window._feProfileObserver.disconnect === 'function') {
+      try { window._feProfileObserver.disconnect(); } catch (e) {}
+      window._feProfileObserver = null;
+    }
+  }
+
   function closeProfile() {
     ++profileRequestSeq;
+    cleanupProfileObserver();
     document.title = 'Flora Explorer | West Coast Plant Project';
     const url = new URL(window.location.href);
     url.searchParams.delete('plant');
@@ -1809,7 +1820,7 @@
       calendarHtml =
         '<section class="fe-calendar-card">' +
           '<div class="fe-calendar-head">' +
-            '<h3 class="fe-calendar-title">Seasonal Bloom &amp; Growing Calendar</h3>' +
+            '<h2 class="fe-calendar-title">Seasonal Bloom &amp; Growing Calendar</h2>' +
             '<div style="display:flex;align-items:center;gap:6px;">' +
               (isPopulated(bloom) ? '<span class="fe-calendar-hint">Tap a bloom month to filter</span>' : '') +
               '<button type="button" class="fe-inline-edit-btn fe-inline-edit-sm curator-only" data-edit-key="Bloom_Months" data-edit-label="Bloom Months" data-edit-val="' + esc(bloom || '') + '" title="Edit Bloom Months"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button>' +
@@ -3538,7 +3549,7 @@
               (genus ? '<span>/</span><button type="button" class="fe-crumb-btn" data-filter-q="' + esc(genus) + '"><em>' + esc(genus) + '</em></button>' : '') +
             '</nav>' +
             (badges.length ? '<div class="fe-profile-badges">' + badges.join('') + '</div>' : '') +
-            '<h2>' + esc(common) + inlineBtn('Common_Name_Primary', 'Common Name', common, true) + '</h2>' +
+            '<h1>' + esc(common) + inlineBtn('Common_Name_Primary', 'Common Name', common, true) + '</h1>' +
             '<p class="fe-profile-latin">' + esc(latin) + inlineBtn('Latin_Name', 'Latin Name', latin, true) +
               (authority ? ' <span class="fe-profile-authority">' + esc(authority) + '</span>' + inlineBtn('Taxonomic_Authority', 'Taxonomic Authority', authority, true) : '') +
               (family ? ' <button type="button" class="fe-profile-family fe-inline-trait-btn" data-filter-key="family" data-filter-val="' + esc(family) + '" title="Filter Flora Explorer by family ' + esc(family) + '">· ' + esc(family) + '</button>' + inlineBtn('Family', 'Family', family, true) : '') +
@@ -3576,7 +3587,7 @@
           (hasSalish ? (
             '<section class="fe-salish-box" id="fe-sec-salish">' +
               '<div class="fe-sec-head">' +
-                '<h3>Indigenous Coast Salish &amp; First Nations Names</h3>' +
+                '<h2>Indigenous Coast Salish &amp; First Nations Names</h2>' +
                 '<button type="button" class="fe-sec-edit-btn curator-only" data-edit-section="fe-sec-salish">' + icPencil + '<span>Edit Section</span></button>' +
               '</div>' +
               (salishPrimary.length ? (
@@ -3621,7 +3632,7 @@
           sections.map((s) =>
             '<section class="fe-profile-section" id="' + s.id + '">' +
               '<div class="fe-sec-head">' +
-                '<h3>' + esc(s.title) + '</h3>' +
+                '<h2>' + esc(s.title) + '</h2>' +
                 '<button type="button" class="fe-sec-edit-btn curator-only" data-edit-section="' + esc(s.id) + '">' + icPencil + '<span>Edit Section</span></button>' +
               '</div>' +
               renderFieldList(s.rows) +
@@ -3629,16 +3640,16 @@
           ).join('') +
 
           '<section class="fe-profile-section" id="fe-sec-notes">' +
-            '<h3>Personal Field Notes</h3>' +
+            '<h2>Personal Field Notes</h2>' +
             '<div class="fe-notes-box">' +
-              '<textarea id="fePlantNoteInput" placeholder="Record your own observations, bloom dates, soil notes, or nursery sources for ' + esc(common) + '…">' + esc(savedNote) + '</textarea>' +
+              '<textarea id="fePlantNoteInput" aria-label="Personal field notes for ' + esc(common) + '" placeholder="Record your own observations, bloom dates, soil notes, or nursery sources for ' + esc(common) + '…">' + esc(savedNote) + '</textarea>' +
               '<div class="fe-notes-status" id="feNoteStatus">' + (savedNote ? 'Saved locally in this browser.' : 'Notes save automatically to this browser.') + '</div>' +
             '</div>' +
           '</section>' +
 
           (related.length ? (
             '<section class="fe-profile-section" id="fe-sec-related">' +
-              '<h3>Related Plants &amp; Cultivars</h3>' +
+              '<h2>Related Plants &amp; Cultivars</h2>' +
               '<div class="fe-related-grid">' +
                 related.map(r =>
                   '<button type="button" class="fe-related-card" data-jump="' + esc(r.slug) + '">' +
@@ -3711,9 +3722,7 @@
       });
     });
 
-    if (window._feProfileObserver) {
-      try { window._feProfileObserver.disconnect(); } catch (e) {}
-    }
+    cleanupProfileObserver();
     if ('IntersectionObserver' in window && jumpLinkEls.length) {
       const linkById = new Map();
       jumpLinkEls.forEach(l => {
@@ -4311,6 +4320,7 @@
       if (slug) openProfileBySlug(slug, false);
       else {
         ++profileRequestSeq;
+        cleanupProfileObserver();
         if (els.profileView) {
           els.profileView.hidden = true;
           els.profileView.replaceChildren();

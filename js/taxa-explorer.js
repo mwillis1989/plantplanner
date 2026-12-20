@@ -1012,7 +1012,7 @@
         </div>
         <div class="fe-taxa-card-body">
           <div class="fe-taxa-card-head">
-            <h3 class="fe-card-title">${esc(primary)}</h3>
+            <h2 class="fe-card-title">${esc(primary)}</h2>
             ${secondary ? `<p class="fe-card-latin">${esc(secondary)}</p>` : ''}
             ${item.family ? `<p class="fe-taxa-family">${esc(item.family)}</p>` : ''}
           </div>
@@ -1244,7 +1244,29 @@
     });
     modal.querySelector('#feTaxaModalClose').addEventListener('click', closeModal);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.hidden) closeModal();
+      if (modal.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = Array.from(
+          modal.querySelectorAll(
+            'a[href], button:not([disabled]):not([hidden]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     });
     return modal;
   }

@@ -971,6 +971,14 @@ ${analyticsBody}
             var b = el.querySelector(".wcpp-ssr-dd-btn");
             if (b) b.setAttribute("aria-expanded", "false");
           });
+          if (navBarEl && navBarEl.classList.contains("open")) {
+            navBarEl.classList.remove("open");
+            if (navEl) navEl.classList.remove("open");
+            if (menuBtn) {
+              menuBtn.setAttribute("aria-expanded", "false");
+              menuBtn.focus();
+            }
+          }
         }
       });
       var btn = document.getElementById("wcppSsrThemeBtn");

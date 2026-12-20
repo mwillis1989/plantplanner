@@ -69,6 +69,8 @@ export type AuthBindings = {
   GOOGLE_MAPS_BROWSER_KEY?: string;
   GOOGLE_MAPS_SERVER_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
+  OFFLINE_BUNDLE_URL?: string;
+  OFFLINE_BUNDLE_TOKEN?: string;
 };
 
 export type AuthVariables = {

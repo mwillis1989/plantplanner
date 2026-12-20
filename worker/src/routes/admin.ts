@@ -1060,3 +1060,91 @@ adminRoutes.post("/api/admin/usage/push", async (c) => {
   ).run();
   return c.json({ ok: true, created_at: now }, 200);
 });
+
+adminRoutes.get("/api/admin/offline-bundle", requireAdminApi, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const bundleUrl = (c.env.OFFLINE_BUNDLE_URL || "").trim();
+  if (!bundleUrl) {
+    return c.json(
+      {
+        error:
+          "Offline bundle storage URL is not configured yet. Run npm run build-offline locally and configure OFFLINE_BUNDLE_URL (R2/GCS/Release).",
+      },
+      503,
+    );
+  }
+  const headers: Record<string, string> = {};
+  const token = (c.env.OFFLINE_BUNDLE_TOKEN || "").trim();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  let upstream: Response;
+  try {
+    upstream = await fetch(bundleUrl, { headers });
+  } catch {
+    return c.json({ error: "Failed to fetch offline bundle from upstream storage." }, 502);
+  }
+  if (!upstream.ok || !upstream.body) {
+    return c.json(
+      { error: `Offline bundle upstream returned HTTP ${upstream.status}.` },
+      502,
+    );
+  }
+  const respHeaders = new Headers({
+    "Content-Type": "application/zip",
+    "Content-Disposition": 'attachment; filename="plantproject-offline-latest.zip"',
+    "Cache-Control": "no-store",
+  });
+  const contentLength = upstream.headers.get("content-length");
+  if (contentLength) respHeaders.set("Content-Length", contentLength);
+  return new Response(upstream.body, { status: 200, headers: respHeaders });
+});
+
+adminRoutes.get("/api/admin/offline-bundle/snapshot.json", requireAdminApi, async (c) => {
+  c.header("Cache-Control", "no-store");
+  c.header(
+    "Content-Disposition",
+    'attachment; filename="plantproject-d1-snapshot.json"',
+  );
+
+  const db = c.env.DB;
+  let taxaCounts: Record<string, number> = {};
+  let totalTaxa = 0;
+  try {
+    const res = await db
+      .prepare("SELECT taxon_group, COUNT(*) AS cnt FROM bc_taxa GROUP BY taxon_group")
+      .all<{ taxon_group: string; cnt: number }>();
+    for (const row of res.results ?? []) {
+      const cnt = Number(row.cnt) || 0;
+      taxaCounts[row.taxon_group] = cnt;
+      totalTaxa += cnt;
+    }
+  } catch {
+    taxaCounts = {};
+  }
+
+  let contentLocks: unknown[] = [];
+  try {
+    const res = await db.prepare("SELECT * FROM content_locks ORDER BY id ASC").all();
+    contentLocks = res.results ?? [];
+  } catch {
+    contentLocks = [];
+  }
+
+  let curatorOverrides: unknown[] = [];
+  try {
+    const res = await db.prepare("SELECT * FROM curator_overrides LIMIT 5000").all();
+    curatorOverrides = res.results ?? [];
+  } catch {
+    curatorOverrides = [];
+  }
+
+  return c.json({
+    name: "West Coast Plant Project D1 Snapshot",
+    exportedAt: new Date().toISOString(),
+    totalTaxa,
+    taxaCounts,
+    contentLocks,
+    curatorOverrides,
+  });
+});

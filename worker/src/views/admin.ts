@@ -510,6 +510,20 @@ export function renderAdminOverviewPage(params: {
             <a class="adm-btn adm-btn-sm" href="/admin/subscriptions">Subs</a>
           </div>
         </div>
+
+        <div class="adm-module-card">
+          <div class="adm-module-head">
+            <h2 class="adm-module-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Offline Backup &amp; Recovery
+            </h2>
+          </div>
+          <p class="adm-module-desc">Download the offline disaster-recovery site bundle (.zip) or a live D1 configuration snapshot.</p>
+          <div class="adm-module-actions">
+            <a class="adm-btn adm-btn-sm adm-btn-primary" href="/api/admin/offline-bundle/snapshot.json">D1 Snapshot (.json)</a>
+            <a class="adm-btn adm-btn-sm" href="/api/admin/offline-bundle">Offline Site (.zip)</a>
+          </div>
+        </div>
       </section>
 
       <section class="adm-split-2" aria-label="Live inventory and orders preview">

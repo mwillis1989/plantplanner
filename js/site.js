@@ -3933,71 +3933,253 @@
         const bd = document.createElement("div");
         bd.id = "wcppGlobalSearchModal";
         bd.className = "wcpp-modal-backdrop";
+        const triggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         const quickSuggestions = [
-            { label: "Native Bees (Bombus / Osmia)", q: "bee" },
-            { label: "Host Lepidoptera (Epinotia)", q: "Epinotia" },
+            { label: "Western Tiger Swallowtail", q: "Western Tiger Swallowtail" },
+            { label: "Native Bees (Bombus / Osmia)", q: "Bombus" },
             { label: "Aphid Biocontrols", q: "aphid" },
             { label: "Garry Oak", q: "Garry Oak" },
             { label: "Hardneck Garlic", q: "Garlic" }
         ];
+        const scopeTabs = [
+            { key: "all", label: "All" },
+            { key: "taxa", label: "BC Fauna & Fungi" },
+            { key: "orders", label: "Plant Shop" },
+            { key: "plants", label: "Plants & Crops" },
+            { key: "bio", label: "Biocontrols & Hosts" },
+            { key: "tools", label: "Tools & Guides" }
+        ];
+        const GS_ICONS = {
+            bug: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2M5 7l3 2m11 10-3-2M5 19l3-2M20 13h-4M4 13h4"/></svg>',
+            leaf: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+            bag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+            book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+            grid: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px;"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>'
+        };
+        const TAXA_GROUP_LABELS = { fauna: "Fauna", fungi: "Fungi", algae: "Algae", bryophytes: "Bryophytes", slime_molds: "Slime Molds" };
+        let activeScope = "all";
+        let kbIndex = -1;
+        let taxaAbortCtrl = null;
+        let taxaTimer = null;
+        let taxaQueryKey = "";
+        let taxaState = { loading: false, items: [] };
+
         bd.innerHTML = `
-            <div class="wcpp-modal wcpp-search-modal" role="dialog" aria-modal="true" aria-label="Quick Search">
+            <div class="wcpp-modal wcpp-search-modal" role="dialog" aria-modal="true" aria-labelledby="wcppGlobalSearchTitle">
                 <div class="wcpp-modal-header">
-                    <h2>Quick Search Plants, Beneficials, Crops &amp; Tools</h2>
-                    <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
+                    <h2 id="wcppGlobalSearchTitle">Quick Search Plants, BC Fauna, Crops &amp; Tools</h2>
+                    <button type="button" class="wcpp-modal-close" aria-label="Close search"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                 </div>
                 <div class="wcpp-modal-body">
-                    <div class="wcpp-search-bar-row">
-                        <input type="search" id="wcppGlobalSearchInput" class="wcpp-input" placeholder="Search plants, bees & critters (Bombus, Osmia, Epinotia, aphid), crops, Latin, or tools..." autofocus />
+                    <div class="wcpp-search-bar-row" style="display:flex;gap:8px;align-items:center;">
+                        <input type="search" id="wcppGlobalSearchInput" class="wcpp-input" placeholder="Search plants, BC fauna &amp; fungi, bees, crops, Latin, or tools..." aria-label="Search site catalog" autofocus style="flex:1;min-width:0;" />
+                        <button type="button" id="wcppGlobalSearchClear" class="wcpp-pill-btn" aria-label="Clear search" hidden>Clear</button>
+                    </div>
+                    <div role="group" aria-label="Filter search categories" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                        ${scopeTabs.map(t => `<button type="button" class="wcpp-pill-btn" data-search-scope="${t.key}" aria-pressed="${t.key === "all" ? "true" : "false"}" style="font-size:0.8125rem;padding:4px 10px;${t.key === "all" ? "background:#14532d;color:#fff;border-color:#14532d;" : ""}">${escHtml(t.label)}</button>`).join("")}
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;" aria-label="Quick filter suggestions">
                         ${quickSuggestions.map(s => `<button type="button" class="wcpp-inv-badge request" data-quick-q="${escHtml(s.q)}" style="cursor:pointer;">${escHtml(s.label)}</button>`).join("")}
                     </div>
-                    <div id="wcppGlobalSearchResults" class="wcpp-search-results"></div>
+                    <div id="wcppGlobalSearchResults" class="wcpp-search-results" aria-live="polite"></div>
                 </div>
-                <div class="wcpp-modal-footer" style="justify-content:space-between;">
-                    <span class="wcpp-help-text">Shortcuts: <kbd class="wcpp-kbd">/</kbd> or <kbd class="wcpp-kbd">Ctrl+K</kbd> to open &bull; <kbd class="wcpp-kbd">Esc</kbd> to close</span>
+                <div class="wcpp-modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <span class="wcpp-help-text">Shortcuts: <kbd class="wcpp-kbd">/</kbd> or <kbd class="wcpp-kbd">Ctrl+K</kbd> &bull; <kbd class="wcpp-kbd">↑</kbd><kbd class="wcpp-kbd">↓</kbd> navigate &bull; <kbd class="wcpp-kbd">Esc</kbd> close</span>
                     <button type="button" class="wcpp-pill-btn" id="wcppSearchCloseBtn">Close</button>
                 </div>
             </div>
         `;
         const closeSearch = () => {
+            if (taxaTimer) { clearTimeout(taxaTimer); taxaTimer = null; }
+            if (taxaAbortCtrl) { try { taxaAbortCtrl.abort(); } catch (_) {} taxaAbortCtrl = null; }
             bd.remove();
-            document.removeEventListener("keydown", onEsc);
+            document.removeEventListener("keydown", onModalKeydown);
+            if (triggerEl && triggerEl.isConnected && typeof triggerEl.focus === "function") {
+                try { triggerEl.focus(); } catch (_) {}
+            }
         };
-        const onEsc = (e) => {
-            if (e.key === "Escape") closeSearch();
+        const updateKbHighlight = () => {
+            const items = Array.from(bd.querySelectorAll("#wcppGlobalSearchResults .wcpp-search-item"));
+            items.forEach((el, idx) => {
+                const active = idx === kbIndex;
+                el.classList.toggle("is-kb-active", active);
+                el.style.outline = active ? "2px solid #15803d" : "";
+                el.style.outlineOffset = active ? "-2px" : "";
+                if (active && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+            });
+            return items;
         };
-        document.addEventListener("keydown", onEsc);
+        const onModalKeydown = (e) => {
+            if (e.key === "Escape") {
+                e.preventDefault();
+                closeSearch();
+                return;
+            }
+            if (e.key === "Tab") {
+                const focusables = Array.from(
+                    bd.querySelectorAll('a[href], button:not([disabled]):not([hidden]), input:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"])')
+                ).filter(el => el.offsetParent !== null || getComputedStyle(el).position === "fixed");
+                if (!focusables.length) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && (document.activeElement === first || !bd.contains(document.activeElement))) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && (document.activeElement === last || !bd.contains(document.activeElement))) {
+                    e.preventDefault();
+                    first.focus();
+                }
+                return;
+            }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                const items = bd.querySelectorAll("#wcppGlobalSearchResults .wcpp-search-item");
+                if (!items.length) return;
+                e.preventDefault();
+                if (e.key === "ArrowDown") kbIndex = (kbIndex + 1) % items.length;
+                else kbIndex = kbIndex <= 0 ? items.length - 1 : kbIndex - 1;
+                updateKbHighlight();
+                return;
+            }
+            if (e.key === "Enter" && kbIndex >= 0 && document.activeElement === inp) {
+                const items = bd.querySelectorAll("#wcppGlobalSearchResults .wcpp-search-item");
+                const target = items[kbIndex];
+                if (target) {
+                    e.preventDefault();
+                    const action = target.matches("a[href], button") ? target : (target.querySelector("a[href]:last-of-type") || target.querySelector("button"));
+                    if (action) action.click();
+                }
+            }
+        };
+        document.addEventListener("keydown", onModalKeydown);
         bd.querySelector(".wcpp-modal-close").onclick = closeSearch;
         bd.querySelector("#wcppSearchCloseBtn").onclick = closeSearch;
         bd.addEventListener("click", (e) => { if (e.target === bd) closeSearch(); });
         document.body.appendChild(bd);
 
         const inp = bd.querySelector("#wcppGlobalSearchInput");
+        const clearBtn = bd.querySelector("#wcppGlobalSearchClear");
         const resultsEl = bd.querySelector("#wcppGlobalSearchResults");
+        const syncClearBtn = () => { if (clearBtn) clearBtn.hidden = !(inp.value || "").trim(); };
+        if (clearBtn) {
+            clearBtn.onclick = () => {
+                inp.value = "";
+                taxaQueryKey = "";
+                taxaState = { loading: false, items: [] };
+                if (taxaTimer) { clearTimeout(taxaTimer); taxaTimer = null; }
+                if (taxaAbortCtrl) { try { taxaAbortCtrl.abort(); } catch (_) {} taxaAbortCtrl = null; }
+                kbIndex = -1;
+                syncClearBtn();
+                renderResults();
+                inp.focus();
+            };
+        }
+        bd.querySelectorAll("[data-search-scope]").forEach(btn => {
+            btn.onclick = () => {
+                activeScope = btn.getAttribute("data-search-scope") || "all";
+                bd.querySelectorAll("[data-search-scope]").forEach(b => {
+                    const isOn = b === btn;
+                    b.setAttribute("aria-pressed", isOn ? "true" : "false");
+                    b.style.background = isOn ? "#14532d" : "";
+                    b.style.color = isOn ? "#fff" : "";
+                    b.style.borderColor = isOn ? "#14532d" : "";
+                });
+                kbIndex = -1;
+                scheduleTaxaFetch();
+                renderResults();
+            };
+        });
         bd.querySelectorAll("[data-quick-q]").forEach(btn => {
             btn.onclick = () => {
                 inp.value = btn.getAttribute("data-quick-q") || "";
+                kbIndex = -1;
+                syncClearBtn();
+                scheduleTaxaFetch();
                 renderResults();
                 inp.focus();
             };
         });
 
+        function scheduleTaxaFetch() {
+            const rawQ = (inp.value || "").trim();
+            if (taxaTimer) { clearTimeout(taxaTimer); taxaTimer = null; }
+            if (rawQ.length < 2 || (activeScope !== "all" && activeScope !== "taxa")) {
+                if (taxaAbortCtrl) { try { taxaAbortCtrl.abort(); } catch (_) {} taxaAbortCtrl = null; }
+                if (rawQ.length < 2) { taxaQueryKey = ""; taxaState = { loading: false, items: [] }; }
+                return;
+            }
+            if (rawQ === taxaQueryKey && !taxaState.loading) return;
+            taxaQueryKey = rawQ;
+            if (taxaAbortCtrl) { try { taxaAbortCtrl.abort(); } catch (_) {} taxaAbortCtrl = null; }
+            taxaState = { loading: true, items: [] };
+            taxaTimer = setTimeout(() => {
+                const ctrl = new AbortController();
+                taxaAbortCtrl = ctrl;
+                const encQ = encodeURIComponent(rawQ);
+                Promise.all([
+                    fetch("/api/taxa?group=fauna&q=" + encQ + "&limit=6", { signal: ctrl.signal }).then(r => r.ok ? r.json() : null).catch(() => null),
+                    fetch("/api/taxa?group=fungi&q=" + encQ + "&limit=4", { signal: ctrl.signal }).then(r => r.ok ? r.json() : null).catch(() => null)
+                ])
+                    .then(([faunaData, fungiData]) => {
+                        if (ctrl.signal.aborted || taxaQueryKey !== rawQ) return;
+                        const items = [
+                            ...((faunaData && Array.isArray(faunaData.items)) ? faunaData.items : []),
+                            ...((fungiData && Array.isArray(fungiData.items)) ? fungiData.items : [])
+                        ];
+                        taxaState = { loading: false, items };
+                        renderResults();
+                    })
+                    .catch(err => {
+                        if (err && err.name === "AbortError") return;
+                        if (taxaQueryKey === rawQ) {
+                            taxaState = { loading: false, items: [] };
+                            renderResults();
+                        }
+                    });
+            }, 220);
+        }
+
         function renderResults() {
             const rawQ = (inp.value || "").trim();
             const q = rawQ.toLowerCase();
             const qTerms = buildSearchTerms(rawQ);
+            const showScope = (key) => activeScope === "all" || activeScope === key;
             const groups = [];
+
+            // 0. Live BC Fauna, Fungi, Algae & Bryophytes (D1 FTS)
+            if (showScope("taxa") && rawQ.length >= 2) {
+                if (taxaState.loading) {
+                    groups.push(`<div class="wcpp-search-group">
+                        <h4>${GS_ICONS.bug}BC Fauna, Fungi &amp; Algae</h4>
+                        <div class="wcpp-search-item" style="opacity:0.75;">Searching 18,718 BC species records…</div>
+                    </div>`);
+                } else if (taxaState.items.length) {
+                    groups.push(`<div class="wcpp-search-group">
+                        <h4>${GS_ICONS.bug}BC Fauna, Fungi &amp; Algae (${taxaState.items.length})</h4>
+                        <div class="wcpp-search-list">${taxaState.items.map(t => {
+                            const grp = t.taxon_group || "fauna";
+                            const grpLabel = TAXA_GROUP_LABELS[grp] || grp;
+                            const title = t.common_name || t.scientific_name || "BC Taxon";
+                            const href = `/plants.html?group=${encodeURIComponent(grp)}&taxon=${encodeURIComponent(t.slug || String(t.id))}`;
+                            return `<a href="${href}" class="wcpp-search-item">
+                                <div>
+                                    <div class="wcpp-search-item-title">${escHtml(title)}</div>
+                                    <div class="wcpp-search-item-sub"><em>${escHtml(t.scientific_name || "")}</em> &bull; ${escHtml(grpLabel)}${t.family ? ` &bull; ${escHtml(t.family)}` : ""}</div>
+                                </div>
+                                <span class="wcpp-inv-badge request">View Profile →</span>
+                            </a>`;
+                        }).join("")}</div>
+                    </div>`);
+                }
+            }
 
             // 1. Live Plant Inventory & Pre-Orders
             const invAll = _invCatalog;
-            const invMatches = q
+            const invMatches = showScope("orders") ? (q
                 ? invAll.filter(i => haystackMatchesTerms(`${i.Plant_Name} ${i.Latin_Name} ${i.Category} ${i.Availability_Status} ${i.Pot_Size_Format} ${i.Host_Bees_Insects} ${i.Notes}`, qTerms))
-                : invAll.slice(0, 6);
+                : invAll.slice(0, 6)) : [];
             if (invMatches.length) {
                 groups.push(`<div class="wcpp-search-group">
-                    <h4>🌱 Live Plant Orders &amp; Pre-Orders (${invMatches.length})</h4>
+                    <h4>${GS_ICONS.bag}Live Plant Orders &amp; Pre-Orders (${invMatches.length})</h4>
                     <div class="wcpp-search-list">${invMatches.slice(0, 6).map(i => {
                         const badgeCls = i._isPreOrder ? "pre-order" : (i._isOutOfStock ? "out-of-stock" : "in-stock");
                         const badgeTxt = i._isPreOrder ? `Pre-Order ($${Number(i.Price_CAD).toFixed(2)})` : (i._isOutOfStock ? "Out of Stock" : `In Stock ($${Number(i.Price_CAD).toFixed(2)})`);
@@ -4020,7 +4202,7 @@
             }
 
             // 2. Bees, Insects, Pests & Biological Controls (Critters + Bio Matrix + Plant Host Data)
-            if (q) {
+            if (showScope("bio") && q) {
                 const critterCards = [];
                 if (Array.isArray(_biosIndexCache) && _biosIndexCache.length) {
                     _biosIndexCache.filter(b =>
@@ -4096,12 +4278,12 @@
                     blob: `${c["Common Name"] || ""} ${c["Latin Name"] || ""} ${c["Family"] || ""} ${c["Characteristics / Uses"] || ""} ${c["Companion Plants"] || ""} ${c["Pollinators Attracted"] || ""} ${c["Host Bees & Insects (Genus species & Damage)"] || ""}`
                 }))
                 : POPULAR_GARDEN_CROPS.map(c => ({ name: c.name, latin: c.latin, family: "", blob: `${c.name} ${c.latin}` }));
-            const cropMatches = q
+            const cropMatches = showScope("plants") ? (q
                 ? gardenPool.filter(c => haystackMatchesTerms(c.blob, qTerms))
-                : gardenPool.slice(0, 4);
+                : gardenPool.slice(0, 4)) : [];
             if (cropMatches.length) {
                 groups.push(`<div class="wcpp-search-group">
-                    <h4>🍅 Garden Bed Crops &amp; Calendar (${cropMatches.length})</h4>
+                    <h4>${GS_ICONS.leaf}Garden Bed Crops &amp; Calendar (${cropMatches.length})</h4>
                     <div class="wcpp-search-list">${cropMatches.slice(0, 5).map(c => {
                         const badge = renderInventoryBadge({ commonName: c.name, latinName: c.latin }, { compact: true });
                         return `<div class="wcpp-search-item">
@@ -4121,13 +4303,13 @@
             }
 
             // 4. BC Native Plants (if index loaded)
-            if (q && Array.isArray(_nativeIndexCache) && _nativeIndexCache.length) {
+            if (showScope("plants") && q && Array.isArray(_nativeIndexCache) && _nativeIndexCache.length) {
                 const natMatches = _nativeIndexCache.filter(p =>
                     haystackMatchesTerms(`${p.Common_Name_Primary || ""} ${p.Latin_Name || ""} ${p.Plant_Family || ""} ${p.Hulquminum_Primary || ""} ${p.SENCOTEN_Primary || ""} ${p.Common_Bee_Visitors || ""} ${p.Host_Bees_Insects_Damage || ""} ${p.Lepidoptera_Host_Genera || ""}`, qTerms)
                 ).slice(0, 5);
                 if (natMatches.length) {
                     groups.push(`<div class="wcpp-search-group">
-                        <h4>🌿 BC Native Plants (${natMatches.length})</h4>
+                        <h4>${GS_ICONS.leaf}BC Native Plants (${natMatches.length})</h4>
                         <div class="wcpp-search-list">${natMatches.map(p => {
                             const badge = renderInventoryBadge({ commonName: p.Common_Name_Primary, latinName: p.Latin_Name, slug: p.URL_Slug }, { compact: true });
                             return `<div class="wcpp-search-item">
@@ -4148,13 +4330,13 @@
             }
 
             // 5. Botanical Latin Lexicon
-            if (q && Array.isArray(_latinIndexCache) && _latinIndexCache.length) {
+            if (showScope("tools") && q && Array.isArray(_latinIndexCache) && _latinIndexCache.length) {
                 const latMatches = _latinIndexCache.filter(l =>
                     haystackMatchesTerms(`${l.word || ""} ${l.meaning || ""} ${l.category || ""} ${l.notes || ""}`, qTerms)
                 ).slice(0, 4);
                 if (latMatches.length) {
                     groups.push(`<div class="wcpp-search-group">
-                        <h4>📖 Botanical Latin Lexicon (${latMatches.length})</h4>
+                        <h4>${GS_ICONS.book}Botanical Latin Lexicon (${latMatches.length})</h4>
                         <div class="wcpp-search-list">${latMatches.map(l => `
                             <a href="latin.html?q=${encodeURIComponent(l.word || q)}" class="wcpp-search-item">
                                 <div>
@@ -4170,12 +4352,12 @@
 
             // 6. Seasonal Planting Blog Posts
             const blogPool = Array.isArray(_blogPosts) && _blogPosts.length ? _blogPosts : [];
-            const blogMatches = q
+            const blogMatches = showScope("tools") ? (q
                 ? blogPool.filter(p => haystackMatchesTerms(`${p.Title} ${p.Summary} ${p.Month_Season} ${p.Category} ${p.Featured_Plants} ${p.Tags}`, qTerms))
-                : blogPool.slice(0, 2);
+                : blogPool.slice(0, 2)) : [];
             if (blogMatches.length) {
                 groups.push(`<div class="wcpp-search-group">
-                    <h4>📝 Seasonal Planting Blog (${blogMatches.length})</h4>
+                    <h4>${GS_ICONS.book}Seasonal Planting Blog (${blogMatches.length})</h4>
                     <div class="wcpp-search-list">${blogMatches.slice(0, 4).map(p => `
                         <button type="button" class="wcpp-search-item" data-open-blog-id="${escHtml(p.Blog_ID)}" style="width:100%;text-align:left;cursor:pointer;font-family:inherit;">
                             <div>
@@ -4192,12 +4374,12 @@
             const artSource = _articlesCatalog.length
                 ? _articlesCatalog
                 : FALLBACK_ARTICLES.map(a => normalizeArticleRow(a, ARTICLE_FEEDS[a._feedKey], true)).filter(Boolean);
-            const artMatches = q
+            const artMatches = showScope("tools") ? (q
                 ? findRelatedArticles({ commonName: rawQ, rawText: rawQ }, 4).filter(m => m.score > 0 || haystackMatchesTerms(m.article._searchBlob, qTerms))
-                : artSource.slice(0, 3).map(a => ({ article: a, score: 0, reasons: [] }));
+                : artSource.slice(0, 3).map(a => ({ article: a, score: 0, reasons: [] }))) : [];
             if (artMatches.length) {
                 groups.push(`<div class="wcpp-search-group">
-                    <h4>📰 Articles &amp; Library Research (${artMatches.length})</h4>
+                    <h4>${GS_ICONS.book}Articles &amp; Library Research (${artMatches.length})</h4>
                     <div class="wcpp-search-list">${artMatches.map(({ article, reasons }) => {
                         const feedMeta = ARTICLE_FEEDS[article._feedKey];
                         const catTxt = feedMeta ? feedMeta.shortLabel : (article.Category || "Article");
@@ -4214,12 +4396,12 @@
             }
 
             // 8. Site Tools & Calculators
-            const toolMatches = q
+            const toolMatches = showScope("tools") ? (q
                 ? QUICK_TOOLS_INDEX.filter(t => haystackMatchesTerms(`${t.title} ${t.sub}`, qTerms))
-                : QUICK_TOOLS_INDEX.slice(0, 4);
+                : QUICK_TOOLS_INDEX.slice(0, 4)) : [];
             if (toolMatches.length) {
                 groups.push(`<div class="wcpp-search-group">
-                    <h4>🧰 Site Pages &amp; Tools</h4>
+                    <h4>${GS_ICONS.grid}Site Pages &amp; Tools</h4>
                     <div class="wcpp-search-list">${toolMatches.slice(0, 5).map(t => `
                         <a href="${t.url}" class="wcpp-search-item">
                             <div>
@@ -4256,6 +4438,9 @@
 
         renderResults();
         inp.addEventListener("input", () => {
+            kbIndex = -1;
+            syncClearBtn();
+            scheduleTaxaFetch();
             renderResults();
             if (global.WCPPAnalytics) {
                 global.WCPPAnalytics.trackDebounced("quick_search_modal", "search", {

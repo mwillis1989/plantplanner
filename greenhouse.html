@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtm.js) -->
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+<link rel="dns-prefetch" href="https://www.google-analytics.com" />
+<!-- Google Consent Mode v2: region-based defaults (no popup for BC / rest of Canada) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500, region: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"]});
+  gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted', region: ['CA-QC']});
+  gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
+  gtag('set', 'ads_data_redaction', true);
+</script>
+<script>
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <title>Greenhouse Designer | West Coast Plant Project</title>
+  <meta name="description" content="BC greenhouse simulator: structure and solar shade, bench capacity, supplemental DLI lighting, VPD climate, A+B fertigation, and IPM." />
+  <link rel="canonical" href="https://www.plantproject.ca/greenhouse.html" />
+  <meta property="og:site_name" content="West Coast Plant Project" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Greenhouse Designer | West Coast Plant Project" />
+  <meta property="og:description" content="BC greenhouse simulator: structure and solar shade, bench capacity, supplemental DLI lighting, VPD climate, A+B fertigation, and IPM." />
+  <meta property="og:url" content="https://www.plantproject.ca/greenhouse.html" />
+  <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Greenhouse Designer | West Coast Plant Project" />
+  <meta name="twitter:description" content="BC greenhouse simulator: structure and solar shade, bench capacity, supplemental DLI lighting, VPD climate, A+B fertigation, and IPM." />
+  <meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+<style id="wcpp-critical-shell">
+  html, body { max-width: 100vw; overflow-x: clip; }
+  body { margin: 0; padding-top: 64px !important; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+  @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+  @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+</style>
+  <link rel="stylesheet" href="css/studio-v2.css?v=20261211a" />
+  <link rel="stylesheet" href="css/greenhouse-designer.css?v=20261211f" />
+  <script src="js/site.js?v=20261220l" defer></script>
+  <script src="js/wcpp-auth.js" defer></script>
+  <script src="js/garden-map-overlay.js?v=20261204a" defer></script>
+  <script src="js/garden-solar-overlay.js?v=20261204a" defer></script>
+  <script src="js/greenhouse-data.js?v=20261204k" defer></script>
+  <script src="js/greenhouse-designer.js?v=20261211w" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Greenhouse Designer", "description": "Free greenhouse layout and climate simulator with live DLI, VPD and heating calculations for BC growers.", "url": "https://www.plantproject.ca/greenhouse.html", "inLanguage": "en-CA", "isPartOf": {"@type": "WebSite", "name": "West Coast Plant Project", "url": "https://www.plantproject.ca/"}, "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.plantproject.ca/"}, {"@type": "ListItem", "position": 2, "name": "Greenhouse Designer", "item": "https://www.plantproject.ca/greenhouse.html"}]}]}</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+  <div id="header-container"></div>
+
+  <main class="ghd-main" id="ghdMain">
+    <!-- Standardized Slim Studio Utility Header -->
+    <section class="wcpp-studio-header" aria-labelledby="ghdTitle">
+      <div class="wcpp-studio-header-inner">
+        <div class="wcpp-studio-header-copy">
+          <h1 id="ghdTitle">Greenhouse Designer</h1>
+          <span class="wcpp-studio-header-sub">Production Studio</span>
+        </div>
+        <div class="wcpp-studio-header-actions" id="ghdAccessBadgeArea" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Pro Gate / Preview Teaser Shell (shown when locked) -->
+    <section id="ghdGateShell" class="ghd-gate-shell" hidden aria-label="Greenhouse Designer Access">
+      <div class="ghd-gate-card">
+        <div class="ghd-gate-header">
+          <span class="ghd-gate-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <div>
+            <h2 id="ghdGateHeading">Unlock the Greenhouse Designer</h2>
+            <p id="ghdGateMessage">Start a 5-day free preview or upgrade to Pro to plan commercial BC greenhouses with live solar, floorplan, lighting, climate, fertigation, and IPM simulators.</p>
+          </div>
+        </div>
+
+        <div class="ghd-teaser-grid" aria-label="Included simulator modules">
+          <article class="ghd-teaser-item">
+            <h3>1. Site, Map &amp; Solar Shade</h3>
+            <p>Satellite map overlay, BC 49°N ridge orientation check, glazing PAR transmission, and hourly/monthly inside DLI.</p>
+          </article>
+          <article class="ghd-teaser-item">
+            <h3>2. Benches, Trays &amp; Floorplan</h3>
+            <p>Interactive 2D SVG interior floorplan with rolling/fixed benches, aisle efficiency %, and plug tray / pot capacity.</p>
+          </article>
+          <article class="ghd-teaser-item">
+            <h3>3. Supplemental Lighting &amp; DLI</h3>
+            <p>LED/HPS/MH fixture sizing, PPFD &amp; added DLI vs. crop target, photoperiod dimming, and BC Hydro kWh cost.</p>
+          </article>
+          <article class="ghd-teaser-item">
+            <h3>4. Climate, VPD/HD &amp; CO₂</h3>
+            <p>Live VPD &amp; humidity deficit zones, 24h mean temp with DIF/pre-dawn DIP modeling, and CO₂ safety guardrails.</p>
+          </article>
+          <article class="ghd-teaser-item">
+            <h3>5. Fertigation &amp; Water Temp</h3>
+            <p>Editable A+B+Acid stock tanks, injector ratios, irrigation water temp alerts, overdrain EC/pH, and deficiency lookup.</p>
+          </article>
+          <article class="ghd-teaser-item">
+            <h3>6. IPM, Beneficials &amp; Crop Log</h3>
+            <p>Commercial pest-to-beneficial pairings, bumblebee UV-A &amp; parthenocarpic checks, live climate alerts, and CSV/MD logs.</p>
+          </article>
+        </div>
+
+        <div class="ghd-gate-actions" id="ghdGateActions"></div>
+      </div>
+    </section>
+
+    <!-- Unlocked Workspace -->
+    <div id="ghdWorkspace" class="ghd-workspace" hidden>
+      <!-- Garden Bed Designer Two-Way Sync Banner -->
+      <div id="ghdGardenBridgeBar" class="ghd-callout ghd-callout-row" hidden>
+        <div id="ghdGardenBridgeText"></div>
+        <div class="ghd-callout-actions">
+          <button type="button" id="ghdSyncBackBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">Sync Back to Garden Bed Designer</button>
+          <a href="garden.html?view=designer" class="ghd-btn ghd-btn-sm">← Return to Garden Map</a>
+        </div>
+      </div>
+
+      <!-- Shared Read-Only Banner -->
+      <div id="ghdSharedBanner" class="ghd-callout ghd-callout-row is-amber" hidden>
+        <div id="ghdSharedBannerText"></div>
+        <button type="button" id="ghdCopySharedBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">Copy to My Workspace</button>
+      </div>
+
+      <!-- Collapsible Mobile Controls Drawer (Open by default on desktop, 1-tap on mobile) -->
+      <details id="ghdControlsDrawer" class="ghd-controls-drawer" open>
+        <summary class="ghd-controls-summary">
+          <span class="ghd-controls-summary-label">Project, Crop &amp; Units</span>
+          <span class="ghd-controls-summary-hint">Tap to expand</span>
+        </summary>
+        <div class="ghd-controls-body">
+      <!-- Cloud Projects Bar -->
+      <section id="ghdCloudBar" class="ghd-toolbar" aria-label="Cloud greenhouse projects" style="margin-bottom:12px;">
+        <div class="ghd-toolbar-left" style="flex-wrap:wrap;gap:8px;">
+          <label class="ghd-field-inline" for="ghdProjectSelect">
+            <span class="ghd-label-sm">Cloud Project</span>
+            <select id="ghdProjectSelect" class="ghd-select" style="min-width:190px;">
+              <option value="">+ New Greenhouse Project</option>
+            </select>
+          </label>
+          <input type="text" id="ghdProjectName" class="ghd-input" placeholder="Project name (e.g. Surrey Propagation House)" maxlength="80" style="min-width:210px;" aria-label="Greenhouse project name" />
+        </div>
+        <div class="ghd-toolbar-right" style="flex-wrap:wrap;gap:6px;">
+          <button type="button" id="ghdCloudSaveBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">Save to Cloud</button>
+          <button type="button" id="ghdShareBtn" class="ghd-btn ghd-btn-sm">Copy Share Link</button>
+          <button type="button" id="ghdCloudDeleteBtn" class="ghd-btn ghd-btn-sm ghd-btn-ghost" hidden>Delete</button>
+        </div>
+      </section>
+
+      <!-- Global Toolbar -->
+      <section class="ghd-toolbar" aria-label="Workspace controls">
+        <div class="ghd-toolbar-left">
+          <label class="ghd-field-inline" for="ghdCropSelect">
+            <span class="ghd-label-sm">Active Crop Profile</span>
+            <select id="ghdCropSelect" class="ghd-select"></select>
+          </label>
+          <div class="ghd-catalog-search" style="position:relative; min-width:190px; max-width:260px;">
+            <input type="search" id="ghdCatalogSearch" class="ghd-select" placeholder="Search 20,000+ flora..." aria-label="Search full 20,000+ plant catalog" autocomplete="off" style="width:100%;">
+            <div id="ghdCatalogSearchResults" role="listbox" hidden style="position:absolute; top:100%; left:0; right:0; z-index:40; background:var(--ghd-surface,#fff); color:var(--ghd-text,#0f172a); border:1px solid var(--ghd-border,#cbd5e1); border-radius:10px; box-shadow:0 10px 24px rgba(15,23,42,0.16); max-height:260px; overflow-y:auto; margin-top:4px;"></div>
+          </div>
+          <div class="ghd-unit-group" role="group" aria-label="Measurement units">
+            <button type="button" id="ghdUnitMetric" class="ghd-btn ghd-btn-sm" aria-pressed="true">Metric (m / °C)</button>
+            <button type="button" id="ghdUnitImperial" class="ghd-btn ghd-btn-sm" aria-pressed="false">Imperial (ft / °F)</button>
+          </div>
+          <label class="ghd-field-inline" for="ghdSeasonPresetSelect">
+            <span class="ghd-label-sm">BC Climate Preset</span>
+            <select id="ghdSeasonPresetSelect" class="ghd-select" aria-label="Apply BC seasonal climate preset">
+              <option value="">Seasonal Preset…</option>
+              <option value="winter_prop">Winter Propagator (22°C / 75% RH)</option>
+              <option value="spring_seed">Spring Seedlings (20°C / 68% RH)</option>
+              <option value="summer_fruit">Summer Tomato/Pepper (25°C / 65% RH)</option>
+              <option value="cool_overwinter">Cool Overwinter (8°C / 60% RH)</option>
+              <option value="bc_native_harden">BC Native Plant Hardening (15°C / 62% RH)</option>
+            </select>
+          </label>
+        </div>
+        <div class="ghd-toolbar-right">
+          <button type="button" id="ghdSaveBtn" class="ghd-btn ghd-btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Save</span>
+          </button>
+          <button type="button" id="ghdExportJsonBtn" class="ghd-btn ghd-btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export JSON</span>
+          </button>
+          <label class="ghd-btn ghd-btn-sm ghd-file-btn" for="ghdImportJsonInput">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Load JSON</span>
+            <input type="file" id="ghdImportJsonInput" accept="application/json,.json" hidden />
+          </label>
+          <button type="button" id="ghdOpenNotebookBtn" class="ghd-btn ghd-btn-sm" title="Jump to Crop Measurement Notebook &amp; Spreadsheet">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            <span>Notebook</span>
+          </button>
+          <button type="button" id="ghdSpecSheetBtn" class="ghd-btn ghd-btn-sm" title="View &amp; copy full Engineering Spec Sheet, BOM, and download SVG floorplan">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Spec Sheet</span>
+          </button>
+          <button type="button" id="ghdPrintBlueprintBtn" class="ghd-btn ghd-btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print Blueprint</span>
+          </button>
+          <button type="button" id="ghdResetBtn" class="ghd-btn ghd-btn-sm ghd-btn-ghost">Reset</button>
+        </div>
+      </section>
+        </div>
+      </details>
+      <script>if (window.innerWidth <= 768) { var _d = document.getElementById('ghdControlsDrawer'); if (_d) _d.removeAttribute('open'); }</script>
+
+      <!-- Sticky Studio Dock (follows while canvas is on screen; shrinks to slim zone nav below) -->
+      <div id="ghdDock" class="ghd-dock">
+        <div class="ghd-dock-full">
+          <!-- Studio Mode Dock & Live Gauge Strip -->
+          <section class="ghd-mode-bar" aria-label="Studio modes and live gauges">
+            <div class="ghd-mode-dock" id="ghdModeDock" role="group" aria-label="Studio workspace mode">
+              <button type="button" class="ghd-mode-btn" data-mode="layout" aria-pressed="true" title="Edit benches and floorplan layout">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Layout</span>
+              </button>
+              <button type="button" class="ghd-mode-btn" data-mode="equipment" aria-pressed="false" title="Equipment &amp; lighting hardware mode">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                <span>Equipment</span>
+              </button>
+              <button type="button" class="ghd-mode-btn" data-mode="heatmaps" aria-pressed="false" title="PPFD, airflow &amp; solar heatmaps">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                <span>Heatmaps</span>
+              </button>
+              <button type="button" class="ghd-mode-btn" data-mode="crops" aria-pressed="false" title="Per-bench crop &amp; container view">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Crops</span>
+              </button>
+              <button type="button" class="ghd-mode-btn" data-mode="bioipm" aria-pressed="false" title="Pest &amp; predator Bio-IPM simulator">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Bio-IPM</span>
+              </button>
+              <div class="ghd-tool-sep" aria-hidden="true"></div>
+              <button type="button" class="ghd-mode-btn" data-mode="engineering" id="ghdModeEngBtn" aria-pressed="true" title="Show or hide the greenhouse zones below">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span>Plan &amp; Costs</span>
+              </button>
+              <details class="ghd-menu" id="ghdPresetBar">
+                <summary class="ghd-mode-btn" aria-label="Quick-start BC greenhouse templates">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                  <span>Templates ▾</span>
+                </summary>
+                <div class="ghd-menu-list ghd-menu-presets">
+                  <span class="ghd-menu-label">BC Greenhouse Templates</span>
+                  <div class="ghd-preset-chips" id="ghdPresetChips"></div>
+                </div>
+              </details>
+              <button type="button" class="ghd-mode-btn ghd-guide-btn" id="ghdGuideBtn" aria-label="Open Greenhouse Studio Quick Guide" title="How modes, DLI, VPD &amp; Bio-IPM work">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>Guide</span>
+              </button>
+            </div>
+
+            <div class="ghd-gauge-strip" id="ghdGaugeStrip" aria-label="Live greenhouse status gauges">
+              <button type="button" class="ghd-gauge-pill ghd-gauge-btn" id="gaugeVpd" title="Click to see how Leaf VPD is calculated">
+                <span class="ghd-status-dot" id="gaugeVpdDot"></span>
+                <span class="ghd-gauge-name">VPD</span>
+                <div class="ghd-gauge-track"><div class="ghd-gauge-fill" id="gaugeVpdBar"></div></div>
+                <strong id="gaugeVpdVal">—</strong>
+              </button>
+              <button type="button" class="ghd-gauge-pill ghd-gauge-btn" id="gaugeDli" title="Click to see how Total DLI is calculated">
+                <span class="ghd-status-dot" id="gaugeDliDot"></span>
+                <span class="ghd-gauge-name">DLI</span>
+                <div class="ghd-gauge-track"><div class="ghd-gauge-fill" id="gaugeDliBar"></div></div>
+                <strong id="gaugeDliVal">—</strong>
+              </button>
+              <button type="button" class="ghd-gauge-pill ghd-gauge-btn" id="gaugeEc" title="Click to see how EC &amp; Drain Balance are calculated">
+                <span class="ghd-status-dot" id="gaugeEcDot"></span>
+                <span class="ghd-gauge-name">EC</span>
+                <div class="ghd-gauge-track"><div class="ghd-gauge-fill" id="gaugeEcBar"></div></div>
+                <strong id="gaugeEcVal">—</strong>
+              </button>
+              <button type="button" class="ghd-gauge-pill ghd-gauge-btn" id="gaugeEff" title="Click to see how Bench Floor Efficiency is calculated">
+                <span class="ghd-status-dot is-ok"></span>
+                <span class="ghd-gauge-name">Floor</span>
+                <div class="ghd-gauge-track"><div class="ghd-gauge-fill" id="gaugeEffBar"></div></div>
+                <strong id="gaugeEffVal">—</strong>
+              </button>
+            </div>
+          </section>
+
+          <!-- Compact KPI Summary Pills (click any pill for live formula) -->
+          <section class="ghd-kpi-strip ghd-kpi-compact" aria-label="Live greenhouse summary metrics">
+            <button type="button" class="ghd-kpi-card" data-kpi-tab="footprint" title="Click for the live formula">
+              <span class="ghd-kpi-label">Footprint</span>
+              <strong class="ghd-kpi-value" id="kpiFootprint">—</strong>
+              <span class="ghd-kpi-sub" id="kpiVolume">—</span>
+            </button>
+            <button type="button" class="ghd-kpi-card" data-kpi-tab="dli" title="Click for the live formula">
+              <span class="ghd-kpi-label">Inside PAR</span>
+              <strong class="ghd-kpi-value" id="kpiInsidePar">—</strong>
+              <span class="ghd-kpi-sub" id="kpiSolarDli">—</span>
+            </button>
+            <button type="button" class="ghd-kpi-card" data-kpi-tab="bench" title="Click for the live formula">
+              <span class="ghd-kpi-label">Benches</span>
+              <strong class="ghd-kpi-value" id="kpiBenchEff">—</strong>
+              <span class="ghd-kpi-sub" id="kpiCapacity">—</span>
+            </button>
+            <button type="button" class="ghd-kpi-card" data-kpi-tab="dli" title="Click for the live formula">
+              <span class="ghd-kpi-label">Total DLI</span>
+              <strong class="ghd-kpi-value" id="kpiTotalDli">—</strong>
+              <span class="ghd-kpi-sub" id="kpiDliTarget">—</span>
+            </button>
+            <button type="button" class="ghd-kpi-card" data-kpi-tab="vpd" title="Click for the live formula">
+              <span class="ghd-kpi-label">VPD &amp; Water</span>
+              <strong class="ghd-kpi-value" id="kpiVpd">—</strong>
+              <span class="ghd-kpi-sub" id="kpiWaterTemp">—</span>
+            </button>
+          </section>
+        </div>
+
+        <!-- Slim Zone Nav (shown when scrolled below the canvas) -->
+        <nav class="ghd-dock-slim" id="ghdDockSlim" aria-label="Greenhouse sections">
+          <button type="button" class="ghd-dock-zone-btn" data-jump-top>↑ Canvas</button>
+          <button type="button" class="ghd-dock-zone-btn" data-zone-jump="design">Design</button>
+          <button type="button" class="ghd-dock-zone-btn" data-zone-jump="climate">Climate &amp; Sensors</button>
+          <button type="button" class="ghd-dock-zone-btn" data-zone-jump="grow">Grow</button>
+          <button type="button" class="ghd-dock-zone-btn" data-zone-jump="plan">Plan &amp; Costs</button>
+        </nav>
+      </div>
+
+      <!-- Persistent Canvas-First Studio Workspace -->
+      <section class="ghd-studio-grid" id="ghdStudioGrid" aria-label="Interactive greenhouse floorplan studio">
+        <div class="ghd-card ghd-canvas-card">
+          <div class="ghd-canvas-toolbar" id="ghdCanvasToolbar" data-mode="layout" role="toolbar" aria-label="Floorplan canvas controls">
+            <div class="ghd-canvas-tools-left">
+              <button type="button" id="studioAddBenchBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary ghd-layout-only">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add Bench</span>
+              </button>
+              <button type="button" id="studioAutoFitBtn" class="ghd-btn ghd-btn-sm ghd-layout-only">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Auto-Fit</span>
+              </button>
+              <button type="button" id="studioSnapBtn" class="ghd-btn ghd-btn-sm ghd-layout-only" aria-pressed="true" title="Snap bench movement and sizing to 0.25 m grid">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+                <span>Snap</span>
+              </button>
+              <button type="button" id="studioLockBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false" title="Lock bench &amp; equipment positions (click still selects)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Lock</span>
+              </button>
+              <div class="ghd-tool-sep ghd-layout-only" aria-hidden="true"></div>
+              <button type="button" id="studioUndoBtn" class="ghd-btn ghd-btn-sm ghd-btn-icon ghd-layout-only" disabled title="Undo (Ctrl+Z)" aria-label="Undo">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              </button>
+              <button type="button" id="studioRedoBtn" class="ghd-btn ghd-btn-sm ghd-btn-icon ghd-layout-only" disabled title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+              </button>
+            </div>
+            <div class="ghd-canvas-tools-right">
+              <div class="ghd-zoom-group" role="group" aria-label="Canvas zoom">
+                <button type="button" id="studioZoomOutBtn" class="ghd-btn ghd-btn-sm ghd-btn-icon" title="Zoom out" aria-label="Zoom out">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button type="button" id="studioZoomResetBtn" class="ghd-btn ghd-btn-sm" title="Reset zoom and pan">100%</button>
+                <button type="button" id="studioZoomInBtn" class="ghd-btn ghd-btn-sm ghd-btn-icon" title="Zoom in" aria-label="Zoom in">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+              <span class="ghd-badge ghd-layout-only" id="floorplanBadge">—</span>
+            </div>
+          </div>
+
+          <div class="ghd-subtoolbar ghd-equip-grouped" id="ghdEquipBar" role="toolbar" aria-label="Placeable greenhouse equipment" hidden>
+            <details class="ghd-menu">
+              <summary class="ghd-chip-btn">Lighting ▾</summary>
+              <div class="ghd-menu-list">
+                <button type="button" class="ghd-menu-item" data-add-equip="toplight">+ Toplight LED</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="interplant">+ Interplant LED</button>
+                <label class="ghd-menu-slider" title="Adjust placed LED light glow brightness &amp; opacity">
+                  <span>Light Glow</span>
+                  <input type="range" id="ghdLightGlowSlider" min="15" max="100" step="5" value="80" aria-label="Light glow brightness" />
+                  <span id="ghdLightGlowVal">80%</span>
+                </label>
+              </div>
+            </details>
+            <details class="ghd-menu">
+              <summary class="ghd-chip-btn">Air &amp; Vents ▾</summary>
+              <div class="ghd-menu-list">
+                <button type="button" class="ghd-menu-item" data-add-equip="haf">+ HAF Fan</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="exhaust">+ Exhaust Fan</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="roofvent">+ Roof Vent</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="rollup">+ Sidewall Roll-Up</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="louver">+ Louver Intake</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="wetpad">+ Wet Pad</button>
+              </div>
+            </details>
+            <details class="ghd-menu">
+              <summary class="ghd-chip-btn">Heat &amp; Water ▾</summary>
+              <div class="ghd-menu-list">
+                <button type="button" class="ghd-menu-item" data-add-equip="heater">+ Heater</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="drip">+ Drip Header</button>
+              </div>
+            </details>
+            <details class="ghd-menu">
+              <summary class="ghd-chip-btn">Structure ▾</summary>
+              <div class="ghd-menu-list">
+                <button type="button" class="ghd-menu-item" data-add-equip="door">+ Door</button>
+                <button type="button" class="ghd-menu-item" data-add-equip="worktable">+ Worktable</button>
+              </div>
+            </details>
+            <details class="ghd-menu">
+              <summary class="ghd-btn ghd-btn-sm ghd-btn-primary">Auto-Outfit ▾</summary>
+              <div class="ghd-menu-list">
+                <button type="button" id="autoFullOutfitBtn" class="ghd-menu-item is-primary" title="Auto-outfit the entire greenhouse with LEDs, HAF Loop, Exhaust/Wet Pads, and Drip Manifold in one click">Full Greenhouse Outfit</button>
+                <span class="ghd-menu-label">By System</span>
+                <button type="button" id="autoGridLedBtn" class="ghd-menu-item" title="Auto-place a uniform Toplight LED grid sized to hit your active crop's target DLI">Auto-Grid LEDs</button>
+                <button type="button" id="autoInterplantBtn" class="ghd-menu-item" title="Auto-place Interplant LED bars along every bench row for lower-canopy lighting">Auto-Interplant LEDs</button>
+                <button type="button" id="autoHafLoopBtn" class="ghd-menu-item" title="Auto-place opposing rows of HAF fans in a commercial racetrack airflow loop">Auto-HAF Loop</button>
+                <button type="button" id="autoVentPadBtn" class="ghd-menu-item" title="Auto-place gable Exhaust Fans + opposite Evaporative Wet Pads sized for 1 air change/min">Auto-Vent &amp; Wet Pad</button>
+                <button type="button" id="autoDripBtn" class="ghd-menu-item" title="Auto-place Drip Irrigation Header manifold sized to your active bench zones">Auto-Drip Manifold</button>
+                <span class="ghd-menu-label">Reset</span>
+                <button type="button" id="clearAllEquipBtn" class="ghd-menu-item is-danger" title="Remove all placed canvas equipment (Ctrl+Z to undo)">Clear All Gear</button>
+              </div>
+            </details>
+            <a href="/profile#myToolsHeading" class="ghd-chip-btn ghd-profile-gear-link">My Profile Gear →</a>
+          </div>
+
+          <div class="ghd-subtoolbar" id="ghdHeatmapBar" role="group" aria-label="Canvas physics heatmaps" hidden>
+            <span class="ghd-subtoolbar-label">Overlay</span>
+            <button type="button" class="ghd-chip-btn" data-heatmap="none" aria-pressed="true">None</button>
+            <button type="button" class="ghd-chip-btn" data-heatmap="ppfd" aria-pressed="false">LED PPFD</button>
+            <button type="button" class="ghd-chip-btn" data-heatmap="total" aria-pressed="false">Sun + LED Light</button>
+            <button type="button" class="ghd-chip-btn" data-heatmap="interplant" aria-pressed="false">Interplant Canopy</button>
+            <button type="button" class="ghd-chip-btn" data-heatmap="airflow" aria-pressed="false">Airflow Plume</button>
+            <button type="button" class="ghd-chip-btn" data-heatmap="solar" aria-pressed="false">Solar Shadow</button>
+            <span id="ghdSolarInlineBar" class="ghd-solar-inline" hidden>
+              <button type="button" class="ghd-chip-btn" data-sun-view="daily" aria-pressed="true">Daily</button>
+              <button type="button" class="ghd-chip-btn" data-sun-view="monthly" aria-pressed="false">Monthly</button>
+              <input type="range" id="ghdSolarInlineRange" class="ghd-range ghd-solar-inline-range" min="5" max="21" step="1" value="13" aria-label="Scrub solar time" />
+              <strong id="ghdSolarInlineVal" class="ghd-solar-inline-val">13:00</strong>
+              <button type="button" id="ghdSolarInlinePlay" class="ghd-chip-btn" aria-pressed="false" title="Animate sun path"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Play</span></button>
+            </span>
+            <span id="ghdHeatmapLegend" class="ghd-heatmap-legend"></span>
+          </div>
+
+          <div class="ghd-subtoolbar ghd-bioipm-bar" id="ghdBioIpmBar" role="toolbar" aria-label="Pest and predator Bio-IPM simulator" hidden>
+            <div class="ghd-bio-group ghd-bio-group-pest">
+              <span class="ghd-bio-group-label is-pest">Pest</span>
+              <select id="bioPestSelect" class="ghd-select ghd-bio-select" aria-label="Select target pest"></select>
+              <button type="button" id="bioDropPestBtn" class="ghd-chip-btn ghd-chip-pest" aria-pressed="false">+ Drop Pest</button>
+            </div>
+            <div class="ghd-bio-group ghd-bio-group-pred">
+              <span class="ghd-bio-group-label is-pred">Bio</span>
+              <select id="bioPredSelect" class="ghd-select ghd-bio-select" aria-label="Select beneficial predator or biocontrol"></select>
+              <button type="button" id="bioDropPredBtn" class="ghd-chip-btn ghd-chip-bio" aria-pressed="false">+ Release Bio</button>
+            </div>
+            <div class="ghd-bio-group ghd-bio-group-sim">
+              <button type="button" id="bioAutoDeployBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">Auto-Deploy</button>
+              <button type="button" id="bioPlayBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false">Play 8w</button>
+              <button type="button" id="bioStepBtn" class="ghd-btn ghd-btn-sm">+1w</button>
+              <button type="button" id="bioResetBtn" class="ghd-btn ghd-btn-sm ghd-btn-ghost">Clear</button>
+            </div>
+          </div>
+          <div id="ghdBioIpmSummary" class="ghd-bioipm-summary" hidden></div>
+          <div id="ghdBioToolBanner" class="ghd-biotool-banner" role="status" aria-live="polite" hidden>
+            <span id="ghdBioToolText">Drop mode active — click any bench.</span>
+            <button type="button" id="ghdBioToolDoneBtn" class="ghd-btn ghd-btn-sm">Done (Esc)</button>
+          </div>
+
+          <div class="ghd-svg-wrap ghd-svg-stage" id="ghdCanvasStage">
+            <svg id="ghdFloorplanSvg" viewBox="0 0 640 420" role="img" aria-label="Interactive 2D greenhouse interior bench floorplan"></svg>
+            <div id="ghdLightProbe" class="ghd-light-probe" aria-live="polite" hidden></div>
+          </div>
+
+          <div id="ghdCropSummaryBar" class="ghd-crop-summary-bar" aria-label="Per-bench crop schedule summary"></div>
+
+          <div class="ghd-canvas-footer">
+            <span id="ghdCanvasStatus" class="ghd-canvas-status">Click a bench to select, drag to move, drag edges/corner to resize, or drag background to pan.</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span id="ghdUtilBadge" class="ghd-badge" title="Percentage of greenhouse floor occupied by benches">Bench Area: —</span>
+              <button type="button" id="ghdQuickSvgBtn" class="ghd-btn ghd-btn-sm" title="Download floorplan as standalone SVG">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                SVG
+              </button>
+              <button type="button" id="ghdShortcutsBtn" class="ghd-btn ghd-btn-sm" title="Keyboard shortcuts (?)">?</button>
+              <span class="ghd-shortcut-hints">Shortcuts: <kbd>R</kbd> Rotate · <kbd>D</kbd> Duplicate · <kbd>L</kbd> Lock · <kbd>?</kbd> Help</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Contextual Inspector Rail -->
+        <aside class="ghd-card ghd-inspector" id="ghdInspector" aria-label="Contextual inspector">
+          <div class="ghd-inspector-head">
+            <h2 id="ghdInspectorTitle">Greenhouse Quick Setup</h2>
+            <span class="ghd-badge" id="ghdInspectorBadge">Structure</span>
+          </div>
+          <div id="ghdInspectorBody" class="ghd-inspector-body"></div>
+        </aside>
+      </section>
+
+      <!-- Collapsible Greenhouse Zones (4 organized zones replacing 6 tabs) -->
+      <div class="ghd-drawer-bar" id="ghdZoneBar">
+        <nav class="ghd-tabs ghd-zone-tabs" role="tablist" aria-label="Greenhouse workspace zones">
+        <button type="button" class="ghd-tab" role="tab" id="zone-design" aria-selected="false" aria-controls="panel-benches" data-zone="design" data-tab="benches">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Design</span>
+        </button>
+        <button type="button" class="ghd-tab" role="tab" id="zone-climate" aria-selected="true" aria-controls="panel-climate" data-zone="climate" data-tab="climate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          <span>Climate &amp; Sensors</span>
+        </button>
+        <button type="button" class="ghd-tab" role="tab" id="zone-grow" aria-selected="false" aria-controls="panel-fertigation" data-zone="grow" data-tab="fertigation">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span>Grow</span>
+        </button>
+        <button type="button" class="ghd-tab" role="tab" id="zone-plan" aria-selected="false" aria-controls="panel-site" data-zone="plan" data-tab="site">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          <span>Plan &amp; Costs</span>
+        </button>
+        </nav>
+        <button type="button" id="ghdDrawerToggleBtn" class="ghd-btn ghd-btn-sm" aria-pressed="true" title="Collapse or expand workspace zones">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+          <span id="ghdDrawerToggleLabel">Hide Zones</span>
+        </button>
+      </div>
+      <div id="ghdDrawerPanels" class="ghd-drawer-panels">
+
+      <!-- TAB 1: SITE, MAP, STRUCTURE & SOLAR SHADE -->
+      <section class="ghd-panel" id="panel-site" role="tabpanel" aria-labelledby="tab-site">
+        <div class="ghd-grid-2">
+          <div class="ghd-card">
+            <h2>Structure &amp; Glazing Configuration</h2>
+            <div class="ghd-form-grid">
+              <label class="ghd-field">
+                <span>Greenhouse Style</span>
+                <select id="siteStructure" class="ghd-select"></select>
+              </label>
+              <label class="ghd-field">
+                <span>Bay Count</span>
+                <input type="number" id="siteBays" class="ghd-input" min="1" max="20" step="1" value="1" />
+              </label>
+              <label class="ghd-field">
+                <span>Single Bay Width (<span data-unit="len">m</span>)</span>
+                <input type="number" id="siteWidth" class="ghd-input" min="2" max="50" step="0.1" value="9.1" />
+              </label>
+              <label class="ghd-field">
+                <span>House Length (<span data-unit="len">m</span>)</span>
+                <input type="number" id="siteLength" class="ghd-input" min="3" max="150" step="0.5" value="30.5" />
+              </label>
+              <label class="ghd-field">
+                <span>Gutter Height (<span data-unit="len">m</span>)</span>
+                <input type="number" id="siteGutterH" class="ghd-input" min="1.2" max="10" step="0.1" value="2.1" />
+              </label>
+              <label class="ghd-field">
+                <span>Ridge Height (<span data-unit="len">m</span>)</span>
+                <input type="number" id="siteRidgeH" class="ghd-input" min="2" max="14" step="0.1" value="4.9" />
+              </label>
+              <label class="ghd-field ghd-span-2">
+                <span>Ridge Orientation Angle: <strong id="siteRotationLabel">90° (E–W)</strong></span>
+                <input type="range" id="siteRotation" class="ghd-range" min="0" max="180" step="5" value="90" />
+              </label>
+              <label class="ghd-field">
+                <span>Glazing Material</span>
+                <select id="siteGlazing" class="ghd-select"></select>
+              </label>
+              <label class="ghd-field">
+                <span>Purlin / Framing Shade Preset</span>
+                <select id="siteFramingPreset" class="ghd-select"></select>
+              </label>
+              <label class="ghd-field ghd-span-2">
+                <span>Custom Framing &amp; Overhead Obstruction Loss: <strong id="siteFramingLossLabel">13%</strong></span>
+                <input type="range" id="siteFramingLoss" class="ghd-range" min="5" max="35" step="1" value="13" />
+              </label>
+            </div>
+            <div class="ghd-callout" id="siteOrientationCallout"></div>
+            <div class="ghd-meta-notes" id="siteStructureNotes"></div>
+          </div>
+
+          <div class="ghd-card">
+            <div class="ghd-card-head">
+              <h2>Site Map &amp; Solar Shade Scrubber</h2>
+              <div class="ghd-inline-actions">
+                <button type="button" id="siteGpsBtn" class="ghd-btn ghd-btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+                  <span>Use GPS</span>
+                </button>
+                <button type="button" id="siteLoadMapBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false">Satellite Map</button>
+                <button type="button" id="siteLoadSolarBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false">Solar Shade Layer</button>
+              </div>
+            </div>
+
+            <div class="ghd-form-grid ghd-form-compact">
+              <label class="ghd-field">
+                <span>BC Location Preset</span>
+                <select id="siteCityPreset" class="ghd-select">
+                  <option value="49.1913,-122.8490">Surrey / Fraser Valley (49.19°N)</option>
+                  <option value="49.0504,-122.3045">Abbotsford (49.05°N)</option>
+                  <option value="49.1042,-122.6604">Langley (49.10°N)</option>
+                  <option value="49.0847,-123.0586">Delta / Ladner (49.08°N)</option>
+                  <option value="48.4284,-123.3656">Victoria / Saanich (48.43°N)</option>
+                  <option value="49.8880,-119.4960">Kelowna / Okanagan (49.89°N)</option>
+                  <option value="50.6745,-120.3273">Kamloops (50.67°N)</option>
+                  <option value="53.9171,-122.7497">Prince George (53.92°N)</option>
+                </select>
+              </label>
+              <label class="ghd-field">
+                <span>Coordinates</span>
+                <input type="text" id="siteCoordsDisplay" class="ghd-input" readonly value="49.1913, -122.8490" />
+              </label>
+            </div>
+
+            <div class="ghd-map-stage" id="siteMapStage">
+              <div id="ghdGoogleMapHost" class="ghd-map-host" hidden></div>
+              <div id="ghdMapFallback" class="ghd-map-fallback">
+                <svg id="ghdSiteCompassSvg" viewBox="0 0 360 210" role="img" aria-label="Greenhouse solar orientation diagram"></svg>
+              </div>
+              <div class="ghd-map-status" id="siteMapStatus">Showing BC 49°N solar orientation model. Click "Satellite Map" or "Solar Shade Layer" to load aerial imagery.</div>
+            </div>
+
+            <div class="ghd-sun-view-bar" id="siteSunViewBar" role="group" aria-label="Solar timeline view">
+              <button type="button" class="ghd-chip-btn" data-sun-view="daily" aria-pressed="true">Daily View</button>
+              <button type="button" class="ghd-chip-btn" data-sun-view="monthly" aria-pressed="false">Monthly View</button>
+              <button type="button" id="siteSunPlayBtn" class="ghd-chip-btn" aria-pressed="false"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Play Day</span></button>
+              <button type="button" id="siteSunTodayBtn" class="ghd-chip-btn">Today</button>
+              <button type="button" class="ghd-chip-btn" data-sun-preset="12-21">Winter</button>
+              <button type="button" class="ghd-chip-btn" data-sun-preset="3-21">Equinox</button>
+              <button type="button" class="ghd-chip-btn" data-sun-preset="6-21">Summer</button>
+            </div>
+
+            <div class="ghd-scrubber-box">
+              <label class="ghd-field">
+                <span>Month: <strong id="siteMonthLabel">June</strong></span>
+                <input type="range" id="siteMonth" class="ghd-range" min="1" max="12" step="1" value="6" />
+              </label>
+              <label class="ghd-field" id="siteDayField">
+                <span>Day: <strong id="siteDayLabel">15</strong></span>
+                <input type="range" id="siteDay" class="ghd-range" min="1" max="31" step="1" value="15" />
+              </label>
+              <label class="ghd-field">
+                <span>Solar Hour: <strong id="siteHourLabel">13:00</strong></span>
+                <input type="range" id="siteHour" class="ghd-range" min="5" max="21" step="1" value="13" />
+              </label>
+            </div>
+
+            <div class="ghd-solar-chart-wrap">
+              <div class="ghd-solar-chart-head">
+                <strong id="ghdSolarChartTitle">Daily Sun &amp; Inside PPFD Curve</strong>
+                <span id="ghdSolarChartMeta" class="ghd-muted">Click any bar to jump</span>
+              </div>
+              <svg id="ghdSolarChartSvg" viewBox="0 0 360 112" role="img" aria-label="Interactive daily or monthly solar light chart"></svg>
+            </div>
+
+            <div class="ghd-stat-row" id="siteSolarStats"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BENCHES, TRAYS, POTS & FLOORPLAN SIMULATOR -->
+      <section class="ghd-panel" id="panel-benches" role="tabpanel" aria-labelledby="tab-benches" hidden>
+        <div class="ghd-grid-2">
+          <div class="ghd-card">
+            <h2>Bench Layout &amp; Container Capacity</h2>
+            <div class="ghd-form-grid">
+              <label class="ghd-field ghd-span-2">
+                <span>Bench / Growing System</span>
+                <select id="benchType" class="ghd-select"></select>
+              </label>
+              <label class="ghd-field">
+                <span>Bench Width (<span data-unit="len">m</span>)</span>
+                <input type="number" id="benchWidth" class="ghd-input" min="0.6" max="4" step="0.1" value="1.8" />
+              </label>
+              <label class="ghd-field">
+                <span>Bench Length (<span data-unit="len">m</span>)</span>
+                <input type="number" id="benchLength" class="ghd-input" min="1" max="120" step="0.5" value="26" />
+              </label>
+              <label class="ghd-field">
+                <span>Aisle Width (<span data-unit="len">m</span>)</span>
+                <input type="number" id="benchAisle" class="ghd-input" min="0.4" max="3" step="0.1" value="0.6" />
+              </label>
+              <label class="ghd-field">
+                <span>Bench Count</span>
+                <div class="ghd-input-row">
+                  <input type="number" id="benchCount" class="ghd-input" min="1" max="80" step="1" value="4" />
+                  <button type="button" id="benchAutoFitBtn" class="ghd-btn ghd-btn-sm">Auto-Fit</button>
+                  <button type="button" id="applyCropAllBenchesBtn" class="ghd-btn ghd-btn-sm" title="Assign the active crop profile to every bench on the floorplan">Apply Crop to All</button>
+                </div>
+              </label>
+            </div>
+
+            <hr class="ghd-divider" />
+
+            <h3>Pot &amp; Tray Capacity Simulator</h3>
+            <div class="ghd-toggle-row" role="group" aria-label="Container category">
+              <button type="button" id="contModeTrays" class="ghd-btn ghd-btn-sm" aria-pressed="true">Plug Trays &amp; Flats</button>
+              <button type="button" id="contModePots" class="ghd-btn ghd-btn-sm" aria-pressed="false">Pots, Bags &amp; Slabs</button>
+            </div>
+
+            <div class="ghd-form-grid">
+              <label class="ghd-field ghd-span-2">
+                <span>Container Preset</span>
+                <select id="contPreset" class="ghd-select"></select>
+              </label>
+              <label class="ghd-field">
+                <span>Unit Width (cm)</span>
+                <input type="number" id="contWidthCm" class="ghd-input" min="2" max="150" step="0.1" value="27.9" />
+              </label>
+              <label class="ghd-field">
+                <span>Unit Length (cm)</span>
+                <input type="number" id="contLengthCm" class="ghd-input" min="2" max="200" step="0.1" value="54.6" />
+              </label>
+              <label class="ghd-field">
+                <span>Spacing Mode</span>
+                <div class="ghd-toggle-row">
+                  <button type="button" id="contSpaceP2P" class="ghd-btn ghd-btn-sm" aria-pressed="true">Pot-to-Pot</button>
+                  <button type="button" id="contSpaceFinish" class="ghd-btn ghd-btn-sm" aria-pressed="false">Finish Space</button>
+                </div>
+              </label>
+              <label class="ghd-field">
+                <span>Extra Gap Between Units (cm)</span>
+                <input type="number" id="contGapCm" class="ghd-input" min="0" max="100" step="0.5" value="0" />
+              </label>
+            </div>
+
+            <div class="ghd-stat-row" id="benchCapacityStats"></div>
+            <h3 style="margin:12px 0 6px;font-size:0.86rem;">Estimated Crop Yield &amp; BC Farmgate Value</h3>
+            <div class="ghd-stat-row" id="benchYieldStats"></div>
+          </div>
+
+          <div class="ghd-card">
+            <div class="ghd-card-head">
+              <h2>Bench System &amp; Layout Notes</h2>
+            </div>
+            <p class="ghd-muted" style="margin-top:0;">Use the persistent 2D Greenhouse Studio above to drag, resize, rotate, or add individual benches. Adjusting default dimensions or clicking <strong>Auto-Fit</strong> regenerates the bench grid cleanly.</p>
+            <div class="ghd-meta-notes" id="benchNotes"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SUPPLEMENTAL LIGHTING & DLI SIMULATOR -->
+      <section class="ghd-panel" id="panel-lighting" role="tabpanel" aria-labelledby="tab-lighting" hidden>
+        <div class="ghd-grid-2">
+          <div class="ghd-card">
+            <h2>Supplemental Lighting Array</h2>
+            <div class="ghd-form-grid">
+              <label class="ghd-field ghd-span-2">
+                <span>Fixture Technology</span>
+                <select id="lightType" class="ghd-select"></select>
+              </label>
+              <label class="ghd-field">
+                <span>Fixture Wattage (W)</span>
+                <input type="number" id="lightWatts" class="ghd-input" min="15" max="2000" step="10" value="650" />
+              </label>
+              <label class="ghd-field">
+                <span>Fixture Count</span>
+                <input type="number" id="lightCount" class="ghd-input" min="0" max="500" step="1" value="24" />
+              </label>
+              <label class="ghd-field">
+                <span>Efficacy (µmol/J)</span>
+                <input type="number" id="lightEfficacy" class="ghd-input" min="0.2" max="4.5" step="0.1" value="2.8" />
+              </label>
+              <label class="ghd-field">
+                <span>Photoperiod (h/day)</span>
+                <input type="number" id="lightHours" class="ghd-input" min="0" max="24" step="0.5" value="14" />
+              </label>
+              <label class="ghd-field">
+                <span>Dimming Output: <strong id="lightDimLabel">100%</strong></span>
+                <input type="range" id="lightDim" class="ghd-range" min="10" max="100" step="5" value="100" />
+              </label>
+              <label class="ghd-field">
+                <span>BC Hydro Rate ($/kWh)</span>
+                <input type="number" id="lightRate" class="ghd-input" min="0.03" max="0.50" step="0.005" value="0.115" />
+              </label>
+            </div>
+            <div class="ghd-meta-notes" id="lightTechNotes"></div>
+          </div>
+
+          <div class="ghd-card">
+            <h2>DLI Budget &amp; Operating Cost</h2>
+            <div class="ghd-dli-meter-box">
+              <div class="ghd-dli-meter-labels">
+                <span>Total Inside DLI: <strong id="lightTotalDliLabel">—</strong></span>
+                <span>Crop Target: <strong id="lightCropTargetLabel">—</strong></span>
+              </div>
+              <div class="ghd-progress-track" aria-hidden="true">
+                <div class="ghd-progress-solar" id="dliBarSolar" style="width: 40%"></div>
+                <div class="ghd-progress-supp" id="dliBarSupp" style="width: 30%"></div>
+              </div>
+              <div class="ghd-legend-row">
+                <span><i class="ghd-dot ghd-dot-solar"></i> Solar Inside DLI</span>
+                <span><i class="ghd-dot ghd-dot-supp"></i> Supplemental Light DLI</span>
+              </div>
+            </div>
+            <div class="ghd-stat-row" id="lightResultStats"></div>
+            <div class="ghd-callout" id="lightAdviceCallout"></div>
+          </div>
+        </div>
+
+        <div class="ghd-card" style="margin-top:16px;">
+          <div class="ghd-card-head">
+            <h2>12-Month South Coastal BC Inside DLI vs. Crop Target</h2>
+            <span class="ghd-muted" id="lightSeasonalSummary">Live glazing + framing + supplemental light</span>
+          </div>
+          <div id="lightSeasonalDliWrap" style="width:100%;overflow-x:auto;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CLIMATE & SENSORS (Live Monitor · VPD & CO2 · Temperature & Heating · Power & Costs) -->
+      <section class="ghd-panel" id="panel-climate" role="tabpanel" aria-labelledby="tab-climate" hidden>
+        <div class="ghd-clim-subnav" role="tablist" aria-label="Climate sections">
+          <button type="button" class="ghd-clim-subtab" role="tab" id="climTab-monitor" aria-selected="true" aria-controls="climView-monitor" data-clim-view="monitor">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Live Monitor</span>
+          </button>
+          <button type="button" class="ghd-clim-subtab" role="tab" id="climTab-vpd" aria-selected="false" aria-controls="climView-vpd" data-clim-view="vpd" tabindex="-1">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span>VPD &amp; CO₂</span>
+          </button>
+          <button type="button" class="ghd-clim-subtab" role="tab" id="climTab-temps" aria-selected="false" aria-controls="climView-temps" data-clim-view="temps" tabindex="-1">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            <span>Temperature &amp; Heating</span>
+          </button>
+          <button type="button" class="ghd-clim-subtab" role="tab" id="climTab-power" aria-selected="false" aria-controls="climView-power" data-clim-view="power" tabindex="-1">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Power &amp; Costs</span>
+          </button>
+        </div>
+
+        <!-- VIEW: LIVE MONITOR -->
+        <div class="ghd-clim-view" id="climView-monitor" role="tabpanel" aria-labelledby="climTab-monitor">
+          <div class="ghd-card ghd-mon" id="ghdSensorsCard">
+            <div class="ghd-mon-head">
+              <div class="ghd-mon-title">
+                <h2>Live Climate Monitor</h2>
+                <span class="ghd-mon-status"><span id="sensorLiveDot" class="ghd-live-dot" title="Sensor feed status"></span><span id="sensorLiveClock">Idle</span></span>
+              </div>
+              <div class="ghd-mon-actions">
+                <select id="sensorAutoPollSelect" class="ghd-input ghd-input-sm" aria-label="Auto-refresh interval">
+                  <option value="0">Poll: Manual</option>
+                  <option value="60">Poll: 1 min</option>
+                  <option value="300">Poll: 5 min</option>
+                </select>
+                <button type="button" id="sensorRefreshBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  Refresh
+                </button>
+                <details class="ghd-menu" id="sensorMoreMenu">
+                  <summary class="ghd-btn ghd-btn-sm" aria-label="More sensor data actions">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                    More
+                  </summary>
+                  <div class="ghd-menu-list">
+                    <span class="ghd-menu-label">Data</span>
+                    <button type="button" id="sensorDemoBtn" class="ghd-menu-item" title="Load sample multi-zone BC greenhouse sensor data">Load Demo Data</button>
+                    <button type="button" id="sensorCsvBtn" class="ghd-menu-item">Import CSV</button>
+                    <button type="button" id="sensorExportCsvBtn" class="ghd-menu-item">Export CSV</button>
+                    <span class="ghd-menu-label">Share</span>
+                    <button type="button" id="sensorCopyReportBtn" class="ghd-menu-item" title="Copy formatted daily climate report">Copy Daily Report</button>
+                    <button type="button" id="sensorPrintClipboardBtn" class="ghd-menu-item" title="Print 1-page daily grower clipboard sheet">Print Clipboard Sheet</button>
+                    <span class="ghd-menu-label">Reset</span>
+                    <button type="button" id="sensorClearPinsBtn" class="ghd-menu-item" title="Remove all pinned sensor badges from floorplan">Unpin Map Sensors</button>
+                    <button type="button" id="sensorClearBtn" class="ghd-menu-item is-danger">Clear All Readings</button>
+                  </div>
+                </details>
+                <input type="file" id="sensorCsvInput" accept=".csv,text/csv" hidden aria-label="Upload sensor CSV file" />
+              </div>
+            </div>
+
+            <div id="sensorAlertBanner" class="ghd-callout ghd-mon-alert" hidden></div>
+
+            <div class="ghd-mon-subtabs" role="tablist" aria-label="Live sensor views">
+              <button type="button" class="ghd-mon-subtab" role="tab" id="monTab-devices" aria-selected="true" aria-controls="monPane-devices" data-mon-tab="devices">Devices</button>
+              <button type="button" class="ghd-mon-subtab" role="tab" id="monTab-trends" aria-selected="false" aria-controls="monPane-trends" data-mon-tab="trends">Trends &amp; Alerts</button>
+              <button type="button" class="ghd-mon-subtab" role="tab" id="monTab-connect" aria-selected="false" aria-controls="monPane-connect" data-mon-tab="connect">Connect &amp; Automation</button>
+            </div>
+
+            <div class="ghd-mon-pane" id="monPane-devices" role="tabpanel" aria-labelledby="monTab-devices">
+            <div class="ghd-mon-feedbar">
+              <strong class="ghd-mon-feed-title">Readings</strong>
+              <div class="ghd-mon-filters">
+                <input type="search" id="sensorSearchInput" class="ghd-input ghd-input-sm" placeholder="Search device…" aria-label="Search sensor feed" />
+                <select id="sensorWindowSelect" class="ghd-input ghd-input-sm" aria-label="Time window filter">
+                  <option value="0">Window: All</option>
+                  <option value="3600">Last 1h</option>
+                  <option value="21600">Last 6h</option>
+                  <option value="86400">Last 24h</option>
+                </select>
+                <select id="sensorFilterSelect" class="ghd-input ghd-input-sm" aria-label="Filter sensors by device or source">
+                  <option value="all">All Devices &amp; Sources</option>
+                </select>
+                <button type="button" id="sensorShowHiddenBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false" hidden>Hidden (0)</button>
+              </div>
+            </div>
+
+            <div class="ghd-table-wrap ghc-table-wrap">
+              <table class="ghd-table ghc-sensor-table">
+                <thead>
+                  <tr>
+                    <th>Device</th>
+                    <th>Source</th>
+                    <th>Temp</th>
+                    <th>RH</th>
+                    <th>VPD</th>
+                    <th>CO₂</th>
+                    <th>Power / Extra</th>
+                    <th>Recorded</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sensorFeedBody">
+                  <tr><td colspan="9" class="ghd-mon-empty">No sensor readings yet. Connect a device under <strong>Connect &amp; Automation</strong>, import a CSV, or load demo data from <strong>More</strong>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="ghd-muted ghc-fine" style="font-size:0.75rem;margin:6px 2px 0;">Readings refresh automatically while this page is open (choose Auto: Off–1 hr in the floating Climate panel). Depending on your plan, you can also turn on <strong>Background</strong> sync, which pulls Wi-Fi Govee readings on our server even when no page is open. Govee updates some sensors only every few minutes, so repeat values are normal. Bluetooth-only sensors need a Govee Wi-Fi gateway.</p>
+            </div>
+
+            <div class="ghd-mon-pane" id="monPane-trends" role="tabpanel" aria-labelledby="monTab-trends" hidden>
+            <div id="sensorSummaryStrip" class="ghd-mon-summary" hidden></div>
+            <div id="sensorZoneSpread" class="ghd-mon-bar" hidden></div>
+            <div id="sensorDewPointBar" class="ghd-mon-bar is-alt" hidden></div>
+
+            <div id="sensorTrendWrap" class="ghd-mon-panel ghd-mon-trend" hidden>
+              <div class="ghd-mon-panel-head">
+                <strong>24h Trend</strong>
+                <span id="sensorTrendTooltip" class="ghd-mon-tooltip">Hover chart to inspect</span>
+                <span class="ghd-mon-legend">
+                  <span><i style="background:#d97706;"></i>Temp °C</span>
+                  <span><i style="background:#0284c7;"></i>RH %</span>
+                  <span><i style="background:#15803d;"></i>VPD kPa</span>
+                </span>
+              </div>
+              <svg id="sensorTrendSvg" viewBox="0 0 600 110" width="100%" height="110" role="img" aria-label="Sensor temperature, humidity, and VPD trend chart"></svg>
+            </div>
+
+            <details id="sensorThresholdDetails" class="ghd-sensor-details" open style="margin-top:10px;">
+              <summary>
+                <span class="ghd-mon-sum-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Alert Thresholds
+                </span>
+                <span class="ghd-mon-sum-hint">Frost · Heat · Botrytis</span>
+              </summary>
+              <div class="ghd-mon-thresholds">
+                <label class="ghd-mon-thresh"><span>Frost ≤</span><input type="number" id="sensorFrostInput" class="ghd-input ghd-input-sm" value="4" step="0.5" /><em>°C</em></label>
+                <label class="ghd-mon-thresh"><span>Heat ≥</span><input type="number" id="sensorHeatInput" class="ghd-input ghd-input-sm" value="32" step="0.5" /><em>°C</em></label>
+                <label class="ghd-mon-thresh"><span>Botrytis ≥</span><input type="number" id="sensorRhInput" class="ghd-input ghd-input-sm" value="85" step="1" /><em>% RH</em></label>
+              </div>
+            </details>
+            </div>
+
+            <div class="ghd-mon-pane" id="monPane-connect" role="tabpanel" aria-labelledby="monTab-connect" hidden>
+            <div class="ghd-mon-toggles" role="group" aria-label="Monitor automation toggles">
+              <button type="button" id="sensorAutoApplyBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false" title="Automatically apply newest sensor reading to Climate gauges">Auto-Apply: Off</button>
+              <button type="button" id="sensorAutoLogBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false" title="Auto-log new readings to Crop Notebook (every 15 min)">Auto-Log: Off</button>
+              <button type="button" id="sensorNotifyBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false" title="Send browser alerts when thresholds are breached">Alerts: Off</button>
+              <button type="button" id="sensorChimeBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false" title="Play audio chime on Frost/Heat/Botrytis alerts">Chime: Off</button>
+              <button type="button" id="sensorHeatmapBtn" class="ghd-btn ghd-btn-sm" aria-pressed="true" title="Show thermal microclimate halos around pinned floorplan sensors">Map Halos: On</button>
+            </div>
+
+            <div class="ghd-mon-settings">
+              <details id="sensorSetupDetails" class="ghd-sensor-details" open>
+                <summary>
+                  <span class="ghd-mon-sum-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                    Connect Devices
+                  </span>
+                  <span class="ghd-mon-sum-hint">Govee · DEWENWILS · Dreo · Alexa · Home Assistant</span>
+                </summary>
+                <div class="ghd-grid-2 ghd-mon-connect">
+                  <div class="ghd-mon-panel">
+                    <div class="ghd-mon-panel-head">
+                      <strong>Govee Cloud API</strong>
+                      <span id="sensorGoveeBadge" class="ghd-badge">Not linked</span>
+                    </div>
+                    <div class="ghd-mon-row">
+                      <input type="password" id="sensorGoveeKeyInput" class="ghd-input ghd-input-sm ghd-grow" placeholder="Govee API Key (App → Settings → Apply for API Key)" autocomplete="off" aria-label="Govee API key" />
+                      <button type="button" id="sensorGoveeSaveBtn" class="ghd-btn ghd-btn-sm">Save Key</button>
+                      <button type="button" id="sensorGoveeSyncBtn" class="ghd-btn ghd-btn-primary ghd-btn-sm">Sync Govee</button>
+                      <button type="button" id="sensorGoveeClearBtn" class="ghd-btn ghd-btn-sm" hidden>Unlink</button>
+                    </div>
+                    <div id="sensorGoveeStatus" class="ghd-mon-note">Sign in to sync Govee Wi-Fi sensors, or use <strong>Import CSV</strong> for Bluetooth models (H5075/H5100).</div>
+                  </div>
+
+                  <div class="ghd-mon-panel">
+                    <div class="ghd-mon-panel-head">
+                      <strong>Universal Webhook</strong>
+                      <span class="ghd-mon-row ghd-mon-row-tight">
+                        <button type="button" id="sensorTestWebhookBtn" class="ghd-btn ghd-btn-sm" title="Send a test reading to verify your webhook">Test</button>
+                        <button type="button" id="sensorWebhookRotateBtn" class="ghd-btn ghd-btn-sm" title="Generate a new secret webhook token">Rotate</button>
+                      </span>
+                    </div>
+                    <div class="ghd-mon-row">
+                      <input type="text" id="sensorWebhookUrl" class="ghd-input ghd-input-sm ghd-grow ghd-mono" readonly value="Sign in to generate your personal webhook URL" aria-label="Personal webhook URL" />
+                      <button type="button" id="sensorWebhookCopyBtn" class="ghd-btn ghd-btn-sm">Copy URL</button>
+                    </div>
+                    <div class="ghd-mon-row">
+                      <select id="sensorSnippetSelect" class="ghd-input ghd-input-sm ghd-grow" aria-label="Webhook setup snippet">
+                        <option value="ifttt">IFTTT (DEWENWILS / Smart Life / Alexa)</option>
+                        <option value="ha">Home Assistant (Dreo / Tuya / Govee)</option>
+                        <option value="curl">ESPHome / Shortcuts / curl Test</option>
+                      </select>
+                      <button type="button" id="sensorSnippetCopyBtn" class="ghd-btn ghd-btn-sm">Copy Snippet</button>
+                    </div>
+                    <pre id="sensorSnippetCode" class="ghd-mon-code"></pre>
+                  </div>
+                </div>
+              </details>
+
+              <details id="sensorRulesDetails" class="ghd-sensor-details" open>
+                <summary>
+                  <span class="ghd-mon-sum-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Automation Rules
+                  </span>
+                  <span id="sensorRulesCountBadge" class="ghd-badge">0 rules</span>
+                </summary>
+                <div id="sensorRulesWrap" class="ghd-mon-rules">
+                  <div class="ghd-mon-row">
+                    <span class="ghd-subtoolbar-label">Presets</span>
+                    <button type="button" class="ghd-chip-btn" data-rule-preset="frost">+ Frost Guard</button>
+                    <button type="button" class="ghd-chip-btn" data-rule-preset="botrytis">+ Botrytis Fan</button>
+                    <button type="button" class="ghd-chip-btn" data-rule-preset="heat">+ Heat Vent</button>
+                    <button type="button" class="ghd-chip-btn" data-rule-preset="vpd">+ VPD Mist</button>
+                    <button type="button" id="sensorRulesToggleBtn" class="ghd-btn ghd-btn-sm ghd-push-right" aria-pressed="false">Rules Engine: Off</button>
+                  </div>
+                  <div class="ghd-mon-row ghd-mon-rule-builder">
+                    <span>If</span>
+                    <select id="ruleMetricSelect" class="ghd-input ghd-input-sm" aria-label="Rule metric">
+                      <option value="tempC">Temp (°C)</option>
+                      <option value="rhPct">RH (%)</option>
+                      <option value="vpd">VPD (kPa)</option>
+                    </select>
+                    <select id="ruleOpSelect" class="ghd-input ghd-input-sm" aria-label="Rule comparison">
+                      <option value="lt">&lt;</option>
+                      <option value="gt">&gt;</option>
+                    </select>
+                    <input type="number" id="ruleValInput" class="ghd-input ghd-input-sm ghd-w-num" value="8" step="0.5" aria-label="Rule threshold value" />
+                    <span>→</span>
+                    <select id="ruleActionSelect" class="ghd-input ghd-input-sm" aria-label="Rule action">
+                      <option value="on">Turn ON</option>
+                      <option value="off">Turn OFF</option>
+                    </select>
+                    <input type="text" id="ruleTargetInput" class="ghd-input ghd-input-sm ghd-grow" placeholder="Govee device name (e.g. Heater Plug)" aria-label="Target device name" />
+                    <button type="button" id="ruleAddBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">Add Rule</button>
+                  </div>
+                  <div id="sensorRulesList" class="ghd-mon-rules-list">No automation rules yet. Add a rule and turn on Auto-Poll + Rules Engine.</div>
+                </div>
+              </details>
+            </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: VPD & CO2 -->
+        <div class="ghd-clim-view" id="climView-vpd" role="tabpanel" aria-labelledby="climTab-vpd" hidden>
+          <div class="ghd-grid-2">
+            <div class="ghd-card">
+              <div class="ghd-card-head">
+                <h2>VPD &amp; Humidity Deficit</h2>
+                <a id="ghdOpenVpdCalcLink" class="ghd-btn ghd-btn-sm" href="/calculators.html?calc=vpd&amp;temp=22&amp;rh=70">Open in VPD Calculator →</a>
+              </div>
+              <div class="ghd-form-grid ghd-form-grid-3">
+                <label class="ghd-field">
+                  <span>Air Temp (°C)</span>
+                  <input type="number" id="climAirTemp" class="ghd-input" min="5" max="45" step="0.5" value="22" />
+                </label>
+                <label class="ghd-field">
+                  <span>Relative Humidity (%)</span>
+                  <input type="number" id="climRh" class="ghd-input" min="15" max="99" step="1" value="70" />
+                </label>
+                <label class="ghd-field">
+                  <span>Leaf Offset (°C)</span>
+                  <input type="number" id="climLeafOffset" class="ghd-input" min="-5" max="5" step="0.5" value="-1.0" />
+                </label>
+              </div>
+              <div class="ghd-sun-view-bar ghd-clim-stagebar" role="group" aria-label="Growth stage climate presets">
+                <span class="ghd-subtoolbar-label">Stage</span>
+                <button type="button" class="ghd-chip-btn" data-clim-stage="seedling">Seedling · 0.6 kPa</button>
+                <button type="button" class="ghd-chip-btn" data-clim-stage="veg">Vegetative · 0.85 kPa</button>
+                <button type="button" class="ghd-chip-btn" data-clim-stage="flower">Flower / Fruit · 1.05 kPa</button>
+              </div>
+              <div class="ghd-stat-row" id="climVpdStats"></div>
+              <div class="ghd-callout" id="climVpdCallout"></div>
+            </div>
+
+            <div class="ghd-card">
+              <h2>CO₂ Enrichment</h2>
+              <div class="ghd-form-grid">
+                <label class="ghd-field ghd-span-2">
+                  <span>CO₂ Target (ppm)</span>
+                  <input type="number" id="climCo2" class="ghd-input" min="350" max="3000" step="50" value="900" />
+                </label>
+              </div>
+              <div class="ghd-stat-row" id="climCo2Stats"></div>
+              <div class="ghd-callout" id="climCo2Callout"></div>
+            </div>
+          </div>
+
+          <div class="ghd-card ghd-mt-16">
+            <div class="ghd-card-head">
+              <h2>Leaf VPD Chart</h2>
+              <span class="ghd-mon-legend">
+                <span><i style="background:#60a5fa;"></i>Too humid &lt;0.4</span>
+                <span><i style="background:#22c55e;"></i>Ideal 0.6–1.3</span>
+                <span><i style="background:#f59e0b;"></i>Too dry &gt;1.4 kPa</span>
+              </span>
+            </div>
+            <p class="ghd-mon-note ghd-mon-note-top">Tap any cell to set air temperature and humidity.</p>
+            <div id="climVpdMatrixWrap" class="ghd-table-wrap"></div>
+          </div>
+        </div>
+
+        <!-- VIEW: TEMPERATURE, HEATING & COOLING -->
+        <div class="ghd-clim-view" id="climView-temps" role="tabpanel" aria-labelledby="climTab-temps" hidden>
+          <div class="ghd-grid-2">
+            <div class="ghd-card">
+              <h2>Day / Night Setpoints, DIF &amp; DIP</h2>
+              <div class="ghd-form-grid">
+                <label class="ghd-field">
+                  <span>Day Setpoint (°C)</span>
+                  <input type="number" id="climDayTemp" class="ghd-input" min="8" max="38" step="0.5" value="22" />
+                </label>
+                <label class="ghd-field">
+                  <span>Night Setpoint (°C)</span>
+                  <input type="number" id="climNightTemp" class="ghd-input" min="5" max="32" step="0.5" value="18" />
+                </label>
+                <label class="ghd-field">
+                  <span>Day Length (h)</span>
+                  <input type="number" id="climDayHours" class="ghd-input" min="6" max="20" step="0.5" value="14" />
+                </label>
+                <label class="ghd-field">
+                  <span>Pre-Dawn DIP (°C, 2h)</span>
+                  <input type="number" id="climDipDrop" class="ghd-input" min="0" max="8" step="0.5" value="2" />
+                </label>
+              </div>
+              <div class="ghd-stat-row" id="climDifStats"></div>
+              <div class="ghd-callout" id="climDifCallout"></div>
+            </div>
+
+            <div class="ghd-card" id="climHeatingCard">
+              <div class="ghd-card-head">
+                <h2>Heating Load &amp; Fuel Cost</h2>
+                <span class="ghd-muted">From structure area, glazing U-value &amp; night setpoint</span>
+              </div>
+              <div class="ghd-form-grid">
+                <label class="ghd-field">
+                  <span>Design Outdoor Low (°C)</span>
+                  <input type="number" id="heatOutdoorC" class="ghd-input" min="-35" max="15" step="1" value="-5" />
+                </label>
+                <label class="ghd-field">
+                  <span>Thermal Curtain</span>
+                  <select id="heatCurtain" class="ghd-select">
+                    <option value="1.0">None (0% savings)</option>
+                    <option value="0.65" selected>Single Screen (−35%)</option>
+                    <option value="0.50">Double Screen (−50%)</option>
+                  </select>
+                </label>
+                <label class="ghd-field ghd-span-2">
+                  <span>Heating Fuel (BC Rates)</span>
+                  <select id="heatFuel" class="ghd-select">
+                    <option value="ng" selected>Natural Gas — FortisBC (~$11.50/GJ, 85% eff)</option>
+                    <option value="hp">Air-to-Water Heat Pump — BC Hydro (COP 2.8)</option>
+                    <option value="elec">Electric Resistance — BC Hydro ($0.14/kWh)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="ghd-stat-row" id="heatResultStats"></div>
+              <div class="ghd-callout" id="heatAdviceCallout"></div>
+            </div>
+          </div>
+
+          <div class="ghd-card ghd-mt-16">
+            <div class="ghd-card-head">
+              <h2>Summer Ventilation &amp; Evaporative Cooling</h2>
+              <span class="ghd-muted">Exhaust fan &amp; pad sizing for the active structure</span>
+            </div>
+            <div class="ghd-stat-row" id="climVentStats"></div>
+          </div>
+        </div>
+
+        <!-- VIEW: POWER & OPERATING COSTS -->
+        <div class="ghd-clim-view" id="climView-power" role="tabpanel" aria-labelledby="climTab-power" hidden>
+          <div class="ghd-card" id="climElectricalCard">
+            <div class="ghd-card-head">
+              <h2>Electrical Load &amp; Circuit Planner</h2>
+              <span class="ghd-muted">Lighting + equipment → 120 V &amp; 240 V circuits (CEC 80% rule)</span>
+            </div>
+            <div class="ghd-form-grid ghd-form-grid-3">
+              <label class="ghd-field">
+                <span>HAF Fans (qty × 35 W)</span>
+                <input type="number" id="elecFansQty" class="ghd-input" min="0" max="40" step="1" value="2" />
+              </label>
+              <label class="ghd-field">
+                <span>Heat Mats (W, 120 V)</span>
+                <input type="number" id="elecHeatMatsW" class="ghd-input" min="0" max="10000" step="50" value="400" />
+              </label>
+              <label class="ghd-field">
+                <span>Pumps (W, 120 V)</span>
+                <input type="number" id="elecPumpsW" class="ghd-input" min="0" max="5000" step="25" value="200" />
+              </label>
+              <label class="ghd-field">
+                <span>Humidifier / Fogger (W, 120 V)</span>
+                <input type="number" id="elecHumidW" class="ghd-input" min="0" max="5000" step="20" value="280" />
+              </label>
+              <label class="ghd-field">
+                <span>Space Heater (W, 240 V)</span>
+                <input type="number" id="elecHeater240W" class="ghd-input" min="0" max="30000" step="200" value="2800" />
+              </label>
+              <label class="ghd-field ghd-check-field">
+                <input type="checkbox" id="elecAltHumid" checked />
+                <span>Humidifier &amp; heater never run together</span>
+              </label>
+            </div>
+            <div class="ghd-stat-row" id="elecResultStats"></div>
+            <div class="ghd-callout" id="elecAdviceCallout"></div>
+          </div>
+
+          <div class="ghd-card ghd-mt-16">
+            <div class="ghd-card-head">
+              <h2>Annual Energy &amp; Operating Budget</h2>
+              <span class="ghd-muted">Heating + lighting + equipment at BC rates</span>
+            </div>
+            <div class="ghd-stat-row" id="annualOpexStats"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: FERTIGATION, STOCK TANKS & WATER TEMP -->
+      <section class="ghd-panel" id="panel-fertigation" role="tabpanel" aria-labelledby="tab-fertigation" hidden>
+        <div class="ghd-grid-2">
+          <div class="ghd-card">
+            <div class="ghd-card-head">
+              <h2>Stock Tanks (A + B + Acid + Mix)</h2>
+              <select id="fertPresetSelect" class="ghd-select ghd-select-sm" aria-label="Load fertigation preset"></select>
+            </div>
+
+            <div class="ghd-form-grid">
+              <div class="ghd-field ghd-field-full" style="grid-column: 1 / -1;">
+                <span>Tank Volume Unit</span>
+                <div class="ghd-seg" id="fertVolUnitSeg" role="group" aria-label="Tank volume measurement unit">
+                  <button type="button" class="ghd-seg-btn" data-fert-unit="L" aria-pressed="true">Litres (L)</button>
+                  <button type="button" class="ghd-seg-btn" data-fert-unit="USgal" aria-pressed="false">US Gal</button>
+                  <button type="button" class="ghd-seg-btn" data-fert-unit="ImpGal" aria-pressed="false">Imp Gal</button>
+                </div>
+              </div>
+              <label class="ghd-field">
+                <span>Tank A Volume (<span class="fert-unit-lbl">L</span>)</span>
+                <input type="number" id="fertTankAL" class="ghd-input" min="1" max="5000" step="1" value="200" />
+              </label>
+              <label class="ghd-field">
+                <span>Tank B Volume (<span class="fert-unit-lbl">L</span>)</span>
+                <input type="number" id="fertTankBL" class="ghd-input" min="1" max="5000" step="1" value="200" />
+              </label>
+              <label class="ghd-field">
+                <span>Acid Tank Volume (<span class="fert-unit-lbl">L</span>)</span>
+                <input type="number" id="fertAcidL" class="ghd-input" min="1" max="1000" step="1" value="100" />
+              </label>
+              <label class="ghd-field">
+                <span>Mix / Day Tank (<span class="fert-unit-lbl">L</span>)</span>
+                <input type="number" id="fertMixL" class="ghd-input" min="5" max="50000" step="5" value="1000" />
+              </label>
+              <label class="ghd-field">
+                <span>Injector Type</span>
+                <select id="fertInjectorType" class="ghd-select">
+                  <option value="dosatron">Proportional Piston (Dosatron)</option>
+                  <option value="venturi">Venturi / EC-Controlled Bypass</option>
+                  <option value="direct">Direct Inline Dosing Pumps</option>
+                  <option value="siphon">Mini Hose-End / Venturi Siphon (Small Batch)</option>
+                  <option value="bucket">Hand-Mix / Bucket / Gravity Barrel (1:1 Direct)</option>
+                </select>
+              </label>
+              <label class="ghd-field">
+                <span>Injection Ratio (1 : X)</span>
+                <div class="ghd-input-row">
+                  <select id="fertRatioPreset" class="ghd-select">
+                    <option value="1">1:1 (Direct Bucket)</option>
+                    <option value="20">1:20 (Small Batch)</option>
+                    <option value="50">1:50</option>
+                    <option value="100" selected>1:100</option>
+                    <option value="200">1:200</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                  <input type="number" id="fertRatioCustom" class="ghd-input" min="1" max="1000" step="1" value="100" aria-label="Custom injector ratio" />
+                </div>
+              </label>
+            </div>
+
+            <div class="ghd-converter-box" id="fertUnitConverter" style="margin:12px 0;padding:12px;border:1px solid #d1fae5;border-radius:12px;background:#f0fdf4;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.84rem;color:#14532d;">Quick Fertigation Unit Converter</strong>
+                <span style="font-size:0.74rem;color:#166534;">Volume · Dose · EC / PPM</span>
+              </div>
+              <div class="ghd-form-grid" style="gap:8px;">
+                <label class="ghd-field">
+                  <span>Volume Value</span>
+                  <div class="ghd-input-row">
+                    <input type="number" id="fertConvVal" class="ghd-input" value="20" min="0" step="any" />
+                    <select id="fertConvFrom" class="ghd-select" aria-label="Convert volume from">
+                      <option value="L" selected>L</option>
+                      <option value="mL">mL</option>
+                      <option value="USgal">US Gal</option>
+                      <option value="ImpGal">Imp Gal</option>
+                    </select>
+                  </div>
+                </label>
+                <div class="ghd-field">
+                  <span>Converted Volumes</span>
+                  <div id="fertConvVolOut" style="font-size:0.8rem;font-weight:600;color:#1e293b;padding:7px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;line-height:1.4;">20 L · 5.28 US Gal · 4.40 Imp Gal · 20,000 mL</div>
+                </div>
+                <label class="ghd-field">
+                  <span>EC (mS/cm) → PPM</span>
+                  <input type="number" id="fertConvEc" class="ghd-input" value="1.8" min="0" max="10" step="0.1" />
+                </label>
+                <div class="ghd-field">
+                  <span>PPM Equivalent</span>
+                  <div id="fertConvEcOut" style="font-size:0.8rem;font-weight:600;color:#1e293b;padding:7px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;line-height:1.4;">900 ppm (500) · 1,260 ppm (700)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ghd-salt-unit-bar" role="group" aria-label="Salt weight units">
+              <span class="ghd-salt-unit-label">Salt Weight Units:</span>
+              <div class="ghd-seg-group" id="fertSaltUnitGroup">
+                <button type="button" class="ghd-seg-btn is-active" data-salt-unit="g" aria-pressed="true">g</button>
+                <button type="button" class="ghd-seg-btn" data-salt-unit="kg" aria-pressed="false">kg</button>
+                <button type="button" class="ghd-seg-btn" data-salt-unit="oz" aria-pressed="false">oz</button>
+                <button type="button" class="ghd-seg-btn" data-salt-unit="lb" aria-pressed="false">lb</button>
+                <button type="button" class="ghd-seg-btn" data-salt-unit="g/L" aria-pressed="false">g/L</button>
+                <button type="button" class="ghd-seg-btn" data-salt-unit="ppm" aria-pressed="false">ppm</button>
+              </div>
+            </div>
+
+            <div class="ghd-tank-tables">
+              <div class="ghd-tank-box">
+                <div class="ghd-tank-head">
+                  <h3>Tank A (Calcium &amp; Iron)</h3>
+                  <button type="button" id="fertAddARow" class="ghd-btn ghd-btn-sm">+ Add Salt</button>
+                </div>
+                <div id="fertTankARows" class="ghd-salt-list"></div>
+              </div>
+              <div class="ghd-tank-box">
+                <div class="ghd-tank-head">
+                  <h3>Tank B (Phosphates, Sulphates &amp; Traces)</h3>
+                  <button type="button" id="fertAddBRow" class="ghd-btn ghd-btn-sm">+ Add Salt</button>
+                </div>
+                <div id="fertTankBRows" class="ghd-salt-list"></div>
+              </div>
+            </div>
+            <div class="ghd-meta-notes" id="fertPresetNotes"></div>
+          </div>
+
+          <div class="ghd-card">
+            <h2>Water Temp, Drain EC/pH &amp; Deficiency Checker</h2>
+            <div class="ghd-form-grid">
+              <label class="ghd-field ghd-span-2">
+                <span>Irrigation Water Temperature: <strong id="fertWaterTempLabel">19.0 °C</strong></span>
+                <input type="range" id="fertWaterTemp" class="ghd-range" min="4" max="30" step="0.5" value="19" />
+              </label>
+              <label class="ghd-field">
+                <span>Dripper EC (mS/cm)</span>
+                <input type="number" id="fertDripEc" class="ghd-input" min="0.2" max="6" step="0.1" value="2.2" />
+              </label>
+              <label class="ghd-field">
+                <span>Drain EC (mS/cm)</span>
+                <input type="number" id="fertDrainEc" class="ghd-input" min="0.2" max="8" step="0.1" value="2.8" />
+              </label>
+              <label class="ghd-field">
+                <span>Dripper pH</span>
+                <input type="number" id="fertDripPh" class="ghd-input" min="4.5" max="8.0" step="0.1" value="5.8" />
+              </label>
+              <label class="ghd-field">
+                <span>Drain pH</span>
+                <input type="number" id="fertDrainPh" class="ghd-input" min="4.5" max="8.5" step="0.1" value="6.2" />
+              </label>
+              <label class="ghd-field">
+                <span>Overdrain %</span>
+                <input type="number" id="fertOverdrain" class="ghd-input" min="0" max="60" step="1" value="25" />
+              </label>
+              <label class="ghd-field">
+                <span>Raw Water Alkalinity (ppm CaCO₃)</span>
+                <input type="number" id="fertAlkalinity" class="ghd-input" min="0" max="400" step="5" value="65" />
+              </label>
+            </div>
+
+            <div class="ghd-callout" id="fertWaterTempCallout"></div>
+            <div class="ghd-callout" id="fertDrainCallout"></div>
+            <div class="ghd-stat-row" id="fertWaterBudgetStats" style="margin-top:10px;"></div>
+
+            <hr class="ghd-divider" />
+            <h3>Mobile vs. Immobile Deficiency Checker</h3>
+            <div class="ghd-toggle-row" role="group" aria-label="Symptom leaf position">
+              <button type="button" id="defOldLeaves" class="ghd-btn ghd-btn-sm" aria-pressed="true">Older / Lower Leaves (Mobile)</button>
+              <button type="button" id="defNewLeaves" class="ghd-btn ghd-btn-sm" aria-pressed="false">Young / New Growth (Immobile)</button>
+            </div>
+            <div id="fertDeficiencyList" class="ghd-def-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: IPM, BENEFICIAL INSECTS & WEEKLY CROP LOG -->
+      <section class="ghd-panel" id="panel-ipm" role="tabpanel" aria-labelledby="tab-ipm" hidden>
+        <div class="ghd-grid-2">
+          <div class="ghd-card">
+            <h2>Live Climate-Triggered Pest &amp; Disease Alerts</h2>
+            <div id="ipmClimateAlerts" class="ghd-alert-stack"></div>
+
+            <hr class="ghd-divider" />
+            <h2>Bumblebee Pollination &amp; Glazing Check</h2>
+            <div id="ipmBeeCallout" class="ghd-callout"></div>
+
+            <hr class="ghd-divider" />
+            <h2>Live Biocontrol Matches for Active Crop</h2>
+            <p class="ghd-muted">Matched from the live <a href="bios.html">Beneficials &amp; Biocontrol Guide</a> database.</p>
+            <div id="ipmLiveBiosWrap" class="ghd-bio-chips" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="ghd-card">
+            <h2>Commercial IPM &amp; Beneficial Insects Matrix</h2>
+            <p class="ghd-muted">Click any beneficial agent to view release rates and biology in the <a href="bios.html">Beneficials &amp; Biocontrol Guide</a>.</p>
+            <div id="ipmMatrixList" class="ghd-ipm-list"></div>
+          </div>
+        </div>
+
+        <div class="ghd-card ghd-crop-log-card" id="ghdCropNotebookCard">
+          <div class="ghd-card-head">
+            <h2>Crop Measurement Notebook &amp; Spreadsheet</h2>
+            <div class="ghd-inline-actions">
+              <button type="button" id="logAddRowBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">+ Log Measurement</button>
+              <button type="button" id="logUploadProfileBtn" class="ghd-btn ghd-btn-sm" title="Save this crop measurement notebook to your cloud Profile">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
+                <span>Upload to Profile</span>
+              </button>
+              <label class="ghd-btn ghd-btn-sm ghd-file-btn" for="logImportCsvInput" title="Import measurements from a CSV spreadsheet">
+                <span>Import CSV</span>
+                <input type="file" id="logImportCsvInput" accept=".csv,text/csv" hidden />
+              </label>
+              <button type="button" id="logExportCsvBtn" class="ghd-btn ghd-btn-sm">Download CSV</button>
+              <button type="button" id="logExportMdBtn" class="ghd-btn ghd-btn-sm">Download Markdown</button>
+              <button type="button" id="logClearBtn" class="ghd-btn ghd-btn-sm ghd-btn-ghost">Clear</button>
+            </div>
+          </div>
+          <div id="ghdNotebookSummary" class="ghd-notebook-summary" hidden></div>
+          <div class="ghd-table-wrap">
+            <table class="ghd-table ghd-sheet-table" id="ghdCropLogTable">
+              <thead>
+                <tr>
+                  <th>Wk</th>
+                  <th>Date</th>
+                  <th>Crop / Bench</th>
+                  <th>Height (cm)</th>
+                  <th>Stem Ø (mm)</th>
+                  <th>Truss / Leaf</th>
+                  <th>VPD (kPa)</th>
+                  <th>EC (Drip→Drain)</th>
+                  <th>pH</th>
+                  <th>Yield (kg)</th>
+                  <th>Notes &amp; IPM</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ghdCropLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      </div><!-- /#ghdDrawerPanels -->
+    </div>
+  </main>
+
+  <div id="ghdMobileActionBar" class="ghd-mobile-action-bar" hidden role="toolbar" aria-label="Selected item quick actions">
+    <button type="button" id="mobLockBtn" class="ghd-btn ghd-btn-sm" aria-pressed="false">Lock</button>
+    <button type="button" id="mobRotBtn" class="ghd-btn ghd-btn-sm">Rotate</button>
+    <button type="button" id="mobDupBtn" class="ghd-btn ghd-btn-sm">Duplicate</button>
+    <button type="button" id="mobDelBtn" class="ghd-btn ghd-btn-sm ghd-btn-ghost">Delete</button>
+    <button type="button" id="mobDoneBtn" class="ghd-btn ghd-btn-sm ghd-btn-primary">Done</button>
+  </div>
+
+  <div id="ghdInfoModal" class="ghd-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ghdInfoModalTitle" hidden>
+    <div class="ghd-modal-card">
+      <div class="ghd-modal-head">
+        <h2 id="ghdInfoModalTitle">Greenhouse Studio Guide</h2>
+        <button type="button" id="ghdInfoModalClose" class="ghd-btn ghd-btn-sm ghd-btn-icon" aria-label="Close guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="ghd-modal-tabs" id="ghdInfoModalTabs" role="tablist" aria-label="Guide topics">
+        <button type="button" class="ghd-chip-btn" data-guide-tab="modes" aria-pressed="true">Modes &amp; Tools</button>
+        <button type="button" class="ghd-chip-btn" data-guide-tab="footprint" aria-pressed="false">Footprint</button>
+        <button type="button" class="ghd-chip-btn" data-guide-tab="dli" aria-pressed="false">DLI Formula</button>
+        <button type="button" class="ghd-chip-btn" data-guide-tab="bench" aria-pressed="false">Bench Capacity</button>
+        <button type="button" class="ghd-chip-btn" data-guide-tab="vpd" aria-pressed="false">VPD Formula</button>
+        <button type="button" class="ghd-chip-btn" data-guide-tab="ec" aria-pressed="false">EC Formula</button>
+        <button type="button" class="ghd-chip-btn" data-guide-tab="bioipm" aria-pressed="false">Bio-IPM</button>
+        <button type="button" class="ghd-chip-btn" data-guide-tab="spec" aria-pressed="false">Spec Sheet &amp; BOM</button>
+      </div>
+      <div id="ghdInfoModalBody" class="ghd-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="ghdShortcutsModal" class="ghd-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ghdShortcutsTitle">
+    <div class="ghd-modal" style="max-width:460px;">
+      <div class="ghd-modal-head">
+        <h3 id="ghdShortcutsTitle" style="margin:0;">Studio Keyboard Shortcuts</h3>
+        <button type="button" id="ghdShortcutsCloseBtn" class="ghd-btn ghd-btn-sm" aria-label="Close shortcuts">Close</button>
+      </div>
+      <div class="ghd-modal-body" style="font-size:0.84rem;">
+        <table class="ghd-table" style="width:100%;">
+          <tbody>
+            <tr><td><kbd>R</kbd></td><td>Rotate selected bench or equipment 90°</td></tr>
+            <tr><td><kbd>D</kbd></td><td>Duplicate selected bench or equipment</td></tr>
+            <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td>Remove selected item</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Toggle global Floorplan Lock (prevent accidental drags)</td></tr>
+            <tr><td><kbd>Ctrl+Z</kbd> / <kbd>⌘Z</kbd></td><td>Undo last floorplan change</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Exit active drop/paint tool or close modal</td></tr>
+            <tr><td><kbd>?</kbd></td><td>Toggle this shortcuts reference</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-container"></div>
+  <div id="ghdToast" class="ghd-toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    fetch("header.html?v=20261206a")
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var el = document.getElementById("header-container");
+        if (el) el.innerHTML = html;
+      })
+      .catch(function () {});
+    fetch("footer.html?v=20261206a")
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var el = document.getElementById("footer-container");
+        if (el) el.innerHTML = html;
+      })
+      .catch(function () {});
+  </script>
+</body>
+</html>

@@ -7,28 +7,30 @@
    - Instant (<2ms) Stale-While-Revalidate for HTML partials, site.css & data JSONs
    - Zero DOM/iframe rewriting — 100% of sidebar widgets & data remain untouched
    ========================================================================= */
-const CACHE_NAME = "wcpp-cache-v20261203d";
+const CACHE_NAME = "wcpp-cache-v20261220l";
 const PRECACHE_URLS = [
+    "./offline.html",
     "./header.html",
     "./sidebar.html",
     "./footer.html",
-    "./css/site.css",
+    "./css/site.css?v=20261220i",
     "./js/site.js",
+    "./js/wcpp-entities.js",
     "./js/admin.js",
     "./manifest.json",
     "./favicon.ico",
     "./icon.svg"
 ];
 
-const SHELL_PATH_RE = /\/(header\.html|sidebar\.html|footer\.html|css\/site\.css|js\/site\.js|js\/admin\.js|manifest\.json|favicon\.ico|icon\.svg)$/i;
-const NETWORK_FIRST_RE = /\/(css\/site\.css|js\/site\.js|js\/wcpp-auth\.js|js\/wcpp-cloud-sync\.js|js\/extra-plants\.js|plant-planner-search\.js|plant-planner\.css|css\/bed-simulator\.css|js\/bed-simulator-core\.js|js\/bed-simulator-ui\.js|js\/bed-simulator-studio-modals\.js|js\/bed-simulator-v6\.js)$/i;
-const DATA_JSON_RE = /\/data\/(bios_base|bed_simulator_crops|calendar_base|garden_crops|plants_212)\.json$/i;
+const SHELL_PATH_RE = /\/(header\.html|sidebar\.html|footer\.html|css\/site\.css|js\/site\.js|js\/wcpp-entities\.js|js\/admin\.js|manifest\.json|favicon\.ico|icon\.svg)$/i;
+const NETWORK_FIRST_RE = /\/(plants\.html|data\/plants_search_index\.json|data\/site_stats\.json|css\/site\.css|css\/greenhouse-designer\.css|js\/site\.js|js\/wcpp-entities\.js|js\/wcpp-auth\.js|js\/wcpp-cloud-sync\.js|js\/wcpp-play-billing\.js|js\/extra-plants\.js|js\/flora-explorer\.js|js\/native-hub\.js|js\/greenhouse-data\.js|js\/greenhouse-designer\.js|plant-planner-search\.js|plant-planner\.css|css\/bed-simulator\.css|js\/bed-simulator-core\.js|js\/bed-simulator-ui\.js|js\/bed-simulator-studio-modals\.js|js\/bed-simulator-v6\.js)$/i;
+const DATA_JSON_RE = /\/data\/(bios_base|bed_simulator_crops|calendar_base|garden_crops|plants_bc_native)\.json$/i;
 
 function canonicalCacheRequest(url, req) {
     if (url.searchParams.has("v")) {
         return new Request(url.origin + url.pathname + url.search, { method: "GET" });
     }
-    if (SHELL_PATH_RE.test(url.pathname) || DATA_JSON_RE.test(url.pathname) || /\.json$/i.test(url.pathname)) {
+    if (SHELL_PATH_RE.test(url.pathname) || DATA_JSON_RE.test(url.pathname) || /\.json$/i.test(url.pathname) || /\/plants\.html$/i.test(url.pathname)) {
         return new Request(url.origin + url.pathname, { method: "GET" });
     }
     return req;
@@ -39,8 +41,8 @@ function shouldCacheResponse(url, res) {
     const cacheControl = res.headers.get("Cache-Control") || "";
     if (/no-store/i.test(cacheControl)) return false;
     if (res.headers.has("Set-Cookie")) return false;
-    // Skip caching >8MB master JSON and lazy extended-catalog shards in SW CacheStorage
-    if (/plants_master_4590\.json/i.test(url.pathname)) return false;
+    // Skip caching >8MB master/search-index JSONs and lazy extended-catalog shards in SW CacheStorage
+    if (/plants_(master|search_index)\.json/i.test(url.pathname)) return false;
     if (/\/data\/extra\//i.test(url.pathname)) return false;
     return true;
 }
@@ -74,12 +76,23 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
     const req = event.request;
     if (req.method !== "GET") return;
-    if (req.mode === "navigate") return;
 
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
-    if (/^\/(api|auth|login|profile|dashboard|settings|pricing|admin|unsubscribe)(\/|$)/i.test(url.pathname)) return;
+    if (/^\/(api|auth|login|signup|register|profile|dashboard|settings|pricing|admin|unsubscribe|\.well-known)(\/|$)/i.test(url.pathname)) return;
     if (/\/(sitemap\.xml|robots\.txt)$/i.test(url.pathname)) return;
+
+    // Network-only for HTML document navigations (never cache SSR HTML), with branded offline fallback
+    if (req.mode === "navigate") {
+        event.respondWith(
+            fetch(req).catch(() =>
+                caches.match(new Request(self.location.origin + "/offline.html")).then(
+                    (hit) => hit || Response.error()
+                )
+            )
+        );
+        return;
+    }
 
     const forceFresh = req.cache === "reload" || req.cache === "no-store" || url.searchParams.has("bust");
     const isNetworkFirst = NETWORK_FIRST_RE.test(url.pathname);

@@ -1,0 +1,12 @@
+---
+description: Guardrails for the unified Squarespace-style Page Studio (Text + Fluid Engine Grid) on plantproject.ca
+---
+
+# Unified Page Studio Invariants (`plantproject.ca`)
+
+- **All-in-One Page Studio (Never Split Modes):** Keep **Edit Page Studio** as one unified mode in the Curator dock (`js/admin.js`) that activates both `WCPPLayoutGrid` and `WCPPSiteEditor` together, hides the duplicate `#wcppSeBanner` while `body.wcpp-layout-editing` is active, and saves both text/styles and layout overrides from one **Save to Live** action.
+- **Fluid Engine Rows, Overlap & Z-Index:** Preserve explicit `(colStart, span, rowStart, rowSpan, zIndex)` block placement, `+ Rows` canvas expansion, free-drag overlap, right/bottom/corner resize handles, and `z-`/`z+` layering controls inside 12-col grid sections (`worker/src/lib/site-copy.ts`, `js/wcpp-layout-grid.js`).
+- **Content Pages Only (Protect Interactive Apps):** Keep `EXCLUDED_PATHS` in `js/wcpp-layout-grid.js` protecting interactive app canvases (`garden.html`, `greenhouse.html`, `calculators.html`, `plants.html`, `orders.html`, `admin.html`, `bios.html`, `flora-index.html`, `plant-planner.html`, `latin.html`) and system/auth routes.
+- **Zero-FOUC Early-Paint CSS:** Keep `buildLayoutEarlyPaintCss()` (`worker/src/lib/site-copy.ts`) in sync with hidden section/sidebar keys (`sec:N`, `#id`, `hero`, `sidebar:N`) so hidden items never flash on first paint.
+- **Shared `site_copy` Storage & Safe Resets:** Store page layouts under `patches[normPath].layout` and site-wide sidebar layouts under `patches["__sidebar__"].layout` in D1 `curator_overrides` (`dataset_key = 'site_copy'`). Reset layouts by sending `{ layout: null }` so `richBlocks`, `styles`, and `navLabel` overrides stay intact.
+- **Save-Completeness & CSS Priority for All Resize/Move/Edit Overrides:** Every key written to `draftPageLayout` / `draftSidebarLayout` (`sectionOrder`, `sections`, `customSections`, `insertedBlocks`, `images`, `sidebarOverride`) MUST be checked in `isEmptyLayout(l)` (`js/wcpp-layout-grid.js`) and parsed in `parseLayoutOverride()` (`worker/src/lib/site-copy.ts`), so single-feature edits (e.g. image resizes/moves) are never saved as `{ layout: null }`. Apply saved inline dimensions (`width`, `height`, `max-width`) with `!important` so page-level CSS cannot override Page Studio edits on reload, and keep all `WCPPSiteEditor` draft keys (`h1`, `subtitle`, `headings`, `blocks`, `richBlocks`, `styles`, `nav`) synced in `saveDraftToLive()`.

@@ -4,8 +4,10 @@
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-05-03",
   "workers_dev": true,
+  "triggers": { "crons": ["*/15 * * * *"] },
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "GOOGLE_MAPS_BROWSER_KEY": "AIzaSyDq6WXgB2xNZforY08G-NdNSwM2FecOr3k"
   },
   "routes": [
     {
@@ -14,6 +16,10 @@
     },
     {
       "pattern": "plantproject.ca",
+      "custom_domain": true
+    },
+    {
+      "pattern": "admin.plantproject.ca",
       "custom_domain": true
     }
   ],
@@ -51,7 +57,10 @@
       "/unsubscribe",
       "/privacy",
       "/terms",
-      "/contact"
+      "/contact",
+      "/delete-account",
+      "/app",
+      "/robots.txt"
     ]
   },
   "d1_databases": [

@@ -13,13 +13,21 @@
     "db:migrate:local": "wrangler d1 migrations apply plantproject-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply plantproject-db --remote",
     "admin:grant": "npx tsx scripts/admin-grant.ts",
-    "deploy": "wrangler deploy"
+    "stats": "node scripts/generate-site-stats.mjs",
+    "sitemap": "node scripts/generate-sitemap.mjs",
+    "sync-plants-bc-native": "node scripts/sync-plants-bc-native.mjs",
+    "sync-site-copy": "node scripts/sync-site-copy.mjs",
+    "assetmap": "node scripts/generate-asset-map.mjs",
+    "check-html": "node scripts/check-html-links.mjs",
+    "deploy": "npm run sync-plants-bc-native && npm run sync-site-copy && npm run stats && npm run sitemap && npm run assetmap && npm run check-html && wrangler deploy"
   },
   "dependencies": {
     "arctic": "^3.7.0",
     "drizzle-orm": "^0.45.4",
+    "geotiff": "^3.0.5",
     "hono": "^4.13.23",
     "jose": "^6.2.19",
+    "proj4": "^2.23.0",
     "stripe": "^23.2.0"
   },
   "devDependencies": {

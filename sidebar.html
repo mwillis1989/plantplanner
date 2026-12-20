@@ -11,7 +11,8 @@
     @media (min-width: 900px) {
         #sidebar-container {
             display: block;
-            position: relative;
+            position: sticky;
+            top: var(--wcpp-sidebar-top, 84px);
             width: 336px;
             min-width: 336px;
             max-width: 336px;
@@ -21,6 +22,13 @@
             z-index: 900;
             align-self: start;
             font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .page-wrapper.gh-has-sidebar > .wcpp-dynamic-hero {
+            grid-column: 1 / -1;
+            width: 100%;
+            margin-bottom: 0 !important;
+            box-sizing: border-box;
         }
 
         .page-wrapper.gh-has-sidebar {
@@ -45,6 +53,8 @@
         }
 
         #sidebar-container.collapsed {
+            position: relative !important;
+            top: auto !important;
             width: 0px !important;
             min-width: 0px !important;
             max-width: 0px !important;
@@ -89,7 +99,7 @@
             min-width: 36px;
             padding: 0 10px;
             background: var(--card-bg, #ffffff);
-            color: var(--text-muted, #64748b);
+            color: var(--text-muted, #475569);
             border: 1px solid var(--border-color, #e2e8f0);
             border-radius: 999px;
             cursor: pointer;
@@ -379,7 +389,7 @@
             font-size: 0.78rem;
             font-weight: 700;
             line-height: 1.2;
-            color: var(--text-muted, #64748b);
+            color: var(--text-muted, #475569);
         }
 
         .gh-weather-temp {
@@ -425,7 +435,7 @@
         }
 
         .gh-blog-card-subline {
-            color: var(--text-muted, #64748b);
+            color: var(--text-muted, #475569);
             font-weight: 800;
             white-space: nowrap;
             text-align: right;
@@ -552,7 +562,7 @@
 
         .gh-frost-pill span {
             display: block;
-            color: var(--text-muted, #64748b);
+            color: var(--text-muted, #475569);
             font-weight: 700;
             font-size: 0.68rem;
             text-transform: uppercase;
@@ -711,7 +721,9 @@
                 <span><i class="gh-live-dot"></i>Zone 8a Climate</span>
                 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">Open-Meteo ↗</a>
             </div>
-            <h3 class="gh-card-title" id="weather-location-title">Surrey Weather</h3>
+            <div class="gh-weather-title-row">
+                <h3 class="gh-card-title" id="weather-location-title">Surrey Weather</h3>
+            </div>
 
             <div class="gh-weather-main">
                 <div class="gh-weather-left">
@@ -763,14 +775,14 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <div>
                     <div class="gh-card-eyebrow" style="margin-bottom: 2px;">Botanical Database</div>
-                    <h3 class="gh-card-title">Native Plant Spotlight</h3>
+                    <h3 class="gh-card-title">BC Native Plant Spotlight</h3>
                 </div>
                 <button type="button" onclick="window.loadSidebarSpotlight()" class="gh-shuffle-btn" title="Load another native species">
                     <span>↻</span> Shuffle
                 </button>
             </div>
             <div id="dynamic-spotlight">
-                <div id="spotlight-loading" style="color: var(--text-muted, #64748b); font-size: 0.88rem; padding: 16px 0; text-align: center;">Loading species...</div>
+                <div id="spotlight-loading" style="color: var(--text-muted, #475569); font-size: 0.88rem; padding: 16px 0; text-align: center;">Loading species...</div>
             </div>
         </div>
 
@@ -778,9 +790,7 @@
         <div class="sidebar-card">
             <div class="gh-card-eyebrow">11531 97 Ave, Surrey, BC</div>
             <h3 class="gh-card-title" style="margin-bottom: 12px;">Visit the Seed Library</h3>
-            <iframe title="Google Maps location for Royal Heights Seed and Book Library"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2607.728956966606!2d-122.8274465843236!3d49.16781257931985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5485d778d9124483%3A0x6339174116035252!2s11531%2097%20Ave%2C%20Surrey%2C%20BC!5e0!3m2!1sen!2sca!4v1678000000000!5m2!1sen!2sca"
-                    width="100%" height="165" style="border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; display: block;" allowfullscreen="" loading="lazy"></iframe>
+            <div class="wcpp-map-facade" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:14px;min-height:165px;box-sizing:border-box;border-radius:10px;border:1px dashed var(--border-color,#cbd5e1);background:var(--tag-bg,#f8fafc);"><span style="font-weight:700;font-size:0.85rem"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M10 17s5.5-4.7 5.5-9a5.5 5.5 0 1 0-11 0c0 4.3 5.5 9 5.5 9Z"/><circle cx="10" cy="8" r="2"/></svg>Map loads on click</span><span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onclick="(function(b){var w=b.parentNode.parentNode;var i=document.createElement('iframe');i.title='Google Maps location for Royal Heights Seed and Book Library';i.src='https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2607.728956966606!2d-122.8274465843236!3d49.16781257931985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5485d778d9124483%3A0x6339174116035252!2s11531%2097%20Ave%2C%20Surrey%2C%20BC!5e0!3m2!1sen!2sca!4v1678000000000!5m2!1sen!2sca';i.width='100%';i.height='165';i.setAttribute('allowfullscreen','');i.style.cssText='border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; display: block;';w.replaceWith(i);})(this)" style="padding:6px 12px;border-radius:999px;border:1px solid #166534;background:#166534;color:#fff;font-weight:700;font-size:0.8rem;cursor:pointer">Load map</button><a href="https://www.google.com/maps/search/?api=1&amp;query=11531+97+Ave,+Surrey,+BC+V3V+2B5" target="_blank" rel="noopener noreferrer" style="padding:6px 12px;border-radius:999px;border:1px solid var(--border-color,#cbd5e1);font-weight:700;font-size:0.8rem;text-decoration:none;color:var(--primary-color,#166534)">Open in Google Maps</a></span></div>
             <div class="gh-pokestop-badge">
                 <span>Official PokéStop</span>
                 <img src="https://upload.wikimedia.org/wikipedia/commons/2/23/Pok%C3%A9mon_GO_logo.svg" alt="Pokémon GO" width="56" height="22">
@@ -791,15 +801,20 @@
         <div class="sidebar-card">
             <div class="gh-card-eyebrow">Curated Audio</div>
             <h3 class="gh-card-title" style="margin-bottom: 4px;">Library Vibes</h3>
-            <p style="font-size: 0.84rem; margin: 0 0 12px 0; color: var(--text-muted, #64748b);">Stream our "Everything Plants" playlist while you plan.</p>
-            <iframe title="Everything Plants Spotify Playlist" style="border-radius: 12px; display: block;" src="https://open.spotify.com/embed/playlist/5bGKFxMDP6lPyuPa0a8kNI?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            <p style="font-size: 0.84rem; margin: 0 0 12px 0; color: var(--text-muted, #475569);">Stream our "Everything Plants" playlist while you plan.</p>
+            <div id="gh-spotify-slot" data-src="https://open.spotify.com/embed/playlist/5bGKFxMDP6lPyuPa0a8kNI?utm_source=generator&amp;theme=0">
+                <button type="button" id="gh-spotify-load-btn" class="gh-btn-secondary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; padding:14px 12px; border-radius:12px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <span>Load Spotify Playlist</span>
+                </button>
+            </div>
         </div>
 
         <!-- Card 6: Support, Instagram & Printable Poster -->
         <div class="sidebar-card">
             <div class="gh-card-eyebrow">Community &amp; Support</div>
             <h3 class="gh-card-title" style="margin-bottom: 6px;">Get Involved</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted, #64748b); margin: 0 0 8px 0; line-height: 1.45;">
+            <p style="font-size: 0.85rem; color: var(--text-muted, #475569); margin: 0 0 8px 0; line-height: 1.45;">
                 Help fund seed packets and library maintenance via Interac E-Transfer, follow updates, or print a community flyer:
             </p>
 
@@ -861,6 +876,79 @@
         }
     }
 
+    // 1b. DYNAMIC FULL-WIDTH HERO PROMOTION (spans grid-column: 1 / -1 above the 2-column layout)
+    (function promoteDynamicHero() {
+        if (!pageWrapper || pageWrapper.querySelector(":scope > .wcpp-dynamic-hero")) return;
+        const heroSelector = ".wcpp-page-banner, .hero-card, .plant-hero-banner, .wcpp-studio-header, [data-wcpp-hero]";
+        const mainCol = Array.from(pageWrapper.children).find(
+            el => el !== container && !el.classList.contains("wcpp-dynamic-hero")
+        );
+        if (!mainCol) return;
+        let heroEl = null;
+        if (mainCol.matches && mainCol.matches(heroSelector)) {
+            heroEl = mainCol;
+        } else {
+            const firstEl = mainCol.firstElementChild;
+            if (firstEl && firstEl.matches && firstEl.matches(heroSelector)) {
+                heroEl = firstEl;
+            } else if (firstEl && firstEl.firstElementChild && firstEl.firstElementChild.matches && firstEl.firstElementChild.matches(heroSelector)) {
+                heroEl = firstEl.firstElementChild;
+            }
+        }
+        if (heroEl && heroEl !== mainCol) {
+            heroEl.classList.add("wcpp-dynamic-hero");
+            pageWrapper.insertBefore(heroEl, pageWrapper.firstChild);
+        }
+    })();
+
+    // 1c. BIDIRECTIONAL SMART-STICKY SIDEBAR (zero empty gap below sidebar, zero double scrollbars)
+    (function initSmartStickySidebar() {
+        const TOP_GAP = 84;
+        const BOTTOM_GAP = 24;
+        let lastScrollY = window.scrollY || window.pageYOffset || 0;
+        let currentTop = TOP_GAP;
+        let rafPending = false;
+
+        function updateSticky() {
+            rafPending = false;
+            const y = window.scrollY || window.pageYOffset || 0;
+            const deltaY = y - lastScrollY;
+            lastScrollY = y;
+
+            if (window.innerWidth < 900 || container.classList.contains("collapsed")) {
+                currentTop = TOP_GAP;
+                container.style.setProperty("--wcpp-sidebar-top", TOP_GAP + "px");
+                return;
+            }
+
+            const sidebarHeight = container.offsetHeight || 0;
+            const viewportHeight = window.innerHeight || 800;
+
+            if (sidebarHeight + TOP_GAP + BOTTOM_GAP <= viewportHeight) {
+                currentTop = TOP_GAP;
+            } else {
+                const minTop = viewportHeight - sidebarHeight - BOTTOM_GAP;
+                currentTop = Math.max(minTop, Math.min(TOP_GAP, currentTop - deltaY));
+            }
+            container.style.setProperty("--wcpp-sidebar-top", Math.round(currentTop) + "px");
+        }
+
+        function scheduleUpdate() {
+            if (!rafPending) {
+                rafPending = true;
+                window.requestAnimationFrame(updateSticky);
+            }
+        }
+
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate, { passive: true });
+        if (typeof ResizeObserver !== "undefined") {
+            const shell = container.querySelector(".gh-sidebar-shell") || container;
+            new ResizeObserver(scheduleUpdate).observe(shell);
+        }
+        updateSticky();
+    })();
+
     // 2. OPEN / CLOSE TOGGLE
     function syncToggleUI(isClosed) {
         container.classList.toggle("collapsed", isClosed);
@@ -879,6 +967,27 @@
     };
 
     syncToggleUI(localStorage.getItem("plantplanner_sidebar_closed") === "1");
+
+    // 2b. DEFER SPOTIFY IFRAME UNTIL CLICKED (prevents third-party console errors on initial load)
+    const spotifySlot = document.getElementById("gh-spotify-slot");
+    const spotifyLoadBtn = document.getElementById("gh-spotify-load-btn");
+    if (spotifySlot && spotifyLoadBtn) {
+        spotifyLoadBtn.addEventListener("click", () => {
+            const src = spotifySlot.getAttribute("data-src");
+            if (!src) return;
+            const iframe = document.createElement("iframe");
+            iframe.title = "Everything Plants Spotify Playlist";
+            iframe.style.cssText = "border-radius: 12px; display: block;";
+            iframe.src = src;
+            iframe.width = "100%";
+            iframe.height = "152";
+            iframe.frameBorder = "0";
+            iframe.allowFullscreen = true;
+            iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+            spotifySlot.replaceChildren();
+            spotifySlot.appendChild(iframe);
+        });
+    }
 
     if (!window._ghSidebarKeyBound) {
         window._ghSidebarKeyBound = true;
@@ -1221,7 +1330,7 @@
             isNative: isNativeChip,
             modalCrop: nativeQueries.length > 0 ? null : primaryModalCrop,
             tooltip: nativeQueries.length > 0
-                ? `Explore ${nativeQueries.join(", ")} in BC Native Plant Card Explorer`
+                ? `Explore ${nativeQueries.join(", ")} in BC Native Plant Field Guide`
                 : (gardenCrops.length > 0
                     ? `Compare ${gardenCrops.join(", ")} in Garden Planner`
                     : "View in BC Planting Calendar")
@@ -1230,11 +1339,7 @@
 
     function renderInteractiveChip(rawItem) {
         const resolved = resolveChipCrops(rawItem);
-        const safeModalArg = resolved.modalCrop ? resolved.modalCrop.replace(/'/g, "\\'") : "";
-        const onClickAttr = safeModalArg
-            ? `onclick="if(typeof window.openPlantModal==='function'){event.preventDefault(); window.openPlantModal('${safeModalArg}');}"`
-            : "";
-        return `<a href="${resolved.url}" ${onClickAttr} class="gh-plant-chip" title="${resolved.tooltip}">${rawItem}</a>`;
+        return `<a href="${resolved.url}" class="gh-plant-chip" title="${resolved.tooltip}">${rawItem}</a>`;
     }
 
     function renderPlantingNowWidget() {
@@ -1260,7 +1365,7 @@
                 </div>
             </div>
             <div class="gh-planting-section" style="margin-top: 8px;">
-                <div class="gh-planting-heading" style="color: var(--text-muted, #64748b);">
+                <div class="gh-planting-heading" style="color: var(--text-muted, #475569);">
                     <span>Coming Up (${next.month})</span>
                 </div>
                 <div class="gh-planting-tags">
@@ -1281,7 +1386,7 @@
         const list = Array.isArray(posts) ? posts : (window.WCPPBlog ? window.WCPPBlog.getAll() : []);
         _sidebarBlogList = list;
         if (!list.length) {
-            host.innerHTML = `<div class="gh-sidebar-blog-card" style="font-size:0.78rem;color:var(--text-muted,#64748b);">Seasonal planting articles loading...</div>`;
+            host.innerHTML = `<div class="gh-sidebar-blog-card" style="font-size:0.78rem;color:var(--text-muted,#475569);">Seasonal planting articles loading...</div>`;
             return;
         }
         if (!_sidebarBlogInitialized) {
@@ -1300,7 +1405,7 @@
 
         const thumbHtml = p.Image_URL
             ? `<div class="gh-blog-thumb-wrap" id="ghSidebarBlogOpenThumb">
-                   <img src="${esc(p.Image_URL)}" alt="${esc(p.Title)}" class="gh-blog-thumb" loading="lazy" data-blog-title="${esc(p.Title)}" data-blog-season="${esc(p.Month_Season)}" onerror="if(window.WCPPBlog&&window.WCPPBlog.getFallbackSvg){this.onerror=null;this.src=window.WCPPBlog.getFallbackSvg(this.dataset.blogTitle,this.dataset.blogSeason)}" />
+                   <img src="${esc(p.Image_URL)}" alt="${esc(p.Title)}" class="gh-blog-thumb" width="80" height="56" loading="lazy" decoding="async" data-blog-title="${esc(p.Title)}" data-blog-season="${esc(p.Month_Season)}" onerror="if(window.WCPPBlog&&window.WCPPBlog.getFallbackSvg){this.onerror=null;this.src=window.WCPPBlog.getFallbackSvg(this.dataset.blogTitle,this.dataset.blogSeason)}" />
                </div>`
             : "";
 
@@ -1321,7 +1426,7 @@
                 <button type="button" class="gh-blog-read-btn" id="ghSidebarBlogReadBtn">Read Full Guide →</button>
                 <div class="gh-blog-nav-row">
                     <button type="button" class="gh-blog-arrow-btn" id="ghSidebarBlogPrev" ${list.length <= 1 ? "disabled" : ""} aria-label="Previous blog post">← Prev</button>
-                    <span style="font-size:0.72rem;font-weight:800;color:var(--text-muted,#64748b);">${_sidebarBlogIdx + 1} / ${list.length}</span>
+                    <span style="font-size:0.72rem;font-weight:800;color:var(--text-muted,#475569);">${_sidebarBlogIdx + 1} / ${list.length}</span>
                     <button type="button" class="gh-blog-arrow-btn" id="ghSidebarBlogNext" ${list.length <= 1 ? "disabled" : ""} aria-label="Next blog post">Next →</button>
                 </div>
             </div>
@@ -1493,7 +1598,7 @@
     }
 
     // 5. STANDALONE NATIVE PLANT SPOTLIGHT (Fast Local JSON + Photo Resolver & SVG Generator)
-    const sbSpotlightUrls = ["./data/sidebar_spotlight.json", "./data/plants_212.json", "./plants_212.json"];
+    const sbSpotlightUrls = ["./data/sidebar_spotlight.json", "./data/plants_bc_native.json", "./plants_bc_native.json"];
     let sbPlantRecords = null;
     const sbPhotoCache = {};
 
@@ -1527,7 +1632,7 @@
         ];
         const pal = palettes[Math.abs(hash) % palettes.length];
 
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%" aria-hidden="true">
             <defs>
                 <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="${pal[0]}"/>
@@ -1561,6 +1666,11 @@
         const cleanSheetUrl = (sheetUrl || "").trim();
         if (cleanSheetUrl && cleanSheetUrl.startsWith("http") && !cleanSheetUrl.includes("unsplash.com") && !cleanSheetUrl.includes("placeholder")) {
             return { url: cleanSheetUrl, source: "Library Archive" };
+        }
+        if (typeof window.resolveSharedPlantPhoto === "function") {
+            try {
+                return await window.resolveSharedPlantPhoto(sciName, commonName, cleanSheetUrl, generateBotanicalSVG(sciName, commonName));
+            } catch (e) {}
         }
 
         const cleanLatin = (sciName || "").split("(")[0].trim().split(/\s+/).slice(0, 2).join(" ").replace(/[^a-zA-Z\s-]/g, "").trim();
@@ -1610,7 +1720,7 @@
         const rawSheetImg = "";
         const fallbackSvg = generateBotanicalSVG(sci, common);
         const targetSlug = pick.URL_Slug || common || sci;
-        const plannerLink = `/nativeplants.html?p1=${encodeURIComponent(targetSlug)}`;
+        const plannerLink = `/plant-planner.html?mode=compare&p1=${encodeURIComponent(targetSlug)}`;
         const safeTargetName = (common || sci).replace(/'/g, "\\'");
         const modalClickAttr = `onclick="if(typeof window.openPlantModal==='function'){event.preventDefault(); window.openPlantModal('${safeTargetName}');}"`;
 
@@ -1621,7 +1731,7 @@
         spotEl.innerHTML = `
             <div style="position: relative;">
                 <a href="${plannerLink}" ${modalClickAttr} title="Inspect ${common || sci}" style="display:block; text-decoration:none;">
-                    <img id="gh-spotlight-img" src="${fallbackSvg}" alt="${sci}">
+                    <img id="gh-spotlight-img" src="${fallbackSvg}" alt="${sci}" width="320" height="200" loading="lazy" decoding="async">
                 </a>
                 <span id="gh-spotlight-badge" style="position:absolute; bottom:20px; right:8px; background:rgba(15,23,42,0.72); color:#fff; font-size:0.65rem; font-weight:800; padding:2px 8px; border-radius:999px; backdrop-filter:blur(4px); pointer-events:none;">
                     Locating photo...
@@ -1630,7 +1740,7 @@
             <div style="font-style: italic; font-weight: 800; font-size: 1.08rem; color: var(--primary-color, #166534); margin-bottom: 2px;">${sci}</div>
             <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-color, #1e293b); margin-bottom: 6px;">${common}</div>
             ${spotInvBadge ? `<div style="margin-bottom:8px;">${spotInvBadge}</div>` : ""}
-            <div style="font-size: 0.83rem; color: var(--text-muted, #64748b); background: var(--tag-bg, #f8fafc); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); line-height: 1.45; margin-bottom: 8px;">
+            <div style="font-size: 0.83rem; color: var(--text-muted, #475569); background: var(--tag-bg, #f8fafc); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); line-height: 1.45; margin-bottom: 8px;">
                 <strong style="color: var(--text-color, #1e293b);">Notes:</strong> ${hab.slice(0, 170)}${hab.length > 170 ? "…" : ""}
             </div>
             <a href="${plannerLink}" ${modalClickAttr} style="font-size: 0.78rem; font-weight: 800; color: var(--primary-color, #166534); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
@@ -1700,7 +1810,7 @@
             poster.innerHTML = `
                 <div class="ps-common-title" style="font-size: 32px; font-weight: 800; color: #166534; font-family: 'Nunito Sans', sans-serif; margin-bottom: 10px;">Royal Heights Seed &amp; Book Library</div>
                 <div class="ps-latin-subtitle" style="font-size: 20px; color: #555; font-family: 'Nunito Sans', sans-serif; font-weight: normal; margin-top: 0;">Scan to access our Garden Planning Tools &amp; Seed Directory</div>
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://www.plantproject.ca/" alt="QR Code" style="width: 300px; height: 300px; margin: 30px auto; border: 8px solid #166534; border-radius: 16px;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://www.plantproject.ca/" alt="QR Code" width="300" height="300" loading="lazy" decoding="async" style="width: 300px; height: 300px; margin: 30px auto; border: 8px solid #166534; border-radius: 16px;">
                 <p style="font-size: 18px; color: #333; font-family: 'Nunito Sans', sans-serif; margin-top: 30px;">Located at <strong>11531 97 Avenue, Surrey</strong></p>
                 <p style="font-size: 16px; color: #777; font-family: 'Nunito Sans', sans-serif;">www.plantproject.ca</p>
             `;
@@ -1713,6 +1823,6 @@
 
 <!-- Auto-Execution Trigger for innerHTML -->
 <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-     alt=""
+     alt="" aria-hidden="true"
      style="display:none;"
      onload="(function(img){var s=document.createElement('script');s.textContent=document.getElementById('gh-sidebar-payload').textContent;document.body.appendChild(s);img.remove();})(this);">

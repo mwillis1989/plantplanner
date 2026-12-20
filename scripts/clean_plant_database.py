@@ -1186,7 +1186,7 @@ def build_extra_catalog(clean_csv_path, master_csv_path, repo_dir):
         return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", str(x).lower()))
 
     taken = set()
-    for fn in ("plants_master_4590.json", "plants_212.json"):
+    for fn in ("plants_master.json", "plants_bc_native.json"):
         d = json.load(open(os.path.join(repo_dir, "data", fn), encoding="utf-8"))
         if isinstance(d, dict):
             cols = d["columns"]

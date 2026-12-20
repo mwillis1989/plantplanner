@@ -662,19 +662,14 @@
     function localizePlanOrPresetName(rawName) {
         const s = String(rawName || "").trim();
         if (!s) return s;
-        // Upgrade any legacy "Surrey 6-Bed Intensive Block (Heirloom Standard)" / "6-Bed Intensive Block..." to "6-Bed Garden Plan"
-        let cleaned = s;
-        if (/6-Bed Intensive Block|Heirloom Standard|6-Bed Garden Plan/i.test(cleaned)) {
-            cleaned = "6-Bed Garden Plan";
-        } else if (/Patio & Balcony/i.test(cleaned)) {
-            cleaned = "Patio & Balcony Container Garden";
+        // Normalize legacy "Surrey 6-Bed..." / "6-Bed Intensive Block..." names to clean location-neutral defaults
+        if (/6-Bed Intensive Block|Heirloom Standard|6-Bed Garden Plan/i.test(s)) {
+            return "6-Bed Garden Plan";
         }
-        const loc = getSharedUserLocationName();
-        if (!loc) return cleaned;
-        if (cleaned === "6-Bed Garden Plan" || cleaned === "Patio & Balcony Container Garden") {
-            return loc + " " + cleaned;
+        if (/Patio & Balcony/i.test(s)) {
+            return "Patio & Balcony Container Garden";
         }
-        return cleaned;
+        return s;
     }
 
     function setSharedUserLocation(cityOrLabel, stateOpt, catalogOpt) {
@@ -1820,7 +1815,7 @@
             ]);
         });
 
-        // Step 3: Merge all unique BC native plants from plants_212.json & index catalog.nativesByName
+        // Step 3: Merge all unique BC native plants from plants_bc_native.json & index catalog.nativesByName
         const nativesByName = catalog.nativesByName instanceof Map ? catalog.nativesByName : new Map();
         const registerNativeIndex = function (key, cropObj, overwritePrimary) {
             const k = normalizeKey(key);
@@ -2058,7 +2053,7 @@
 
         _enrichmentPromise = Promise.all([
             fetcher(base + "data/garden_crops.json"),
-            fetcher(base + "data/plants_212.json"),
+            fetcher(base + "data/plants_bc_native.json"),
             fetcher(base + "data/bios_base.json")
         ]).then(function (results) {
             applyEcologicalEnrichmentData(targetCatalog, results[0], results[1], results[2]);
@@ -3402,7 +3397,7 @@
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vbW + " " + vbH + '" width="' + vbW + '" height="' + vbH + '">\n' +
             "  <defs>\n" +
             '    <pattern id="' + patId + '" width="' + gridStep + '" height="' + gridStep + '" patternUnits="userSpaceOnUse">\n' +
-            '      <path d="M ' + gridStep + ' 0 L 0 0 0 ' + gridStep + '" fill="none" stroke="#dbeafe" stroke-width="0.7"/>\n' +
+            '      <path d="M ' + gridStep + ' 0 L 0 0 0 ' + gridStep + '" fill="none" stroke="#ccfbf1" stroke-width="0.7"/>\n' +
             "    </pattern>\n" +
             "  </defs>\n" +
             '  <rect x="0" y="0" width="' + vbW + '" height="' + vbH + '" fill="#f8fafc"/>\n' +
@@ -6239,42 +6234,174 @@
         });
     }
 
-    function computeCastShadowPolygons(structures, blocks, month, hourLocal, latDeg) {
-        if (!Array.isArray(structures) || structures.length === 0) return [];
-        const solar = computeSolarPosition(month, hourLocal, latDeg);
+    function computeCastShadowPolygons(structures, blocks, month, hourLocal, latDeg, opts) {
+        const o = opts && typeof opts === "object" ? opts : {};
+        const dayOpt = o.dayOfMonth !== undefined ? o.dayOfMonth : 21;
+        const lonOpt = o.lonDeg !== undefined ? o.lonDeg : null;
+        const solar = computeSolarPosition(month, hourLocal, latDeg, dayOpt, lonOpt);
         if (!solar.isDaylight) return [];
 
+        const lat = Number.isFinite(Number(latDeg)) ? Number(latDeg) : 49.2;
+        const trueNoonAz = lat >= 0 ? 180 : 0;
+        const sunOrient = Number.isFinite(Number(o.sunOrientationDeg)) ? Number(o.sunOrientationDeg) : trueNoonAz;
+        const azOffset = sunOrient - trueNoonAz;
+        const effAzDeg = ((solar.azimuthDeg + azOffset) % 360 + 360) % 360;
+
         const tanAlt = Math.tan((solar.altitudeDeg * Math.PI) / 180);
-        const azRad = (solar.azimuthDeg * Math.PI) / 180;
+        const azRad = (effAzDeg * Math.PI) / 180;
         const shadUx = -Math.sin(azRad);
         const shadUy = Math.cos(azRad);
         const out = [];
 
-        structures.forEach(function (raw, idx) {
-            if (!raw || typeof raw !== "object") return;
-            const norm = normalizeShadeStructure(raw, idx);
-            const shadowLengthM = Math.min(45, norm.heightM / Math.max(0.08, tanAlt));
-            const dx = shadUx * shadowLengthM;
-            const dy = shadUy * shadowLengthM;
-            const basePts = getShadeStructureFootprintM(norm);
-            const topPts = basePts.map(function (pt) {
-                return { x: pt.x + dx, y: pt.y + dy };
+        if (Array.isArray(structures)) {
+            structures.forEach(function (raw, idx) {
+                if (!raw || typeof raw !== "object") return;
+                const norm = normalizeShadeStructure(raw, idx);
+                const shadowLengthM = Math.min(45, norm.heightM / Math.max(0.08, tanAlt));
+                const dx = shadUx * shadowLengthM;
+                const dy = shadUy * shadowLengthM;
+                const basePts = getShadeStructureFootprintM(norm);
+                const topPts = basePts.map(function (pt) {
+                    return { x: pt.x + dx, y: pt.y + dy };
+                });
+                const hull = convexHull2D(basePts.concat(topPts)).map(function (pt) {
+                    return { x: +pt.x.toFixed(3), y: +pt.y.toFixed(3) };
+                });
+                out.push({
+                    sourceId: norm.id,
+                    sourceName: norm.name,
+                    kind: norm.kind,
+                    altitudeDeg: solar.altitudeDeg,
+                    azimuthDeg: effAzDeg,
+                    shadowLengthM: +shadowLengthM.toFixed(2),
+                    pointsM: hull
+                });
             });
-            const hull = convexHull2D(basePts.concat(topPts)).map(function (pt) {
-                return { x: +pt.x.toFixed(3), y: +pt.y.toFixed(3) };
+        }
+
+        if (Array.isArray(blocks)) {
+            blocks.forEach(function (b, idx) {
+                if (!b || typeof b !== "object") return;
+                const typeStr = String(b.type || "").toLowerCase();
+                let heightM = 0;
+                if (typeStr === "greenhouse" || typeStr === "high_tunnel" || typeStr === "hoop_house") {
+                    heightM = Number(b.heightM) > 0 ? Number(b.heightM) : 2.6;
+                } else if (typeStr === "raised" || typeStr === "raised_bed") {
+                    heightM = Number(b.heightM) > 0 ? Number(b.heightM) : 0.45;
+                } else if (Number(b.heightM) >= 0.35) {
+                    heightM = Number(b.heightM);
+                }
+                if (heightM < 0.35) return;
+
+                const isCustom = b.shapeType === "custom" && Boolean(b.customShape);
+                const isCont = isContainerBlockType(b.type);
+                const cGeom = isCont ? computeContainerGeometry(b.containerSpec || b, b.type) : null;
+                const geom = isCustom ? computeCustomShapeGeometry(b.customShape) : null;
+                const beds = (isCustom || isCont) ? 1 : Math.max(1, Number(b.bedCount || 4));
+                const bwM = isCont && cGeom
+                    ? (cGeom.shapeKind === "circle" ? Math.max(0.2, cGeom.diameterCm / 100) : Math.max(0.2, cGeom.widthCm / 100))
+                    : (isCustom
+                        ? (geom ? Math.max(0.5, geom.heightCm / 100) : Math.max(0.5, Number(b.bedWidthCm || 120) / 100))
+                        : Number(b.bedWidthCm || 75) / 100);
+                const pwM = isCont ? 0.15 : (Number(b.pathWidthCm || 30) / 100);
+                const lenM = isCont && cGeom
+                    ? (cGeom.shapeKind === "circle" ? Math.max(0.2, cGeom.diameterCm / 100) : Math.max(0.2, cGeom.widthCm / 100))
+                    : (isCustom
+                        ? (geom ? Math.max(0.5, geom.heightCm / 100) : Math.max(0.5, Number(b.bedWidthCm || 120) / 100))
+                        : Math.max(1, Number(b.bedLengthM || 30)));
+                const widthM = isCont && cGeom
+                    ? (cGeom.shapeKind === "circle" ? Math.max(0.2, cGeom.diameterCm / 100) : Math.max(0.2, cGeom.lengthCm / 100))
+                    : (isCustom
+                        ? (geom ? Math.max(0.5, geom.widthCm / 100) : Math.max(0.5, Number(b.bedLengthM || 2.4)))
+                        : (beds * bwM + Math.max(0, beds - 1) * pwM));
+                const hasX = b.x !== null && b.x !== undefined && Number.isFinite(Number(b.x));
+                const hasY = b.y !== null && b.y !== undefined && Number.isFinite(Number(b.y));
+                const xM = hasX ? Number(b.x) / 14 : (idx % 2) * 14;
+                const yM = hasY ? Number(b.y) / 14 : Math.floor(idx / 2) * 18;
+                const cx = xM + widthM / 2;
+                const cy = yM + lenM / 2;
+                const ang = ((Number(b.angleDeg || 0) * Math.PI) / 180);
+                const cosA = Math.cos(ang);
+                const sinA = Math.sin(ang);
+                const hw = widthM / 2;
+                const hl = lenM / 2;
+                const basePts = [
+                    { x: cx + (-hw) * cosA - (-hl) * sinA, y: cy + (-hw) * sinA + (-hl) * cosA },
+                    { x: cx + (hw) * cosA - (-hl) * sinA, y: cy + (hw) * sinA + (-hl) * cosA },
+                    { x: cx + (hw) * cosA - (hl) * sinA, y: cy + (hw) * sinA + (hl) * cosA },
+                    { x: cx + (-hw) * cosA - (hl) * sinA, y: cy + (-hw) * sinA + (hl) * cosA }
+                ];
+                const shadowLengthM = Math.min(45, heightM / Math.max(0.08, tanAlt));
+                const dx = shadUx * shadowLengthM;
+                const dy = shadUy * shadowLengthM;
+                const topPts = basePts.map(function (pt) {
+                    return { x: pt.x + dx, y: pt.y + dy };
+                });
+                const hull = convexHull2D(basePts.concat(topPts)).map(function (pt) {
+                    return { x: +pt.x.toFixed(3), y: +pt.y.toFixed(3) };
+                });
+                out.push({
+                    sourceId: b.id || ("block-" + idx),
+                    sourceName: b.name || "Block",
+                    kind: typeStr || "block",
+                    altitudeDeg: solar.altitudeDeg,
+                    azimuthDeg: effAzDeg,
+                    shadowLengthM: +shadowLengthM.toFixed(2),
+                    pointsM: hull
+                });
             });
-            out.push({
-                sourceId: norm.id,
-                sourceName: norm.name,
-                kind: norm.kind,
-                altitudeDeg: solar.altitudeDeg,
-                azimuthDeg: solar.azimuthDeg,
-                shadowLengthM: +shadowLengthM.toFixed(2),
-                pointsM: hull
-            });
-        });
+        }
 
         return out;
+    }
+
+    function computePhotoperiodAndDli(month, dayOfMonth, latDeg, opts) {
+        const m = Math.max(1, Math.min(12, Math.round(Number(month) || 6)));
+        const d = Math.max(1, Math.min(31, Math.round(Number(dayOfMonth) || 21)));
+        const lat = Number.isFinite(Number(latDeg)) ? Number(latDeg) : 49.2;
+        const o = opts && typeof opts === "object" ? opts : {};
+
+        const monthStarts = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        const doy = Math.min(365, (monthStarts[m - 1] || 0) + d);
+        const declRad = (23.44 * Math.PI / 180) * Math.sin((2 * Math.PI / 365) * (doy - 81));
+        const latRad = (lat * Math.PI) / 180;
+        const cosH0 = -Math.tan(latRad) * Math.tan(declRad);
+        let photoperiodHrs;
+        if (cosH0 <= -1) photoperiodHrs = 24;
+        else if (cosH0 >= 1) photoperiodHrs = 0;
+        else photoperiodHrs = (2 * Math.acos(cosH0) * 180 / Math.PI) / 15;
+
+        // Clear-sky daily extraterrestrial + atmospheric transmittance estimate (MJ/m2/day)
+        const dr = 1 + 0.033 * Math.cos((2 * Math.PI / 365) * doy);
+        const h0 = cosH0 <= -1 ? Math.PI : (cosH0 >= 1 ? 0 : Math.acos(cosH0));
+        const raMj = (24 * 60 / Math.PI) * 0.0820 * dr * (
+            h0 * Math.sin(latRad) * Math.sin(declRad) +
+            Math.cos(latRad) * Math.cos(declRad) * Math.sin(h0)
+        );
+        // Typical clear-to-partly-cloudy transmittance (~0.62) and PAR->DLI (~2.04 mol/MJ GHI)
+        let dliMol = Math.max(0, raMj * 0.62 * 2.04);
+
+        if (o.dailySunHours !== null && o.dailySunHours !== undefined && Number.isFinite(Number(o.dailySunHours)) && photoperiodHrs > 0.5) {
+            const sunFrac = Math.max(0.08, Math.min(1.0, Number(o.dailySunHours) / photoperiodHrs));
+            dliMol = dliMol * (0.22 + 0.78 * sunFrac);
+        } else if (o.annualFluxKwh !== null && o.annualFluxKwh !== undefined && Number.isFinite(Number(o.annualFluxKwh))) {
+            // Scale relative to typical 1200 kWh/m2/yr open-sky baseline
+            const fluxScale = Math.max(0.15, Math.min(1.35, Number(o.annualFluxKwh) / 1200));
+            dliMol = dliMol * fluxScale;
+        }
+
+        const dliRounded = Math.round(dliMol * 10) / 10;
+        const photoRounded = Math.round(photoperiodHrs * 10) / 10;
+        let lightTier = "Shade / Herbs";
+        if (dliRounded >= 20) lightTier = "Fruiting Crops";
+        else if (dliRounded >= 12) lightTier = "Leafy / Roots";
+        else if (dliRounded >= 6) lightTier = "Shade Greens";
+
+        return {
+            photoperiodHrs: photoRounded,
+            dliMol: dliRounded,
+            lightTier: lightTier
+        };
     }
 
     function getBlockFarmSamplePointsM(block, idx) {
@@ -6401,6 +6528,7 @@
                     const pt = samplePts[pi];
                     let hitAny = false;
                     for (let si = 0; si < polys.length; si++) {
+                        if (polys[si].sourceId && polys[si].sourceId === b.id) continue;
                         if (isPointInPolygon(pt.x, pt.y, polys[si].pointsM)) {
                             hitAny = true;
                             shadedBySet.add(polys[si].sourceName);
@@ -6556,9 +6684,9 @@
                 const prevYr = activeSeason - 1;
                 seasons[prevYr] = normalizeSeason({
                     year: prevYr,
-                    blocks: JSON.parse(JSON.stringify(baseBlocks)),
-                    tunnels: JSON.parse(JSON.stringify(baseTunnels)),
-                    structures: JSON.parse(JSON.stringify(baseStructures)),
+                    blocks: structuredClone(baseBlocks),
+                    tunnels: structuredClone(baseTunnels),
+                    structures: structuredClone(baseStructures),
                     plantings: hist,
                     placedPlants: [],
                     completedTaskIds: []
@@ -6572,9 +6700,9 @@
                 const latest = seasons[years[0]];
                 seasons[activeSeason] = normalizeSeason({
                     year: activeSeason,
-                    blocks: JSON.parse(JSON.stringify(latest.blocks)),
-                    tunnels: JSON.parse(JSON.stringify(latest.tunnels)),
-                    structures: JSON.parse(JSON.stringify(latest.structures || [])),
+                    blocks: structuredClone(latest.blocks),
+                    tunnels: structuredClone(latest.tunnels),
+                    structures: structuredClone(latest.structures || []),
                     plantings: [],
                     placedPlants: [],
                     completedTaskIds: []
@@ -6628,7 +6756,7 @@
         };
         if (state.planId) clean.planId = String(state.planId);
         if (state.planName) clean.planName = String(state.planName);
-        const cloned = JSON.parse(JSON.stringify(clean));
+        const cloned = structuredClone(clean);
         cloned.undoStack = [];
         cloned.redoStack = [];
         return cloned;
@@ -6641,9 +6769,9 @@
         target.units = snap.units;
         target.climateAdjusted = snap.climateAdjusted;
         target.location = normalizeLocation(snap.location);
-        target.farmDefaults = JSON.parse(JSON.stringify(snap.farmDefaults));
-        target.displayOptions = JSON.parse(JSON.stringify(snap.displayOptions));
-        target.seasons = JSON.parse(JSON.stringify(snap.seasons));
+        target.farmDefaults = structuredClone(snap.farmDefaults);
+        target.displayOptions = structuredClone(snap.displayOptions);
+        target.seasons = structuredClone(snap.seasons);
         if (snap.planId !== undefined) target.planId = snap.planId;
         if (snap.planName !== undefined) target.planName = snap.planName;
         return target;
@@ -7400,11 +7528,11 @@
         const yrTo = Number(toYear);
         const yrFrom = Number(fromYear);
 
-        const newBlocks = JSON.parse(JSON.stringify(src.blocks || [])).filter(function (b) {
+        const newBlocks = structuredClone(src.blocks || []).filter(function (b) {
             return !b.beginningYear || b.beginningYear <= yrTo;
         });
         const validBlockIds = new Set(newBlocks.map(function (b) { return b.id; }));
-        const newTunnels = JSON.parse(JSON.stringify(src.tunnels || [])).filter(function (t) {
+        const newTunnels = structuredClone(src.tunnels || []).filter(function (t) {
             return validBlockIds.has(t.blockId);
         });
         const newStructures = (src.structures || [])
@@ -7412,7 +7540,7 @@
             .filter(function (st) { return !st.beginningYear || st.beginningYear <= yrTo; });
         const idMap = {};
         const newPlantings = (src.plantings || []).map(function (p) {
-            const copy = JSON.parse(JSON.stringify(p));
+            const copy = structuredClone(p);
             const newId = generateId("pl");
             if (p.id) idMap[p.id] = newId;
             copy.id = newId;
@@ -10154,7 +10282,7 @@
         let prevEndIso = null;
 
         for (let i = 0; i < total; i++) {
-            const copy = JSON.parse(JSON.stringify(base));
+            const copy = structuredClone(base);
             copy.id = i === 0 && base.id ? base.id : generateId("succ");
             copy.label = baseLabel + " #" + (i + 1);
             if (copy.lockHarvestDate && copy.targetHarvestDate) {
@@ -13708,6 +13836,7 @@
         computeSolarPosition: computeSolarPosition,
         computeSunPeakSummary: computeSunPeakSummary,
         computeCastShadowPolygons: computeCastShadowPolygons,
+        computePhotoperiodAndDli: computePhotoperiodAndDli,
         analyzeMapShadeImpact: analyzeMapShadeImpact,
 
         getCropEcologyProfile: getCropEcologyProfile,

@@ -42,7 +42,7 @@ export function renderNotFoundPage(user: AuthUser | null): string {
       <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;">
         <a href="/" class="wcpp-btn wcpp-btn-primary">Back to Home</a>
         <a href="/plant-planner.html" class="wcpp-btn wcpp-btn-secondary">Native Plant Explorer</a>
-        <a href="/nativeplants.html" class="wcpp-btn wcpp-btn-secondary">Native Plants Matrix</a>
+        <a href="/plant-planner.html?mode=compare" class="wcpp-btn wcpp-btn-secondary">BC Native Plant Comparison</a>
       </div>
       <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">
         Looking for your saved plants or beds? <a href="/dashboard" style="color:var(--hdr-secondary);font-weight:700;">Open Dashboard</a>

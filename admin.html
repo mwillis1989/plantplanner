@@ -13,17 +13,36 @@
   gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
   gtag('set', 'ads_data_redaction', true);
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6"></script>
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
 </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Curator Data Studio for editing local plant datasets, inventory overrides, and publishing updates to the West Coast Plant Project repository." />
     <link rel="canonical" href="https://www.plantproject.ca/admin.html">
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Curator Data Studio – West Coast Plant Project" />
+    <meta property="og:description" content="Curator Data Studio for editing local plant datasets, inventory overrides, and publishing updates to the West Coast Plant Project repository." />
+    <meta property="og:url" content="https://www.plantproject.ca/admin.html" />
     <meta name="theme-color" content="#166534" />
     <title>Curator Data Studio – West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
@@ -35,11 +54,20 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json?v=20261121i" />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/site.css?v=20261121i">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="js/admin.js?v=20261121i"></script>
-    <script src="js/site.js?v=20261121i"></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"></noscript>
+    <link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+<style id="wcpp-critical-shell">
+  html, body { max-width: 100vw; overflow-x: clip; }
+  body { margin: 0; padding-top: 64px !important; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+  @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+  @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="js/admin.js?v=20261213b"></script>
+    <script src="js/site.js?v=20261220l"></script>
     <style>
         body {
             font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -123,8 +151,36 @@
             border-radius: 12px;
             background: var(--wcpp-card);
         }
+        .studio-container {
+            padding-bottom: 96px;
+        }
+        .studio-bulk-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background: #eef6f0;
+            border: 1.5px solid var(--wcpp-primary);
+            box-shadow: 0 2px 8px rgba(22, 101, 52, 0.08);
+        }
+        .studio-bulk-bar .bulk-count {
+            font-weight: 800;
+            color: var(--wcpp-primary);
+            font-size: 0.88rem;
+        }
+        .studio-bulk-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
         table.studio-table {
-            width: 100%;
+            width: max-content;
+            min-width: 100%;
             border-collapse: collapse;
             font-size: 0.82rem;
             text-align: left;
@@ -145,9 +201,58 @@
             padding: 8px 12px;
             border-bottom: 1px solid var(--wcpp-border);
             border-right: 1px solid var(--wcpp-border);
-            max-width: 260px;
+            min-width: 110px;
+            max-width: 280px;
             vertical-align: top;
-            word-break: break-word;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+        table.studio-table th.col-chk,
+        table.studio-table td.col-chk {
+            min-width: 38px;
+            width: 38px;
+            max-width: 38px;
+            text-align: center;
+            padding: 8px 6px;
+            position: sticky;
+            left: 0;
+            z-index: 12;
+            background: var(--wcpp-card);
+        }
+        table.studio-table th.col-chk {
+            background: var(--wcpp-tag-bg);
+            z-index: 15;
+        }
+        table.studio-table td.col-actions {
+            min-width: 120px;
+            white-space: nowrap;
+        }
+        table.studio-table td.col-nowrap {
+            white-space: nowrap;
+            min-width: 90px;
+        }
+        table.studio-table tr.row-selected td {
+            background: rgba(22, 101, 52, 0.09);
+        }
+        table.studio-table tr.row-selected td.col-chk {
+            background: #e6f2ea;
+        }
+        .studio-status-pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .studio-status-pill.in-stock { background: #dcfce7; color: #166534; }
+        .studio-status-pill.not-in-stock { background: #fee2e2; color: #991b1b; }
+        .studio-status-pill.pre-order { background: #fef3c7; color: #92400e; }
+        .studio-status-pill.low-stock { background: #ffedd5; color: #9a3412; }
+        .studio-status-pill.other { background: #f1f5f9; color: #334155; }
+        .studio-qty-zero {
+            font-weight: 800;
+            color: #991b1b;
         }
         table.studio-table td.editable-cell {
             cursor: pointer;
@@ -257,84 +362,154 @@
         }
     </style>
   <meta property="og:url" content="https://www.plantproject.ca/admin.html">
-  <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
+  <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png">
 </head>
 <body id="top">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+
 
 <div id="header-container"></div>
 
-<div class="studio-container">
+<main class="studio-container" id="main-content" tabindex="-1">
     <div id="studioLockGate" class="studio-card lock-gate-box" style="display:none;">
-        <h1 style="margin-top:0; color:var(--wcpp-primary);">Curator Data Studio</h1>
+        <h2 style="margin-top:0; color:var(--wcpp-primary); font-size:1.65rem;">Curator Data Studio</h2>
         <p class="wcpp-help-text" style="font-size:0.95rem;">
-            Sign in with your Curator Passcode to edit plant attributes, add new species or pest entries, manage calendar schedules, pull Google Sheets, or publish updated JSON directly to your GitHub site.
+            Sign in with your Curator Passcode to edit plant attributes, add new species or pest entries, manage calendar schedules, pull Google Sheets, or export updated JSON/CSV datasets.
         </p>
         <button type="button" class="wcpp-pill-btn primary" style="margin-top:12px;" onclick="WCPPAdmin.openLoginModal()">Unlock Curator Mode</button>
     </div>
 
     <div id="studioMainApp" style="display:none;">
-        <div class="studio-card">
-            <div class="studio-header">
-                <div>
-                    <h1>Curator Data Studio</h1>
-                    <div class="wcpp-help-text" id="studioStatusLine">Manage datasets directly in JavaScript/JSON — edits take effect live across the site.</div>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="wcpp-pill-btn" onclick="WCPPAdmin.openLoginModal()">⚙ GitHub &amp; Passcode Settings</button>
-                    <button type="button" class="wcpp-pill-btn danger" onclick="WCPPAdmin.logout()">Lock Curator</button>
-                </div>
-            </div>
+        <style>
+            .drive-shell { display:grid; grid-template-columns:250px minmax(0, 1fr); gap:16px; align-items:start; }
+            .drive-rail { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px 10px; position:sticky; top:72px; }
+            .drive-rail-title { font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#475569; padding:4px 10px 8px; }
+            .drive-rail .dataset-tabs { display:flex; flex-direction:column; gap:3px; margin:0; }
+            .drive-rail .ds-tab { text-align:left; justify-content:flex-start; border-radius:10px; padding:9px 12px; font-size:0.84rem; font-weight:600; background:transparent; border:1px solid transparent; color:#334155; transition:background 0.12s, color 0.12s; }
+            .drive-rail .ds-tab:hover { background:#eef2f6; color:#0f172a; }
+            .drive-rail .ds-tab.active { background:#e6f4ea; color:#137333; border-color:#c6e6cf; font-weight:700; }
+            .drive-workspace { min-width:0; display:flex; flex-direction:column; gap:12px; }
+            .drive-toolbar-card { background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px 14px; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
+            .drive-sheet-card { background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:12px; box-shadow:0 1px 2px rgba(15,23,42,0.04); }
+            .drive-quick-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid #f1f5f9; font-size:0.8125rem; align-items:center; }
+            .drive-quick-links a { padding:4px 10px; border-radius:999px; background:#f8fafc; border:1px solid #e2e8f0; color:#166534; text-decoration:none; font-weight:600; }
+            .drive-quick-links a:hover { background:#e6f4ea; border-color:#b8d8be; }
+            body.dark-mode .drive-rail, html.dark-mode .drive-rail { background:#111c16; border-color:#263c2f; }
+            body.dark-mode .drive-rail .ds-tab, html.dark-mode .drive-rail .ds-tab { color:#cbd5e1; }
+            body.dark-mode .drive-rail .ds-tab:hover, html.dark-mode .drive-rail .ds-tab:hover { background:#1a2c22; }
+            body.dark-mode .drive-rail .ds-tab.active, html.dark-mode .drive-rail .ds-tab.active { background:#183a26; color:#86efac; border-color:#2b5d3f; }
+            body.dark-mode .drive-toolbar-card, body.dark-mode .drive-sheet-card { background:#132018; border-color:#263c2f; }
+            body.dark-mode .drive-quick-links { border-top-color:#23382b; }
+            body.dark-mode .drive-quick-links a { background:#17271e; border-color:#2c4636; color:#86efac; }
+            @media (max-width: 960px) {
+                .drive-shell { grid-template-columns:1fr; }
+                .drive-rail { position:static; padding:10px; }
+                .drive-rail .dataset-tabs { flex-direction:row; overflow-x:auto; flex-wrap:nowrap; padding-bottom:4px; }
+                .drive-rail .ds-tab { flex:0 0 auto; white-space:nowrap; }
+            }
+        </style>
 
-            <div class="dataset-tabs" id="datasetTabs">
-                <button type="button" class="ds-tab active" data-ds="native_core212">BC Native Garden &amp; Ethnobotany</button>
-                <button type="button" class="ds-tab" data-ds="native_master4590">All BC Flora (Combined)</button>
-                <button type="button" class="ds-tab" data-ds="garden_crops">Garden Bed Crops</button>
-                <button type="button" class="ds-tab" data-ds="bios_custom">Biologicals &amp; Pests (Custom/Edited)</button>
-                <button type="button" class="ds-tab" data-ds="calendar_data">Planting Calendar Overrides</button>
-                <button type="button" class="ds-tab" data-ds="latin_terms">Botanical Latin Overrides</button>
-                <button type="button" class="ds-tab" data-ds="articles_custom">Articles Overrides</button>
-                <button type="button" class="ds-tab" data-ds="blog_posts">Seasonal Planting Blog</button>
-                <button type="button" class="ds-tab" data-ds="orders_catalog">Live Plant Inventory (Orders)</button>
-                <button type="button" class="ds-tab" data-ds="preorders_log">Pre-Orders (Grouped)</button>
-                <button type="button" class="ds-tab" data-ds="orders_log">Orders Sheet Log</button>
-                <button type="button" class="ds-tab" data-ds="site_updates">Recent Updates Log</button>
+        <div class="studio-header wcpp-studio-header">
+            <div class="wcpp-studio-header-copy" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <h1>Curator Data Studio</h1>
+                <div class="wcpp-studio-header-sub" id="studioStatusLine">Google Drive &amp; Sheets-style dataset workspace — edits sync live to D1 across the site.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="wcpp-pill-btn" onclick="WCPPAdmin.openLoginModal()"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><circle cx="10" cy="10" r="3"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2"/></svg>Curator Settings</button>
+                <button type="button" class="wcpp-pill-btn danger" onclick="WCPPAdmin.logout()">Lock Curator</button>
             </div>
         </div>
 
-        <div class="studio-card">
-            <div class="studio-toolbar">
-                <div class="studio-search-group">
-                    <input type="text" id="studioSearchInput" class="wcpp-input" style="max-width:320px;" placeholder="Filter rows by any name or value..." />
-                    <select id="colGroupSelect" class="wcpp-select" style="max-width:240px;">
-                        <option value="key">Core Columns (First 12)</option>
-                        <option value="salish">Indigenous &amp; Coast Salish</option>
-                        <option value="ecology">Ecology, Companions &amp; Pests</option>
-                        <option value="site">Site, Soil &amp; Phenology</option>
-                        <option value="all">All Columns</option>
+        <div class="drive-shell">
+            <aside class="drive-rail" aria-label="Datasets">
+                <div class="drive-rail-title">Datasets &amp; Sheets</div>
+                <div class="dataset-tabs" id="datasetTabs">
+                    <button type="button" class="ds-tab active" data-ds="flora_plants">All Flora (21,381)</button>
+                    <button type="button" class="ds-tab" data-ds="native_core212">BC Native Garden &amp; Ethnobotany</button>
+                    <button type="button" class="ds-tab" data-ds="native_master4590">All BC Flora (Combined)</button>
+                    <button type="button" class="ds-tab" data-ds="garden_crops">Garden Bed Crops</button>
+                    <button type="button" class="ds-tab" data-ds="bios_custom">Biologicals &amp; Pests</button>
+                    <button type="button" class="ds-tab" data-ds="calendar_data">Planting Calendar Overrides</button>
+                    <button type="button" class="ds-tab" data-ds="latin_terms">Botanical Latin Overrides</button>
+                    <button type="button" class="ds-tab" data-ds="articles_custom">Articles Overrides</button>
+                    <button type="button" class="ds-tab" data-ds="blog_posts">Seasonal Planting Blog</button>
+                    <button type="button" class="ds-tab" data-ds="orders_catalog">Live Plant Inventory (Orders)</button>
+                    <button type="button" class="ds-tab" data-ds="preorders_log">Pre-Orders (Grouped)</button>
+                    <button type="button" class="ds-tab" data-ds="orders_log">Orders Sheet Log</button>
+                    <button type="button" class="ds-tab" data-ds="site_updates">Recent Updates Log</button>
+                    <button type="button" class="ds-tab" data-ds="site_copy">Site Pages &amp; Nav</button>
+                    <button type="button" class="ds-tab" data-ds="page_layouts">Page Layouts (Grid)</button>
+                </div>
+
+                <div style="margin-top:16px;padding-top:14px;border-top:1px solid #d1fae5;">
+                    <div class="drive-rail-title" style="margin-bottom:8px;">BC Taxa (D1) &amp; Sheets</div>
+                    <select id="taxaAdminGroup" class="wcpp-select" style="width:100%;margin-bottom:8px;font-size:0.8125rem;" aria-label="Select BC Taxa group">
+                        <option value="fungi">Fungi (2,348)</option>
+                        <option value="algae">Algae (573)</option>
+                        <option value="bryophytes">Liverworts &amp; Hornworts (210)</option>
+                        <option value="slime_molds">Slime Molds (28)</option>
+                        <option value="fauna">BC Fauna (15,559)</option>
                     </select>
+                    <button type="button" id="btnTaxaDownloadCsv" class="wcpp-pill-btn" style="width:100%;justify-content:center;margin-bottom:8px;">Download CSV (Sheets)</button>
+                    <input type="url" id="taxaSheetCsvUrl" class="wcpp-input" style="width:100%;margin-bottom:6px;font-size:0.75rem;" placeholder="Published Google Sheet CSV URL…" aria-label="Published Google Sheet CSV URL for selected BC Taxa group" />
+                    <button type="button" id="btnTaxaSyncSheet" class="wcpp-pill-btn" style="width:100%;justify-content:center;">Pull Sheet &rarr; Live D1</button>
+                    <div id="taxaSyncStatus" style="font-size:0.75rem;color:#3f624d;margin-top:6px;min-height:1em;"></div>
                 </div>
-                <div class="studio-btn-group">
-                    <button type="button" class="wcpp-pill-btn primary" id="btnStudioAddRow">+ Add Item</button>
-                    <button type="button" class="wcpp-pill-btn" id="btnStudioAddCol">+ Add Column</button>
-                    <button type="button" class="wcpp-pill-btn" id="btnStudioPullSheet">↻ Sync from Google Sheet</button>
-                    <button type="button" class="wcpp-pill-btn" id="btnStudioExportJson">↓ JSON</button>
-                    <button type="button" class="wcpp-pill-btn" id="btnStudioExportCsv">↓ CSV</button>
-                    <button type="button" class="wcpp-pill-btn primary" id="btnStudioPublishGh">↑ Publish to GitHub</button>
-                    <button type="button" class="wcpp-pill-btn danger" id="btnStudioResetDs">↺ Revert Edits</button>
+            </aside>
+
+            <div class="drive-workspace">
+                <div class="drive-toolbar-card">
+                    <div class="studio-toolbar">
+                        <div class="studio-search-group">
+                            <input type="text" id="studioSearchInput" class="wcpp-input" style="max-width:320px;" placeholder="Search in sheet..." aria-label="Search plant records" />
+                            <select id="colGroupSelect" class="wcpp-select" style="max-width:240px;" aria-label="Select column group">
+                                <option value="key">Core Columns (First 12)</option>
+                                <option value="salish">Indigenous &amp; Coast Salish</option>
+                                <option value="ecology">Ecology, Companions &amp; Pests</option>
+                                <option value="site">Site, Soil &amp; Phenology</option>
+                                <option value="all">All Columns</option>
+                            </select>
+                        </div>
+                        <div class="studio-btn-group">
+                            <button type="button" class="wcpp-pill-btn primary" id="btnStudioAddRow">+ Add Row</button>
+                            <button type="button" class="wcpp-pill-btn" id="btnStudioAddCol">+ Add Column</button>
+                            <button type="button" class="wcpp-pill-btn" id="btnStudioPullSheet">↻ Sync Google Sheet</button>
+                            <button type="button" class="wcpp-pill-btn" id="btnStudioCopyTsv" title="Copy visible table as TSV to paste directly into Google Sheets">Copy for Sheets</button>
+                            <button type="button" class="wcpp-pill-btn" id="btnStudioExportCsv">↓ CSV</button>
+                            <button type="button" class="wcpp-pill-btn" id="btnStudioExportJson">↓ JSON</button>
+                            <button type="button" class="wcpp-pill-btn danger" id="btnStudioResetDs">↺ Revert</button>
+                        </div>
+                    </div>
+                    <div class="drive-quick-links">
+                        <span style="color:#475569; font-weight:700;">Connected Studios:</span>
+                        <a href="plants.html" target="_blank" rel="noopener">Flora Explorer →</a>
+                        <a href="garden.html" target="_blank" rel="noopener">Garden Bed Designer →</a>
+                        <a href="greenhouse.html" target="_blank" rel="noopener">Greenhouse Designer →</a>
+                        <a href="orders.html" target="_blank" rel="noopener">Plant Shop →</a>
+                    </div>
                 </div>
-            </div>
-            <div class="wcpp-help-text" style="margin-top:8px;">
-                Tip: Click <strong>any table cell</strong> to edit that attribute directly, or click <strong>✎ Full</strong> to inspect all columns of a species at once.
-            </div>
-        </div>
 
-        <div id="studioContextPanel" class="studio-context-panel" style="display:none;"></div>
+                <div id="studioContextPanel" class="studio-context-panel" style="display:none;"></div>
 
-        <div class="studio-card" style="padding:14px;">
-            <div class="grid-wrap" id="studioGridWrap">
-                <div style="padding:30px; text-align:center; color:var(--wcpp-muted);">Loading dataset...</div>
-            </div>
-            <div class="pagination-bar">
+                <div class="drive-sheet-card">
+                    <div id="studioBulkBar" class="studio-bulk-bar" style="display:none;"></div>
+                    <div class="grid-wrap" id="studioGridWrap">
+                        <div style="padding:30px; text-align:center; color:var(--wcpp-muted);">Loading dataset...</div>
+                    </div>
+                    <script>
+                    document.getElementById('btnStudioCopyTsv')?.addEventListener('click', () => {
+                        const table = document.querySelector('#studioGridWrap table');
+                        if (!table) return;
+                        const rows = Array.from(table.querySelectorAll('tr')).map(tr =>
+                            Array.from(tr.querySelectorAll('th,td')).slice(1).map(c => c.innerText.replace(/\s+/g, ' ').trim()).join('\t')
+                        );
+                        navigator.clipboard.writeText(rows.join('\n')).then(() => {
+                            const btn = document.getElementById('btnStudioCopyTsv');
+                            if (btn) { const old = btn.textContent; btn.textContent = 'Copied TSV!'; setTimeout(() => { btn.textContent = old; }, 1800); }
+                        }).catch(() => {});
+                    });
+                    </script>
+                    <div class="pagination-bar">
                 <span id="studioPageSummary">0 rows</span>
                 <div style="display:flex; gap:8px; align-items:center;">
                     <button type="button" class="wcpp-pill-btn" id="prevPageBtn">← Prev</button>
@@ -343,14 +518,16 @@
                 </div>
             </div>
         </div>
+            </div>
+        </div>
     </div>
-</div>
+</main>
 
 <div id="footer-container"></div>
 
 <script>
-fetch("header.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
-fetch("footer.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
+fetch("/header.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
+fetch("/footer.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
 
 let STUDIO_ORDERS_CFG = {
     webhookUrl: "",
@@ -375,15 +552,21 @@ const DATASET_CONFIG = {
     native_core212: {
         label: "BC Native Garden & Ethnobotany Plants",
         idField: "URL_Slug",
-        jsonPath: "data/plants_212.json",
+        jsonPath: "data/plants_bc_native.json",
         sheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRRmEoZFMjr1zswChFvcC8fv0yVfbKUjgwm2WZi0Qztk_Of7GL_SkWORVdIygnzL1X3-gxh1s7Wctxt/pub?gid=78942440&single=true&output=csv",
         compactOnPublish: false
     },
     native_master4590: {
         label: "All BC Flora (Complete Combined Catalog)",
         idField: "URL_Slug",
-        jsonPath: "data/plants_master_4590.json",
+        jsonPath: "data/plants_master.json",
         sheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRRmEoZFMjr1zswChFvcC8fv0yVfbKUjgwm2WZi0Qztk_Of7GL_SkWORVdIygnzL1X3-gxh1s7Wctxt/pub?gid=78942440&single=true&output=csv",
+        compactOnPublish: true
+    },
+    flora_plants: {
+        label: "All 20,000+ Flora Catalog (BC + Garden + Ornamentals)",
+        idField: "URL_Slug",
+        jsonPath: "data/plants_search_index.json",
         compactOnPublish: true
     },
     garden_crops: {
@@ -429,7 +612,7 @@ const DATASET_CONFIG = {
         idField: "Plant_ID",
         jsonPath: "data/orders_inventory.json",
         sheetCsv: localStorage.getItem("wcpp_inventory_sheet_csv") || "",
-        defaultSchema: ["Plant_ID", "Plant_Name", "Latin_Name", "Category", "Pot_Size_Format", "Price_CAD", "Available_Qty", "Availability_Status", "Allow_PreOrder", "PreOrder_Button_Color", "Ready_Window", "Host_Bees_Insects", "Notes", "Image_URL"]
+        defaultSchema: ["Plant_Name", "Pot_Size_Format", "Available_Qty", "Availability_Status", "Price_CAD", "Allow_PreOrder", "Ready_Window", "Category", "Latin_Name", "Plant_ID", "PreOrder_Button_Color", "Host_Bees_Insects", "Notes", "Image_URL"]
     },
     preorders_log: {
         label: "Pre-Orders (Grouped)",
@@ -449,10 +632,21 @@ const DATASET_CONFIG = {
         idField: "id",
         jsonPath: "data/site_updates.json",
         defaultSchema: ["id", "Date", "Time", "Page", "Summary"]
+    },
+    site_copy: {
+        label: "Site Pages & Nav (Live Overrides)",
+        idField: "Path",
+        jsonPath: "data/site_pages_base.json",
+        defaultSchema: ["Path", "navLabel", "title", "h1", "subtitle", "metaDescription"]
+    },
+    page_layouts: {
+        label: "Page Layouts (Squarespace-Style Grid)",
+        idField: "Path",
+        defaultSchema: ["Path", "Label", "Status"]
     }
 };
 
-let currentDsKey = "native_core212";
+let currentDsKey = "flora_plants";
 try {
     const _dsParam = new URLSearchParams(window.location.search).get("dataset");
     if (_dsParam && DATASET_CONFIG[_dsParam]) {
@@ -467,6 +661,9 @@ let currentPage = 1;
 const PAGE_SIZE = 40;
 let studioArticleCategoryFilter = "ALL";
 let _studioReloadFlag = false;
+let selectedIds = new Set();
+let lastCheckedIdx = null;
+let lastFilteredIds = [];
 
 function checkGate() {
     const logged = WCPPAdmin.isLoggedIn();
@@ -486,22 +683,105 @@ document.getElementById("datasetTabs").addEventListener("click", (e) => {
     currentDsKey = btn.getAttribute("data-ds");
     document.querySelectorAll(".ds-tab").forEach(b => b.classList.toggle("active", b === btn));
     currentPage = 1;
+    selectedIds.clear();
+    lastCheckedIdx = null;
     loadActiveDataset();
 });
 
-document.getElementById("studioSearchInput").addEventListener("input", () => { currentPage = 1; renderGrid(); });
+document.getElementById("studioSearchInput").addEventListener("input", () => { if (currentDsKey === "page_layouts") { renderPageLayoutsManager(); return; } currentPage = 1; renderGrid(); });
 document.getElementById("colGroupSelect").addEventListener("change", renderGrid);
 document.getElementById("prevPageBtn").onclick = () => { if (currentPage > 1) { currentPage--; renderGrid(); } };
 document.getElementById("nextPageBtn").onclick = () => { currentPage++; renderGrid(); };
 
+const LAYOUT_STUDIO_PAGES = [
+    { path: "/", label: "Home Page", desc: "Hero, guides strip, featured tools & community overview" },
+    { path: "__sidebar__", label: "Site-Wide Sidebar", desc: "Shared sidebar widgets (Weather, Planting Now, Spotlight, Seed Library, Audio, Support)", openPath: "/?editLayout=1" },
+    { path: "/guide-shade-plants.html", label: "Guide: Shade Plants", desc: "BC Native Shade Plants guide" },
+    { path: "/guide-pollinators.html", label: "Guide: Pollinators", desc: "BC Native Pollinator Plants guide" },
+    { path: "/guide-deer-resistant.html", label: "Guide: Deer-Resistant", desc: "BC Native Deer-Resistant Plants guide" },
+    { path: "/guide-rain-garden.html", label: "Guide: Rain Garden", desc: "BC Native Rain Garden guide" },
+    { path: "/guide-drought-tolerant.html", label: "Guide: Drought-Hardy", desc: "BC Native Drought-Tolerant Plants guide" },
+    { path: "/guide-edible-natives.html", label: "Guide: Edible Natives", desc: "BC Native Edible Plants guide" },
+    { path: "/articles.html", label: "Field Notes & Research", desc: "Editorial articles & botanical notes" },
+    { path: "/updates.html", label: "What's New / Updates", desc: "Site updates & changelog feed" },
+    { path: "/support.html", label: "Support & Community", desc: "Community support & ways to contribute" },
+    { path: "/seed-library.html", label: "Surrey Seed Library", desc: "Seed exchange location, hours & guidelines" },
+    { path: "/this-week.html", label: "This Week in BC", desc: "Seasonal planting highlights" },
+    { path: "/calendar.html", label: "Coastal Planting Calendar", desc: "Monthly sowing & harvest guide" }
+];
+
+function renderPageLayoutsManager() {
+    const gridWrap = document.getElementById("studioGridWrap");
+    const bucket = WCPPAdmin.getBucket("site_copy") || { patches: {} };
+    const patches = bucket.patches || {};
+    const q = (document.getElementById("studioSearchInput").value || "").trim().toLowerCase();
+    const rows = LAYOUT_STUDIO_PAGES.filter((p) => !q || p.label.toLowerCase().includes(q) || p.path.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+
+    document.getElementById("studioPageSummary").textContent = `${rows.length} supported pages & regions · Interactive apps (Garden, Greenhouse, Flora Explorer, Calculators) stay protected`;
+    document.getElementById("pageIndicator").textContent = "Layout Studio";
+    document.getElementById("prevPageBtn").disabled = true;
+    document.getElementById("nextPageBtn").disabled = true;
+    document.getElementById("btnStudioPullSheet").style.display = "none";
+
+    let html = `<table class="studio-table"><thead><tr><th>Page / Region</th><th>Route</th><th>Layout Status</th><th>Actions</th></tr></thead><tbody>`;
+    rows.forEach((item) => {
+        const patch = patches[item.path] || {};
+        const hasLayout = Boolean(patch.layout && typeof patch.layout === "object" && Object.keys(patch.layout).length > 0);
+        const secCount = hasLayout && patch.layout.sections ? Object.keys(patch.layout.sections).length : 0;
+        const blkCount = hasLayout && Array.isArray(patch.layout.insertedBlocks) ? patch.layout.insertedBlocks.length : 0;
+        const statusHtml = hasLayout
+            ? `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#d8f3dc;color:#1a3c2a;font-weight:700;font-size:0.78rem;">Custom Layout (${secCount} section${secCount === 1 ? "" : "s"}, ${blkCount} new block${blkCount === 1 ? "" : "s"})</span>`
+            : `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:600;font-size:0.78rem;">Default HTML</span>`;
+        const openUrl = item.openPath || (item.path + "?editLayout=1");
+        html += `<tr>
+            <td><strong>${WCPPAdmin.escapeHTML(item.label)}</strong><div style="font-size:0.78rem;color:var(--wcpp-muted);margin-top:2px;">${WCPPAdmin.escapeHTML(item.desc)}</div></td>
+            <td class="col-nowrap"><code>${WCPPAdmin.escapeHTML(item.path)}</code></td>
+            <td>${statusHtml}</td>
+            <td class="col-actions" style="white-space:nowrap;">
+                <a href="${WCPPAdmin.escapeHTML(openUrl)}" class="curator-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;background:#1a3c2a;color:#fff;border-color:#1a3c2a;">Open Layout Grid &rarr;</a>
+                ${hasLayout ? `<button type="button" class="curator-btn curator-btn-danger" onclick="resetStudioPageLayout('${WCPPAdmin.escapeHTML(item.path).replace(/'/g, "\\'")}')">Reset Layout</button>` : ""}
+            </td>
+        </tr>`;
+    });
+    html += `</tbody></table>`;
+    gridWrap.innerHTML = html;
+}
+
+window.resetStudioPageLayout = async function (pathKey) {
+    if (!confirm("Reset the saved Layout Grid for " + pathKey + " back to default HTML?")) return;
+    try {
+        const res = await fetch("/api/curator/save", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                changes: { site_copy: { patches: { [pathKey]: { layout: null } } } },
+                logEntries: [{ dataset: "site_copy", action: "edit", summary: "Reset Layout Grid for " + pathKey }]
+            })
+        });
+        if (!res.ok) throw new Error("Reset failed (" + res.status + ")");
+        const b = WCPPAdmin.getBucket("site_copy");
+        if (b && b.patches && b.patches[pathKey]) {
+            delete b.patches[pathKey].layout;
+        }
+        WCPPAdmin.toast("Layout reset to default for " + pathKey);
+        renderPageLayoutsManager();
+    } catch (err) {
+        WCPPAdmin.toast(err.message || "Reset failed.", true);
+    }
+};
+
 async function loadActiveDataset() {
     await ordersCfgReady;
+    if (currentDsKey === "page_layouts") {
+        renderPageLayoutsManager();
+        return;
+    }
     const cfg = DATASET_CONFIG[currentDsKey];
     const gridWrap = document.getElementById("studioGridWrap");
     gridWrap.innerHTML = `<div style="padding:30px; text-align:center; color:var(--wcpp-muted);">Loading ${cfg.label}...</div>`;
 
     document.getElementById("btnStudioPullSheet").style.display = cfg.sheetCsv ? "inline-flex" : "none";
-    document.getElementById("btnStudioPublishGh").style.display = cfg.jsonPath ? "inline-flex" : "none";
 
     if (!baseRecordsCache[currentDsKey]) {
         if (cfg.jsonPath) {
@@ -509,7 +789,26 @@ async function loadActiveDataset() {
                 const res = await fetch(cfg.jsonPath);
                 if (res.ok) {
                     const rawJson = await res.json();
-                    baseRecordsCache[currentDsKey] = unpackDatasetJson(rawJson);
+                    if (currentDsKey === "flora_plants" && rawJson && Array.isArray(rawJson.rows)) {
+                        baseRecordsCache[currentDsKey] = rawJson.rows.map((r, i) => {
+                            const common = r[0] || "";
+                            const latin = r[1] || "";
+                            const slug = String(latin || common || ("plant-" + i)).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                            return {
+                                URL_Slug: slug,
+                                Common_Name: common,
+                                Latin_Name: latin,
+                                Family: r[2] || "",
+                                Growth_Form: r[3] || "",
+                                Sun_Exposure: r[4] || "",
+                                Source: r[7] || "",
+                                Origin: r[8] || "",
+                                Flower_Colour: r[9] || ""
+                            };
+                        });
+                    } else {
+                        baseRecordsCache[currentDsKey] = unpackDatasetJson(rawJson);
+                    }
                 } else {
                     baseRecordsCache[currentDsKey] = [];
                 }
@@ -721,7 +1020,7 @@ function showEmailPreviewModal(group, subject, body, autoSentNote) {
         <div class="wcpp-modal" style="max-width:660px;" role="dialog" aria-modal="true">
             <div class="wcpp-modal-header">
                 <h2>📧 Pre-Order Notification — ${esc(group.fullName)}</h2>
-                <button type="button" class="wcpp-modal-close" aria-label="Close">✕</button>
+                <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="wcpp-modal-body">
                 <div style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.84rem;font-weight:800;">
@@ -734,7 +1033,7 @@ function showEmailPreviewModal(group, subject, body, autoSentNote) {
             <div class="wcpp-modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
                 <a href="${mailtoHref}" class="wcpp-pill-btn" style="text-decoration:none;">✉ Open in Email Client</a>
                 <div style="display:flex;gap:8px;">
-                    <button type="button" class="wcpp-pill-btn primary" id="copyPoEmailBtn">📋 Copy Email Body</button>
+                    <button type="button" class="wcpp-pill-btn primary" id="copyPoEmailBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Copy Email Body</button>
                     <button type="button" class="wcpp-pill-btn" id="closePoEmailBtn">Close</button>
                 </div>
             </div>
@@ -839,14 +1138,14 @@ function onEdit(e) {
         <div class="wcpp-modal" style="max-width:680px;" role="dialog" aria-modal="true">
             <div class="wcpp-modal-header">
                 <h2>📋 Google Apps Script — Articles &amp; Hashtag Generator</h2>
-                <button type="button" class="wcpp-modal-close" aria-label="Close">✕</button>
+                <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="wcpp-modal-body">
                 <p class="wcpp-help-text" style="margin:0 0 8px 0;">Paste into your Google Sheet's <strong>Extensions → Apps Script</strong> to auto-tag new rows from your spreadsheet's <code>Hashtags</code> tab.</p>
                 <textarea class="wcpp-input" rows="14" style="font-family:monospace;font-size:0.78rem;">${esc(code)}</textarea>
             </div>
             <div class="wcpp-modal-footer">
-                <button type="button" class="wcpp-pill-btn primary" id="copyArtScriptBtn">📋 Copy Script</button>
+                <button type="button" class="wcpp-pill-btn primary" id="copyArtScriptBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Copy Script</button>
                 <button type="button" class="wcpp-pill-btn" id="closeArtScriptBtn">Close</button>
             </div>
         </div>
@@ -866,6 +1165,31 @@ async function renderContextPanel() {
     if (!panel) return;
     const esc = WCPPAdmin.escapeHTML;
 
+    if (currentDsKey === "flora_plants") {
+        panel.style.display = "block";
+        const q = (document.getElementById("studioSearchInput")?.value || "").trim().toLowerCase();
+        const mkPill = (label, val) => `<button type="button" class="wcpp-pill-btn${q === val ? " primary" : ""}" data-flora-src="${val}">${label}</button>`;
+        panel.innerHTML = `
+            <div class="studio-context-head" style="gap:8px;flex-wrap:wrap;">
+                <h3>Unified Flora Catalog (${activeRecords.length.toLocaleString()} records)</h3>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${mkPill("All Plants", "")}
+                    ${mkPill("BC Native 212", "bc212")}
+                    ${mkPill("BC Flora", "bc")}
+                    ${mkPill("Garden & Ornamentals", "extra")}
+                    ${mkPill("Garden Crops", "crop")}
+                </div>
+            </div>`;
+        panel.querySelectorAll("[data-flora-src]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const inp = document.getElementById("studioSearchInput");
+                if (inp) { inp.value = btn.getAttribute("data-flora-src") || ""; inp.dispatchEvent(new Event("input")); }
+                renderContextPanel();
+            });
+        });
+        return;
+    }
+
     if (currentDsKey === "orders_catalog") {
         panel.style.display = "block";
         const preOnCount = activeRecords.filter(r =>
@@ -876,7 +1200,7 @@ async function renderContextPanel() {
             <div class="studio-context-head">
                 <h3>📅 Live Plant Inventory &amp; Pre-Order Toggles (${preOnCount} / ${activeRecords.length} Pre-Order Active)</h3>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" class="wcpp-pill-btn primary" id="poEnableAllBtn">✓ Enable Pre-Order on All</button>
+                    <button type="button" class="wcpp-pill-btn primary" id="poEnableAllBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M5 12l5 5L20 7"/></svg>Enable Pre-Order on All</button>
                     <button type="button" class="wcpp-pill-btn" id="poDisableAllBtn">Turn Pre-Order OFF (All In Stock)</button>
                     <button type="button" class="wcpp-pill-btn" id="poOpenLogTabBtn">View Pre-Orders (Grouped) →</button>
                 </div>
@@ -935,7 +1259,7 @@ async function renderContextPanel() {
                         <strong>${esc(g.fullName)}</strong> &bull;
                         <span class="wcpp-help-text">${esc(g.email || "no email")} &bull; ${esc(g.city || "BC")} &bull; ${g.rows.length} pre-order(s), ${totalQty} total plants</span>
                     </div>
-                    <button type="button" class="wcpp-pill-btn primary" onclick="notifyPreOrderGroup('${esc(g.key).replace(/'/g, "\\'")}')">📧 Notify Pre-Orderee</button>
+                    <button type="button" class="wcpp-pill-btn primary" onclick="notifyPreOrderGroup('${esc(g.key).replace(/'/g, "\\'")}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Notify Pre-Orderee</button>
                 </div>
                 ${itemsHtml}
             </div>`;
@@ -945,7 +1269,7 @@ async function renderContextPanel() {
             <div class="studio-context-head">
                 <h3>👥 Pre-Orders Auto-Grouped by Customer (${groups.length} customer group${groups.length === 1 ? "" : "s"}, ${activeRecords.length} total item requests)</h3>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" class="wcpp-pill-btn primary" id="poNotifyAllBtn" ${groups.length ? "" : "disabled"}>📧 Notify All Waiting Pre-Orderees</button>
+                    <button type="button" class="wcpp-pill-btn primary" id="poNotifyAllBtn" ${groups.length ? "" : "disabled"}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Notify All Waiting Pre-Orderees</button>
                 </div>
             </div>
             <div class="wcpp-help-text" style="margin-bottom:10px;">
@@ -980,7 +1304,7 @@ async function renderContextPanel() {
             <div class="studio-context-head">
                 <h3>📰 Articles Overrides &amp; Category Studio (${activeRecords.length} Articles Across ${cats.length} Categories)</h3>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" class="wcpp-pill-btn" id="artAppsScriptBtn">📋 Copy Spreadsheet Apps Script</button>
+                    <button type="button" class="wcpp-pill-btn" id="artAppsScriptBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Copy Spreadsheet Apps Script</button>
                 </div>
             </div>
             <div class="studio-form-row">
@@ -1111,7 +1435,7 @@ async function renderContextPanel() {
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                     <select id="blogGenMonthSel" class="wcpp-select" style="width:auto;">${mOpts}</select>
                     <select id="blogGenThumbSel" class="wcpp-select" style="width:auto;max-width:290px;" aria-label="Thumbnail option">${thumbOptions}</select>
-                    <button type="button" class="wcpp-pill-btn primary" id="blogGenBtn">✨ Auto-Generate Post from Site Data</button>
+                    <button type="button" class="wcpp-pill-btn primary" id="blogGenBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Auto-Generate Post from Site Data</button>
                 </div>
             </div>
             <div class="wcpp-help-text">
@@ -1190,7 +1514,7 @@ async function renderContextPanel() {
     }
 
     panel.style.display = "none";
-    panel.innerHTML = "";
+    panel.replaceChildren();
 }
 
 function renderGrid() {
@@ -1211,11 +1535,14 @@ function renderGrid() {
     if (currentPage > totalPages) currentPage = totalPages;
     const start = (currentPage - 1) * PAGE_SIZE;
     const slice = filtered.slice(start, start + PAGE_SIZE);
+    lastFilteredIds = filtered.map((r, i) => String(r[cfg.idField] || r.id || r.name || `row-${i}`));
 
     document.getElementById("studioPageSummary").textContent = `Showing ${filtered.length ? start + 1 : 0}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length.toLocaleString()} records`;
     document.getElementById("pageIndicator").textContent = `Page ${currentPage} of ${totalPages}`;
     document.getElementById("prevPageBtn").disabled = currentPage <= 1;
     document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+
+    renderBulkBar();
 
     const gridWrap = document.getElementById("studioGridWrap");
     if (!slice.length) {
@@ -1223,53 +1550,265 @@ function renderGrid() {
         return;
     }
 
-    let html = `<table class="studio-table"><thead><tr><th>Actions</th>${visCols.map(c => `<th>${WCPPAdmin.escapeHTML(c)}</th>`).join("")}</tr></thead><tbody>`;
+    const sliceIds = slice.map((r, i) => String(r[cfg.idField] || r.id || r.name || `row-${start + i}`));
+    const allPageSelected = sliceIds.length > 0 && sliceIds.every(id => selectedIds.has(id));
+    const NOWRAP_COLS = new Set(["Plant_ID", "Available_Qty", "Price_CAD", "Availability_Status", "Allow_PreOrder", "Pot_Size_Format"]);
+
+    let html = `<table class="studio-table"><thead><tr><th class="col-chk"><input type="checkbox" id="studioSelectAllChk" aria-label="Select all on page" ${allPageSelected ? "checked" : ""} /></th><th>Actions</th>${visCols.map(c => `<th>${WCPPAdmin.escapeHTML(c.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>`;
     slice.forEach((rec, idx) => {
-        const recId = String(rec[cfg.idField] || rec.id || rec.name || `row-${start + idx}`);
+        const globalIdx = start + idx;
+        const recId = String(rec[cfg.idField] || rec.id || rec.name || `row-${globalIdx}`);
         const recLabel = rec.Common_Name_Primary || rec.Plant_Name || rec.Latin_Name || rec["Common Name"] || rec.name || rec.metabolite || rec.word || rec.Title || recId;
         const patchObj = (bucket.patches && bucket.patches[recId]) || {};
+        const isSelected = selectedIds.has(recId);
         const poToggleBtn = currentDsKey === "orders_catalog"
             ? (() => {
                 const isOn = /^yes|true|1|on$/i.test(String(rec.Allow_PreOrder || "").trim()) ||
                     (!String(rec.Allow_PreOrder || "").trim() && /pre-?order/i.test(String(rec.Availability_Status || "")));
-                return `<button type="button" class="po-toggle-btn ${isOn ? "on" : "off"}" onclick="toggleStudioPreOrder('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}')">${isOn ? "📅 Pre-Order: ON" : "Pre-Order: OFF"}</button>`;
+                return `<button type="button" class="po-toggle-btn ${isOn ? "on" : "off"}" aria-pressed="${isOn ? "true" : "false"}" onclick="toggleStudioPreOrder('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}')">${isOn ? "Pre-Order: ON" : "Pre-Order: OFF"}</button>`;
             })()
             : "";
 
-        html += `<tr data-id="${WCPPAdmin.escapeHTML(recId)}">
-            <td style="white-space:nowrap;">
+        html += `<tr data-id="${WCPPAdmin.escapeHTML(recId)}" class="${isSelected ? "row-selected" : ""}">
+            <td class="col-chk">
+                <input type="checkbox" class="studio-row-chk" data-id="${WCPPAdmin.escapeHTML(recId)}" data-idx="${globalIdx}" aria-label="Select ${WCPPAdmin.escapeHTML(recLabel)}" ${isSelected ? "checked" : ""} />
+            </td>
+            <td class="col-actions">
                 ${poToggleBtn}
-                <button type="button" class="curator-btn" onclick="editStudioRow('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}')">✎ Full</button>
-                <button type="button" class="curator-btn curator-btn-danger" onclick="deleteStudioRow('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}')">✕</button>
+                <button type="button" class="curator-btn" onclick="editStudioRow('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Full</button>
+                <button type="button" class="curator-btn curator-btn-danger" onclick="deleteStudioRow('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}')" aria-label="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </td>
             ${visCols.map(c => {
-                const val = rec[c] || "";
+                const val = rec[c] != null ? String(rec[c]) : "";
                 const patched = c in patchObj;
+                const nowrapCls = NOWRAP_COLS.has(c) ? "col-nowrap" : "";
+                const onclickAttr = `onclick="editStudioCell('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}', '${WCPPAdmin.escapeHTML(c).replace(/'/g, "\\'")}', '${WCPPAdmin.escapeHTML(recLabel).replace(/'/g, "\\'")}')"`;
                 if (currentDsKey === "blog_posts" && c === "Image_URL") {
                     const previewHtml = val
-                        ? `<img src="${WCPPAdmin.escapeHTML(val)}" alt="" style="height:26px;width:44px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid var(--wcpp-border);" onerror="this.style.display='none'" /><span style="font-size:0.78rem;">${WCPPAdmin.escapeHTML(val)}</span>`
+                        ? `<img src="${WCPPAdmin.escapeHTML(val)}" alt="" width="44" height="26" decoding="async" style="height:26px;width:44px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid var(--wcpp-border);" onerror="this.style.display='none'" /><span style="font-size:0.78rem;">${WCPPAdmin.escapeHTML(val)}</span>`
                         : `<span style="opacity:0.6;font-style:italic;font-size:0.78rem;">No thumbnail (click to add)</span>`;
-                    return `<td class="editable-cell ${patched ? "cell-patched" : ""}" onclick="editStudioCell('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}', '${WCPPAdmin.escapeHTML(c).replace(/'/g, "\\'")}', '${WCPPAdmin.escapeHTML(recLabel).replace(/'/g, "\\'")}')"><div class="cell-truncate" style="display:flex;align-items:center;">${previewHtml}</div></td>`;
+                    return `<td class="editable-cell ${patched ? "cell-patched" : ""}" ${onclickAttr}><div class="cell-truncate" style="display:flex;align-items:center;">${previewHtml}</div></td>`;
                 }
-                return `<td class="editable-cell ${patched ? "cell-patched" : ""}" onclick="editStudioCell('${WCPPAdmin.escapeHTML(recId).replace(/'/g, "\\'")}', '${WCPPAdmin.escapeHTML(c).replace(/'/g, "\\'")}', '${WCPPAdmin.escapeHTML(recLabel).replace(/'/g, "\\'")}')"><div class="cell-truncate">${WCPPAdmin.escapeHTML(val)}</div></td>`;
+                if (currentDsKey === "orders_catalog" && c === "Availability_Status") {
+                    const low = val.trim().toLowerCase();
+                    const pillCls = /not in stock|sold out|out of stock|unavailable/.test(low) ? "not-in-stock"
+                        : /pre-?order/.test(low) ? "pre-order"
+                        : /low/.test(low) ? "low-stock"
+                        : /in stock|available/.test(low) ? "in-stock" : "other";
+                    return `<td class="editable-cell ${nowrapCls} ${patched ? "cell-patched" : ""}" ${onclickAttr}><span class="studio-status-pill ${pillCls}">${WCPPAdmin.escapeHTML(val || "—")}</span></td>`;
+                }
+                if (currentDsKey === "orders_catalog" && c === "Available_Qty") {
+                    const isZero = val.trim() === "0";
+                    return `<td class="editable-cell ${nowrapCls} ${patched ? "cell-patched" : ""}" ${onclickAttr}><span class="${isZero ? "studio-qty-zero" : ""}">${WCPPAdmin.escapeHTML(val)}</span></td>`;
+                }
+                return `<td class="editable-cell ${nowrapCls} ${patched ? "cell-patched" : ""}" ${onclickAttr}><div class="cell-truncate">${WCPPAdmin.escapeHTML(val)}</div></td>`;
             }).join("")}
         </tr>`;
     });
     html += `</tbody></table>`;
     gridWrap.innerHTML = html;
+
+    const selectAllEl = document.getElementById("studioSelectAllChk");
+    if (selectAllEl) {
+        selectAllEl.addEventListener("change", () => {
+            if (selectAllEl.checked) sliceIds.forEach(id => selectedIds.add(id));
+            else sliceIds.forEach(id => selectedIds.delete(id));
+            renderGrid();
+        });
+    }
+    gridWrap.querySelectorAll(".studio-row-chk").forEach(chk => {
+        chk.addEventListener("click", (e) => {
+            const id = chk.getAttribute("data-id");
+            const idx = Number(chk.getAttribute("data-idx"));
+            const checked = chk.checked;
+            if (e.shiftKey && lastCheckedIdx !== null && Number.isFinite(idx)) {
+                const lo = Math.min(lastCheckedIdx, idx);
+                const hi = Math.max(lastCheckedIdx, idx);
+                for (let i = lo; i <= hi; i++) {
+                    const targetId = lastFilteredIds[i];
+                    if (!targetId) continue;
+                    if (checked) selectedIds.add(targetId);
+                    else selectedIds.delete(targetId);
+                }
+            } else {
+                if (checked) selectedIds.add(id);
+                else selectedIds.delete(id);
+            }
+            lastCheckedIdx = idx;
+            renderGrid();
+        });
+    });
+}
+
+function renderBulkBar() {
+    const bar = document.getElementById("studioBulkBar");
+    if (!bar) return;
+    if (selectedIds.size === 0) {
+        bar.style.display = "none";
+        bar.replaceChildren();
+        return;
+    }
+    const invPresets = currentDsKey === "orders_catalog" ? `
+        <button type="button" class="wcpp-pill-btn danger" id="bulkNotInStockBtn">Not in Stock (Qty 0)</button>
+        <button type="button" class="wcpp-pill-btn primary" id="bulkInStockBtn">In Stock</button>
+        <button type="button" class="wcpp-pill-btn" id="bulkPreOrderBtn">Pre-Order</button>
+        <button type="button" class="wcpp-pill-btn" id="bulkQtyZeroBtn">Qty = 0</button>
+    ` : "";
+    bar.style.display = "flex";
+    bar.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="bulk-count">${selectedIds.size} selected</span>
+            <span style="font-size:0.78rem; color:var(--wcpp-muted);">Tip: Shift+Click checkboxes to select a range</span>
+            ${selectedIds.size < lastFilteredIds.length ? `<button type="button" class="wcpp-pill-btn" id="bulkSelectAllMatchingBtn" style="padding:4px 10px; font-size:0.78rem;">Select all ${lastFilteredIds.length}</button>` : ""}
+            <button type="button" class="wcpp-pill-btn" id="bulkClearBtn" style="padding:4px 10px; font-size:0.78rem;">Clear</button>
+        </div>
+        <div class="studio-bulk-actions">
+            ${invPresets}
+            <button type="button" class="wcpp-pill-btn" id="bulkSetFieldBtn">Bulk Set Field…</button>
+        </div>
+    `;
+    const clearBtn = document.getElementById("bulkClearBtn");
+    if (clearBtn) clearBtn.onclick = () => { selectedIds.clear(); lastCheckedIdx = null; renderGrid(); };
+    const selAllBtn = document.getElementById("bulkSelectAllMatchingBtn");
+    if (selAllBtn) selAllBtn.onclick = () => { lastFilteredIds.forEach(id => selectedIds.add(id)); renderGrid(); };
+    const fieldBtn = document.getElementById("bulkSetFieldBtn");
+    if (fieldBtn) fieldBtn.onclick = openBulkFieldModal;
+
+    const wirePreset = (id, label, updates) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.onclick = async () => {
+            if (!confirm(`Apply "${label}" to ${selectedIds.size} selected item(s)?`)) return;
+            el.disabled = true;
+            const patches = {};
+            selectedIds.forEach(recId => { patches[recId] = Object.assign({}, updates); });
+            _studioReloadFlag = true;
+            let res;
+            try {
+                res = await WCPPAdmin.savePatchBatch(currentDsKey, patches);
+            } finally {
+                _studioReloadFlag = false;
+            }
+            selectedIds.clear();
+            lastCheckedIdx = null;
+            await loadActiveDataset();
+            WCPPAdmin.toast(res && res.cloudSaved ? `✓ Updated ${res.count} item(s) to "${label}"` : `Updated ${res ? res.count : 0} item(s) locally`);
+        };
+    };
+    wirePreset("bulkNotInStockBtn", "Not in Stock", { Availability_Status: "Not in Stock", Available_Qty: "0", Allow_PreOrder: "No" });
+    wirePreset("bulkInStockBtn", "In Stock", { Availability_Status: "In Stock", Allow_PreOrder: "No" });
+    wirePreset("bulkPreOrderBtn", "Pre-Order", { Availability_Status: "Pre-Order", Allow_PreOrder: "Yes" });
+    wirePreset("bulkQtyZeroBtn", "Qty = 0", { Available_Qty: "0" });
+}
+
+function openBulkFieldModal() {
+    if (selectedIds.size === 0) return;
+    const existing = document.getElementById("studioBulkModal");
+    if (existing) existing.remove();
+    const backdrop = document.createElement("div");
+    backdrop.id = "studioBulkModal";
+    backdrop.className = "wcpp-modal-backdrop";
+    backdrop.innerHTML = `
+        <div class="wcpp-modal-card" style="max-width:480px;">
+            <div class="wcpp-modal-header">
+                <h3>Bulk Edit ${selectedIds.size} Selected Item(s)</h3>
+                <button type="button" class="wcpp-modal-close" aria-label="Close">×</button>
+            </div>
+            <div class="wcpp-modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="wcpp-field-group">
+                    <label for="bulkFieldCol">Column / Attribute</label>
+                    <select id="bulkFieldCol" class="wcpp-select">
+                        ${activeColumns.map(c => `<option value="${WCPPAdmin.escapeHTML(c)}">${WCPPAdmin.escapeHTML(c.replace(/_/g, " "))} (${WCPPAdmin.escapeHTML(c)})</option>`).join("")}
+                    </select>
+                </div>
+                <div class="wcpp-field-group">
+                    <label for="bulkFieldVal">New Value</label>
+                    <input type="text" id="bulkFieldVal" class="wcpp-input" placeholder="Enter value to set on all selected rows" />
+                </div>
+            </div>
+            <div class="wcpp-modal-footer">
+                <button type="button" class="wcpp-pill-btn" id="bulkFieldCancel">Cancel</button>
+                <button type="button" class="wcpp-pill-btn primary" id="bulkFieldApply">Apply to ${selectedIds.size} Item(s)</button>
+            </div>
+        </div>
+    `;
+    const close = () => backdrop.remove();
+    backdrop.querySelector(".wcpp-modal-close").onclick = close;
+    backdrop.querySelector("#bulkFieldCancel").onclick = close;
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+    backdrop.querySelector("#bulkFieldApply").onclick = async () => {
+        const col = backdrop.querySelector("#bulkFieldCol").value;
+        const val = backdrop.querySelector("#bulkFieldVal").value;
+        const btn = backdrop.querySelector("#bulkFieldApply");
+        btn.disabled = true;
+        btn.textContent = "Saving…";
+        const patches = {};
+        selectedIds.forEach(recId => { patches[recId] = { [col]: val }; });
+        _studioReloadFlag = true;
+        let res;
+        try {
+            res = await WCPPAdmin.savePatchBatch(currentDsKey, patches);
+        } finally {
+            _studioReloadFlag = false;
+        }
+        close();
+        selectedIds.clear();
+        lastCheckedIdx = null;
+        await loadActiveDataset();
+        WCPPAdmin.toast(res && res.cloudSaved ? `✓ Set "${col.replace(/_/g, " ")}" on ${res.count} item(s)` : `Updated ${res ? res.count : 0} item(s) locally`);
+    };
+    document.body.appendChild(backdrop);
 }
 
 window.editStudioCell = function (recId, colKey, recLabel) {
     const cfg = DATASET_CONFIG[currentDsKey];
     const rec = activeRecords.find(r => String(r[cfg.idField] || r.id || r.name || "") === recId);
     if (!rec) return;
+    let options = null;
+    let inputType = null;
+    if (currentDsKey === "flora_plants") {
+        panel.style.display = "block";
+        const q = (document.getElementById("studioSearchInput")?.value || "").trim().toLowerCase();
+        const mkPill = (label, val) => `<button type="button" class="wcpp-pill-btn${q === val ? " primary" : ""}" data-flora-src="${val}">${label}</button>`;
+        panel.innerHTML = `
+            <div class="studio-context-head" style="gap:8px;flex-wrap:wrap;">
+                <h3>Unified Flora Catalog (${activeRecords.length.toLocaleString()} records)</h3>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${mkPill("All Plants", "")}
+                    ${mkPill("BC Native 212", "bc212")}
+                    ${mkPill("BC Flora", "bc")}
+                    ${mkPill("Garden & Ornamentals", "extra")}
+                    ${mkPill("Garden Crops", "crop")}
+                </div>
+            </div>`;
+        panel.querySelectorAll("[data-flora-src]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const inp = document.getElementById("studioSearchInput");
+                if (inp) { inp.value = btn.getAttribute("data-flora-src") || ""; inp.dispatchEvent(new Event("input")); }
+                renderContextPanel();
+            });
+        });
+        return;
+    }
+
+    if (currentDsKey === "orders_catalog") {
+        if (colKey === "Availability_Status") {
+            options = ["In Stock", "Not in Stock", "Pre-Order", "Low Stock", "Seasonal / Coming Soon"];
+        } else if (colKey === "Allow_PreOrder") {
+            options = ["Yes", "No"];
+        } else if (colKey === "Available_Qty" || colKey === "Price_CAD") {
+            inputType = "number";
+        }
+    }
     WCPPAdmin.openCellEditor({
         datasetKey: currentDsKey,
         recordId: recId,
         recordTitle: recLabel,
         colKey,
         colLabel: colKey.replace(/_/g, " "),
-        currentValue: rec[colKey] || "",
+        currentValue: rec[colKey] != null ? String(rec[colKey]) : "",
+        options,
+        inputType,
         onSave: () => loadActiveDataset()
     });
 };
@@ -1383,20 +1922,6 @@ document.getElementById("btnStudioExportCsv").onclick = () => {
     WCPPAdmin.exportCSV(`${currentDsKey}.csv`, activeRecords, activeColumns);
 };
 
-document.getElementById("btnStudioPublishGh").onclick = async () => {
-    const cfg = DATASET_CONFIG[currentDsKey];
-    if (!cfg.jsonPath) return;
-    if (!confirm(`Commit and push updated ${cfg.jsonPath} directly to your GitHub repository?`)) return;
-    WCPPAdmin.toast("Publishing to GitHub...");
-    try {
-        const payload = JSON.stringify(buildPublishPayload());
-        await WCPPAdmin.publishToGitHub(cfg.jsonPath, payload, `Curator update: ${cfg.jsonPath} (${activeRecords.length} records)`);
-        WCPPAdmin.toast(`✓ Published ${cfg.jsonPath} to GitHub!`);
-    } catch (err) {
-        alert("GitHub Publish Error: " + err.message);
-    }
-};
-
 document.getElementById("btnStudioResetDs").onclick = async () => {
     if (!confirm(`Revert all local Curator edits for ${DATASET_CONFIG[currentDsKey].label}?`)) return;
     await WCPPAdmin.clearDatasetOverrides(currentDsKey);
@@ -1404,6 +1929,67 @@ document.getElementById("btnStudioResetDs").onclick = async () => {
     loadActiveDataset();
     WCPPAdmin.toast("Reverted local edits for this dataset.");
 };
+
+// BC Taxa (D1) CSV Export & Google Sheets Sync
+(function initTaxaAdminPanel() {
+    const groupSel = document.getElementById("taxaAdminGroup");
+    const dlBtn = document.getElementById("btnTaxaDownloadCsv");
+    const urlInput = document.getElementById("taxaSheetCsvUrl");
+    const syncBtn = document.getElementById("btnTaxaSyncSheet");
+    const statusEl = document.getElementById("taxaSyncStatus");
+    if (!groupSel || !dlBtn || !urlInput || !syncBtn) return;
+
+    const loadSavedUrl = () => {
+        try {
+            urlInput.value = localStorage.getItem("wcpp_taxa_sheet_" + groupSel.value) || "";
+        } catch {}
+    };
+    loadSavedUrl();
+    groupSel.addEventListener("change", () => {
+        loadSavedUrl();
+        if (statusEl) statusEl.textContent = "";
+    });
+    urlInput.addEventListener("change", () => {
+        try {
+            localStorage.setItem("wcpp_taxa_sheet_" + groupSel.value, urlInput.value.trim());
+        } catch {}
+    });
+
+    dlBtn.addEventListener("click", () => {
+        const g = groupSel.value;
+        window.location.href = "/api/taxa/export?group=" + encodeURIComponent(g);
+    });
+
+    syncBtn.addEventListener("click", async () => {
+        const g = groupSel.value;
+        const sheetCsvUrl = urlInput.value.trim();
+        if (!sheetCsvUrl) {
+            if (statusEl) statusEl.textContent = "Paste a published Google Sheets CSV URL first.";
+            return;
+        }
+        try { localStorage.setItem("wcpp_taxa_sheet_" + g, sheetCsvUrl); } catch {}
+        syncBtn.disabled = true;
+        if (statusEl) statusEl.textContent = "Syncing Google Sheet to D1…";
+        try {
+            const res = await fetch("/api/taxa/sync-sheet", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ group: g, sheetCsvUrl }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+            if (statusEl) statusEl.textContent = `Synced ${Number(data.upserted || 0).toLocaleString()} rows to D1.`;
+            if (window.WCPPAdmin && WCPPAdmin.toast) {
+                WCPPAdmin.toast(`Synced ${Number(data.upserted || 0).toLocaleString()} ${g} rows to live D1.`);
+            }
+        } catch (err) {
+            if (statusEl) statusEl.textContent = "Error: " + (err && err.message ? err.message : "Sync failed.");
+        } finally {
+            syncBtn.disabled = false;
+        }
+    });
+})();
 </script>
 </body>
 </html>

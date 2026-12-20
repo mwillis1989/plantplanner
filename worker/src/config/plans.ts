@@ -1,4 +1,4 @@
-export type PlanId = "free" | "pro";
+export type PlanId = "free" | "pro" | "lifetime";
 export type BillingInterval = "month" | "year";
 
 export type StripePriceEnv = {
@@ -11,6 +11,7 @@ export type PlanEntitlements = {
   maxSavedGardenBeds: number;
   canDuplicateGardenBeds: boolean;
   canExportGardenPlan: boolean;
+  canUseSolarShadeMap: boolean;
 };
 
 export type PlanDefinition = {
@@ -44,6 +45,7 @@ export const PLANS: Readonly<Record<PlanId, PlanDefinition>> = {
       maxSavedGardenBeds: 2,
       canDuplicateGardenBeds: false,
       canExportGardenPlan: false,
+      canUseSolarShadeMap: false,
     },
   },
   pro: {
@@ -62,12 +64,32 @@ export const PLANS: Readonly<Record<PlanId, PlanDefinition>> = {
       maxSavedGardenBeds: Number.POSITIVE_INFINITY,
       canDuplicateGardenBeds: true,
       canExportGardenPlan: true,
+      canUseSolarShadeMap: true,
+    },
+  },
+  lifetime: {
+    id: "lifetime",
+    name: "Lifetime",
+    currency: "CAD",
+    monthlyPriceDisplay: "Lifetime",
+    yearlyPriceDisplay: "Lifetime",
+    yearlySavingsPercent: 0,
+    stripePriceEnvKeys: {
+      month: null,
+      year: null,
+    },
+    entitlements: {
+      maxSavedPlants: Number.POSITIVE_INFINITY,
+      maxSavedGardenBeds: Number.POSITIVE_INFINITY,
+      canDuplicateGardenBeds: true,
+      canExportGardenPlan: true,
+      canUseSolarShadeMap: true,
     },
   },
 } as const;
 
 export function isPlanId(value: unknown): value is PlanId {
-  return value === "free" || value === "pro";
+  return value === "free" || value === "pro" || value === "lifetime";
 }
 
 export function isBillingInterval(value: unknown): value is BillingInterval {

@@ -367,7 +367,7 @@
             if (found) baseShape = found;
         }
         if (!baseShape && typeof c.createCustomShapeTemplate === "function") {
-            baseShape = c.createCustomShapeTemplate(activeTemplateId, { units: state ? state.units : "metric" });
+            baseShape = c.createCustomShapeTemplate(activeTemplateId, { units: state ? state.units : "metric", scale: 5 / 3 });
         }
 
         const isImp = state && state.units === "imperial";
@@ -447,7 +447,7 @@
         if (_shapeDesigner && _shapeDesigner.dragViewBox) {
             return _shapeDesigner.dragViewBox;
         }
-        const g = geom || { minX: 0, minY: 0, maxX: 240, maxY: 120, widthCm: 240, heightCm: 120 };
+        const g = geom || { minX: 0, minY: 0, maxX: 400, maxY: 200, widthCm: 400, heightCm: 200 };
         const maxSpan = Math.max(120, g.widthCm || 240, g.heightCm || 120);
         const padLeft = Math.max(54, Math.round(maxSpan * 0.24));
         const padTop = Math.max(54, Math.round(maxSpan * 0.24));
@@ -460,15 +460,21 @@
         return { x: vx, y: vy, w: vw, h: vh };
     }
 
-    function formatShapeRulerLabel(cmVal, isImp) {
+    function formatShapeRulerLabel(cmVal, isImp, majorStep) {
         if (isImp) {
-            const inches = Math.round(cmVal / 2.54);
-            if (inches !== 0 && inches % 12 === 0) return (inches / 12) + "'";
-            return inches + '"';
+            const ft = cmVal / 30.48;
+            const cleanFt = Math.abs(ft) < 0.005 ? 0 : ft;
+            const decimals = majorStep && majorStep < 30 ? 1 : 0;
+            return cleanFt.toFixed(decimals) + "ft";
+        }
+        if (!majorStep || majorStep >= 50) {
+            const m = cmVal / 100;
+            const cleanM = Math.abs(m) < 0.0005 ? 0 : m;
+            const decimals = majorStep && majorStep % 100 === 0 ? 0 : 1;
+            return cleanM.toFixed(decimals) + "m";
         }
         const rounded = Math.round(cmVal);
-        if (Math.abs(rounded) >= 100 && rounded % 100 === 0) return (rounded / 100) + "m";
-        return String(rounded);
+        return (rounded === 0 ? 0 : rounded) + "cm";
     }
 
     function formatShapeEdgeLabel(ctx, cmLen, isImp) {
@@ -500,18 +506,18 @@
         }
 
         const rulerTopH = 19 * uScale;
-        const rulerLeftW = 28 * uScale;
+        const rulerLeftW = 34 * uScale;
         let rulersSvg = '<rect x="' + vb.x + '" y="' + vb.y + '" width="' + vb.w + '" height="' + rulerTopH.toFixed(2) + '" fill="#f1f5f9"/>' +
             '<rect x="' + vb.x + '" y="' + vb.y + '" width="' + rulerLeftW.toFixed(2) + '" height="' + vb.h + '" fill="#f1f5f9"/>';
         const rStartX = Math.ceil((vb.x + rulerLeftW) / majorStep) * majorStep;
         for (let rx = rStartX; rx <= vb.x + vb.w - 10 * uScale; rx += majorStep) {
             rulersSvg += '<line x1="' + rx.toFixed(2) + '" y1="' + (vb.y + rulerTopH - 5 * uScale).toFixed(2) + '" x2="' + rx.toFixed(2) + '" y2="' + (vb.y + rulerTopH).toFixed(2) + '" stroke="#94a3b8" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
-                '<text x="' + rx.toFixed(2) + '" y="' + (vb.y + 12 * uScale).toFixed(2) + '" text-anchor="middle" font-size="' + (9 * uScale).toFixed(2) + '" font-weight="700" fill="#475569">' + escHtml(ctx, formatShapeRulerLabel(rx, isImp)) + "</text>";
+                '<text x="' + rx.toFixed(2) + '" y="' + (vb.y + 12 * uScale).toFixed(2) + '" text-anchor="middle" font-size="' + (8.5 * uScale).toFixed(2) + '" font-weight="700" fill="#475569">' + escHtml(ctx, formatShapeRulerLabel(rx, isImp, majorStep)) + "</text>";
         }
         const rStartY = Math.ceil((vb.y + rulerTopH) / majorStep) * majorStep;
         for (let ry = rStartY; ry <= vb.y + vb.h - 8 * uScale; ry += majorStep) {
             rulersSvg += '<line x1="' + (vb.x + rulerLeftW - 5 * uScale).toFixed(2) + '" y1="' + ry.toFixed(2) + '" x2="' + (vb.x + rulerLeftW).toFixed(2) + '" y2="' + ry.toFixed(2) + '" stroke="#94a3b8" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
-                '<text x="' + (vb.x + 14 * uScale).toFixed(2) + '" y="' + (ry + 3 * uScale).toFixed(2) + '" text-anchor="middle" font-size="' + (8.5 * uScale).toFixed(2) + '" font-weight="700" fill="#475569">' + escHtml(ctx, formatShapeRulerLabel(ry, isImp)) + "</text>";
+                '<text x="' + (vb.x + 16 * uScale).toFixed(2) + '" y="' + (ry + 3 * uScale).toFixed(2) + '" text-anchor="middle" font-size="' + (8 * uScale).toFixed(2) + '" font-weight="700" fill="#475569">' + escHtml(ctx, formatShapeRulerLabel(ry, isImp, majorStep)) + "</text>";
         }
 
         const shapePath = geom && geom.pathD
@@ -550,14 +556,22 @@
                     guidesSvg += '<line x1="' + chordMidX.toFixed(2) + '" y1="' + chordMidY.toFixed(2) + '" x2="' + edge.midX.toFixed(2) + '" y2="' + edge.midY.toFixed(2) + '" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3 3" stroke-opacity="0.6" vector-effect="non-scaling-stroke"/>';
                 }
 
-                let outX = edge.midX - gcx;
-                let outY = edge.midY - gcy;
-                const mag = Math.hypot(outX, outY) || 1;
-                outX /= mag;
-                outY /= mag;
-                const lx = edge.midX + outX * 15 * uScale;
-                const ly = edge.midY + outY * 15 * uScale;
-                edgeLabelsSvg += '<text x="' + lx.toFixed(2) + '" y="' + ly.toFixed(2) + '" text-anchor="middle" font-size="' + (9.5 * uScale).toFixed(2) + '" font-weight="800" fill="' + (edge.isCurved ? "#0f766e" : "#166534") + '">' + escHtml(ctx, lenLbl) + "</text>";
+                const edx = p1.x - p0.x;
+                const edy = p1.y - p0.y;
+                const eLen = Math.hypot(edx, edy) || 1;
+                let outX = -edy / eLen;
+                let outY = edx / eLen;
+                const toMidX = edge.midX - gcx;
+                const toMidY = edge.midY - gcy;
+                if (outX * toMidX + outY * toMidY < 0) {
+                    outX = -outX;
+                    outY = -outY;
+                }
+                const edgeAnchor = outX > 0.55 ? "start" : (outX < -0.55 ? "end" : "middle");
+                const edgeOffset = (edgeAnchor === "middle" ? 18 : 14) * uScale;
+                const lx = edge.midX + outX * edgeOffset;
+                const ly = edge.midY + outY * edgeOffset;
+                edgeLabelsSvg += '<text x="' + lx.toFixed(2) + '" y="' + ly.toFixed(2) + '" text-anchor="' + edgeAnchor + '" dominant-baseline="central" font-size="' + (9.5 * uScale).toFixed(2) + '" font-weight="800" fill="' + (edge.isCurved ? "#0f766e" : "#166534") + '" paint-order="stroke" stroke="#ffffff" stroke-width="' + (3 * uScale).toFixed(2) + '" stroke-linejoin="round">' + escHtml(ctx, lenLbl) + "</text>";
 
                 const pr = 6.5 * uScale;
                 const mx = edge.midX;
@@ -580,9 +594,11 @@
                 const vMag = Math.hypot(vxOff, vyOff) || 1;
                 vxOff /= vMag;
                 vyOff /= vMag;
-                const ax = p0.x + vxOff * 16 * uScale;
-                const ay = p0.y + vyOff * 16 * uScale;
-                angleLabelsSvg += '<text x="' + ax.toFixed(2) + '" y="' + ay.toFixed(2) + '" text-anchor="middle" font-size="' + (9 * uScale).toFixed(2) + '" font-weight="' + (isVSel ? "800" : "700") + '" fill="' + (isVSel ? "#0f172a" : "#475569") + '">' + angles[i] + "\u00b0</text>";
+                const angAnchor = vxOff > 0.55 ? "start" : (vxOff < -0.55 ? "end" : "middle");
+                const angOffset = (angAnchor === "middle" ? 19 : 15) * uScale;
+                const ax = p0.x + vxOff * angOffset;
+                const ay = p0.y + vyOff * angOffset;
+                angleLabelsSvg += '<text x="' + ax.toFixed(2) + '" y="' + ay.toFixed(2) + '" text-anchor="' + angAnchor + '" dominant-baseline="central" font-size="' + (9 * uScale).toFixed(2) + '" font-weight="' + (isVSel ? "800" : "700") + '" fill="' + (isVSel ? "#0f172a" : "#475569") + '" paint-order="stroke" stroke="#ffffff" stroke-width="' + (2.8 * uScale).toFixed(2) + '" stroke-linejoin="round">' + angles[i] + "\u00b0</text>";
             }
             const vr = 6.8 * uScale;
             vertexHandlesSvg += '<circle class="wcpp-bs-vertex-handle' + (isVSel ? " is-active" : "") + '" data-vertex-idx="' + i + '" cx="' + p0.x.toFixed(2) + '" cy="' + p0.y.toFixed(2) + '" r="' + vr.toFixed(2) + '" vector-effect="non-scaling-stroke">' +
@@ -721,14 +737,20 @@
         return '<div class="wcpp-bs-modal is-wide wcpp-bs-shape-modal">' +
             '<div class="wcpp-bs-modal-header">' +
                 "<h2>Custom Bed Shape Designer</h2>" +
-                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="close-modal">\u00d7 Close</button>' +
+                '<div class="wcpp-bs-shape-header-actions">' +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="shape-export-json" title="Download Shape File (.wcpp-shape.json)">' + svgIcon(ctx, "download", 12) + "<span>JSON</span></button>" +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="shape-export-svg" title="Export Blueprint (.svg)">' + svgIcon(ctx, "download", 12) + "<span>SVG</span></button>" +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="shape-import-json" title="Upload Shape File (.json)">' + svgIcon(ctx, "upload", 12) + "<span>Import</span></button>" +
+                    '<input type="file" id="wcppBsShapeModalFileInput" accept=".json,.wcpp-shape.json,application/json" hidden>' +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="close-modal">\u00d7 Close</button>' +
+                "</div>" +
             "</div>" +
-            '<div class="wcpp-bs-modal-body" style="gap:10px;">' +
-                '<div class="wcpp-bs-shape-templates" style="flex-shrink:0;" role="group" aria-label="Starter Bed Templates">' +
+            '<div class="wcpp-bs-modal-body">' +
+                '<div class="wcpp-bs-shape-templates" role="group" aria-label="Starter Bed Templates">' +
                     '<span style="font-size:0.77rem; font-weight:800; color:var(--bs-muted); margin-right:4px;">Templates:</span>' +
                     templateBtns +
                 "</div>" +
-                '<div class="wcpp-bs-shape-toolbar" style="flex-shrink:0;">' +
+                '<div class="wcpp-bs-shape-toolbar">' +
                     '<div class="wcpp-bs-toolbar-group">' +
                         '<div class="wcpp-bs-segmented" role="group" aria-label="Shape Editing Tool">' + toolBtns + "</div>" +
                         '<div class="wcpp-bs-segmented" role="group" aria-label="Snap to Grid">' + snapBtns + "</div>" +
@@ -741,36 +763,35 @@
                         '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="shape-straighten-edge"' + (hasAnyCurve ? "" : " disabled") + ">Straighten Edge</button>" +
                     "</div>" +
                 "</div>" +
-                '<div class="wcpp-bs-blueprint-wrap" style="flex-shrink:0;">' +
-                    '<svg id="wcppBsShapeCanvasSvg" class="wcpp-bs-blueprint-svg" style="height:360px;max-height:48vh;" viewBox="' + vb.x + " " + vb.y + " " + vb.w + " " + vb.h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive architectural graph-paper bed blueprint">' +
+                '<div class="wcpp-bs-blueprint-wrap">' +
+                    '<svg id="wcppBsShapeCanvasSvg" class="wcpp-bs-blueprint-svg" viewBox="' + vb.x + " " + vb.y + " " + vb.w + " " + vb.h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive architectural graph-paper bed blueprint">' +
                         buildShapeBlueprintInnerSvg(ctx, geom, vb) +
                     "</svg>" +
                 "</div>" +
-                '<div id="wcppBsShapeHint" class="wcpp-bs-pg-hint' + (_shapeDesigner.tool === "add" ? " is-drop-active" : "") + '" style="flex-shrink:0;">' +
+                '<div id="wcppBsShapeHint" class="wcpp-bs-pg-hint' + (_shapeDesigner.tool === "add" ? " is-drop-active" : "") + '">' +
                     (_shapeDesigner.tool === "add"
                         ? "Left-click on any edge to place a new corner \u00b7 Right-click to stop placing and return to Reshape"
                         : (_shapeDesigner.tool === "remove"
                             ? "Left-click any corner handle to remove it \u00b7 Right-click to return to Reshape"
                             : "Drag circular corners to reshape angles; drag diamond edge handles inward or outward to bend arcs (double-click to straighten).")) +
                 "</div>" +
-                '<div class="wcpp-bs-titleblock" style="flex-shrink:0;">' +
-                    '<div class="wcpp-bs-field"><label>Bed Shape Name</label><input class="wcpp-bs-input" id="wcppBsShapeNameInput" type="text" value="' + escHtml(ctx, _shapeDesigner.name) + '" placeholder="e.g. Sun Crescent Bed"></div>' +
-                    '<div><strong style="display:block; font-size:0.72rem; color:var(--bs-muted); text-transform:uppercase;">Area</strong><span id="wcppBsShapeAreaVal" style="font-weight:800;">' + escHtml(ctx, metrics.area) + "</span></div>" +
-                    '<div><strong style="display:block; font-size:0.72rem; color:var(--bs-muted); text-transform:uppercase;">Perimeter</strong><span id="wcppBsShapePerimVal" style="font-weight:800;">' + escHtml(ctx, metrics.perim) + "</span></div>" +
-                    '<div><strong style="display:block; font-size:0.72rem; color:var(--bs-muted); text-transform:uppercase;">Width \u00d7 Depth</strong><span id="wcppBsShapeBoundsVal" style="font-weight:800;">' + escHtml(ctx, metrics.bounds) + "</span></div>" +
-                    '<div><strong style="display:block; font-size:0.72rem; color:var(--bs-muted); text-transform:uppercase;">Selection</strong><span id="wcppBsShapeSelectionVal" style="font-weight:800;">' + escHtml(ctx, metrics.selection) + "</span></div>" +
-                "</div>" +
-                '<div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">' +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="shape-save-library">' + svgIcon(ctx, "folder", 13) + "<span>Save Shape to Library</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="shape-export-json">' + svgIcon(ctx, "download", 13) + "<span>Download Shape File (.wcpp-shape.json)</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="shape-export-svg">' + svgIcon(ctx, "download", 13) + "<span>Export Blueprint (.svg)</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="shape-import-json">' + svgIcon(ctx, "upload", 13) + "<span>Upload Shape File (.json)</span></button>" +
-                    '<input type="file" id="wcppBsShapeModalFileInput" accept=".json,.wcpp-shape.json,application/json" hidden>' +
+                '<div class="wcpp-bs-titleblock">' +
+                    '<div><strong style="display:block; font-size:0.7rem; color:var(--bs-muted); text-transform:uppercase;">Area</strong><span id="wcppBsShapeAreaVal" style="font-weight:800;">' + escHtml(ctx, metrics.area) + "</span></div>" +
+                    '<div><strong style="display:block; font-size:0.7rem; color:var(--bs-muted); text-transform:uppercase;">Perimeter</strong><span id="wcppBsShapePerimVal" style="font-weight:800;">' + escHtml(ctx, metrics.perim) + "</span></div>" +
+                    '<div><strong style="display:block; font-size:0.7rem; color:var(--bs-muted); text-transform:uppercase;">Width \u00d7 Depth</strong><span id="wcppBsShapeBoundsVal" style="font-weight:800;">' + escHtml(ctx, metrics.bounds) + "</span></div>" +
+                    '<div><strong style="display:block; font-size:0.7rem; color:var(--bs-muted); text-transform:uppercase;">Selection</strong><span id="wcppBsShapeSelectionVal" style="font-weight:800;">' + escHtml(ctx, metrics.selection) + "</span></div>" +
                 "</div>" +
             "</div>" +
-            '<div class="wcpp-bs-modal-footer">' +
-                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-secondary" data-action="close-modal">Cancel</button>' +
-                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary" data-action="shape-apply-to-garden">' + (_shapeDesigner.editingBlockId ? "Update Bed Shape" : "Add Shape to Garden") + "</button>" +
+            '<div class="wcpp-bs-modal-footer wcpp-bs-shape-footer">' +
+                '<div class="wcpp-bs-shape-footer-name">' +
+                    '<label for="wcppBsShapeNameInput">Name</label>' +
+                    '<input class="wcpp-bs-input" id="wcppBsShapeNameInput" type="text" value="' + escHtml(ctx, _shapeDesigner.name) + '" placeholder="e.g. Sun Crescent Bed">' +
+                "</div>" +
+                '<div class="wcpp-bs-shape-footer-actions">' +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="shape-save-library">' + svgIcon(ctx, "folder", 13) + "<span>Save to Library</span></button>" +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-secondary" data-action="close-modal">Cancel</button>' +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary" data-action="shape-apply-to-garden">' + (_shapeDesigner.editingBlockId ? "Update Bed Shape" : "Add Shape to Garden") + "</button>" +
+                "</div>" +
             "</div>" +
         "</div>";
     }
@@ -847,7 +868,7 @@
         if (act === "shape-load-template") {
             const tid = actEl.getAttribute("data-template-id");
             const tpl = typeof c.createCustomShapeTemplate === "function"
-                ? c.createCustomShapeTemplate(tid, { units: state ? state.units : "metric", id: _shapeDesigner.shapeId })
+                ? c.createCustomShapeTemplate(tid, { units: state ? state.units : "metric", id: _shapeDesigner.shapeId, scale: 5 / 3 })
                 : null;
             if (tpl) {
                 pushShapeUndo();
@@ -1650,7 +1671,7 @@
                 '<div class="wcpp-bs-card" style="padding:12px; display:flex; flex-direction:column; gap:10px;">' +
                     '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
                         "<strong>Growing Media Type &amp; % Mix Builder</strong>" +
-                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="media-add-row">' + svgIcon(ctx, "plus", 12) + "<span>+ Add Ingredient</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="media-add-row">' + svgIcon(ctx, "plus", 12) + "<span>Add Ingredient</span></button>" +
                     "</div>" +
                     '<div class="wcpp-bs-media-presets">' + mediaPresetsHtml + "</div>" +
                     '<div class="wcpp-bs-media-rows">' + rowsHtml + "</div>" +

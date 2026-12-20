@@ -330,14 +330,16 @@ describe("Admin RBAC, Newsletter CSV Export & Legal/Error Routes", () => {
     expect(csv).not.toContain("optout@example.com");
   });
 
-  it("serves branded /privacy, /terms, /contact and 404 pages", async () => {
+  it("serves branded /privacy, /terms, /contact, /delete-account and 404 pages", async () => {
     const ctx = createAdminTestDb();
     const env = createEnv(ctx.db);
 
-    for (const path of ["/privacy", "/terms", "/contact"]) {
+    for (const path of ["/privacy", "/terms", "/contact", "/delete-account"]) {
       const res = await app.request(`http://localhost${path}`, {}, env);
       expect(res.status, `Expected 200 on ${path}`).toBe(200);
-      expect(await res.text()).toContain("[COMPANY_NAME]");
+      const html = await res.text();
+      expect(html).toContain("West Coast Plant Project");
+      expect(html).not.toContain("[COMPANY_NAME]");
     }
 
     const res404 = await app.request(

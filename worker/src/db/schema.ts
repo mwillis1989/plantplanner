@@ -17,6 +17,7 @@ export const users = sqliteTable(
     newsletterOptIn: integer("newsletter_opt_in").notNull().default(0),
     newsletterUpdatedAt: text("newsletter_updated_at"),
     newsletterUnsubscribeToken: text("newsletter_unsubscribe_token").unique(),
+    referralCode: text("referral_code").unique(),
     onboardingCompletedAt: text("onboarding_completed_at"),
     role: text("role").notNull().default("USER"),
     suspendedAt: text("suspended_at"),
@@ -28,6 +29,7 @@ export const users = sqliteTable(
     uniqueIndex("idx_users_newsletter_unsubscribe_token").on(
       table.newsletterUnsubscribeToken,
     ),
+    uniqueIndex("idx_users_referral_code").on(table.referralCode),
   ],
 );
 
@@ -93,6 +95,36 @@ export const subscriptions = sqliteTable(
     index("idx_subscriptions_stripe_subscription_id").on(
       table.stripeSubscriptionId,
     ),
+  ],
+);
+
+export const playSubscriptions = sqliteTable(
+  "play_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    packageName: text("package_name")
+      .notNull()
+      .default("ca.plantproject.app"),
+    productId: text("product_id").notNull(),
+    purchaseToken: text("purchase_token").notNull().unique(),
+    orderId: text("order_id"),
+    planId: text("plan_id").notNull().default("pro"),
+    status: text("status").notNull().default("incomplete"),
+    interval: text("interval"),
+    currentPeriodStart: text("current_period_start"),
+    currentPeriodEnd: text("current_period_end"),
+    cancelAtPeriodEnd: integer("cancel_at_period_end").notNull().default(0),
+    acknowledged: integer("acknowledged").notNull().default(0),
+    lastVerifiedAt: text("last_verified_at").notNull(),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_play_subscriptions_user_id").on(table.userId),
+    index("idx_play_subscriptions_status").on(table.status),
   ],
 );
 
@@ -173,6 +205,46 @@ export const auditLogs = sqliteTable(
   ],
 );
 
+export const featurePreviews = sqliteTable(
+  "feature_previews",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    featureKey: text("feature_key").notNull(),
+    startedAt: integer("started_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("idx_feature_previews_user_feature").on(
+      table.userId,
+      table.featureKey,
+    ),
+  ],
+);
+
+export const referrals = sqliteTable(
+  "referrals",
+  {
+    id: text("id").primaryKey(),
+    referrerUserId: text("referrer_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    referredUserId: text("referred_user_id")
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("signed_up"),
+    creditAmountCents: integer("credit_amount_cents"),
+    stripeInvoiceId: text("stripe_invoice_id").unique(),
+    stripeBalanceTxnId: text("stripe_balance_txn_id"),
+    createdAt: text("created_at").notNull(),
+    qualifiedAt: text("qualified_at"),
+    creditedAt: text("credited_at"),
+  },
+  (table) => [index("idx_referrals_referrer_user_id").on(table.referrerUserId)],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type OAuthAccountRow = typeof oauthAccounts.$inferSelect;
 export type SessionRow = typeof sessions.$inferSelect;
@@ -182,3 +254,5 @@ export type ProcessedWebhookEventRow =
 export type SavedPlantRow = typeof savedPlants.$inferSelect;
 export type GardenBedDesignRow = typeof gardenBedDesigns.$inferSelect;
 export type AuditLogRow = typeof auditLogs.$inferSelect;
+export type FeaturePreviewRow = typeof featurePreviews.$inferSelect;
+export type ReferralRow = typeof referrals.$inferSelect;

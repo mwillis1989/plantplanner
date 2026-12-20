@@ -32,7 +32,7 @@ Verify zero leaks before committing:
 ## 3. Post-Edit Cache-Busting Checklist
 After **any** edit to `js/`, `css/`, `data/`, or HTML pages:
 1. Bump `CACHE_NAME` in `sw.js` (e.g., `wcpp-cache-v20261129c`).
-2. Confirm `js/extra-plants.js` remains in `NETWORK_FIRST_RE` and `shouldCacheResponse` excludes both `plants_master_4590.json` and `/\/data\/extra\//i`.
+2. Confirm `js/extra-plants.js` remains in `NETWORK_FIRST_RE` and `shouldCacheResponse` excludes both `plants_master.json` and `/\/data\/extra\//i`.
 3. Bump `?v=` query strings on every modified `<script>` and `<link>` tag across affected HTML files.
 4. If `data/extra/` was rebuilt, bump `DATA_VER` in `js/extra-plants.js`.
 

@@ -80,7 +80,7 @@
 
     function buildPlantUrl(crop, catalog) {
         if (crop && crop.slug) {
-            return "https://plantproject.ca/species-" + encodeURIComponent(crop.slug) + ".html";
+            return "https://www.plantproject.ca/plants.html?plant=" + encodeURIComponent(crop.slug);
         }
         if (crop && crop.latin && catalog && Array.isArray(catalog.nativePlants)) {
             const lat = String(crop.latin).toLowerCase().trim();
@@ -88,14 +88,14 @@
                 return np && String(np.Latin_Name || np.latin || "").toLowerCase().trim() === lat;
             });
             if (found && (found.URL_Slug || found.slug)) {
-                return "https://plantproject.ca/species-" + encodeURIComponent(found.URL_Slug || found.slug) + ".html";
+                return "https://www.plantproject.ca/plants.html?plant=" + encodeURIComponent(found.URL_Slug || found.slug);
             }
         }
         if (crop && crop.isNative && crop.latin) {
-            return "https://plantproject.ca/species-" + slugify(crop.latin) + ".html";
+            return "https://www.plantproject.ca/plants.html?plant=" + slugify(crop.latin);
         }
         const name = (crop && crop.name) ? crop.name : String(crop || "");
-        return "https://plantproject.ca/garden.html?crop=" + encodeURIComponent(name);
+        return "https://www.plantproject.ca/garden.html?crop=" + encodeURIComponent(name);
     }
 
     function collectUniqueSeasonCrops(season, catalog, core) {
@@ -861,7 +861,7 @@
                 "</div>" +
                 '<div class="wcpp-bs-v6-yard-stats">' +
                     "<div><strong>" + sc.score + "/100</strong><span>Habitat Score</span></div>" +
-                    "<div><strong>" + sc.nativeCount + "</strong><span>Native BC Species</span></div>" +
+                    "<div><strong>" + sc.nativeCount + "</strong><span>BC Native Plant Species</span></div>" +
                     "<div><strong>" + sc.bloomSeasons + "/3</strong><span>Seasons of Bloom</span></div>" +
                     "<div><strong>" + sc.waterWisePct + "%</strong><span>Water-Wise</span></div>" +
                 "</div>" +
@@ -1418,24 +1418,42 @@
         if (act === "tl-set-month") {
             stopTimeLapseTimer();
             setTimeLapseMonth(Number(actEl.getAttribute("data-month") || 0));
-            ctx.renderSimulator();
+            if (typeof ctx.updateFarmTimeLapseFrame === "function") {
+                ctx.updateFarmTimeLapseFrame(season);
+            } else {
+                ctx.renderSimulator();
+            }
             return true;
         }
         if (act === "tl-toggle-play") {
             if (_v6State.timeLapsePlaying) {
                 stopTimeLapseTimer();
-                ctx.renderSimulator();
+                if (typeof ctx.updateFarmTimeLapseFrame === "function") {
+                    ctx.updateFarmTimeLapseFrame(season);
+                } else {
+                    ctx.renderSimulator();
+                }
             } else {
                 _v6State.timeLapsePlaying = true;
                 if (_v6State.timeLapseMonth === 0) _v6State.timeLapseMonth = 1;
-                ctx.renderSimulator();
+                if (typeof ctx.updateFarmTimeLapseFrame === "function") {
+                    ctx.updateFarmTimeLapseFrame(season);
+                } else {
+                    ctx.renderSimulator();
+                }
                 _v6State.timeLapseTimer = setInterval(function () {
                     if (ctx.getSubTab && ctx.getSubTab() !== "farm-layout") {
                         stopTimeLapseTimer();
                         return;
                     }
                     _v6State.timeLapseMonth = (_v6State.timeLapseMonth % 12) + 1;
-                    ctx.renderSimulator();
+                    const curState = ctx.getState ? ctx.getState() : null;
+                    const curSeason = curState && ctx.core ? ctx.core().getActiveSeason(curState) : season;
+                    if (typeof ctx.updateFarmTimeLapseFrame === "function") {
+                        ctx.updateFarmTimeLapseFrame(curSeason);
+                    } else {
+                        ctx.renderSimulator();
+                    }
                 }, 1100);
             }
             return true;
@@ -1621,7 +1639,13 @@
         if (act === "tl-slider") {
             stopTimeLapseTimer();
             setTimeLapseMonth(Number(el.value || 6));
-            ctx.renderSimulator();
+            const curState = ctx.getState ? ctx.getState() : null;
+            const curSeason = curState && ctx.core ? ctx.core().getActiveSeason(curState) : null;
+            if (typeof ctx.updateFarmTimeLapseFrame === "function" && curSeason) {
+                ctx.updateFarmTimeLapseFrame(curSeason);
+            } else {
+                ctx.renderSimulator();
+            }
             return true;
         }
         return false;

@@ -528,6 +528,15 @@
     color: var(--bs-primary);
 }
 
+body.dark-mode #wcppBedSimRoot .wcpp-bs-chip-toggle.is-on,
+body.dark-mode #wcppBedSimRoot .wcpp-bs-switch.is-on,
+body.dark-mode .wcpp-bs-modal-backdrop .wcpp-bs-chip-toggle.is-on,
+body.dark-mode .wcpp-bs-modal-backdrop .wcpp-bs-switch.is-on {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #34d399;
+    color: #ecfdf5;
+}
+
 #wcppBedSimRoot .wcpp-bs-climate-pill {
     display: inline-flex;
     align-items: center;
@@ -1175,6 +1184,14 @@
     gap: 8px;
 }
 
+#wcppBedSimRoot .wcpp-bs-entity-card .wcpp-bs-form-grid > .wcpp-bs-field:first-child {
+    grid-column: 1 / -1;
+}
+
+#wcppBedSimRoot input[type="range"] {
+    accent-color: var(--bs-primary);
+}
+
 #wcppBedSimRoot .wcpp-bs-farm-svg-wrap {
     position: relative;
     width: 100%;
@@ -1202,6 +1219,13 @@
     cursor: default;
 }
 
+@media (max-width: 640px) {
+    #wcppBedSimRoot #wcppBsFarmMapSvg.is-interactive,
+    #wcppBedSimRoot .wcpp-bs-farm-svg.is-interactive {
+        min-height: 280px;
+    }
+}
+
 #wcppBedSimRoot .wcpp-bs-farm-block {
     transition: opacity 0.14s ease;
 }
@@ -1212,6 +1236,41 @@
 
 #wcppBedSimRoot .wcpp-bs-farm-block.is-custom-shape {
     cursor: pointer;
+}
+
+#wcppBedSimRoot .wcpp-bs-farm-block.is-custom-shape .wcpp-bs-custom-hit-rect {
+    pointer-events: none;
+}
+
+#wcppBedSimRoot .wcpp-bs-farm-block.is-custom-shape.is-selected .wcpp-bs-custom-hit-rect,
+#wcppBedSimRoot .wcpp-bs-farm-block.is-custom-shape:hover .wcpp-bs-custom-hit-rect {
+    pointer-events: all;
+}
+
+#wcppBedSimRoot .wcpp-bs-farm-svg-label {
+    paint-order: stroke;
+    stroke: rgba(255, 255, 255, 0.88);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-farm-block-label,
+body.dark-mode #wcppBedSimRoot .wcpp-bs-farm-structure-label {
+    fill: #edf5f0;
+    stroke: rgba(10, 19, 14, 0.9);
+}
+
+@media (max-width: 640px) {
+    #wcppBedSimRoot .wcpp-bs-farm-block-label,
+    #wcppBedSimRoot .wcpp-bs-farm-structure-label {
+        font-size: 13.5px;
+    }
+
+    #wcppBedSimRoot .wcpp-bs-farm-area-label {
+        font-size: 11.5px;
+    }
 }
 
 #wcppBedSimRoot .wcpp-bs-farm-block.is-draggable {
@@ -1245,31 +1304,51 @@
 #wcppBedSimRoot .wcpp-bs-farm-drag-hud,
 .wcpp-bs-modal-backdrop .wcpp-bs-farm-drag-hud {
     position: absolute;
-    top: 16px;
-    left: 16px;
-    z-index: 6;
+    top: auto;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     max-width: calc(100% - 32px);
-    padding: 6px 12px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: var(--bs-card);
-    border: 1.5px solid var(--bs-primary);
-    color: var(--bs-text);
-    font-size: 0.78rem;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1.5px solid #0d9488;
+    color: #0f172a;
+    font-size: 0.76rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    box-shadow: var(--bs-shadow);
+    letter-spacing: 0.01em;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
     pointer-events: none;
+    user-select: none;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    opacity: 0;
+    visibility: hidden;
+    contain: layout style;
+    transition: opacity 0.1s ease;
 }
 
-#wcppBedSimRoot .wcpp-bs-farm-drag-hud[hidden],
-.wcpp-bs-modal-backdrop .wcpp-bs-farm-drag-hud[hidden] {
-    display: none !important;
+#wcppBedSimRoot .wcpp-bs-farm-drag-hud.is-visible,
+.wcpp-bs-modal-backdrop .wcpp-bs-farm-drag-hud.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+#wcppBedSimRoot .wcpp-bs-align-guide-line {
+    stroke: #0d9488;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.85));
+    pointer-events: none;
 }
 
 #wcppBedSimRoot .wcpp-bs-farm-hint {
@@ -1629,6 +1708,33 @@
 /* Toast sits above Full-Screen Studio (2200) and Simulator Modals (2400) */
 #toast {
     z-index: 2600 !important;
+}
+
+#toast.has-action {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    pointer-events: auto !important;
+}
+
+#toast .wcpp-toast-undo-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    line-height: 1.25;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#toast .wcpp-toast-undo-btn:hover {
+    background: rgba(34, 197, 94, 0.35);
+    border-color: #4ade80;
 }
 
 /* Mode Switcher Saved Plan Indicator & Loading Shell */
@@ -2269,6 +2375,32 @@ body.wcpp-bs-fullscreen #wcppBedSimRoot {
 /* Architectural Graph-Paper Shape Designer Modal */
 .wcpp-bs-modal-backdrop .wcpp-bs-modal.wcpp-bs-shape-modal {
     max-width: 1060px;
+    height: min(760px, calc(100vh - 24px));
+    max-height: calc(100vh - 24px);
+    display: flex;
+    flex-direction: column;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-modal.wcpp-bs-shape-modal .wcpp-bs-modal-header {
+    padding: 10px 18px;
+    flex-shrink: 0;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-shape-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-modal.wcpp-bs-shape-modal .wcpp-bs-modal-body {
+    padding: 10px 18px;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .wcpp-bs-modal-backdrop .wcpp-bs-shape-toolbar {
@@ -2277,9 +2409,9 @@ body.wcpp-bs-fullscreen #wcppBedSimRoot {
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: 12px;
+    gap: 6px 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
     background: var(--bs-bg);
     border: 1px solid var(--bs-border);
 }
@@ -2289,7 +2421,7 @@ body.wcpp-bs-fullscreen #wcppBedSimRoot {
     flex-wrap: wrap;
     align-items: center;
     flex-shrink: 0;
-    gap: 7px;
+    gap: 6px;
 }
 
 .wcpp-bs-modal-backdrop .wcpp-bs-shape-template-btn {
@@ -2323,7 +2455,10 @@ body.wcpp-bs-fullscreen #wcppBedSimRoot {
 .wcpp-bs-modal-backdrop .wcpp-bs-blueprint-wrap {
     position: relative;
     width: 100%;
-    flex-shrink: 0;
+    flex: 1 1 0;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
     border-radius: 14px;
     border: 1.5px solid var(--bs-border);
     background-color: #f8fbfa;
@@ -2338,9 +2473,9 @@ body.wcpp-bs-fullscreen #wcppBedSimRoot {
 .wcpp-bs-modal-backdrop .wcpp-bs-blueprint-svg {
     display: block;
     width: 100%;
-    height: 360px;
-    min-height: 280px;
-    max-height: 48vh;
+    height: 100%;
+    flex: 1 1 auto;
+    min-height: 220px;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -2394,16 +2529,72 @@ body.wcpp-bs-fullscreen #wcppBedSimRoot {
 .wcpp-bs-modal-backdrop .wcpp-bs-titleblock {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px 14px;
+    gap: 8px 14px;
     align-items: center;
     flex-shrink: 0;
-    padding: 12px 14px;
-    border-radius: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
     background: var(--bs-surface);
     border: 1.5px solid var(--bs-border);
     border-left: 4px solid var(--bs-primary);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-modal.wcpp-bs-shape-modal .wcpp-bs-shape-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 18px;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-shape-footer-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 220px;
+    min-width: 180px;
+    max-width: 360px;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-shape-footer-name label {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--bs-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-shape-footer-name .wcpp-bs-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+}
+
+.wcpp-bs-modal-backdrop .wcpp-bs-shape-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+@media (max-height: 620px), (max-width: 760px) {
+    .wcpp-bs-modal-backdrop .wcpp-bs-modal.wcpp-bs-shape-modal .wcpp-bs-modal-body {
+        overflow-y: auto;
+    }
+    .wcpp-bs-modal-backdrop .wcpp-bs-modal.wcpp-bs-shape-modal .wcpp-bs-blueprint-wrap {
+        flex: 0 0 auto;
+        min-height: 260px;
+    }
 }
 
 /* Saved Custom Shapes Library Shelf (Garden Layout & Shapes Tab) */
@@ -3608,7 +3799,10 @@ body.wcpp-bs-fullscreen #wcppBedSimRoot {
     font-weight: 800;
     color: var(--bs-text-2);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.35;
+    flex: 1 1 100%;
+    min-width: 0;
 }
 
 #wcppBedSimRoot .wcpp-bs-farm-structure {
@@ -4199,6 +4393,10 @@ body.dark-mode #wcppBedSimRoot .wcpp-bs-bloom-svg rect[stroke="#111827"] {
     stroke: #edf5f0;
 }
 
+body.dark-mode #wcppBedSimRoot .wcpp-bs-farm-svg line[stroke="#111827"] {
+    stroke: #cbd5e1;
+}
+
 body.dark-mode #wcppBedSimRoot .wcpp-bs-strat-svg line[stroke="#166534"] {
     stroke: #4ade80;
 }
@@ -4373,10 +4571,15 @@ body.dark-mode .wcpp-bs-modal-backdrop select option {
 
 body.dark-mode #wcppBedSimRoot .wcpp-bs-farm-drag-hud,
 body.dark-mode .wcpp-bs-modal-backdrop .wcpp-bs-farm-drag-hud {
-    background: #111e17;
-    border-color: #4ade80;
+    background: rgba(17, 30, 23, 0.94);
+    border-color: #2dd4bf;
     color: #edf5f0;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-align-guide-line {
+    stroke: #2dd4bf;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.85));
 }
 
 body.dark-mode #wcppBedSimRoot .wcpp-bs-farm-rotate-handle circle[fill="#ffffff"],
@@ -5004,11 +5207,13 @@ body.dark-mode .wcpp-bs-modal-backdrop .wcpp-bs-axis-label {
     }
     #wcppBedSimRoot .wcpp-bs-farm-drag-hud,
     .wcpp-bs-modal-backdrop .wcpp-bs-farm-drag-hud {
-        top: 12px;
-        left: 12px;
+        top: auto;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
         max-width: calc(100% - 24px);
         font-size: 0.72rem;
-        padding: 5px 10px;
+        padding: 4px 10px;
     }
     .wcpp-bs-modal-backdrop .wcpp-bs-crop-search {
         height: auto;
@@ -5845,4 +6050,950 @@ body.dark-mode .wcpp-bs-modal-backdrop .wcpp-bs-badge-subspecies {
     background: #164e63;
     border-color: #0891b2;
     color: #a5f3fc;
+}
+
+/* ===== Satellite Map Overlay & Elevation Controls ===== */
+.wcpp-bs-farm-svg-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+}
+.wcpp-bs-gmap-host {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transition: opacity 0.15s ease;
+    background: #0f172a;
+}
+.wcpp-bs-farm-svg-layer {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+}
+.wcpp-bs-farm-svg-wrap.is-align-mode .wcpp-bs-farm-svg-layer {
+    pointer-events: none;
+}
+.wcpp-bs-farm-svg-wrap.is-align-mode .wcpp-bs-farm-svg {
+    pointer-events: none;
+}
+.wcpp-bs-align-banner {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.wcpp-bs-sat-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: var(--bs-surface, #f8fafc);
+    border: 1px solid var(--bs-border-soft, #e2e8f0);
+    font-size: 0.8rem;
+}
+.wcpp-bs-elev-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+body.dark-mode .wcpp-bs-elev-badge {
+    background: rgba(30, 58, 138, 0.35);
+    color: #bfdbfe;
+    border-color: rgba(96, 165, 250, 0.45);
+}
+
+/* ===== Pro Solar Shade Mapping UI ===== */
+.wcpp-bs-pro-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    margin-left: 4px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #ffffff;
+}
+.wcpp-bs-solar-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #fefce8;
+    border: 1px solid #fde047;
+    font-size: 0.8rem;
+}
+body.dark-mode .wcpp-bs-solar-panel {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(250, 204, 21, 0.35);
+    color: #f1f5f9;
+}
+body.dark-mode .wcpp-bs-solar-panel label {
+    color: #e2e8f0;
+}
+.wcpp-bs-solar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.wcpp-bs-solar-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #334155;
+}
+body.dark-mode .wcpp-bs-solar-legend {
+    color: #cbd5e1;
+}
+.wcpp-bs-solar-legend-bar {
+    flex: 1;
+    min-width: 120px;
+    max-width: 220px;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #310a5c 0%, #2563eb 25%, #0ea5e9 50%, #facc15 72%, #f97316 88%, #dc2626 100%);
+    border: 1px solid rgba(15, 23, 42, 0.15);
+}
+body.dark-mode .wcpp-bs-solar-legend-bar {
+    border-color: rgba(248, 250, 252, 0.25);
+}
+.wcpp-bs-solar-skeleton {
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #fef9c3 25%, #fde047 50%, #fef9c3 75%);
+    background-size: 200% 100%;
+    animation: wcppSolarPulse 1.4s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #854d0e;
+}
+@keyframes wcppSolarPulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+.wcpp-bs-solar-inspector {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #eab308;
+    font-size: 0.76rem;
+    color: #1e293b;
+}
+.wcpp-bs-solar-error {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.wcpp-bs-solar-upgrade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border: 1px solid #f59e0b;
+    font-size: 0.82rem;
+    color: #78350f;
+}
+
+/* ===== Compact Above-the-Fold Designer Layout, Accordions & Contrast Guardrails ===== */
+#wcppBedSimRoot .wcpp-bs-subnav {
+    gap: 6px;
+    margin-bottom: 10px;
+}
+#wcppBedSimRoot .wcpp-bs-subtab {
+    padding: 7px 11px;
+    font-size: 0.81rem;
+    gap: 5px;
+    white-space: nowrap;
+}
+#wcppBedSimRoot .wcpp-bs-kpi-strip {
+    gap: 8px;
+    margin-bottom: 10px;
+}
+#wcppBedSimRoot .wcpp-bs-kpi {
+    padding: 9px 12px;
+}
+#wcppBedSimRoot .wcpp-bs-kpi-value {
+    font-size: 1.18rem;
+}
+#wcppBedSimRoot .wcpp-bs-accordion {
+    padding: 0;
+    overflow: hidden;
+}
+#wcppBedSimRoot .wcpp-bs-accordion-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 14px;
+    cursor: pointer;
+    user-select: none;
+}
+#wcppBedSimRoot .wcpp-bs-accordion-summary::-webkit-details-marker {
+    display: none;
+}
+#wcppBedSimRoot .wcpp-bs-accordion-summary h3 {
+    margin: 0;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+#wcppBedSimRoot .wcpp-bs-accordion-summary h3::before {
+    content: "\25B8";
+    font-size: 0.78rem;
+    color: var(--bs-muted);
+    transition: transform 0.15s ease;
+}
+#wcppBedSimRoot .wcpp-bs-accordion[open] > .wcpp-bs-accordion-summary h3::before {
+    transform: rotate(90deg);
+}
+#wcppBedSimRoot .wcpp-bs-accordion-hint {
+    font-size: 0.74rem;
+    color: var(--bs-muted);
+    font-weight: 600;
+}
+#wcppBedSimRoot .wcpp-bs-accordion-body {
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--bs-border-soft);
+    padding-top: 12px;
+}
+#wcppBedSimRoot .wcpp-bs-map-card .wcpp-bs-map-header {
+    margin-bottom: 8px;
+}
+#wcppBedSimRoot .wcpp-bs-map-drawer {
+    margin: 6px 0 8px;
+    border: 1px solid var(--bs-border-soft);
+    border-radius: 10px;
+    background: var(--bs-bg);
+}
+#wcppBedSimRoot .wcpp-bs-map-drawer-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 7px 11px;
+    font-size: 0.79rem;
+    font-weight: 800;
+    color: var(--bs-text-2);
+    cursor: pointer;
+    user-select: none;
+}
+#wcppBedSimRoot .wcpp-bs-map-drawer-summary::-webkit-details-marker {
+    display: none;
+}
+#wcppBedSimRoot .wcpp-bs-map-drawer-summary > span:first-child::before {
+    content: "\25B8 ";
+    color: var(--bs-muted);
+}
+#wcppBedSimRoot .wcpp-bs-map-drawer[open] > .wcpp-bs-map-drawer-summary > span:first-child::before {
+    content: "\25BE ";
+}
+#wcppBedSimRoot .wcpp-bs-map-drawer-hint {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--bs-muted);
+}
+#wcppBedSimRoot .wcpp-bs-map-drawer-body {
+    padding: 8px 11px 10px;
+    border-top: 1px solid var(--bs-border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active {
+    background: #0f172a;
+    padding: 0;
+}
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-farm-svg {
+    background: transparent !important;
+}
+#wcppBedSimRoot .wcpp-bs-v6-timelapse-bar {
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+/* High-contrast text guardrails for primary buttons, active tabs, and toasts */
+#wcppBedSimRoot .wcpp-bs-btn-primary,
+#wcppBedSimRoot .wcpp-bs-btn-primary span,
+.wcpp-bs-modal-backdrop .wcpp-bs-btn-primary,
+.wcpp-bs-modal-backdrop .wcpp-bs-btn-primary span,
+#wcppBedSimRoot .wcpp-bs-subtab.is-active,
+#wcppBedSimRoot .wcpp-bs-subtab.is-active span,
+body.dark-mode #wcppBedSimRoot .wcpp-bs-btn-primary,
+body.dark-mode .wcpp-bs-modal-backdrop .wcpp-bs-btn-primary,
+body.dark-mode #wcppBedSimRoot .wcpp-bs-subtab.is-active,
+#toast {
+    color: #ffffff !important;
+}
+.wcpp-bs-modal-backdrop .wcpp-bs-pg-canvas-wrap {
+    max-height: 52vh;
+    overflow: auto;
+}
+
+/* =========================================================================
+   Physical Garden Map — Interactive Measuring Tool (Google Maps style)
+   ========================================================================= */
+#wcppBedSimRoot .wcpp-bs-measure-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#wcppBedSimRoot #wcppBsFarmMapSvg.is-measuring,
+#wcppBedSimRoot .wcpp-bs-farm-svg.is-measuring {
+    cursor: crosshair;
+}
+
+#wcppBedSimRoot .wcpp-bs-farm-svg.is-measuring .wcpp-bs-farm-block.is-draggable,
+#wcppBedSimRoot .wcpp-bs-farm-svg.is-measuring .wcpp-bs-farm-rotate-handle {
+    cursor: crosshair;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-poly {
+    fill: rgba(37, 99, 235, 0.16);
+    stroke: none;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-line-halo,
+#wcppBedSimRoot .wcpp-bs-measure-preview-halo {
+    stroke: rgba(255, 255, 255, 0.92);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    fill: none;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-line {
+    stroke: #0f766e;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    fill: none;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-preview-line {
+    stroke: #0f766e;
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    stroke-linecap: round;
+    fill: none;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-handle {
+    cursor: grab;
+    pointer-events: all;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-handle:active {
+    cursor: grabbing;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-dot {
+    fill: #ffffff;
+    stroke: #115e59;
+    stroke-width: 2.5;
+    transition: r 0.1s ease, stroke-width 0.1s ease;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-handle:hover .wcpp-bs-measure-dot,
+#wcppBedSimRoot .wcpp-bs-measure-handle.is-close-target .wcpp-bs-measure-dot {
+    stroke-width: 3.2;
+    fill: #f0fdfa;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-close-ring {
+    fill: rgba(15, 118, 110, 0.18);
+    stroke: #0f766e;
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-pill rect {
+    fill: rgba(15, 23, 42, 0.88);
+    stroke: rgba(255, 255, 255, 0.85);
+    stroke-width: 1;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-pill text {
+    fill: #ffffff;
+    font-size: 9.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-pill.is-preview rect {
+    fill: rgba(15, 118, 110, 0.92);
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-hud {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 8;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    max-width: calc(100% - 24px);
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid rgba(15, 118, 110, 0.45);
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    backdrop-filter: blur(8px);
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-hud[hidden] {
+    display: none !important;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-hud-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-hud-stats svg {
+    color: #0f766e;
+    flex-shrink: 0;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-sep {
+    opacity: 0.5;
+}
+
+#wcppBedSimRoot .wcpp-bs-measure-hud-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-hud,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-hud {
+    background: rgba(15, 23, 42, 0.92);
+    border-color: rgba(96, 165, 250, 0.55);
+    color: #f8fafc;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-hud-stats svg,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-hud-stats svg {
+    color: #60a5fa;
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-line,
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-preview-line,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-line,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-preview-line {
+    stroke: #38bdf8;
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-line-halo,
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-preview-halo,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-line-halo,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-preview-halo {
+    stroke: rgba(15, 23, 42, 0.88);
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-poly,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-poly {
+    fill: rgba(56, 189, 248, 0.22);
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-measure-dot,
+#wcppBedSimRoot .wcpp-bs-farm-svg-wrap.is-sat-active .wcpp-bs-measure-dot {
+    fill: #0f172a;
+    stroke: #38bdf8;
+}
+
+#wcppBedSimRoot .wcpp-bs-farm-zoom-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 6;
+    pointer-events: none;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #f8fafc;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+#wcppBedSimRoot .wcpp-bs-farm-zoom-hint.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== Sticky Farm Map, Expand Map, Layers Popover, 1024px Sub-tabs & Mobile Map Fit ===== */
+@media (min-width: 1081px) {
+    #wcppBedSimRoot .wcpp-bs-map-card {
+        position: sticky;
+        top: 16px;
+        align-self: start;
+    }
+}
+
+#wcppBedSimRoot .wcpp-bs-split-layout.is-map-expanded {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#wcppBedSimRoot .wcpp-bs-split-layout.is-map-expanded > .wcpp-bs-split-rail {
+    display: none !important;
+}
+
+#wcppBedSimRoot .wcpp-bs-map-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+#wcppBedSimRoot .wcpp-bs-layers-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+#wcppBedSimRoot .wcpp-bs-layers-btn.is-open {
+    border-color: var(--bs-primary);
+    color: var(--bs-primary);
+    background: var(--bs-primary-soft);
+}
+
+#wcppBedSimRoot .wcpp-bs-layers-popover {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    min-width: 240px;
+    max-width: min(320px, calc(100vw - 48px));
+    border-radius: 12px;
+    border: 1px solid var(--bs-border);
+    background: var(--bs-card);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+}
+
+@media (max-width: 1180px) and (min-width: 769px) {
+    #wcppBedSimRoot .wcpp-bs-subnav {
+        gap: 4px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        padding-bottom: 4px;
+    }
+    #wcppBedSimRoot .wcpp-bs-subtab {
+        padding: 6px 8px;
+        font-size: 0.76rem;
+        gap: 4px;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    #wcppBedSimRoot .wcpp-bs-pill-count {
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        font-size: 0.68rem;
+    }
+}
+
+@media (max-width: 639px) {
+    #wcppBedSimRoot .wcpp-bs-farm-svg-wrap {
+        min-height: 280px;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #wcppBedSimRoot .wcpp-bs-farm-svg-layer {
+        width: 100%;
+    }
+    #wcppBedSimRoot .wcpp-bs-farm-svg {
+        width: 100%;
+        min-height: 268px;
+        height: auto;
+    }
+    #wcppBedSimRoot .wcpp-bs-layers-popover {
+        right: auto;
+        left: 0;
+        max-width: calc(100vw - 48px);
+    }
+}
+
+/* ===== Map Selection Contextual Bar & Left-Column Card Highlight ===== */
+#wcppBedSimRoot .wcpp-bs-entity-card.is-selected {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-primary) 22%, transparent);
+    background: color-mix(in srgb, var(--bs-primary-soft, #ecfdf5) 45%, var(--bs-bg));
+}
+
+#wcppBedSimRoot .wcpp-bs-entity-card.is-selected-structure {
+    border-color: var(--bs-interplant, #7c3aed);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-interplant, #7c3aed) 22%, transparent);
+    background: color-mix(in srgb, var(--bs-interplant, #7c3aed) 8%, var(--bs-bg));
+}
+
+#wcppBedSimRoot .wcpp-bs-selection-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: 42px;
+    min-height: 42px;
+    max-height: 42px;
+    margin-bottom: 8px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--bs-border-soft);
+    background: var(--bs-bg);
+    box-sizing: border-box;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+#wcppBedSimRoot .wcpp-bs-selection-bar::-webkit-scrollbar {
+    display: none;
+}
+
+#wcppBedSimRoot .wcpp-bs-selection-bar.is-active {
+    border-color: color-mix(in srgb, var(--bs-primary) 45%, var(--bs-border));
+    background: color-mix(in srgb, var(--bs-primary-soft, #ecfdf5) 55%, var(--bs-card));
+}
+
+#wcppBedSimRoot .wcpp-bs-selection-bar.is-structure {
+    border-color: color-mix(in srgb, var(--bs-interplant, #7c3aed) 45%, var(--bs-border));
+    background: color-mix(in srgb, var(--bs-interplant, #7c3aed) 8%, var(--bs-card));
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-hint {
+    font-size: 0.78rem;
+    color: var(--bs-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bs-primary);
+    flex-shrink: 0;
+}
+
+#wcppBedSimRoot .wcpp-bs-selection-bar.is-structure .wcpp-bs-selbar-dot {
+    background: var(--bs-interplant, #7c3aed);
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--bs-ink);
+    white-space: nowrap;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-meta {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-actions > .wcpp-bs-btn,
+#wcppBedSimRoot .wcpp-bs-selbar-actions > .wcpp-bs-chip-toggle {
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 28px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-close {
+    margin-left: auto;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid var(--bs-border);
+    background: var(--bs-card);
+    color: var(--bs-muted);
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+#wcppBedSimRoot .wcpp-bs-selbar-close:hover {
+    color: var(--bs-ink);
+    border-color: var(--bs-ink);
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-entity-card.is-selected {
+    background: color-mix(in srgb, var(--bs-primary) 12%, var(--bs-bg));
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-entity-card.is-selected-structure {
+    background: color-mix(in srgb, var(--bs-interplant, #a78bfa) 14%, var(--bs-bg));
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-selection-bar.is-active {
+    background: color-mix(in srgb, var(--bs-primary) 14%, var(--bs-card));
+}
+
+body.dark-mode #wcppBedSimRoot .wcpp-bs-selection-bar.is-structure {
+    background: color-mix(in srgb, var(--bs-interplant, #a78bfa) 14%, var(--bs-card));
+}
+
+@media (max-width: 639px) {
+    #wcppBedSimRoot .wcpp-bs-selection-bar {
+        padding: 0 8px;
+        gap: 6px;
+    }
+    #wcppBedSimRoot .wcpp-bs-selbar-name {
+        max-width: 120px;
+    }
+}
+
+/* ============================================================================
+   Mobile Layout & Button Polish (<= 768px) — Garden Bed Designer
+   ============================================================================ */
+
+/* Desktop: keep mobile section wrappers & subtitles transparent/hidden */
+.wcpp-bs-toolbar-section {
+    display: contents;
+}
+
+.wcpp-bs-mobile-subhead {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    /* 1. Plan Header: clean 2x2 grid for the 4 action buttons (Blueprints, Plans, Share Link, Full Screen) */
+    .wcpp-bs-studio-bar {
+        padding: 10px 12px !important;
+        gap: 10px !important;
+    }
+
+    .wcpp-bs-studio-bar > .wcpp-bs-toolbar-group:first-child {
+        width: 100%;
+        gap: 6px !important;
+    }
+
+    .wcpp-bs-studio-bar > .wcpp-bs-toolbar-group:last-child {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100%;
+    }
+
+    .wcpp-bs-studio-bar > .wcpp-bs-toolbar-group:last-child .wcpp-bs-btn {
+        justify-content: center;
+        width: 100%;
+        padding: 8px 10px;
+        font-size: 0.78rem;
+    }
+
+    /* 2. 6 Designer Sub-Tabs: clean 2x3 equal-width grid */
+    .wcpp-bs-subnav {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100%;
+    }
+
+    .wcpp-bs-subnav .wcpp-bs-subtab {
+        width: 100% !important;
+        min-width: 0;
+        justify-content: space-between !important;
+        padding: 8px 9px !important;
+        font-size: 0.75rem !important;
+        gap: 5px !important;
+        text-align: left;
+    }
+
+    .wcpp-bs-subnav .wcpp-bs-subtab > span:first-of-type {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .wcpp-bs-subnav .wcpp-bs-subtab svg {
+        flex-shrink: 0;
+    }
+
+    .wcpp-bs-subnav .wcpp-bs-pill-count {
+        flex-shrink: 0;
+        font-size: 0.7rem;
+        padding: 1px 6px;
+    }
+
+    /* 3. Main Toolbar: organized 2-col grids with subtle section subtitles */
+    .wcpp-bs-toolbar {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+
+    .wcpp-bs-toolbar-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100%;
+    }
+
+    .wcpp-bs-toolbar-section {
+        display: flex !important;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .wcpp-bs-toolbar-section + .wcpp-bs-toolbar-section {
+        padding-top: 10px;
+        border-top: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .wcpp-bs-mobile-subhead {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: #64748b;
+        padding-left: 2px;
+    }
+
+    .wcpp-bs-grid-2,
+    .wcpp-bs-grid-actions,
+    .wcpp-bs-grid-export {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100%;
+    }
+
+    .wcpp-bs-grid-2 .wcpp-bs-select,
+    .wcpp-bs-grid-2 .wcpp-bs-btn,
+    .wcpp-bs-grid-2 .wcpp-bs-chip-toggle,
+    .wcpp-bs-grid-2 .wcpp-bs-segmented,
+    .wcpp-bs-grid-actions .wcpp-bs-btn,
+    .wcpp-bs-grid-export .wcpp-bs-btn {
+        width: 100%;
+        min-width: 0;
+        justify-content: center;
+        font-size: 0.76rem;
+        padding: 8px 8px;
+    }
+
+    .wcpp-bs-grid-2 .wcpp-bs-segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 2px;
+    }
+
+    .wcpp-bs-grid-2 .wcpp-bs-climate-pill {
+        grid-column: 1 / -1;
+        justify-content: center;
+        text-align: center;
+        font-size: 0.75rem;
+    }
+
+    .wcpp-bs-span-2 {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Pass 7: Mobile Hygiene — hide desktop keyboard shortcut hints on touch devices */
+@media (max-width: 768px), (pointer: coarse) {
+    #wcppBedSimRoot kbd,
+    #wcppBedSimRoot .wcpp-bs-kbd,
+    #wcppBedSimRoot .wcpp-bs-shortcut-hint {
+        display: none !important;
+    }
 }

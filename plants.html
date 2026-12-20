@@ -1,0 +1,3539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtm.js) -->
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+<link rel="dns-prefetch" href="https://www.google-analytics.com" />
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500, region: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"]});
+  gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted', region: ['CA-QC']});
+  gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
+  gtag('set', 'ads_data_redaction', true);
+</script>
+<script>
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+      if (!window.__WCPP_SESSION__) {
+        var ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053';
+        document.head.appendChild(ads);
+      }
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
+</script>
+<meta name="google-adsense-account" content="ca-pub-5064411102602053">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="description" content="Search over 20,000 garden plants, ornamentals, crops, and BC native flora with growing profiles, ethnobotany, and companion planting data." />
+  <link rel="canonical" href="https://www.plantproject.ca/plants.html" />
+  <meta name="theme-color" content="#166534" />
+  <meta property="og:site_name" content="West Coast Plant Project" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Flora Explorer | West Coast Plant Project" />
+  <meta property="og:description" content="Search and explore over 20,000 garden plants, ornamentals, crops, and BC native flora with full growing profiles." />
+  <meta property="og:url" content="https://www.plantproject.ca/plants.html" />
+  <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Flora Explorer | West Coast Plant Project" />
+  <meta name="twitter:description" content="Search and explore over 20,000 garden plants, ornamentals, crops, and BC native flora with full growing profiles." />
+  <meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png" />
+  <title>Flora Explorer | West Coast Plant Project</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
+  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json?v=20261121i" />
+  <link rel="preload" href="./data/plants_search_index.json?v=20261216d" as="fetch" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="./css/site.css?v=20261220i" />
+  <script src="./js/admin.js?v=20261211z" defer></script>
+  <script src="./js/site.js?v=20261220l" defer></script>
+  <style id="wcpp-critical-shell">
+    /* Critical above-the-fold shell, header clearance & hero banner (prevents FOUC & CLS while site.css loads async) */
+    html, body { max-width: 100vw; overflow-x: clip; }
+    body { margin: 0; padding-top: 64px !important; background: #f4f7f4; color: #0f172a; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+    @media (max-width: 640px) {
+      #header-container { height: 58px; min-height: 58px; }
+      body { padding-top: 58px !important; }
+    }
+    @media (min-width: 1080px) {
+      #header-container { height: auto; min-height: 100px; }
+      body { padding-top: 100px !important; }
+    }
+    html body .wcpp-page-banner {
+      background: linear-gradient(180deg, #f6faf6 0%, #eef5ee 100%) !important;
+      border: 1px solid #d4e3d6 !important;
+      border-radius: 14px !important;
+      color: #163020 !important;
+      box-shadow: 0 2px 8px rgba(20, 54, 34, 0.05) !important;
+      box-sizing: border-box;
+      padding: 20px 22px !important;
+      margin: 0 0 14px 0;
+    }
+    html body .wcpp-page-banner h1 {
+      font-family: var(--wcpp-serif, 'Fraunces', Georgia, serif);
+      font-weight: 700;
+      color: #143622 !important;
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    html body .wcpp-page-banner p { color: #3b5845 !important; }
+
+    :root {
+      --fe-font-sans: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --fe-font-serif: var(--wcpp-serif, 'Fraunces', Georgia, serif);
+      --fe-text-xs: 0.75rem;      /* 12px: eyebrows, credits, hints, micro-badges */
+      --fe-text-sm: 0.8125rem;    /* 13px: all pills/chips, labels, secondary controls, notes */
+      --fe-text-base: 0.875rem;   /* 14px: body copy, spec values, inputs, primary buttons */
+      --fe-text-md: 1rem;         /* 16px: card titles, section headings */
+      --fe-text-lg: 1.125rem;     /* 18px: profile Latin subtitle */
+      --fe-text-display: clamp(1.6rem, 2.8vw, 2.15rem); /* page/profile H1/H2 */
+    }
+
+    .fe-main {
+      font-family: var(--fe-font-sans);
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 88px;
+    }
+    .fe-hero {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 60%, #fefce8 100%);
+      border: 1px solid #bbf7d0;
+      border-radius: 18px;
+      padding: 28px 28px 24px;
+      margin-bottom: 20px;
+    }
+    .fe-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .fe-hero h1 {
+      margin: 0;
+      font-size: var(--fe-text-display);
+      color: #14532d;
+      line-height: 1.15;
+    }
+    .fe-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #166534;
+      color: #fff;
+      font-weight: 700;
+      font-size: var(--fe-text-sm);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .fe-hero-sub {
+      margin: 0 0 18px;
+      color: #374151;
+      font-size: var(--fe-text-base);
+      max-width: 760px;
+    }
+    .fe-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .fe-search-wrap {
+      position: relative;
+      flex: 1 1 320px;
+    }
+    .fe-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      pointer-events: none;
+    }
+    .fe-search-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 16px 12px 42px;
+      font-size: var(--fe-text-base);
+      font-family: inherit;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      background: #fff;
+      color: #111827;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .fe-search-input:focus {
+      outline: none;
+      border-color: #15803d;
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
+    }
+    .fe-scope-group {
+      display: inline-flex;
+      background: #fff;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .fe-scope-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: #1f2937;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: var(--fe-text-base);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .fe-scope-btn[aria-pressed="true"] {
+      background: #166534;
+      color: #fff;
+    }
+    .fe-scope-count {
+      font-size: var(--fe-text-sm);
+      opacity: 0.85;
+      font-weight: 600;
+      min-width: 4.5ch;
+      display: inline-block;
+      text-align: center;
+    }
+    .fe-filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      min-height: 82px;
+    }
+    .fe-select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-family: inherit;
+      font-size: var(--fe-text-base);
+      color: #1f2937;
+      cursor: pointer;
+      min-height: 36px;
+      box-sizing: border-box;
+    }
+    .fe-bloom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .fe-bloom-label {
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      color: #4b5563;
+      margin-right: 4px;
+    }
+    .fe-month-btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      font-family: inherit;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .fe-month-btn[aria-pressed="true"] {
+      background: #166534;
+      border-color: #166534;
+      color: #fff;
+    }
+    .fe-fav-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #1f2937;
+      font-family: inherit;
+      font-size: var(--fe-text-base);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fe-fav-toggle[aria-pressed="true"] {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+    .fe-bloom-strip {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 4px;
+      margin: 10px 0 18px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .fe-bloom-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      font-family: inherit;
+      padding: 6px 2px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: #f3f4f6;
+      color: #9ca3af;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .fe-bloom-cell.is-foliage {
+      color: #2f5238;
+      border-color: rgba(45, 90, 56, 0.22);
+    }
+    .fe-bloom-cell.active {
+      background: #dcfce7;
+      color: #14331f;
+      border-color: rgba(21, 128, 61, 0.42);
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+      transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .fe-bloom-cell.active:hover,
+    .fe-bloom-cell.active:focus-visible {
+      border-color: #15803d;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(20, 83, 45, 0.2);
+      filter: saturate(1.08);
+      outline: none;
+    }
+    .fe-bloom-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 8px;
+      font-size: var(--fe-text-xs);
+      color: var(--fe-muted);
+    }
+    .fe-bloom-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .fe-bloom-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(20, 51, 31, 0.22);
+      flex: 0 0 auto;
+    }
+    .fe-profile-photo {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .fe-profile-photo img {
+      width: 240px;
+      height: 190px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid #e5e7eb;
+      display: block;
+    }
+    .fe-photo-credit {
+      display: block;
+      font-size: var(--fe-text-xs);
+      color: #6b7280;
+      margin-top: 4px;
+      text-align: right;
+    }
+    .fe-alpha-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fe-alpha-mode {
+      display: inline-flex;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .fe-alpha-mode-btn {
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-family: inherit;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .fe-alpha-mode-btn[aria-pressed="true"] {
+      background: #166534;
+      color: #fff;
+    }
+    .fe-alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .fe-alpha-btn {
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      color: #374151;
+      font-family: inherit;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      min-width: 30px;
+    }
+    .fe-alpha-btn[aria-pressed="true"] {
+      background: #166534;
+      border-color: #166534;
+      color: #fff;
+    }
+    .fe-results-meta {
+      font-size: var(--fe-text-base);
+      color: #4b5563;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .fe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+      align-content: start;
+    }
+    .fe-card {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: inherit;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .fe-card:hover {
+      transform: translateY(-2px);
+      border-color: #86efac;
+      box-shadow: 0 8px 20px rgba(22, 101, 52, 0.08);
+    }
+    .fe-plant-card {
+      padding: 0;
+      overflow: hidden;
+      justify-content: flex-start;
+      gap: 0;
+    }
+    .fe-plant-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 65%, #fefce8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #4d7c5f;
+    }
+    .fe-plant-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fe-plant-card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .fe-card-common {
+      font-size: var(--fe-text-md);
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .fe-card-latin {
+      font-style: italic;
+      color: #166534;
+      font-size: var(--fe-text-base);
+      margin-bottom: 3px;
+    }
+    .fe-card-family {
+      font-size: var(--fe-text-sm);
+      color: #6b7280;
+    }
+    .fe-card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fe-badge {
+      display: inline-block;
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .fe-badge-bc {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+    .fe-badge-lg {
+      font-size: var(--fe-text-sm);
+      padding: 4px 12px;
+      margin-bottom: 8px;
+    }
+    .fe-badge-type {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .fe-badge-light {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+    .fe-badge-saved {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .fe-load-more-wrap {
+      text-align: center;
+      margin-top: 28px;
+    }
+    .fe-btn-primary, .fe-btn-secondary, .fe-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: var(--fe-text-base);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .fe-btn-primary {
+      background: #166534;
+      color: #fff;
+      border: 1.5px solid #166534;
+    }
+    .fe-btn-primary:hover { background: #14532d; }
+    .fe-btn-secondary, .fe-back-btn {
+      background: #fff;
+      color: #1f2937;
+      border: 1.5px solid #d1d5db;
+    }
+    .fe-btn-secondary:hover, .fe-back-btn:hover {
+      border-color: #166534;
+      color: #166534;
+    }
+    .fe-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: #f9fafb;
+      border-radius: 14px;
+      border: 1px dashed #d1d5db;
+    }
+    /* Full Profile View — Botanical Field Guide Design */
+    .fe-profile-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fe-profile-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fe-prev-next-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s ease;
+    }
+    .fe-prev-next-btn:hover { background: #f0fdf4; border-color: #86efac; color: #14532d; }
+    .fe-breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fe-text-sm);
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+    .fe-crumb-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #166534;
+      font-weight: 700;
+      font-size: var(--fe-text-sm);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .fe-crumb-btn:hover { text-decoration: underline; }
+    .fe-profile-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .fe-profile-hero {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 55%, #fefce8 100%);
+      border-bottom: 1px solid #d1fae5;
+      padding: 28px 32px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: start;
+    }
+    .fe-profile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .fe-badge-crop { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .fe-badge-cultivar { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+    .fe-badge-cdc { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .fe-badge-edible { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .fe-badge-warn { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .fe-badge-deer { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+    .fe-badge-btn {
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .fe-badge-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      filter: brightness(0.97);
+    }
+    .fe-inline-trait-btn {
+      background: none;
+      border: none;
+      padding: 0 3px;
+      margin: 0;
+      font: inherit;
+      font-style: normal;
+      color: inherit;
+      cursor: pointer;
+      border-radius: 5px;
+      text-decoration: underline dotted rgba(22, 101, 52, 0.45);
+      text-underline-offset: 3px;
+    }
+    .fe-inline-trait-btn:hover {
+      background: #ecfdf5;
+      color: #14532d;
+      text-decoration-style: solid;
+    }
+    .fe-spec-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+      min-width: 0;
+    }
+    .fe-spec-token {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: var(--fe-text-sm);
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: left;
+      padding: 4px 8px;
+      border-radius: 8px;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .fe-spec-token:hover {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #14532d;
+    }
+    .fe-spec-sub {
+      display: block;
+      font-size: var(--fe-text-sm);
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.35;
+      margin-top: 3px;
+    }
+    .fe-active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    .fe-active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #14532d;
+      font-family: inherit;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .fe-active-chip:hover {
+      background: #dcfce7;
+      border-color: #4ade80;
+    }
+    .fe-profile-titles h2 {
+      margin: 0 0 6px;
+      font-size: var(--fe-text-display);
+      line-height: 1.15;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .fe-profile-latin {
+      margin: 0 0 6px;
+      font-size: var(--fe-text-lg);
+      font-style: italic;
+      color: #166534;
+      font-weight: 700;
+    }
+    .fe-profile-authority {
+      font-style: normal;
+      font-weight: 600;
+      color: #475569;
+      font-size: var(--fe-text-base);
+    }
+    .fe-profile-family {
+      font-style: normal;
+      color: #475569;
+      font-size: var(--fe-text-base);
+      font-weight: 600;
+    }
+    .fe-profile-pron {
+      margin: 0 0 6px;
+      font-size: var(--fe-text-base);
+      color: #475569;
+    }
+    .fe-profile-alt {
+      margin: 0 0 10px;
+      font-size: var(--fe-text-base);
+      color: #4b5563;
+    }
+    .fe-profile-lead {
+      margin: 12px 0 0;
+      font-size: var(--fe-text-base);
+      line-height: 1.62;
+      color: #1e293b;
+      max-width: 72ch;
+    }
+    .fe-profile-photo {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .fe-profile-photo-btn {
+      padding: 0;
+      border: 3px solid #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f1f5f9;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+      cursor: zoom-in;
+      display: block;
+      transition: transform 0.18s ease;
+    }
+    .fe-profile-photo-btn:hover { transform: scale(1.02); }
+    .fe-profile-photo img {
+      display: block;
+      width: 260px;
+      height: 210px;
+      object-fit: cover;
+    }
+    .fe-photo-credit {
+      font-size: var(--fe-text-xs);
+      color: #475569;
+      text-decoration: none;
+    }
+    .fe-photo-credit:hover { text-decoration: underline; }
+    .fe-profile-body {
+      padding: 22px 32px 32px;
+    }
+    .fe-profile-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .fe-actions-primary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+    }
+    .fe-actions-primary > a,
+    .fe-actions-primary > button {
+      box-sizing: border-box;
+      min-width: 0;
+      min-height: 38px;
+      padding: 8px 14px;
+      font-size: var(--fe-text-sm);
+      line-height: 1.25;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .fe-actions-util {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .fe-util-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f8fafc;
+      color: #334155;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .fe-util-btn:hover {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #14532d;
+    }
+    .fe-util-btn.fe-fav-toggle[aria-pressed="true"] {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .fe-jump-nav {
+      position: sticky;
+      top: 62px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 2px 12px;
+      margin: 0 -2px 18px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .fe-jump-nav::-webkit-scrollbar { display: none; }
+    .fe-jump-pill {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .fe-jump-label {
+      flex: 0 0 auto;
+      font-size: var(--fe-text-xs);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-right: 2px;
+    }
+    .fe-jump-pill:hover {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #14532d;
+    }
+    .fe-summary-band {
+      margin-bottom: 18px;
+    }
+    .fe-summary-band.has-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .fe-summary-band.has-pair .fe-specs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 0;
+    }
+    .fe-summary-band.has-pair .fe-calendar-card {
+      margin-bottom: 0;
+      box-sizing: border-box;
+    }
+    .fe-summary-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .fe-summary-aside .fe-calendar-card {
+      margin-bottom: 0;
+    }
+    .fe-calendar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .fe-calendar-head .fe-calendar-title { margin: 0; }
+    .fe-calendar-hint {
+      font-size: var(--fe-text-xs);
+      font-weight: 600;
+      color: #475569;
+    }
+    .fe-summary-band.has-pair .fe-bloom-strip {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+      margin: 8px 0 10px;
+    }
+    .fe-ext-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .fe-ext-pill:hover {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #14532d;
+      transform: translateY(-1px);
+    }
+    .fe-size-spec {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .fe-size-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 8px;
+      font-size: var(--fe-text-base);
+      line-height: 1.3;
+    }
+    .fe-size-k {
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      min-width: 52px;
+    }
+    .fe-size-v {
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .fe-bloom-spec-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .fe-spec-subrow {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fe-spec-sublabel {
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    .fe-ph-meter {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .fe-ph-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #eab308 25%, #22c55e 60%, #0d9488 100%);
+      opacity: 0.35;
+      overflow: visible;
+    }
+    .fe-ph-track-wrap {
+      position: relative;
+      height: 10px;
+      display: flex;
+      align-items: center;
+    }
+    .fe-ph-track-wrap .fe-ph-track {
+      width: 100%;
+    }
+    .fe-ph-range {
+      position: absolute;
+      top: 0;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--wcpp-forest, #1b4332);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      box-sizing: border-box;
+      min-width: 10px;
+    }
+    .fe-ph-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--fe-text-xs);
+      color: #475569;
+      line-height: 1.1;
+    }
+    .fe-spec-token-muted {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    .fe-colour-token:hover {
+      filter: brightness(0.95);
+    }
+    .fe-companion-list,
+    .fe-host-context {
+      font-size: var(--fe-text-sm);
+      color: #475569;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    body.dark-mode .fe-host-context { color: #94a3b8; }
+    .fe-pest-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 10px;
+      align-items: center;
+    }
+    .fe-companion-item,
+    .fe-pest-chip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .fe-companion-reason,
+    .fe-pest-site,
+    .fe-disease-note,
+    .fe-chem-effect {
+      font-size: var(--fe-text-sm);
+      color: #475569;
+      line-height: 1.4;
+    }
+    .fe-token-pill,
+    .fe-link-pill,
+    .fe-deter-pill,
+    .fe-bio-pill,
+    .fe-chem-pill,
+    .fe-disease-badge,
+    .fe-bio-pest-badge {
+      font-size: var(--fe-text-sm);
+      line-height: 1.3;
+    }
+    .fe-bio-groups {
+      display: grid;
+      gap: 10px;
+    }
+    .fe-bio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .fe-bio-pest-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: var(--fe-text-xs);
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .fe-bio-pest-badge:hover {
+      background: #fde68a;
+      border-color: #f59e0b;
+      transform: translateY(-1px);
+    }
+    .fe-bio-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fe-bio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .fe-bio-pill:hover {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #14532d;
+      transform: translateY(-1px);
+    }
+    .fe-taxon-common {
+      font-style: normal;
+      font-weight: 600;
+      opacity: 0.84;
+    }
+    .fe-deter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .fe-deter-pill:hover {
+      background: #fef9c3;
+      border-color: #eab308;
+      transform: translateY(-1px);
+    }
+    .fe-chem-card {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .fe-chem-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fe-chem-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+      font-size: var(--fe-text-sm);
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .fe-chem-pill:hover {
+      background: #dcfce7;
+      border-color: #22c55e;
+      transform: translateY(-1px);
+    }
+    .fe-chem-effect {
+      font-size: var(--fe-text-sm);
+      color: #334155;
+      line-height: 1.4;
+    }
+    .fe-disease-list {
+      display: grid;
+      gap: 8px;
+    }
+    .fe-disease-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #fecaca;
+    }
+    .fe-disease-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      font-size: var(--fe-text-sm);
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .fe-disease-badge:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+      transform: translateY(-1px);
+    }
+    .fe-disease-note {
+      font-size: var(--fe-text-sm);
+      color: #475569;
+      line-height: 1.38;
+    }
+    .fe-sec-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0 2px;
+      padding: 6px 2px;
+    }
+    .fe-sec-controls-label {
+      font-size: var(--fe-text-sm);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    .fe-sec-expand-all {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .fe-sec-heading {
+      margin: 0 0 11px;
+    }
+    .fe-sec-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: var(--fe-text-md);
+      font-weight: 800;
+      color: #14532d;
+      text-align: left;
+      cursor: pointer;
+    }
+    .fe-sec-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .fe-sec-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: var(--fe-text-xs);
+      font-weight: 800;
+    }
+    .fe-sec-chevron {
+      color: #475569;
+      transition: transform 0.18s ease;
+    }
+    .fe-profile-section.is-collapsed .fe-sec-chevron {
+      transform: rotate(-90deg);
+    }
+    .fe-profile-section.is-collapsed .fe-sec-heading {
+      margin-bottom: 0;
+    }
+    .fe-profile-section.is-collapsed .fe-sec-body {
+      display: block;
+    }
+    .fe-salish-box {
+      background: #fdfaf2;
+      border: 1px solid #e7d8b1;
+      border-left: 4px solid #b45309;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .fe-salish-box h3 {
+      margin: 0 0 10px;
+      font-size: var(--fe-text-base);
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fe-salish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px 18px;
+    }
+    .fe-salish-lang {
+      display: block;
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #92400e;
+      margin-bottom: 2px;
+    }
+    .fe-salish-val {
+      font-size: var(--fe-text-base);
+      font-weight: 800;
+      color: #451a03;
+    }
+    .fe-salish-extra {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2c98d;
+      display: grid;
+      gap: 6px;
+      font-size: var(--fe-text-base);
+      color: #57360d;
+      line-height: 1.48;
+    }
+    .fe-salish-extra strong { color: #78350f; }
+    .fe-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .fe-spec-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fe-spec-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: var(--fe-text-xs);
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .fe-spec-head svg { color: #166534; flex-shrink: 0; }
+    .fe-spec-val {
+      font-size: var(--fe-text-base);
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+    .fe-calendar-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .fe-calendar-title {
+      font-size: var(--fe-text-xs);
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 8px;
+    }
+    .fe-calendar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      margin-top: 10px;
+      font-size: var(--fe-text-sm);
+      color: #334155;
+    }
+    .fe-profile-section {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 18px;
+      margin-top: 18px;
+      scroll-margin-top: 122px;
+    }
+    .fe-profile-section h3 {
+      margin: 0 0 11px;
+      font-size: var(--fe-text-md);
+      color: #14532d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fe-dl {
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+    .fe-dl-row {
+      display: grid;
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 6px 16px;
+      align-items: baseline;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #eef2f6;
+    }
+    .fe-dl-row dt {
+      font-weight: 700;
+      color: #475569;
+      font-size: var(--fe-text-sm);
+      line-height: 1.4;
+    }
+    .fe-dl-row dd {
+      margin: 0;
+      color: #1e293b;
+      font-size: var(--fe-text-base);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .fe-dl-row dd a {
+      color: #15803d;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .fe-dl-val-wrap {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fe-dl-val-wrap > div {
+      min-width: 0;
+      flex: 1;
+    }
+    .fe-winter-id-sub {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .fe-winter-id-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    .fe-winter-id-label svg {
+      color: #15803d;
+      flex-shrink: 0;
+    }
+    .fe-winter-id-text {
+      font-size: var(--fe-text-base);
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    body.dark-mode .fe-winter-id-sub {
+      background: rgba(15, 23, 42, 0.55);
+      border-color: #334155;
+    }
+    body.dark-mode .fe-winter-id-label {
+      color: #94a3b8;
+    }
+    body.dark-mode .fe-winter-id-text {
+      color: #e2e8f0;
+    }
+    .fe-inline-edit-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .fe-inline-edit-btn:hover {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .fe-inline-edit-btn.fe-inline-edit-sm {
+      width: 20px;
+      height: 20px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .fe-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .fe-sec-head h3 {
+      margin: 0;
+    }
+    .fe-sec-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .fe-sec-edit-btn:hover {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .fe-hero-quick-add {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .fe-salish-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fe-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fe-link-pill {
+      background: #ecfdf5;
+      color: #14532d;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: left;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .fe-link-pill:hover { background: #dcfce7; transform: translateY(-1px); }
+    .fe-token-pill {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: var(--fe-text-sm);
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: left;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .fe-token-pill:hover { background: #ecfdf5; border-color: #86efac; color: #14532d; }
+    .fe-structured-block {
+      display: grid;
+      gap: 8px;
+    }
+    .fe-structured-prose {
+      margin: 0;
+      line-height: 1.55;
+      color: #1e293b;
+    }
+    .fe-structured-sub {
+      margin: 0;
+      font-size: var(--fe-text-base);
+      line-height: 1.5;
+      color: #334155;
+    }
+    .fe-structured-sub strong {
+      color: #14532d;
+      font-weight: 700;
+    }
+    .fe-morph-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 8px;
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .fe-morph-grid.fe-morph-grid-bare {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    .fe-morph-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 4px 8px;
+      max-width: 100%;
+    }
+    .fe-morph-key {
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .fe-morph-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+    .fe-morph-pills .fe-token-pill {
+      background: #ffffff;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .fe-link-pill-warn {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+    .fe-link-pill-warn:hover { background: #fee2e2; }
+    .fe-static-pill {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: var(--fe-text-sm);
+    }
+    .fe-notes-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .fe-notes-box textarea {
+      width: 100%;
+      min-height: 84px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: var(--fe-text-base);
+      color: #0f172a;
+      background: #fff;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    .fe-notes-box textarea:focus {
+      outline: none;
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+    }
+    .fe-notes-status {
+      margin-top: 6px;
+      font-size: var(--fe-text-sm);
+      color: #475569;
+    }
+    .fe-related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .fe-related-card {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .fe-related-card:hover {
+      background: #f0fdf4;
+      border-color: #86efac;
+      transform: translateY(-1px);
+    }
+    .fe-related-common {
+      display: block;
+      font-size: var(--fe-text-base);
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .fe-related-latin {
+      display: block;
+      font-size: var(--fe-text-sm);
+      font-style: italic;
+      color: #166534;
+    }
+    .fe-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .fe-lightbox img {
+      max-width: 92vw;
+      max-height: 88vh;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .fe-profile-loading {
+      padding: 24px 0;
+    }
+    @media (max-width: 1100px) {
+      .fe-profile-hero {
+        padding: 24px 24px 20px;
+        gap: 20px;
+      }
+      .fe-profile-body { padding: 20px 24px 28px; }
+      .fe-summary-band.has-pair {
+        grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+      }
+    }
+    @media (max-width: 900px) {
+      .fe-summary-band.has-pair {
+        grid-template-columns: 1fr;
+      }
+      .fe-summary-band.has-pair .fe-specs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .fe-summary-band.has-pair .fe-bloom-strip {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 768px) {
+      .fe-specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fe-profile-hero {
+        grid-template-columns: 1fr;
+        padding: 20px 18px;
+        gap: 16px;
+      }
+      .fe-profile-photo {
+        order: -1;
+        align-items: center;
+      }
+      .fe-profile-photo-btn { width: 100%; }
+      .fe-profile-photo img { width: 100%; max-width: 420px; height: 220px; }
+      .fe-profile-body { padding: 18px; }
+      .fe-jump-nav { top: 58px; }
+    }
+    @media (max-width: 640px) {
+      .fe-main { padding: 14px 12px 92px; }
+      .fe-hero { padding: 20px 16px; }
+      .fe-profile-topbar { gap: 8px; }
+      .fe-profile-nav-group { width: 100%; justify-content: space-between; }
+      .fe-prev-next-btn { max-width: 48%; font-size: var(--fe-text-sm); padding: 6px 10px; }
+      .fe-profile-card { border-radius: 16px; }
+      .fe-profile-hero { padding: 16px 14px; }
+      .fe-profile-body { padding: 14px 14px 24px; }
+      .fe-profile-titles h2 { font-size: 1.5rem; }
+      .fe-profile-actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .fe-actions-primary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .fe-actions-primary > .fe-btn-primary,
+      .fe-actions-primary > .wcpp-ed-btn--save {
+        grid-column: 1 / -1;
+      }
+      .fe-actions-primary > a,
+      .fe-actions-primary > button {
+        width: 100%;
+        box-sizing: border-box;
+        min-width: 0;
+        justify-content: center;
+        font-size: var(--fe-text-sm);
+        padding: 8px 10px;
+        white-space: normal;
+        text-align: center;
+      }
+      .fe-actions-util {
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .fe-util-btn {
+        flex: 1 1 auto;
+        font-size: var(--fe-text-sm);
+        padding: 6px 10px;
+      }
+      .fe-sec-controls { display: flex; }
+      .fe-sec-toggle { font-size: var(--fe-text-base); }
+      .fe-dl-row { grid-template-columns: 1fr; gap: 4px; padding: 8px 10px; }
+      .fe-bloom-strip,
+      .fe-summary-band.has-pair .fe-bloom-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .fe-bloom-cell {
+        font-size: var(--fe-text-xs);
+        padding: 7px 2px;
+      }
+    }
+    /* Pass 8: Full Dark Mode support for Flora Explorer */
+    body.dark-mode .fe-hero,
+    html.dark-mode .fe-hero {
+      background: linear-gradient(135deg, #111e17 0%, #14281d 60%, #17251f 100%);
+      border-color: #244533;
+    }
+    body.dark-mode .fe-hero h1,
+    html.dark-mode .fe-hero h1 { color: #86efac; }
+    body.dark-mode .fe-hero-sub,
+    html.dark-mode .fe-hero-sub { color: #cbd5e1; }
+    body.dark-mode .fe-search-input,
+    body.dark-mode .fe-select,
+    body.dark-mode .fe-notes-textarea,
+    html.dark-mode .fe-search-input,
+    html.dark-mode .fe-select {
+      background: #0c1711;
+      border-color: #243e2f;
+      color: #ecf7f0;
+    }
+    body.dark-mode .fe-search-input::placeholder { color: #7fa08c; }
+    body.dark-mode .fe-select:hover,
+    body.dark-mode .fe-select:focus,
+    body.dark-mode .fe-search-input:focus {
+      border-color: #34d399;
+      outline: none;
+    }
+    body.dark-mode .fe-scope-group,
+    body.dark-mode .fe-card,
+    body.dark-mode .fe-profile-card,
+    body.dark-mode .fe-profile-body,
+    body.dark-mode .fe-jump-nav,
+    body.dark-mode .fe-empty,
+    body.dark-mode .fe-bloom-cell,
+    body.dark-mode .fe-notes-box,
+    body.dark-mode .fe-facet-chip,
+    body.dark-mode .fe-btn-secondary,
+    body.dark-mode .fe-page-btn,
+    html.dark-mode .fe-scope-group,
+    html.dark-mode .fe-card,
+    html.dark-mode .fe-profile-card {
+      background: #111e17;
+      border-color: #233b2d;
+      color: #ecf7f0;
+    }
+    body.dark-mode .fe-card:hover,
+    html.dark-mode .fe-card:hover {
+      background: #16271e;
+      border-color: #34d399;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    }
+    body.dark-mode .fe-profile-hero,
+    body.dark-mode .fe-card-thumb,
+    body.dark-mode .fe-dl-row,
+    body.dark-mode .fe-stat-tile,
+    body.dark-mode .fe-section-card {
+      background: #111e17;
+      border-color: #263f31;
+      color: #e2e8f0;
+    }
+    body.dark-mode .fe-scope-btn,
+    body.dark-mode .fe-card-title,
+    body.dark-mode .fe-profile-title,
+    body.dark-mode .fe-section-title,
+    body.dark-mode .fe-dl-val { color: #f1f5f9; }
+    body.dark-mode .fe-card-latin { color: #86efac; }
+    body.dark-mode .fe-card-meta,
+    body.dark-mode .fe-dl-key,
+    body.dark-mode .fe-search-icon,
+    body.dark-mode .fe-results-meta,
+    body.dark-mode .fe-profile-latin { color: #9db7a6; }
+    body.dark-mode .fe-scope-btn[aria-pressed="true"],
+    body.dark-mode .fe-facet-chip[aria-pressed="true"],
+    body.dark-mode .fe-bloom-cell.active,
+    body.dark-mode .fe-bloom-cell.is-active {
+      background: #166534;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+    body.dark-mode .fe-jump-nav {
+      background: rgba(30, 41, 59, 0.94);
+      border-color: #334155;
+    }
+    body.dark-mode .fe-jump-pill,
+    body.dark-mode .fe-util-btn,
+    body.dark-mode .fe-spec-item,
+    body.dark-mode .fe-calendar-card,
+    body.dark-mode .fe-prev-next-btn,
+    body.dark-mode .fe-companion-item,
+    body.dark-mode .fe-pest-chip,
+    body.dark-mode .fe-bio-group,
+    body.dark-mode .fe-chem-card,
+    body.dark-mode .fe-disease-card {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.dark-mode .fe-jump-pill.is-active,
+    body.dark-mode .fe-jump-pill:hover,
+    body.dark-mode .fe-util-btn:hover,
+    body.dark-mode .fe-ext-pill,
+    body.dark-mode .fe-bio-pill,
+    body.dark-mode .fe-chem-pill {
+      background: #143222;
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    body.dark-mode .fe-bio-pest-badge,
+    body.dark-mode .fe-deter-pill {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fcd34d;
+    }
+    body.dark-mode .fe-disease-badge {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+    }
+    body.dark-mode .fe-chem-effect,
+    body.dark-mode .fe-disease-note { color: #cbd5e1; }
+    body.dark-mode .fe-profile-titles h2,
+    body.dark-mode .fe-sec-toggle,
+    body.dark-mode .fe-profile-section h3,
+    body.dark-mode .fe-spec-val,
+    body.dark-mode .fe-size-v { color: #f1f5f9; }
+    body.dark-mode .fe-dl-row dt,
+    body.dark-mode .fe-calendar-hint,
+    body.dark-mode .fe-sec-controls-label,
+    body.dark-mode .fe-size-k,
+    body.dark-mode .fe-companion-reason,
+    body.dark-mode .fe-pest-site { color: #94a3b8; }
+    body.dark-mode .fe-sec-count,
+    body.dark-mode .fe-sec-expand-all {
+      background: #143222;
+      border-color: #26593a;
+      color: #86efac;
+    }
+    body.dark-mode .fe-badge-bc {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #86efac;
+    }
+    body.dark-mode .fe-badge-type {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #d1dfd6;
+    }
+    body.dark-mode .fe-badge-light {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: #fde68a;
+    }
+    body.dark-mode .fe-badge-saved {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fda4af;
+    }
+    body.dark-mode .fe-active-chip {
+      background: #143222;
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    body.dark-mode .fe-active-chip:hover {
+      background: #1b4332;
+      color: #dcfce7;
+    }
+    /* Reserve space to prevent CLS during async index hydration */
+    #feGrid { min-height: 480px; }
+    /* Dark Mode Contrast & Surface Completeness (Directory + Profile) */
+    body.dark-mode .fe-card-common,
+    html.dark-mode .fe-card-common { color: #f4faf6; }
+    body.dark-mode .fe-fav-toggle,
+    body.dark-mode .fe-month-btn,
+    body.dark-mode .fe-alpha-btn,
+    body.dark-mode .fe-back-btn,
+    body.dark-mode .fe-spec-token,
+    body.dark-mode .fe-colour-token,
+    body.dark-mode .fe-token-pill,
+    body.dark-mode .fe-morph-row,
+    html.dark-mode .fe-fav-toggle,
+    html.dark-mode .fe-month-btn,
+    html.dark-mode .fe-alpha-btn,
+    html.dark-mode .fe-back-btn {
+      background: #0c1711;
+      border-color: #243e2f;
+      color: #e6f2ea;
+    }
+    body.dark-mode .fe-fav-toggle:hover,
+    body.dark-mode .fe-month-btn:hover,
+    body.dark-mode .fe-alpha-btn:hover,
+    body.dark-mode .fe-back-btn:hover,
+    body.dark-mode .fe-spec-token:hover,
+    body.dark-mode .fe-token-pill:hover {
+      background: #162e21;
+      border-color: #34d399;
+      color: #86efac;
+    }
+    body.dark-mode .fe-fav-toggle[aria-pressed="true"],
+    body.dark-mode .fe-month-btn[aria-pressed="true"],
+    body.dark-mode .fe-alpha-btn[aria-pressed="true"],
+    body.dark-mode .fe-alpha-mode-btn[aria-pressed="true"] {
+      background: #166534;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+    body.dark-mode .fe-alpha-mode,
+    html.dark-mode .fe-alpha-mode {
+      background: #0c1711;
+      border-color: #243e2f;
+    }
+    body.dark-mode .fe-alpha-mode-btn {
+      background: transparent;
+      color: #b7cebf;
+    }
+    body.dark-mode .fe-btn-secondary,
+    html.dark-mode .fe-btn-secondary {
+      background: #111e17;
+      border-color: #243e2f;
+      color: #ecf7f0;
+    }
+    body.dark-mode .fe-btn-secondary:hover {
+      background: #162e21;
+      border-color: #34d399;
+      color: #86efac;
+    }
+    body.dark-mode .fe-btn-primary {
+      background: #166534;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+    body.dark-mode .fe-btn-primary:hover {
+      background: #15803d;
+    }
+    body.dark-mode .fe-spec-token-muted {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    body.dark-mode .fe-profile-photo-btn {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.dark-mode .fe-profile-hero p,
+    body.dark-mode .fe-profile-hero div,
+    body.dark-mode .fe-profile-summary,
+    body.dark-mode .fe-dl-row,
+    body.dark-mode .fe-dl-row dd,
+    body.dark-mode .fe-spec-item strong,
+    body.dark-mode .fe-morph-key { color: #e2e8f0; }
+    body.dark-mode .fe-photo-credit,
+    body.dark-mode .fe-jump-label,
+    body.dark-mode .fe-calendar-title,
+    body.dark-mode .fe-spec-sublabel,
+    body.dark-mode .fe-spec-label { color: #cbd5e1; }
+    body.dark-mode .fe-bloom-cell.is-foliage {
+      background: #143222 !important;
+      border-color: #26593a !important;
+      color: #bbf7d0 !important;
+    }
+    body.dark-mode .fe-bloom-label,
+    body.dark-mode .fe-card-family,
+    body.dark-mode .fe-profile-authority,
+    body.dark-mode .fe-profile-family,
+    body.dark-mode .fe-notes-status { color: #cbd5e1; }
+    body.dark-mode .fe-crumb-btn,
+    body.dark-mode .fe-breadcrumbs em,
+    body.dark-mode .fe-dl-row a { color: #86efac; }
+    body.dark-mode .fe-spec-item > span,
+    body.dark-mode .fe-calendar-card span,
+    body.dark-mode .fe-calendar-card strong,
+    body.dark-mode .fe-structured-sub,
+    body.dark-mode .fe-structured-prose,
+    body.dark-mode .fe-dl-row strong { color: #e2e8f0; }
+    body.dark-mode .fe-spec-token.fe-colour-token {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.dark-mode .fe-link-pill {
+      background: #143222;
+      border-color: #26593a;
+      color: #86efac;
+    }
+    body.dark-mode .fe-related-card {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.dark-mode .fe-related-common { color: #f1f5f9; }
+    body.dark-mode .fe-related-latin { color: #86efac; }
+    body.dark-mode .fe-salish-box {
+      background: #1c1914;
+      border-color: #574223;
+      color: #f5e6cc;
+    }
+    body.dark-mode .fe-salish-box h3,
+    body.dark-mode .fe-salish-extra strong { color: #fcd34d; }
+    body.dark-mode .fe-salish-lang { color: #fbbf24; }
+    body.dark-mode .fe-salish-val { color: #fef3c7; }
+    body.dark-mode .fe-salish-extra { color: #e7d8be; }
+    @media (max-width: 640px) {
+      .fe-alpha-btn, .fe-month-btn { min-width: 44px; min-height: 44px; }
+      .fe-alpha-mode-btn, .fe-select, .fe-back-btn { min-height: 44px; }
+    }
+    @media print {
+      #header-container, #footer-container, .fe-profile-topbar, .fe-profile-actions-bar, .fe-jump-nav, .fe-sec-controls, .fe-notes-box { display: none !important; }
+      .fe-profile-section.is-collapsed .fe-sec-body { display: block !important; }
+      .fe-profile-card { box-shadow: none; border: none; }
+      .fe-profile-hero { background: #fff !important; border-bottom: 2px solid #14532d; }
+    }
+
+    /* === Kingdom / BC Taxa Switcher & Explorer === */
+    .fe-kingdom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .fe-kingdom-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1.5px solid #bbf7d0;
+      background: #ffffff;
+      color: #14532d;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: var(--fe-text-sm);
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .fe-kingdom-btn:hover {
+      background: #ecfdf5;
+      border-color: #86efac;
+    }
+    .fe-kingdom-btn[aria-pressed="true"] {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+    .fe-kingdom-btn svg {
+      flex-shrink: 0;
+    }
+    .fe-kingdom-count {
+      font-size: var(--fe-text-xs);
+      font-weight: 600;
+      opacity: 0.82;
+      font-variant-numeric: tabular-nums;
+    }
+    .fe-taxa-card {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      border-radius: 14px;
+      border: 1px solid #d1fae5;
+      background: #ffffff;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .fe-taxa-card:hover,
+    .fe-taxa-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: #166534;
+      box-shadow: 0 8px 20px rgba(20, 83, 45, 0.1);
+      outline: none;
+    }
+    .fe-taxa-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 65%, #fefce8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #4d7c5f;
+    }
+    .fe-taxa-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fe-taxa-thumb-ph {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.65;
+    }
+    .fe-taxa-photo-credit {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(15, 31, 22, 0.72);
+      color: #f8fafc;
+      font-size: var(--fe-text-xs);
+      line-height: 1.2;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .fe-taxa-card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .fe-taxa-card-head h3 {
+      margin: 0;
+      font-size: var(--fe-text-md);
+      color: #14532d;
+      line-height: 1.25;
+    }
+    .fe-taxa-card-head .fe-card-latin {
+      margin: 2px 0 0;
+      font-size: var(--fe-text-sm);
+      font-style: italic;
+      color: #3f624d;
+    }
+    .fe-taxa-family {
+      margin: 2px 0 0;
+      font-size: var(--fe-text-xs);
+      color: #5b6e61;
+    }
+    .fe-taxa-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fe-taxa-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      line-height: 1.4;
+      border: 1px solid transparent;
+    }
+    .fe-taxa-badge--forest { background: #166534; color: #fff; }
+    .fe-taxa-badge--sage { background: #ecfdf5; color: #166534; border-color: #a7f3d0; }
+    .fe-taxa-badge--subspecies { background: #f5f3eb; color: #5c4b2c; border-color: #d6c9a8; }
+    .fe-taxa-badge--safe { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .fe-taxa-badge--amber { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .fe-taxa-badge--warn { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .fe-taxa-badge--danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .fe-taxa-badge--neutral { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+    .fe-taxa-summary {
+      margin: 0;
+      font-size: var(--fe-text-base);
+      color: #374151;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .fe-taxa-morph {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .fe-taxa-chip {
+      display: inline-block;
+      font-size: var(--fe-text-sm);
+      background: #f5f5f0;
+      color: #3f4d42;
+      border: 1px solid #d6dfd8;
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+    .fe-taxa-empty {
+      grid-column: 1 / -1;
+      padding: 36px 20px;
+      text-align: center;
+      background: #f8faf8;
+      border: 1px dashed #bbf7d0;
+      border-radius: 14px;
+      color: #374151;
+      font-size: var(--fe-text-base);
+    }
+    .fe-curator-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin: 12px 0 16px;
+      padding: 10px 14px;
+      background: #f3f7f4;
+      border: 1px solid #c7d9cc;
+      border-radius: 12px;
+      font-size: var(--fe-text-sm, 0.8125rem);
+    }
+    .fe-curator-bar[hidden] { display: none !important; }
+    .fe-curator-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .fe-curator-bar-label {
+      font-weight: 700;
+      color: #1f3b28;
+      margin-right: 2px;
+    }
+    .fe-curator-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #b8ceb9;
+      background: #ffffff;
+      color: #21402b;
+      font-size: var(--fe-text-sm, 0.8125rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .fe-curator-pill:hover { background: #e8f1eb; }
+    .fe-curator-pill.is-active {
+      background: #1b4332;
+      border-color: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #b8ceb9;
+      background: #ffffff;
+      color: #1f3b28;
+      font-size: var(--fe-text-sm, 0.8125rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .fe-curator-action-btn:hover:not(:disabled) { background: #e8f1eb; }
+    .fe-curator-action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .fe-curator-action-btn--hide {
+      border-color: #d9b8b0;
+      color: #8c2d19;
+      background: #fdf6f4;
+    }
+    .fe-curator-action-btn--hide:hover:not(:disabled) { background: #fae8e3; }
+    .fe-curator-action-btn--show {
+      border-color: #1b4332;
+      background: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-action-btn--show:hover:not(:disabled) { background: #143326; }
+    .fe-curator-bar-status {
+      flex-basis: 100%;
+      font-size: var(--fe-text-xs, 0.75rem);
+      color: #2d5239;
+      font-weight: 600;
+    }
+    .fe-taxa-card {
+      position: relative;
+    }
+    .fe-curator-card-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .fe-curator-select-btn,
+    .fe-curator-hide-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(27, 67, 50, 0.25);
+      background: rgba(255, 255, 255, 0.94);
+      color: #1b4332;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .fe-curator-select-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+    }
+    .fe-curator-select-btn.is-selected {
+      background: #1b4332;
+      border-color: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-hide-btn {
+      padding: 4px 9px;
+      font-size: var(--fe-text-xs, 0.75rem);
+      font-weight: 700;
+    }
+    .fe-curator-hide-btn:hover {
+      background: #8c2d19;
+      border-color: #8c2d19;
+      color: #ffffff;
+    }
+    .fe-curator-hide-btn.is-hidden {
+      background: #1b4332;
+      border-color: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-hide-btn.is-hidden:hover {
+      background: #143326;
+    }
+    .fe-taxa-card.is-hidden-taxon {
+      opacity: 0.72;
+      border: 1px dashed #9ca89f;
+    }
+    .fe-taxa-card.is-selected-taxon {
+      outline: 2px solid #1b4332;
+      outline-offset: 2px;
+    }
+    .fe-taxa-badge--hidden {
+      background: #f5ebe8;
+      color: #8c2d19;
+      border: 1px solid #e0c3bc;
+    }
+    .fe-taxa-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 29, 20, 0.68);
+      z-index: 100000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow: hidden;
+    }
+    .fe-taxa-modal-backdrop[hidden] { display: none !important; }
+    .fe-taxa-modal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 820px;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid #bbf7d0;
+      box-shadow: 0 24px 56px rgba(10, 30, 18, 0.34);
+      padding: 0;
+      overflow: hidden;
+      margin: 0;
+    }
+    .fe-taxa-modal-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px 12px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f8faf8;
+    }
+    .fe-taxa-modal-bar-label {
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      color: #166534;
+      letter-spacing: 0.01em;
+    }
+    .fe-taxa-modal-close {
+      position: static;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #1f2937;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .fe-taxa-modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 20px 26px 28px;
+    }
+    .fe-taxa-modal-close:hover {
+      background: #ecfdf5;
+      border-color: #166534;
+      color: #166534;
+    }
+    .fe-taxa-modal-loading {
+      padding: 40px 16px;
+      text-align: center;
+      color: #374151;
+      font-size: var(--fe-text-base);
+    }
+    .fe-taxa-modal-hero {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding-right: 0;
+      margin-bottom: 18px;
+    }
+    .fe-taxa-modal-photo {
+      position: relative;
+      flex: 0 0 220px;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 65%, #fefce8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4d7c5f;
+    }
+    .fe-taxa-modal-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .fe-taxa-modal-intro { flex: 1; min-width: 0; }
+    .fe-taxa-modal-title {
+      margin: 0;
+      font-family: var(--fe-font-serif);
+      font-size: var(--fe-text-display);
+      color: #14532d;
+      line-height: 1.15;
+    }
+    .fe-taxa-modal-latin {
+      margin: 4px 0 0;
+      font-style: italic;
+      font-size: var(--fe-text-lg);
+      color: #3f624d;
+    }
+    .fe-taxa-modal-syn {
+      margin: 10px 0 0;
+      font-size: var(--fe-text-sm);
+      color: #4b5563;
+      line-height: 1.45;
+    }
+    .fe-taxa-modal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .fe-taxa-ext-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      color: #166534;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    .fe-taxa-ext-btn:hover { background: #dcfce7; }
+    .fe-taxa-ext-link { color: #166534; word-break: break-word; }
+    .fe-taxa-modal-tags {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #f8faf8;
+      border: 1px solid #d1fae5;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: var(--fe-text-sm);
+    }
+    .fe-taxa-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+    .fe-taxa-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fe-taxa-tag-label { font-weight: 700; color: #14532d; min-width: 104px; }
+    .fe-taxa-chip-btn {
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .fe-taxa-chip-btn:hover,
+    .fe-taxa-chip-btn:focus-visible {
+      background: #dcfce7;
+      border-color: #166534;
+      color: #14532d;
+      outline: none;
+    }
+    .fe-taxa-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fe-taxa-spec-item {
+      background: #f4f9f5;
+      border: 1px solid #d1fae5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fe-taxa-spec-label {
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3f624d;
+    }
+    .fe-taxa-spec-val {
+      font-size: var(--fe-text-base);
+      font-weight: 600;
+      color: #14532d;
+      line-height: 1.3;
+    }
+    .fe-taxa-spec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .fe-taxa-details-acc {
+      border: 1px solid #d1fae5;
+      border-radius: 12px;
+      background: #f8faf8;
+      overflow: hidden;
+    }
+    .fe-taxa-details-acc > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      font-size: var(--fe-text-base);
+      font-weight: 700;
+      color: #14532d;
+      cursor: pointer;
+    }
+    .fe-taxa-details-acc > summary::-webkit-details-marker { display: none; }
+    .fe-taxa-details-acc > summary svg { transition: transform 0.16s ease; }
+    .fe-taxa-details-acc[open] > summary svg { transform: rotate(180deg); }
+    .fe-taxa-details-acc-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .fe-taxa-details-acc-body p {
+      margin: 10px 0 0;
+      font-size: var(--fe-text-base);
+      color: #1f2937;
+      line-height: 1.55;
+    }
+    /* === BC Fauna Category Pills === */
+    .fe-fauna-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 0 0 14px;
+    }
+    .fe-fauna-cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+      background: #ffffff;
+      color: #14532d;
+      font-family: inherit;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .fe-fauna-cat-btn:hover {
+      background: #ecfdf5;
+      border-color: #166534;
+    }
+    .fe-fauna-cat-btn[aria-pressed="true"] {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+    .fe-fauna-cat-count {
+      font-size: var(--fe-text-xs);
+      font-weight: 600;
+      opacity: 0.8;
+      font-variant-numeric: tabular-nums;
+    }
+    /* === Numbered Pagination Bar === */
+    .fe-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 26px 0 8px;
+    }
+    .fe-page-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #d1fae5;
+      background: #ffffff;
+      color: #14532d;
+      font-family: inherit;
+      font-size: var(--fe-text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .fe-page-btn:hover:not(:disabled) {
+      background: #ecfdf5;
+      border-color: #166534;
+    }
+    .fe-page-btn[aria-current="page"] {
+      background: #166534;
+      border-color: #166534;
+      color: #ffffff;
+    }
+    .fe-page-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .fe-page-ellipsis {
+      padding: 0 4px;
+      color: #5b6e61;
+      font-weight: 700;
+      font-size: var(--fe-text-sm);
+      user-select: none;
+    }
+    .fe-page-meta {
+      width: 100%;
+      text-align: center;
+      font-size: var(--fe-text-xs);
+      color: #5b6e61;
+      margin-top: 4px;
+    }
+    body.dark-mode .fe-fauna-cat-btn,
+    body.dark-mode .fe-page-btn,
+    html.dark-mode .fe-fauna-cat-btn,
+    html.dark-mode .fe-page-btn {
+      background: #1a2e22;
+      border-color: #2f5a3e;
+      color: #dcfce7;
+    }
+    body.dark-mode .fe-fauna-cat-btn[aria-pressed="true"],
+    body.dark-mode .fe-page-btn[aria-current="page"],
+    html.dark-mode .fe-fauna-cat-btn[aria-pressed="true"],
+    html.dark-mode .fe-page-btn[aria-current="page"] {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #0f2417;
+    }
+    body.dark-mode .fe-page-meta,
+    body.dark-mode .fe-page-ellipsis { color: #94a3b8; }
+    .fe-taxa-modal-sections {
+      display: grid;
+      gap: 12px;
+    }
+    .fe-taxa-detail-sec {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 12px;
+    }
+    .fe-taxa-detail-sec h3 {
+      margin: 0 0 4px;
+      font-size: var(--fe-text-md);
+      color: #14532d;
+    }
+    .fe-taxa-detail-sec p {
+      margin: 0;
+      font-size: var(--fe-text-base);
+      color: #1f2937;
+      line-height: 1.55;
+    }
+    .fe-taxa-citation p {
+      font-size: var(--fe-text-sm);
+      color: #4b5563;
+    }
+    body.dark-mode .fe-kingdom-btn,
+    html.dark-mode .fe-kingdom-btn {
+      background: #1a2e22;
+      border-color: #2f5a3e;
+      color: #dcfce7;
+    }
+    body.dark-mode .fe-kingdom-btn[aria-pressed="true"],
+    html.dark-mode .fe-kingdom-btn[aria-pressed="true"] {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #0f2417;
+    }
+    body.dark-mode .fe-taxa-card,
+    body.dark-mode .fe-taxa-modal,
+    html.dark-mode .fe-taxa-card,
+    html.dark-mode .fe-taxa-modal {
+      background: #15211b;
+      border-color: #264031;
+      color: #e2e8f0;
+    }
+    body.dark-mode .fe-taxa-thumb,
+    body.dark-mode .fe-plant-thumb,
+    body.dark-mode .fe-taxa-modal-photo {
+      background: linear-gradient(135deg, #102418 0%, #172e21 100%);
+      color: #6ee7b7;
+    }
+    body.dark-mode .fe-taxa-card-head h3,
+    body.dark-mode .fe-taxa-modal-title,
+    body.dark-mode .fe-taxa-detail-sec h3,
+    body.dark-mode .fe-taxa-tag-label { color: #86efac; }
+    body.dark-mode .fe-taxa-card-head .fe-card-latin,
+    body.dark-mode .fe-taxa-modal-latin { color: #a7f3d0; }
+    body.dark-mode .fe-taxa-summary,
+    body.dark-mode .fe-taxa-detail-sec p,
+    body.dark-mode .fe-taxa-family,
+    body.dark-mode .fe-taxa-modal-syn,
+    body.dark-mode .fe-taxa-citation p { color: #cbd5e1; }
+    body.dark-mode .fe-taxa-chip {
+      background: #1e2d25;
+      border-color: #2f4b3c;
+      color: #d1fae5;
+    }
+    body.dark-mode .fe-taxa-detail-sec { border-top-color: #263d30; }
+    body.dark-mode .fe-taxa-modal-tags,
+    body.dark-mode .fe-taxa-empty,
+    body.dark-mode .fe-taxa-spec-item,
+    body.dark-mode .fe-taxa-details-acc {
+      background: #111c16;
+      border-color: #264031;
+      color: #cbd5e1;
+    }
+    body.dark-mode .fe-taxa-spec-label { color: #86efac; opacity: 0.85; }
+    body.dark-mode .fe-taxa-spec-val,
+    body.dark-mode .fe-taxa-details-acc > summary { color: #dcfce7; }
+    body.dark-mode .fe-taxa-details-acc-body { border-top-color: #263d30; }
+    body.dark-mode .fe-taxa-details-acc-body p { color: #cbd5e1; }
+    body.dark-mode .fe-taxa-chip-btn:hover {
+      background: #1a3324;
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+    body.dark-mode .fe-taxa-ext-btn {
+      background: #1a3324;
+      border-color: #2f5a3e;
+      color: #86efac;
+    }
+    body.dark-mode .fe-taxa-ext-link { color: #86efac; }
+    body.dark-mode .fe-taxa-modal-bar,
+    html.dark-mode .fe-taxa-modal-bar {
+      background: #101b15;
+      border-bottom-color: #263d30;
+    }
+    body.dark-mode .fe-taxa-modal-bar-label,
+    html.dark-mode .fe-taxa-modal-bar-label { color: #86efac; }
+    body.dark-mode .fe-taxa-modal-close {
+      background: #1e2d25;
+      border-color: #365243;
+      color: #f1f5f9;
+    }
+    @media (max-width: 640px) {
+      .fe-kingdom-btn { min-height: 40px; }
+      .fe-curator-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin: 12px 0 16px;
+      padding: 10px 14px;
+      background: #f3f7f4;
+      border: 1px solid #c7d9cc;
+      border-radius: 12px;
+      font-size: var(--fe-text-sm, 0.8125rem);
+    }
+    .fe-curator-bar[hidden] { display: none !important; }
+    .fe-curator-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .fe-curator-bar-label {
+      font-weight: 700;
+      color: #1f3b28;
+      margin-right: 2px;
+    }
+    .fe-curator-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #b8ceb9;
+      background: #ffffff;
+      color: #21402b;
+      font-size: var(--fe-text-sm, 0.8125rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .fe-curator-pill:hover { background: #e8f1eb; }
+    .fe-curator-pill.is-active {
+      background: #1b4332;
+      border-color: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #b8ceb9;
+      background: #ffffff;
+      color: #1f3b28;
+      font-size: var(--fe-text-sm, 0.8125rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .fe-curator-action-btn:hover:not(:disabled) { background: #e8f1eb; }
+    .fe-curator-action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .fe-curator-action-btn--hide {
+      border-color: #d9b8b0;
+      color: #8c2d19;
+      background: #fdf6f4;
+    }
+    .fe-curator-action-btn--hide:hover:not(:disabled) { background: #fae8e3; }
+    .fe-curator-action-btn--show {
+      border-color: #1b4332;
+      background: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-action-btn--show:hover:not(:disabled) { background: #143326; }
+    .fe-curator-bar-status {
+      flex-basis: 100%;
+      font-size: var(--fe-text-xs, 0.75rem);
+      color: #2d5239;
+      font-weight: 600;
+    }
+    .fe-taxa-card {
+      position: relative;
+    }
+    .fe-curator-card-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .fe-curator-select-btn,
+    .fe-curator-hide-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(27, 67, 50, 0.25);
+      background: rgba(255, 255, 255, 0.94);
+      color: #1b4332;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .fe-curator-select-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+    }
+    .fe-curator-select-btn.is-selected {
+      background: #1b4332;
+      border-color: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-hide-btn {
+      padding: 4px 9px;
+      font-size: var(--fe-text-xs, 0.75rem);
+      font-weight: 700;
+    }
+    .fe-curator-hide-btn:hover {
+      background: #8c2d19;
+      border-color: #8c2d19;
+      color: #ffffff;
+    }
+    .fe-curator-hide-btn.is-hidden {
+      background: #1b4332;
+      border-color: #1b4332;
+      color: #ffffff;
+    }
+    .fe-curator-hide-btn.is-hidden:hover {
+      background: #143326;
+    }
+    .fe-taxa-card.is-hidden-taxon {
+      opacity: 0.72;
+      border: 1px dashed #9ca89f;
+    }
+    .fe-taxa-card.is-selected-taxon {
+      outline: 2px solid #1b4332;
+      outline-offset: 2px;
+    }
+    .fe-taxa-badge--hidden {
+      background: #f5ebe8;
+      color: #8c2d19;
+      border: 1px solid #e0c3bc;
+    }
+    .fe-taxa-modal-backdrop { padding: 12px 10px; }
+      .fe-taxa-modal { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+      .fe-taxa-modal-bar { padding: 10px 12px 10px 16px; }
+      .fe-taxa-modal-body { padding: 16px 16px 24px; }
+      .fe-taxa-modal-hero {
+        flex-direction: column;
+        align-items: stretch;
+        padding-right: 0;
+      }
+      .fe-taxa-modal-photo {
+        flex: none;
+        width: 100%;
+      }
+    }
+  </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "name": "Flora Explorer", "description": "Browse and filter BC native plants and garden plants by sun, moisture, soil, height and wildlife value.", "url": "https://www.plantproject.ca/plants.html", "inLanguage": "en-CA", "isPartOf": {"@type": "WebSite", "name": "West Coast Plant Project", "url": "https://www.plantproject.ca/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.plantproject.ca/"}, {"@type": "ListItem", "position": 2, "name": "Flora Explorer", "item": "https://www.plantproject.ca/plants.html"}]}]}</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+
+  <div id="header-container" data-src="header.html?v=20261206a"></div>
+
+  <main class="fe-main">
+    <div id="feBrowseView">
+      <section class="fe-hero wcpp-page-banner">
+        <div class="fe-hero-top">
+          <h1>Flora Explorer</h1>
+          <span class="fe-count-pill" id="feTotalBadge">21,381 plants</span>
+        </div>
+        <p class="fe-hero-sub">
+          Look up any garden plant, crop, ornamental, or British Columbia native species in one place—with full growing profiles, Coast Salish names, and companion planting notes loaded on demand.
+        </p>
+        <div class="fe-kingdom-bar" id="feKingdomSwitcher" role="group" aria-label="Browse BC flora and fauna collections">
+          <button type="button" class="fe-kingdom-btn" data-group="plants" aria-pressed="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            <span>Plants</span>
+            <span class="fe-kingdom-count" data-group-count="plants" data-wcpp-stat="totalPlantRecords">21,381</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="fungi" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0H5z"/><path d="M10 12v5a2 2 0 0 0 4 0v-5"/></svg>
+            <span>Fungi</span>
+            <span class="fe-kingdom-count" data-group-count="fungi" data-wcpp-stat="fungiCount">2,348</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="algae" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21c0-4 2-6 0-10s2-6 0-8"/><path d="M15 21c0-3-2-5 0-9s-2-5 0-7"/></svg>
+            <span>Algae</span>
+            <span class="fe-kingdom-count" data-group-count="algae" data-wcpp-stat="algaeCount">573</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="bryophytes" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 11c4 0 6-3 6-6-3 0-6 2-6 6z"/></svg>
+            <span>Liverworts &amp; Hornworts</span>
+            <span class="fe-kingdom-count" data-group-count="bryophytes" data-wcpp-stat="bryophytesCount">210</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="slime_molds" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="3"/><circle cx="15" cy="10" r="2.5"/><circle cx="16.5" cy="16.5" r="2"/></svg>
+            <span>Slime Molds</span>
+            <span class="fe-kingdom-count" data-group-count="slime_molds" data-wcpp-stat="slimeMoldsCount">28</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="insects" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="4" ry="6"/><path d="M12 8V4"/><path d="M9 6l3 2 3-2"/><path d="M8 12H4"/><path d="M20 12h-4"/><path d="M8.5 16l-3.5 2"/><path d="M15.5 16l3.5 2"/></svg>
+            <span>Insects</span>
+            <span class="fe-kingdom-count" data-group-count="insects">10,707</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="fish" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M2 16l4-4-4-4"/></svg>
+            <span>Fish</span>
+            <span class="fe-kingdom-count" data-group-count="fish">551</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="birds" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/></svg>
+            <span>Birds</span>
+            <span class="fe-kingdom-count" data-group-count="birds">537</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="mammals" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14c-2.5 0-4.5 1.8-4.5 3.6 0 1.3 1 2.4 2.3 2.4.8 0 1.5-.3 2.2-.3s1.4.3 2.2.3c1.3 0 2.3-1.1 2.3-2.4C16.5 15.8 14.5 14 12 14z"/><circle cx="7.5" cy="10.5" r="1.5"/><circle cx="10.5" cy="7.5" r="1.5"/><circle cx="13.5" cy="7.5" r="1.5"/><circle cx="16.5" cy="10.5" r="1.5"/></svg>
+            <span>Mammals</span>
+            <span class="fe-kingdom-count" data-group-count="mammals">151</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="herps" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19c4 0 7-2.5 7-6 0-2.5-1.5-4.5-3.5-5.5L17 4l-3 1.5a6 6 0 0 0-4 0L7 4l1.5 3.5C6.5 8.5 5 10.5 5 13c0 3.5 3 6 7 6z"/><circle cx="9.5" cy="11" r=".8"/><circle cx="14.5" cy="11" r=".8"/></svg>
+            <span>Reptiles &amp; Amphibians</span>
+            <span class="fe-kingdom-count" data-group-count="herps">44</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="spiders_myriapods" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><circle cx="12" cy="16" r="4"/><path d="M9 9 4 6"/><path d="M15 9l5-3"/><path d="M8 13H3"/><path d="M21 13h-5"/><path d="M9 17l-4 3"/><path d="M15 17l4 3"/></svg>
+            <span>Spiders &amp; Ticks</span>
+            <span class="fe-kingdom-count" data-group-count="spiders_myriapods">844</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="crustaceans" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="5" ry="4"/><path d="M7 11 4 7a2.5 2.5 0 0 1 3.5-2L9 8"/><path d="M17 11l3-4a2.5 2.5 0 0 0-3.5-2L15 8"/><path d="M7 15l-3 2"/><path d="M17 15l3 2"/></svg>
+            <span>Crustaceans</span>
+            <span class="fe-kingdom-count" data-group-count="crustaceans">823</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="molluscs" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18a6 6 0 1 0-6-6c0 4 3 6 6 6h7"/><path d="M12 14a2 2 0 1 0-2-2 2 2 0 0 0 2 2Z"/></svg>
+            <span>Molluscs</span>
+            <span class="fe-kingdom-count" data-group-count="molluscs">760</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="marine_worms" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c2-4 5-4 7 0s5 4 7 0c1-2 2-3 3-3"/><path d="M7 13V9"/><path d="M12 14v-4"/><path d="M17 13V9"/></svg>
+            <span>Marine Inverts &amp; Worms</span>
+            <span class="fe-kingdom-count" data-group-count="marine_worms">861</span>
+          </button>
+          <button type="button" class="fe-kingdom-btn" data-group="other" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
+            <span>Other</span>
+            <span class="fe-kingdom-count" data-group-count="other">281</span>
+          </button>
+        </div>
+        <div class="fe-search-row" id="fePlantSearchRow">
+          <div class="fe-search-wrap">
+            <svg class="fe-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="feSearchInput" class="fe-search-input" placeholder="Search by common name, Latin name, or family (e.g. Salal, Tomato, Acer)…" autocomplete="off" aria-label="Search plants" />
+          </div>
+          <div class="fe-scope-group" role="group" aria-label="Plant collection scope">
+            <button type="button" class="fe-scope-btn" id="feScopeAll" aria-pressed="true">
+              <span>All Plants</span>
+              <span class="fe-scope-count" id="feAllCount"></span>
+            </button>
+            <button type="button" class="fe-scope-btn" id="feScopeBc" aria-pressed="false">
+              <span>BC Native Plants</span>
+              <span class="fe-scope-count" id="feBcCount"></span>
+            </button>
+          </div>
+        </div>
+        <div class="fe-search-row" id="feTaxaSearchRow" hidden>
+          <div class="fe-search-wrap">
+            <svg class="fe-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="feTaxaSearchInput" class="fe-search-input" placeholder="Search BC taxa…" autocomplete="off" aria-label="Search BC taxa" />
+          </div>
+        </div>
+      </section>
+
+      <div id="fePlantsBody">
+      <div class="fe-filters-bar">
+        <select id="feCultivarSelect" class="fe-select" aria-label="Filter cultivars">
+          <option value="">All (Species &amp; Cultivars)</option>
+          <option value="hide">Hide Cultivars</option>
+          <option value="only">Only Cultivars</option>
+        </select>
+
+        <select id="feTypeSelect" class="fe-select" aria-label="Filter by plant type">
+          <option value="">All Plant Types</option>
+          <option value="Tree">Tree</option>
+          <option value="Shrub">Shrub</option>
+          <option value="Perennial">Perennial</option>
+          <option value="Annual">Annual</option>
+          <option value="Vegetable">Vegetable / Herb</option>
+          <option value="Grass">Grass / Sedge / Rush</option>
+          <option value="Fern">Fern</option>
+          <option value="Vine">Vine / Climber</option>
+          <option value="Bulb">Bulb</option>
+        </select>
+
+        <select id="feLightSelect" class="fe-select" aria-label="Filter by sun and light">
+          <option value="">All Sun / Light</option>
+          <option value="Full Sun">Full Sun</option>
+          <option value="Part">Part Sun / Part Shade</option>
+          <option value="Full Shade">Full Shade</option>
+        </select>
+
+        <select id="feMoistureSelect" class="fe-select" aria-label="Filter by moisture and water">
+          <option value="">All Moisture</option>
+          <option value="Dry">Dry</option>
+          <option value="Average">Average</option>
+          <option value="Moist">Moist</option>
+          <option value="Wet">Wet / Bog</option>
+        </select>
+
+        <select id="feSoilSelect" class="fe-select" aria-label="Filter by soil texture">
+          <option value="">All Soil Textures</option>
+          <option value="Clay">Clay</option>
+          <option value="Loam">Loam</option>
+          <option value="Sand">Sand</option>
+          <option value="Chalk">Chalk</option>
+        </select>
+
+        <select id="feMaintSelect" class="fe-select" aria-label="Filter by maintenance level">
+          <option value="">All Maintenance</option>
+          <option value="Low">Low Maintenance</option>
+          <option value="Medium">Medium Maintenance</option>
+          <option value="High">High Maintenance</option>
+        </select>
+
+        <select id="feFoliageSelect" class="fe-select" aria-label="Filter by foliage persistence">
+          <option value="">All Foliage</option>
+          <option value="Evergreen">Evergreen</option>
+          <option value="Semi-Evergreen">Semi-Evergreen</option>
+          <option value="Deciduous">Deciduous</option>
+        </select>
+
+        <select id="feFeatureSelect" class="fe-select" aria-label="Filter by special features">
+          <option value="">All Features</option>
+          <option value="Deer Resistant">Deer Resistant</option>
+          <option value="Drought Tolerant">Drought Tolerant</option>
+          <option value="Pollinator">Pollinator Friendly</option>
+          <option value="Fragrant">Fragrant</option>
+          <option value="Showy">Showy</option>
+        </select>
+
+        <select id="feZoneSelect" class="fe-select" aria-label="Filter by Canadian hardiness zone">
+          <option value="">All Hardiness Zones</option>
+          <option value="1">Zone 1</option>
+          <option value="2">Zone 2</option>
+          <option value="3">Zone 3</option>
+          <option value="4">Zone 4</option>
+          <option value="5">Zone 5</option>
+          <option value="6">Zone 6</option>
+          <option value="7">Zone 7</option>
+          <option value="8">Zone 8</option>
+          <option value="9">Zone 9</option>
+        </select>
+
+        <select id="feOriginSelect" class="fe-select" aria-label="Filter by origin and native range">
+          <option value="">All Origins</option>
+          <option value="native">Native to BC</option>
+          <option value="introduced">Introduced in BC</option>
+        </select>
+
+        <select id="feCdcSelect" class="fe-select" aria-label="Filter by BC Conservation Status">
+          <option value="">All BC Conservation Status</option>
+          <option value="yellow">Yellow — Secure</option>
+          <option value="blue">Blue — Special Concern</option>
+          <option value="red">Red — Endangered / Threatened</option>
+          <option value="exotic">Exotic</option>
+        </select>
+
+        <select id="feHeightSelect" class="fe-select" aria-label="Filter by mature height">
+          <option value="">All Heights</option>
+          <option value="groundcover">Groundcover (&lt; 30 cm)</option>
+          <option value="low">Low (30–90 cm)</option>
+          <option value="medium">Medium (90–180 cm)</option>
+          <option value="tall">Tall (&gt; 180 cm)</option>
+        </select>
+
+        <select id="feSortSelect" class="fe-select" aria-label="Sort results">
+          <option value="relevance">Sort: Featured &amp; Relevance</option>
+          <option value="common">Sort: Common Name (A–Z)</option>
+          <option value="latin">Sort: Latin Name (A–Z)</option>
+          <option value="height-asc">Sort: Height (Short &rarr; Tall)</option>
+          <option value="height-desc">Sort: Height (Tall &rarr; Short)</option>
+        </select>
+
+        <button type="button" class="fe-fav-toggle" id="feFavOnlyBtn" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          <span>Favourites</span>
+        </button>
+
+        <button type="button" class="fe-btn-secondary" id="feResetBtn" style="padding: 7px 14px; font-size: 0.85rem;">Reset</button>
+      </div>
+
+      <div class="fe-bloom-row" id="feBloomBar" role="group" aria-label="Filter by bloom months (select multiple)">
+        <span class="fe-bloom-label">Bloom Months:</span>
+      </div>
+
+      <div class="fe-alpha-row">
+        <div class="fe-alpha-mode" role="group" aria-label="A–Z lookup mode">
+          <button type="button" class="fe-alpha-mode-btn" id="feAlphaCommon" aria-pressed="true">A–Z Common</button>
+          <button type="button" class="fe-alpha-mode-btn" id="feAlphaLatin" aria-pressed="false">A–Z Latin</button>
+        </div>
+        <div class="fe-alpha-bar" id="feAlphaBar" role="group" aria-label="Jump to letter"></div>
+      </div>
+
+      <div class="fe-active-chips" id="feActiveChips" hidden></div>
+      <div class="fe-results-meta" id="feResultsMeta" aria-live="polite">Loading plants…</div>
+
+      <div class="fe-grid" id="feGrid"></div>
+
+      <div class="fe-load-more-wrap" id="feLoadMoreWrap" hidden>
+        <button type="button" class="fe-btn-primary" id="feLoadMoreBtn">Load more plants</button>
+      </div>
+      <nav class="fe-pagination" id="fePlantsPagination" aria-label="Plant pages" hidden></nav>
+      </div>
+
+      <div id="feTaxaView" hidden>
+        <div class="fe-fauna-cats" id="feFaunaCatBar" role="group" aria-label="Filter by order or subgroup" hidden></div>
+        <div class="fe-filters-bar" id="feTaxaFiltersBar">
+          <select id="feTaxaFamilySelect" class="fe-select" aria-label="Filter by family">
+            <option value="">All Families</option>
+          </select>
+          <select id="feTaxaSpeciesGroupSelect" class="fe-select" aria-label="Filter by species group" hidden>
+            <option value="">All Species Groups</option>
+          </select>
+          <select id="feTaxaEdibilitySelect" class="fe-select" aria-label="Filter by edibility or toxicity" hidden>
+            <option value="">All Edibility / Toxicity</option>
+          </select>
+          <select id="feTaxaMorphologySelect" class="fe-select" aria-label="Filter by morphology trait" hidden>
+            <option value="">All Morphology Traits</option>
+          </select>
+          <select id="feTaxaHabitatSelect" class="fe-select" aria-label="Filter by habitat and host" hidden>
+            <option value="">All Habitat &amp; Host</option>
+          </select>
+          <select id="feTaxaOriginSelect" class="fe-select" aria-label="Filter by origin status">
+            <option value="">All Origin Statuses</option>
+          </select>
+          <select id="feTaxaBcListSelect" class="fe-select" aria-label="Filter by BC List status" hidden>
+            <option value="">All BC Lists</option>
+          </select>
+          <select id="feTaxaSortSelect" class="fe-select" aria-label="Sort results">
+            <option value="common">Sort: Common Name (A–Z)</option>
+            <option value="latin">Sort: Latin Name (A–Z)</option>
+            <option value="family">Sort: Family (A–Z)</option>
+            <option value="relevance">Sort: Search Relevance</option>
+          </select>
+          <button type="button" class="fe-btn-secondary" id="feTaxaResetBtn" style="padding: 7px 14px; font-size: var(--fe-text-base);">Reset</button>
+        </div>
+
+        <div class="fe-alpha-row">
+          <div class="fe-alpha-bar" id="feTaxaAlphaBar" role="group" aria-label="Jump to letter"></div>
+        </div>
+
+        <div class="fe-active-chips" id="feTaxaActiveChips" hidden></div>
+        <div class="fe-results-meta" id="feTaxaResultsMeta" aria-live="polite">Select a group to browse…</div>
+
+        <div class="fe-grid" id="feTaxaGrid"></div>
+
+        <div class="fe-load-more-wrap" id="feTaxaLoadMoreWrap" hidden>
+          <button type="button" class="fe-btn-primary" id="feTaxaLoadMoreBtn">Load more species</button>
+        </div>
+        <nav class="fe-pagination" id="feTaxaPagination" aria-label="Species pages" hidden></nav>
+      </div>
+    </div>
+
+    <div id="feProfileView" hidden></div>
+  </main>
+
+  <div id="footer-container" data-src="footer.html?v=20261206a"></div>
+  <script>
+    fetch("header.html?v=20261206a").then(r => r.text()).then(d => {
+      const el = document.getElementById("header-container");
+      if (el) el.innerHTML = d;
+    }).catch(() => {});
+    fetch("footer.html?v=20261206a").then(r => r.text()).then(d => {
+      const el = document.getElementById("footer-container");
+      if (el) el.innerHTML = d;
+    }).catch(() => {});
+  </script>
+  <script src="./js/flora-explorer.js?v=20261218d" defer></script>
+  <script src="./js/taxa-explorer.js?v=20261220l" defer></script>
+</body>
+</html>

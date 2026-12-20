@@ -7,10 +7,22 @@ import {
   TOAST_COOKIE_NAME,
   TOAST_COOKIE_TTL_SECONDS,
 } from "../lib/auth";
+import { getReferralSummary } from "../lib/referrals";
 import { createStripeClient } from "../lib/stripe";
 import { requireApiAuth } from "../middleware/session";
 
 const accountRoutes = new Hono<AppEnv>();
+
+accountRoutes.get("/api/account/referrals", requireApiAuth, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const summary = await getReferralSummary(c.env.DB, user.id);
+  return c.json(summary, 200);
+});
 
 accountRoutes.patch("/api/account/profile", requireApiAuth, async (c) => {
   c.header("Cache-Control", "no-store");

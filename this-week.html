@@ -10,15 +10,36 @@
   gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
   gtag('set', 'ads_data_redaction', true);
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6"></script>
-<meta name="google-adsense-account" content="ca-pub-5064411102602053">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053" crossorigin="anonymous"></script>
-
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+      if (!window.__WCPP_SESSION__) {
+        var ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053';
+        document.head.appendChild(ads);
+      }
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
 </script>
+<meta name="google-adsense-account" content="ca-pub-5064411102602053">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -28,17 +49,17 @@
     <meta property="og:site_name" content="West Coast Plant Project">
     <meta property="og:locale" content="en_CA">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="This Week in the Garden: Metro Vancouver &amp; Fraser Valley | West Coast Plant Project">
+    <meta property="og:title" content="This Week in the BC Garden | West Coast Plant Project">
     <meta property="og:description" content="What&#x27;s blooming, what to sow, frost dates and this week&#x27;s garden to-do list for Surrey, Metro Vancouver and the Fraser Valley. Updated automatically.">
     <meta property="og:url" content="https://www.plantproject.ca/this-week.html">
-    <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
+    <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png">
     <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="675">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="This Week in the Garden: Metro Vancouver &amp; Fraser Valley | West Coast Plant Project">
+    <meta name="twitter:title" content="This Week in the BC Garden | West Coast Plant Project">
     <meta name="twitter:description" content="What&#x27;s blooming, what to sow, frost dates and this week&#x27;s garden to-do list for Surrey, Metro Vancouver and the Fraser Valley. Updated automatically.">
-    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
-    <title>This Week in the Garden: Metro Vancouver &amp; Fraser Valley | West Coast Plant Project</title>
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png">
+    <title>This Week in the BC Garden | West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
@@ -46,10 +67,19 @@
     <link rel="manifest" href="manifest.json?v=20261121i">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=optional" rel="stylesheet">
-    <link rel="stylesheet" href="css/site.css?v=20261121i">
-    <script src="js/admin.js?v=20261121i" defer></script>
-    <script src="js/site.js?v=20261121i" defer></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=optional"></noscript>
+    <link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+<style id="wcpp-critical-shell">
+  html, body { max-width: 100vw; overflow-x: clip; }
+  body { margin: 0; padding-top: 64px !important; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+  @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+  @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+</style>
+    <script src="js/admin.js?v=20261206a" defer></script>
+    <script src="js/site.js?v=20261220l" defer></script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -114,7 +144,7 @@
         .x-pills { display: flex; flex-wrap: wrap; gap: 6px; }
         .x-pills a, .x-pills span { display: inline-block; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--border-color, #e2e8f0); font-size: 0.82rem; text-decoration: none; color: inherit; }
         .x-pills a { color: var(--primary-color, #166534); font-weight: 700; }
-        .x-note { font-size: 0.8rem; color: var(--text-muted, #64748b); }
+        .x-note { font-size: 0.8rem; color: var(--text-muted, #475569); }
         .wk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
         .wk-grid h3 { margin: 0 0 6px 0; font-size: 0.95rem; }
         .wk-tip { font-size: 1.05rem; font-weight: 800; margin: 0; }
@@ -125,56 +155,295 @@
     </style>
 </head>
 <body id="top">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+
     <div id="header-container"></div>
     <div class="page-wrapper gh-has-sidebar">
         <main class="main-content">
-            <section class="x-hero">
-                <h1 id="wkTitle">This Week in the Garden: November in Metro Vancouver &amp; the Fraser Valley</h1>
-                <p id="wkSub">What&rsquo;s blooming, what to sow, and what to do right now in South Coastal BC gardens, from Surrey to Abbotsford. Updated automatically every week.</p>
+            <style>
+                .wk-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+                .wk-region-select { min-height:44px; padding:0 12px; border-radius:10px; border:1px solid #b8d8be; background:#fff; color:#143622; font-weight:700; font-size:0.875rem; flex:1 1 220px; }
+                .wk-geo-btn { min-height:44px; padding:0 14px; border-radius:10px; border:1px solid #166534; background:#166534; color:#fff; font-weight:700; font-size:0.875rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+                .wk-geo-btn:hover { background:#14532d; }
+                .wk-geo-note { font-size:0.8125rem; color:#3b5845; margin:6px 0 0; }
+                .wk-weather-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:10px; margin-top:10px; }
+                .wk-kpi { background:#f6faf6; border:1px solid #d4e3d6; border-radius:12px; padding:10px 12px; }
+                .wk-kpi-label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:#4b6553; }
+                .wk-kpi-val { font-size:1.125rem; font-weight:800; color:#143622; margin-top:2px; }
+                .wk-kpi-sub { font-size:0.75rem; color:#4b6553; margin-top:2px; }
+                .wk-checklist { list-style:none; padding:0; margin:10px 0 0; display:flex; flex-direction:column; gap:8px; }
+                .wk-checklist li { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:10px; background:#f8faf8; border:1px solid #e2ece4; }
+                .wk-checklist input[type="checkbox"] { width:20px; height:20px; margin-top:2px; accent-color:#166534; flex:none; cursor:pointer; }
+                .wk-checklist label { cursor:pointer; font-size:0.875rem; line-height:1.45; }
+                .wk-checklist li.is-done label { text-decoration:line-through; opacity:0.65; }
+                .wk-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+                .wk-tab { min-height:40px; padding:0 12px; border-radius:999px; border:1px solid #cbd9ce; background:#fff; color:#1e3a28; font-weight:700; font-size:0.8125rem; cursor:pointer; }
+                .wk-tab[aria-selected="true"] { background:#166534; color:#fff; border-color:#166534; }
+                body.dark-mode .wk-region-select, html.dark-mode .wk-region-select,
+                body.dark-mode .wk-tab, html.dark-mode .wk-tab { background:#15231b; color:#e6f2e9; border-color:#2d4a38; }
+                body.dark-mode .wk-kpi, html.dark-mode .wk-kpi,
+                body.dark-mode .wk-checklist li, html.dark-mode .wk-checklist li { background:#132018; border-color:#274232; color:#e6f2e9; }
+                body.dark-mode .wk-kpi-val, html.dark-mode .wk-kpi-val { color:#eef8f0; }
+                body.dark-mode .wk-kpi-label, body.dark-mode .wk-kpi-sub, body.dark-mode .wk-geo-note { color:#a9c7b3; }
+            </style>
+
+            <section class="x-hero wcpp-page-banner">
+                <div class="wcpp-page-banner-inner">
+                    <div class="wcpp-page-banner-copy">
+                        <h1 id="wkTitle">This Week in the Garden: Metro Vancouver &amp; Fraser Valley</h1>
+                        <p class="wcpp-page-banner-sub" id="wkSub">Live weather, frost watch, and what to sow, plant, and prune right now—tailored to BC &amp; Washington State.</p>
+                    </div>
+                    <span class="wcpp-status-pill" id="wkZoneBadge">Zone 8b · South Coastal BC</span>
+                </div>
+                <div class="wk-controls">
+                    <select id="wkRegionSelect" class="wk-region-select" aria-label="Select BC or Washington State region">
+                        <option value="metro_van">Metro Vancouver &amp; Fraser Valley (Default)</option>
+                        <option value="van_island">Vancouver Island &amp; Victoria (BC)</option>
+                        <option value="okanagan">Okanagan &amp; BC Interior (BC)</option>
+                        <option value="northern_bc">Northern BC (Prince George / Bulkley)</option>
+                        <option value="puget_sound">Puget Sound &amp; Seattle (WA)</option>
+                        <option value="eastern_wa">Eastern Washington &amp; Spokane (WA)</option>
+                    </select>
+                    <button type="button" id="wkGeoBtn" class="wk-geo-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>Use My Location</span>
+                    </button>
+                </div>
+                <p class="wk-geo-note" id="wkGeoNote">Auto-filled weekly for your region. Outside BC &amp; WA defaults to South Coastal BC.</p>
             </section>
-            <section class="x-card"><h2>Tip of the Week</h2><p class="wk-tip" id="wkTip">Clean, sharpen and oil tools before storing them.</p>
-                <span class="wk-count" id="wkCount"></span></section>
-            <section class="x-card"><h2 id="wkBloomH">BC Natives in Bloom in November</h2><div class="x-pills" id="wkBloom"><a href="species-grindelia-stricta.html">Entire-leaved Gumweed</a></div>
-                <h2 style="margin-top:14px;" id="wkNextH">Coming Into Bloom Next Month</h2><div class="x-pills" id="wkNext"><span>Nothing in bloom; enjoy evergreen structure &amp; seed heads</span></div></section>
-            <section class="x-card"><h2 id="wkSowH">Sow &amp; Plant This Month</h2><div class="wk-grid">
-                <div><h3>Start Indoors</h3><div class="x-pills" id="wkIndoor"><span>A rest month for this task</span></div></div>
-                <div><h3>Direct Sow Outdoors</h3><div class="x-pills" id="wkDirect"><span>Bean, Broad (Fava)</span><span>Garlic</span><span>Great Camas (Camassia leichtlinii)</span><span>Common Camas (Camassia quamash)</span><span>Nodding Onion (Allium cernuum)</span><span>Tall Oregon Grape (Mahonia aquifolium)</span><span>Large-Leaved Lupine (Lupinus polyphyllus)</span><span>Broad-Leaved Shooting Star (Dodecatheon hendersonii)</span><span>Sea Blush (Plectritis congesta)</span></div></div>
-                <div><h3>Transplant Outdoors</h3><div class="x-pills" id="wkTrans"><span>Garry Oak (Quercus garryana)</span><span>Red-Flowering Currant (Ribes sanguineum)</span><span>Nootka Rose (Rosa nutkana)</span><span>Saskatoon Serviceberry (Amelanchier alnifolia)</span><span>Salal (Gaultheria shallon)</span><span>Western Sword Fern (Polystichum munitum)</span><span>Great Camas (Camassia leichtlinii)</span><span>Common Camas (Camassia quamash)</span><span>Common Yarrow (Achillea millefolium)</span><span>Pacific Bleeding Heart (Dicentra formosa)</span><span>Tall Oregon Grape (Mahonia aquifolium)</span><span>Dull Oregon Grape (Mahonia nervosa)</span><span>Ocean Spray (Holodiscus discolor)</span><span>Pacific Ninebark (Physocarpus capitatus)</span><span>Red-Osier Dogwood (Cornus sericea)</span><span>Kinnikinnick (Arctostaphylos uva-ursi)</span><span>Salmonberry (Rubus spectabilis)</span><span>Thimbleberry (Rubus parviflorus)</span></div></div>
-                <div><h3>Sow Under Cover</h3><div class="x-pills" id="wkCover"><span>Sweet Pea</span><span>Garry Oak (Quercus garryana)</span><span>Red-Flowering Currant (Ribes sanguineum)</span><span>Salal (Gaultheria shallon)</span><span>Pacific Bleeding Heart (Dicentra formosa)</span><span>Coastal Wild Strawberry (Fragaria chiloensis)</span><span>Broad-Leaved Shooting Star (Dodecatheon hendersonii)</span></div></div>
-            </div><p class="x-note" style="margin-top:10px;">Full schedules by city: <a href="calendar.html">Coastal BC Planting Calendar</a>.</p></section>
-            <section class="x-card"><h2>Garden To-Do List</h2><ul id="wkTips"><li>First frost arrives early–mid November: protect tender plants and empty hoses.</li><li>Mulch garlic beds with leaves or straw.</li><li>Direct-sow cold-stratifying native seeds (camas, lupine, nodding onion) outdoors.</li><li>Clean, sharpen and oil tools before storing them.</li></ul></section>
-            <section class="x-card"><h2>Average Frost Dates</h2><table class="wk-frost"><thead><tr><th>Area</th><th>Last spring frost</th><th>First fall frost</th></tr></thead><tbody><tr><th>Surrey</th><td>Apr 6</td><td>Nov 16</td></tr><tr><th>Vancouver</th><td>Mar 28</td><td>Nov 6</td></tr><tr><th>Burnaby</th><td>Mar 28</td><td>Nov 16</td></tr><tr><th>Fraser Valley</th><td>Apr 6</td><td>Nov 11</td></tr><tr><th>Richmond</th><td>Mar 28</td><td>Nov 16</td></tr><tr><th>North Shore</th><td>Apr 11</td><td>Nov 10</td></tr></tbody></table></section>
-            <section class="x-card"><h2>Seasonal Reading</h2><ul id="wkPosts"><li><a href="articles.html">What to Plant &amp; Protect Right Now in November (South Coastal BC)</a></li><li><a href="articles.html">Host Plants &amp; Insect Ecology: Why Native Canopy Species Anchor Backyard Food Webs</a></li><li><a href="articles.html">Coast Salish Food Systems &amp; Cultural Stewardship of Camas Meadows</a></li></ul></section>
-            <section class="x-card"><h2>Keep Exploring</h2><div class="x-pills">
-                <a href="plant-quiz.html">What Should I Plant? Quiz</a><a href="flora-index.html">All 4,581 BC Plants</a>
-                <a href="seed-library.html">Seed &amp; Book Library</a><a href="orders.html">Local Plant Orders</a></div></section>
+
+            <section class="x-card" aria-label="Live 7-Day Weather and Frost Watch">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
+                    <h2>Live 7-Day Garden Weather</h2>
+                    <span class="wk-count" id="wkCount"></span>
+                </div>
+                <div class="wk-weather-grid" id="wkWeatherGrid">
+                    <div class="wk-kpi"><div class="wk-kpi-label">Now</div><div class="wk-kpi-val" id="wkWxNow">Loading…</div><div class="wk-kpi-sub" id="wkWxCity">Surrey / Metro Vancouver</div></div>
+                    <div class="wk-kpi"><div class="wk-kpi-label">7-Day Range</div><div class="wk-kpi-val" id="wkWxRange">—</div><div class="wk-kpi-sub">Forecast low / high</div></div>
+                    <div class="wk-kpi"><div class="wk-kpi-label">7-Day Rain</div><div class="wk-kpi-val" id="wkWxRain">—</div><div class="wk-kpi-sub">Expected precipitation</div></div>
+                    <div class="wk-kpi"><div class="wk-kpi-label">Frost Status</div><div class="wk-kpi-val" id="wkWxFrost">—</div><div class="wk-kpi-sub" id="wkWxFrostSub">Checking lows…</div></div>
+                </div>
+            </section>
+
+            <section class="x-card">
+                <h2 id="wkCheckH">Do This Week</h2>
+                <p class="wk-tip" id="wkTip" style="margin-bottom:6px;"></p>
+                <ul class="wk-checklist" id="wkChecklist"></ul>
+            </section>
+
+            <section class="x-card">
+                <h2 id="wkSowH">Sow &amp; Plant Right Now</h2>
+                <div class="wk-tabs" role="tablist" aria-label="Planting task categories">
+                    <button type="button" class="wk-tab" role="tab" aria-selected="true" data-wk-tab="direct">Direct Sow Outdoors</button>
+                    <button type="button" class="wk-tab" role="tab" aria-selected="false" data-wk-tab="indoor">Start Indoors</button>
+                    <button type="button" class="wk-tab" role="tab" aria-selected="false" data-wk-tab="trans">Transplant</button>
+                    <button type="button" class="wk-tab" role="tab" aria-selected="false" data-wk-tab="cover">Under Cover</button>
+                </div>
+                <div class="x-pills" id="wkSowPanel"><span>Loading seasonal planting list…</span></div>
+                <p class="x-note" style="margin-top:10px;">Full schedules by city: <a href="calendar.html">Coastal BC Planting Calendar</a> · Plan beds in <a href="garden.html">Garden Bed Designer</a>.</p>
+            </section>
+
+            <section class="x-card">
+                <h2 id="wkBloomH">BC Native Plants in Bloom This Month</h2>
+                <div class="x-pills" id="wkBloom"><span>Loading native blooms…</span></div>
+                <h3 style="margin-top:14px; font-size:1rem;" id="wkNextH">Coming Into Bloom Next Month</h3>
+                <div class="x-pills" id="wkNext"><span>Loading…</span></div>
+            </section>
+
+            <section class="x-card">
+                <h2>BC &amp; Washington Average Frost Dates</h2>
+                <table class="wk-frost">
+                    <thead><tr><th>Region</th><th>Hardiness</th><th>Last Spring Frost</th><th>First Fall Frost</th></tr></thead>
+                    <tbody>
+                        <tr><th>Metro Vancouver &amp; Fraser Valley</th><td>8b</td><td>Apr 6</td><td>Nov 16</td></tr>
+                        <tr><th>Vancouver Island &amp; Victoria</th><td>8b–9a</td><td>Mar 24</td><td>Nov 20</td></tr>
+                        <tr><th>Okanagan &amp; BC Interior</th><td>6b–7a</td><td>May 8</td><td>Oct 12</td></tr>
+                        <tr><th>Northern BC (Prince George)</th><td>4a–4b</td><td>May 28</td><td>Sep 15</td></tr>
+                        <tr><th>Puget Sound &amp; Seattle (WA)</th><td>8b–9a</td><td>Mar 28</td><td>Nov 14</td></tr>
+                        <tr><th>Eastern Washington (Spokane)</th><td>6b</td><td>May 12</td><td>Oct 8</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="x-card">
+                <h2>Keep Exploring</h2>
+                <div class="x-pills">
+                    <a href="plants.html">Flora Explorer (20,000+ Plants)</a>
+                    <a href="plant-planner.html?mode=matchmaker">BC Native Plant Matchmaker</a>
+                    <a href="garden.html">Garden Bed Designer</a>
+                    <a href="greenhouse.html">Greenhouse Designer</a>
+                    <a href="seed-library.html">Seed &amp; Book Library</a>
+                </div>
+            </section>
+
             <script>
             (function () {
-                const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; const FULL = {"Jan": "January", "Feb": "February", "Mar": "March", "Apr": "April", "May": "May", "Jun": "June", "Jul": "July", "Aug": "August", "Sep": "September", "Oct": "October", "Nov": "November", "Dec": "December"}; const TIPS = {"Jan": ["Order seeds and sketch this year's beds in the Garden Bed Planner.", "Prune apples and pears while dormant, but leave cherries and plums until summer to avoid silver-leaf disease.", "Check stored dahlia tubers and squash for rot.", "Start onions and leeks indoors late in the month."], "Feb": ["Start peppers indoors under lights.", "Sow native seeds that need cold (camas, lupine, nodding onion) in pots left outside.", "Prune roses and summer-flowering shrubs late in the month.", "Sow sweet peas in deep pots."], "Mar": ["Direct-sow peas and spinach once the soil can be worked.", "Start tomatoes indoors 6\u20138 weeks before transplant.", "Divide crowded perennials and plant bare-root shrubs.", "Begin slug patrol: check under boards at dusk."], "Apr": ["Last average frost is early April in Surrey; harden off seedlings for 7\u201310 days.", "Direct-sow carrots, beets, lettuce and radish.", "Plant potatoes and mulch new beds.", "Watch for red-flowering currant and early camas blooms: rufous hummingbirds are back."], "May": ["Transplant tomatoes, squash and beans once nights stay above 10 \u00b0C (usually mid\u2013late May).", "Plant rain-garden natives before summer dry-down.", "Spot aphids? Leave ladybugs and lacewings to work before spraying anything.", "Camas, columbine and Pacific bleeding heart are peaking: great time to visit native gardens."], "Jun": ["Water deeply and less often to train deep roots.", "Succession-sow bush beans and lettuce every 2\u20133 weeks.", "Snap garlic scapes for the kitchen.", "Leave some flowers unmowed for bees."], "Jul": ["Water early in the morning to cut evaporation and mildew.", "Harvest hardneck garlic when the lower leaves brown.", "Sow overwintering kale, cabbage and purple sprouting broccoli.", "Summer-prune cherries and plums now."], "Aug": ["Sow spinach, m\u00e2che and winter lettuce for fall harvests.", "Collect ripe native seeds into paper bags (label them for the seed library!).", "Let some natives go to seed for birds.", "Top up mulch to hold moisture during dry spells."], "Sep": ["Fall rains start: the best time of year to plant native shrubs and trees.", "Sow fall cover crops on empty beds.", "Save and dry your best seeds to share at the Seed & Book Library.", "Plant garlic from late September."], "Oct": ["Plant garlic, spring bulbs and camas bulbs.", "Leave the leaves: they shelter overwintering butterflies and bees.", "Plant bare-root and potted native trees.", "Bring tender herbs and potted plants under cover."], "Nov": ["First frost arrives early\u2013mid November: protect tender plants and empty hoses.", "Mulch garlic beds with leaves or straw.", "Direct-sow cold-stratifying native seeds (camas, lupine, nodding onion) outdoors.", "Clean, sharpen and oil tools before storing them."], "Dec": ["Plan next year's garden with the planner and calendar.", "Keep bird baths topped up and ice-free.", "Check overwintering crops and vent covers on mild days.", "Gift seeds: drop surplus packets at the Seed & Book Library."]};
-                const now = new Date(); const m = M[now.getMonth()]; const nxt = M[(now.getMonth() + 1) % 12];
-                const wk = Math.min(3, Math.floor((now.getDate() - 1) / 7));
+                const REGIONS = {
+                    metro_van: { name: "Metro Vancouver & Fraser Valley", zone: "Zone 8b · South Coastal BC", lat: 49.19, lon: -122.85, spring: [3, 6], fall: [10, 16], offset: 0 },
+                    van_island: { name: "Vancouver Island & Victoria", zone: "Zone 8b–9a · Coastal Island", lat: 48.43, lon: -123.37, spring: [2, 24], fall: [10, 20], offset: 0 },
+                    okanagan: { name: "Okanagan & BC Interior", zone: "Zone 6b–7a · Dry Interior", lat: 49.89, lon: -119.50, spring: [4, 8], fall: [9, 12], offset: -1 },
+                    northern_bc: { name: "Northern BC", zone: "Zone 4a–4b · Sub-Boreal", lat: 53.92, lon: -122.75, spring: [4, 28], fall: [8, 15], offset: -1 },
+                    puget_sound: { name: "Puget Sound & Seattle (WA)", zone: "Zone 8b–9a · Maritime WA", lat: 47.61, lon: -122.33, spring: [2, 28], fall: [10, 14], offset: 0 },
+                    eastern_wa: { name: "Eastern Washington (Spokane)", zone: "Zone 6b · Inland NW", lat: 47.66, lon: -117.43, spring: [4, 12], fall: [9, 8], offset: -1 }
+                };
+                const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+                const FULL = {Jan:"January",Feb:"February",Mar:"March",Apr:"April",May:"May",Jun:"June",Jul:"July",Aug:"August",Sep:"September",Oct:"October",Nov:"November",Dec:"December"};
+                const TIPS = {
+                    Jan:["Order seeds and sketch this year's beds in the Garden Bed Designer.","Prune apples and pears while dormant; leave cherries and plums until summer.","Check stored dahlia tubers and squash for rot.","Start onions and leeks indoors late in the month."],
+                    Feb:["Start peppers indoors under lights.","Sow cold-stratifying native seeds (camas, lupine, nodding onion) in outdoor pots.","Prune roses and summer-flowering shrubs late in the month.","Sow sweet peas in deep pots."],
+                    Mar:["Direct-sow peas and spinach once soil can be worked.","Start tomatoes indoors 6–8 weeks before transplant.","Divide crowded perennials and plant bare-root shrubs.","Begin slug patrol at dusk."],
+                    Apr:["Harden off seedlings for 7–10 days before planting out.","Direct-sow carrots, beets, lettuce and radish.","Plant potatoes and mulch new beds.","Watch for red-flowering currant and camas blooms."],
+                    May:["Transplant tomatoes, squash and beans once nights stay above 10 °C.","Plant rain-garden natives before summer dry-down.","Let ladybugs and lacewings handle early aphids before spraying.","Enjoy peak camas, columbine, and bleeding heart blooms."],
+                    Jun:["Water deeply and less often to train deep roots.","Succession-sow bush beans and lettuce every 2–3 weeks.","Snap garlic scapes for the kitchen.","Leave flowering patches unmowed for native bees."],
+                    Jul:["Water early in the morning to cut evaporation and mildew.","Harvest hardneck garlic when lower leaves brown.","Sow overwintering kale, cabbage, and sprouting broccoli.","Summer-prune cherries and plums now."],
+                    Aug:["Sow spinach, mâche, and winter lettuce for fall harvests.","Collect ripe native seeds into paper bags for the Seed Library.","Let native perennials go to seed for songbirds.","Top up mulch to hold moisture during dry spells."],
+                    Sep:["Fall rains start: best window of the year to plant native shrubs and trees.","Sow fall cover crops on empty beds.","Save and dry your best seeds to share.","Plant garlic from late September."],
+                    Oct:["Plant garlic, spring bulbs, and camas bulbs.","Leave the leaves to shelter overwintering butterflies and bees.","Plant bare-root and potted native trees.","Bring tender herbs and potted plants under cover."],
+                    Nov:["Protect tender plants and drain outdoor hoses before hard frost.","Mulch garlic beds with leaves or straw.","Direct-sow cold-stratifying native seeds outdoors.","Clean, sharpen, and oil garden tools before winter storage."],
+                    Dec:["Plan next year's beds in the Garden Bed Designer & Planting Calendar.","Keep bird baths topped up and ice-free during cold snaps.","Check overwintering crops and vent cloches on mild days.","Share surplus seed packets at the Seed & Book Library."]
+                };
+
                 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
                 const set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
-                set("wkTip", esc(TIPS[m][wk]));
-                const surreyLast = new Date(now.getFullYear(), 3, 6), surreyFirst = new Date(now.getFullYear(), 10, 16);
-                let target = now < surreyLast ? surreyLast : (now < surreyFirst ? surreyFirst : new Date(now.getFullYear() + 1, 3, 6));
-                const days = Math.ceil((target - now) / 86400000);
-                set("wkCount", target.getMonth() === 3 ? `${days} days until Surrey's average last spring frost` : `${days} days until Surrey's average first fall frost`);
-                set("wkTitle", `This Week in the Garden: ${FULL[m]} in Metro Vancouver &amp; the Fraser Valley`);
-                set("wkBloomH", `BC Natives in Bloom in ${FULL[m]}`);
-                set("wkTips", TIPS[m].map(t => `<li>${esc(t)}</li>`).join(""));
-                const postsEl = document.getElementById("wkPosts");
-                if (postsEl && postsEl.firstElementChild && postsEl.firstElementChild.firstElementChild) {
-                    postsEl.firstElementChild.firstElementChild.textContent = `What to Plant & Protect Right Now in ${FULL[m]} (South Coastal BC)`;
+                const now = new Date();
+                const wk = Math.min(3, Math.floor((now.getDate() - 1) / 7));
+                let activeRegion = localStorage.getItem("wcpp_wk_region") || "metro_van";
+                if (!REGIONS[activeRegion]) activeRegion = "metro_van";
+                let activeTab = "direct";
+                let calData = [];
+                let plantData = [];
+
+                function getEffectiveMonthIdx(reg) {
+                    return (now.getMonth() + (reg.offset || 0) + 12) % 12;
                 }
-                Promise.all([fetch("data/quiz_plants.json").then(r => r.json()), fetch("data/calendar_base.json").then(r => r.json())]).then(([P, C]) => {
-                    const pills = (ps) => ps.slice(0, 24).map(p => `<a href="species-${esc(p.s)}.html">${esc(p.c)}</a>`).join("") || "<span>Nothing in bloom; enjoy evergreen structure &amp; seed heads</span>";
-                    set("wkBloom", pills(P.filter(p => p.b.includes(m))));
-                    set("wkNext", pills(P.filter(p => p.b.includes(nxt) && !p.b.includes(m))));
+
+                function renderSowTab() {
+                    const reg = REGIONS[activeRegion];
+                    const m = M[getEffectiveMonthIdx(reg)];
+                    const keyMap = { direct: "directSow", indoor: "startIndoors", trans: "transplant", cover: "cover" };
+                    const k = keyMap[activeTab];
                     const has = (f) => String(f || "").split(",").map(s => s.trim()).includes(m);
-                    const names = (k) => C.filter(c => has(c[k])).slice(0, 30).map(c => `<span>${esc(c.name)}</span>`).join("") || "<span>A rest month for this task</span>";
-                    set("wkIndoor", names("startIndoors")); set("wkDirect", names("directSow")); set("wkTrans", names("transplant")); set("wkCover", names("cover"));
-                }).catch(() => {});
+                    const items = calData.filter(c => has(c[k])).slice(0, 32);
+                    const html = items.map(c => `<button type="button" class="wcpp-token wcpp-token--crop wcpp-token--sm" data-wcpp-entity="crop" data-wcpp-id="${esc(c.name)}">${esc(c.name)}</button>`).join("") || "<span>A quiet month for this task in this region.</span>";
+                    set("wkSowPanel", html);
+                }
+
+                function loadWeather(reg) {
+                    set("wkWxCity", esc(reg.name));
+                    set("wkWxNow", "Loading…");
+                    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${reg.lat}&longitude=${reg.lon}&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&forecast_days=7`)
+                        .then(r => r.json())
+                        .then(d => {
+                            const cur = d.current && d.current.temperature_2m != null ? Math.round(d.current.temperature_2m) + "°C" : "—";
+                            const lows = (d.daily && d.daily.temperature_2m_min) || [];
+                            const highs = (d.daily && d.daily.temperature_2m_max) || [];
+                            const rains = (d.daily && d.daily.precipitation_sum) || [];
+                            const minT = lows.length ? Math.round(Math.min(...lows)) : null;
+                            const maxT = highs.length ? Math.round(Math.max(...highs)) : null;
+                            const rainSum = rains.reduce((a, b) => a + (Number(b) || 0), 0);
+                            set("wkWxNow", cur);
+                            set("wkWxRange", minT != null ? `${minT}°C / ${maxT}°C` : "—");
+                            set("wkWxRain", `${Math.round(rainSum)} mm`);
+                            if (minT != null && minT <= 1) {
+                                set("wkWxFrost", "Frost Watch");
+                                set("wkWxFrostSub", `Low near ${minT}°C — protect tender plants`);
+                            } else if (rainSum >= 40) {
+                                set("wkWxFrost", "Heavy Rain");
+                                set("wkWxFrostSub", "Hold off digging wet clay soil");
+                            } else {
+                                set("wkWxFrost", "Good Window");
+                                set("wkWxFrostSub", "Safe for outdoor garden chores");
+                            }
+                        }).catch(() => { set("wkWxNow", "Unavailable"); });
+                }
+
+                function renderRegion(key) {
+                    activeRegion = REGIONS[key] ? key : "metro_van";
+                    localStorage.setItem("wcpp_wk_region", activeRegion);
+                    const reg = REGIONS[activeRegion];
+                    const sel = document.getElementById("wkRegionSelect");
+                    if (sel) sel.value = activeRegion;
+
+                    const mIdx = getEffectiveMonthIdx(reg);
+                    const m = M[mIdx];
+                    const nxt = M[(mIdx + 1) % 12];
+                    set("wkTitle", `This Week in the Garden: ${FULL[M[now.getMonth()]]} in ${esc(reg.name)}`);
+                    set("wkZoneBadge", esc(reg.zone));
+                    set("wkTip", `<strong>Focus:</strong> ${esc(TIPS[m][wk])}`);
+
+                    const springD = new Date(now.getFullYear(), reg.spring[0], reg.spring[1]);
+                    const fallD = new Date(now.getFullYear(), reg.fall[0], reg.fall[1]);
+                    const target = now < springD ? springD : (now < fallD ? fallD : new Date(now.getFullYear() + 1, reg.spring[0], reg.spring[1]));
+                    const days = Math.ceil((target - now) / 86400000);
+                    set("wkCount", target.getMonth() === reg.spring[0] ? `${days} days until avg last spring frost` : `${days} days until avg first fall frost`);
+
+                    const storeKey = `wcpp_wk_done_${activeRegion}_${now.getFullYear()}_${m}`;
+                    let doneMap = {};
+                    try { doneMap = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch {}
+                    const listEl = document.getElementById("wkChecklist");
+                    if (listEl) {
+                        listEl.innerHTML = TIPS[m].map((t, i) => {
+                            const checked = doneMap[i] ? "checked" : "";
+                            const cls = doneMap[i] ? "is-done" : "";
+                            return `<li class="${cls}"><input type="checkbox" id="wkTask${i}" data-idx="${i}" ${checked}><label for="wkTask${i}">${esc(t)}</label></li>`;
+                        }).join("");
+                        listEl.onchange = (e) => {
+                            const cb = e.target;
+                            if (!cb || cb.type !== "checkbox") return;
+                            const idx = cb.getAttribute("data-idx");
+                            doneMap[idx] = cb.checked;
+                            localStorage.setItem(storeKey, JSON.stringify(doneMap));
+                            cb.closest("li").classList.toggle("is-done", cb.checked);
+                        };
+                    }
+
+                    set("wkBloomH", `BC Native Plants in Bloom (${FULL[m]})`);
+                    if (plantData.length) {
+                        const pills = (ps) => ps.slice(0, 24).map(p => `<button type="button" class="wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="${esc(p.s)}">${esc(p.c)}</button>`).join("") || "<span>Evergreen structure &amp; winter seed heads</span>";
+                        set("wkBloom", pills(plantData.filter(p => p.b.includes(m))));
+                        set("wkNext", pills(plantData.filter(p => p.b.includes(nxt) && !p.b.includes(m))));
+                    }
+                    if (calData.length) renderSowTab();
+                    loadWeather(reg);
+                }
+
+                document.getElementById("wkRegionSelect").addEventListener("change", (e) => renderRegion(e.target.value));
+                document.querySelectorAll("[data-wk-tab]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        activeTab = btn.getAttribute("data-wk-tab");
+                        document.querySelectorAll("[data-wk-tab]").forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+                        renderSowTab();
+                    });
+                });
+
+                document.getElementById("wkGeoBtn").addEventListener("click", () => {
+                    const note = document.getElementById("wkGeoNote");
+                    if (!navigator.geolocation) { note.textContent = "Geolocation not supported — using Metro Vancouver & Fraser Valley."; return; }
+                    note.textContent = "Detecting your region…";
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude, lon = pos.coords.longitude;
+                        if (lat < 45.4 || lat > 60.1 || lon < -139.1 || lon > -114.0) {
+                            note.textContent = "Outside BC & Washington State — showing our South Coastal BC default portal.";
+                            renderRegion("metro_van");
+                            return;
+                        }
+                        let best = "metro_van", bestDist = Infinity;
+                        Object.keys(REGIONS).forEach(k => {
+                            const r = REGIONS[k];
+                            const d = Math.hypot(lat - r.lat, lon - r.lon);
+                            if (d < bestDist) { bestDist = d; best = k; }
+                        });
+                        note.textContent = `Matched your location to ${REGIONS[best].name}.`;
+                        renderRegion(best);
+                    }, () => {
+                        note.textContent = "Location permission declined — showing Metro Vancouver & Fraser Valley.";
+                    }, { timeout: 8000 });
+                });
+
+                renderRegion(activeRegion);
+                Promise.all([fetch("data/quiz_plants.json").then(r => r.json()), fetch("data/calendar_base.json").then(r => r.json())])
+                    .then(([P, C]) => { plantData = P; calData = C; renderRegion(activeRegion); })
+                    .catch(() => {});
             })();
             </script>
         </main>
@@ -182,9 +451,9 @@
     </div>
     <div id="footer-container"></div>
     <script>
-        fetch("header.html?v=20261123b").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
-        fetch("sidebar.html?v=20261123b").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; }).catch(() => {});
-        fetch("footer.html?v=20261123b").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
+        fetch("header.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
+        fetch("sidebar.html?v=20261212a").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; }).catch(() => {});
+        fetch("footer.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
         window.openDrawer = function() { const d = document.getElementById('mobile-drawer'); if (d) { d.classList.add('active'); document.body.style.overflow = 'hidden'; } };
         window.closeDrawer = function() { const d = document.getElementById('mobile-drawer'); if (d) { d.classList.remove('active'); document.body.style.overflow = 'auto'; } };
         window.toggleMpanel = function(id) { var el = document.getElementById(id); if (el) el.classList.toggle('show'); };

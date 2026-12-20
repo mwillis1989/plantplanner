@@ -8,6 +8,10 @@ const GOOGLE_G_SVG = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidde
   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
 </svg>`;
 
+const FACEBOOK_F_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+  <path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+</svg>`;
+
 export function renderLoginPage(options: {
   user: AuthUser | null;
   callbackUrl: string;
@@ -50,6 +54,14 @@ export function renderLoginPage(options: {
       <button type="submit" id="wcppGoogleBtn" class="wcpp-btn wcpp-google-btn">
         <span id="wcppGoogleBtnIcon">${GOOGLE_G_SVG}</span>
         <span id="wcppGoogleBtnText">Continue with Google</span>
+      </button>
+    </form>
+
+    <form id="wcppFacebookLoginForm" method="POST" action="/auth/facebook" style="margin-top:0.65rem;">
+      <input type="hidden" name="callbackUrl" value="${safeCallback}" />
+      <button type="submit" id="wcppFacebookBtn" class="wcpp-btn wcpp-google-btn wcpp-facebook-btn">
+        <span id="wcppFacebookBtnIcon">${FACEBOOK_F_SVG}</span>
+        <span id="wcppFacebookBtnText">Continue with Facebook</span>
       </button>
     </form>
 
@@ -111,6 +123,17 @@ export function renderLoginPage(options: {
         if (icon) icon.innerHTML = '<span class="wcpp-spinner" aria-hidden="true"></span>';
         if (text) text.textContent = "Connecting to Google...";
       });
+      var fbForm = document.getElementById("wcppFacebookLoginForm");
+      var fbBtn = document.getElementById("wcppFacebookBtn");
+      var fbIcon = document.getElementById("wcppFacebookBtnIcon");
+      var fbText = document.getElementById("wcppFacebookBtnText");
+      if (fbForm && fbBtn) {
+        fbForm.addEventListener("submit", function () {
+          fbBtn.disabled = true;
+          if (fbIcon) fbIcon.innerHTML = '<span class="wcpp-spinner" aria-hidden="true"></span>';
+          if (fbText) fbText.textContent = "Connecting to Facebook...";
+        });
+      }
     })();
   </script>`;
 

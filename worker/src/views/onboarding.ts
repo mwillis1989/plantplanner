@@ -51,7 +51,7 @@ export function renderOnboardingPage(user: AuthUser): string {
           <button type="submit" name="next" value="/garden.html" class="wcpp-btn wcpp-btn-primary">
             Open Garden Bed Designer
           </button>
-          <button type="submit" name="next" value="/nativeplants.html" class="wcpp-btn wcpp-btn-secondary">
+          <button type="submit" name="next" value="/plant-planner.html" class="wcpp-btn wcpp-btn-secondary">
             Explore Plant Catalog
           </button>
           <button type="submit" name="action" value="skip" class="wcpp-btn wcpp-btn-secondary" style="border-style:dashed;color:var(--text-muted);">

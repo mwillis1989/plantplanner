@@ -13,15 +13,36 @@
   gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
   gtag('set', 'ads_data_redaction', true);
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6"></script>
-<meta name="google-adsense-account" content="ca-pub-5064411102602053">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053" crossorigin="anonymous"></script>
-
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+      if (!window.__WCPP_SESSION__) {
+        var ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053';
+        document.head.appendChild(ads);
+      }
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
 </script>
+<meta name="google-adsense-account" content="ca-pub-5064411102602053">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -34,19 +55,19 @@
     <meta property="og:site_name" content="West Coast Plant Project">
     <meta property="og:locale" content="en_CA">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="West Coast Plant Project">
+    <meta property="og:title" content="West Coast Plant Project — BC Native Plants &amp; Garden Planner">
     <meta property="og:description" content="BC native plants, garden planners & planting calendars for Metro Vancouver and the Fraser Valley. Local plant orders and a free seed library in Surrey, BC.">
-    <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
+    <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png">
     <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="675">
+    <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Native West Coast pollinator garden with red-flowering currant, camas, yarrow, a bumblebee and a swallowtail butterfly">
     <meta property="og:url" content="https://www.plantproject.ca/">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="West Coast Plant Project">
+    <meta name="twitter:title" content="West Coast Plant Project — BC Native Plants &amp; Garden Planner">
     <meta name="twitter:description" content="BC native plants, garden planners & planting calendars for Metro Vancouver and the Fraser Valley. Local plant orders and a free seed library in Surrey, BC.">
-    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png">
 
-    <title>West Coast Plant Project</title>
+    <title>West Coast Plant Project — BC Native Plants &amp; Garden Planner</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
@@ -55,14 +76,16 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="manifest" href="manifest.json?v=20261121i">
+    <link rel="manifest" href="/manifest.json?v=20261206d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/site.css?v=20261121i">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="js/admin.js?v=20261121i" defer></script>
-    <script src="js/site.js?v=20261121i" defer></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <link rel="preload" as="image" href="/assets/mascots/hero_fern_frog.webp" fetchpriority="high" media="(min-width: 641px)">
+    <link rel="preload" as="image" href="/assets/mascots/footer_crew_strip.webp" fetchpriority="high" media="(max-width: 640px)">
+    <link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+    <script src="js/site.js?v=20261220l" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -85,7 +108,7 @@
             "width": 512,
             "height": 512
           },
-          "image": "https://www.plantproject.ca/images/og-home.jpg",
+          "image": "https://www.plantproject.ca/og-image-v2.png",
           "email": "mailto:willismdr@gmail.com",
           "priceRange": "Free - $$",
           "description": "Open-source Pacific Northwest native plant database, garden planners, planting calendars, horticulture calculators and local live plant orders for Metro Vancouver and the Fraser Valley, based in Surrey, British Columbia.",
@@ -175,7 +198,7 @@
           },
           "primaryImageOfPage": {
             "@type": "ImageObject",
-            "url": "https://www.plantproject.ca/images/og-home.jpg",
+            "url": "https://www.plantproject.ca/og-image-v2.png",
             "width": 1200,
             "height": 675
           }
@@ -197,7 +220,7 @@
               "name": "Are the native plant databases and garden planning calculators free to use?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes. All interactive botanical tools—including the Native Plant Matrix, Card Explorer, Garden Bed Planner, Coastal Planting Calendar, Horticulture Calculators, Biological Control Guides, and Latin Decoder—are free and open-source under CC BY-NC-SA 4.0."
+                "text": "Yes. All interactive botanical tools—including the BC Native Plant Field Guide, BC Native Plant Comparison, Garden Bed Designer, Coastal Planting Calendar, Grower Calculators, Beneficials & Biocontrol Guide, and Botanical Latin Decoder—are free and open-source under CC BY-NC-SA 4.0."
               }
             },
             {
@@ -205,7 +228,7 @@
               "name": "How do live plant orders and seasonal pre-orders work?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Live plants and seasonal starts listed on the Live Plant Orders page can be requested online and paid by Interac e-Transfer for local Surrey, BC pickup. Current seasonal availability and pickup windows are shown on each plant card."
+                "text": "Live plants and seasonal starts listed on the Plant Shop page can be requested online and paid by Interac e-Transfer for local Surrey, BC pickup. Current seasonal availability and pickup windows are shown on each plant card."
               }
             },
             {
@@ -213,7 +236,7 @@
               "name": "How many British Columbia native plant records and Coast Salish attributes are catalogued?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "The database covers 212 core Pacific Northwest species and 4,581 master British Columbia flora taxa across 114 botanical, ecological, Lepidoptera host, propagation, and Coast Salish Indigenous knowledge attributes."
+                "text": "The database covers 212 core Pacific Northwest species and 7,232 British Columbia flora taxa across botanical, ecological, Lepidoptera host, propagation, and Coast Salish Indigenous knowledge attributes, plus 18,718 BC fungi, algae, liverworts & hornworts, slime molds, and fauna records."
               }
             },
             {
@@ -235,19 +258,19 @@
             {
               "@type": "ListItem",
               "position": 1,
-              "name": "West Coast Native Plant Planner",
-              "url": "https://www.plantproject.ca/nativeplants.html"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "BC Native Plant Card Explorer",
+              "name": "BC Native Plant Field Guide",
               "url": "https://www.plantproject.ca/plant-planner.html"
             },
             {
               "@type": "ListItem",
+              "position": 2,
+              "name": "BC Native Plant Comparison",
+              "url": "https://www.plantproject.ca/plant-planner.html?mode=compare"
+            },
+            {
+              "@type": "ListItem",
               "position": 3,
-              "name": "Live Plant Orders & Pre-Orders",
+              "name": "Plant Shop & Pre-Orders",
               "url": "https://www.plantproject.ca/orders.html"
             },
             {
@@ -299,7 +322,7 @@
           "@id": "https://www.plantproject.ca/seed-library.html#library",
           "name": "Surrey Royal Heights Seed & Book Library",
           "url": "https://www.plantproject.ca/seed-library.html",
-          "image": "https://www.plantproject.ca/images/og-seed-library.jpg",
+          "image": "https://www.plantproject.ca/og-image-v2.png",
           "isAccessibleForFree": true,
           "publicAccess": true,
           "address": {
@@ -323,12 +346,31 @@
     }
     </script>
     
-    <style>
+    <style id="wcpp-critical-shell">
+        /* Critical above-the-fold shell, header clearance & hero grid (prevents FOUC & CLS while site.css loads async) */
+        html, body { max-width: 100vw; overflow-x: clip; }
+        body { padding-top: 64px !important; margin: 0; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+        @media (max-width: 640px) {
+            #header-container { height: 58px; min-height: 58px; }
+            body { padding-top: 58px !important; }
+        }
+        @media (min-width: 1080px) {
+            #header-container { height: auto; min-height: 100px; }
+            body { padding-top: 100px !important; }
+        }
+        .page-wrapper, .page-wrapper.gh-has-sidebar { padding-top: 24px !important; }
+        @media (min-width: 900px) {
+            .page-wrapper:has(> #sidebar-container) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; max-width: 1480px; margin: 0 auto; padding: 24px; align-items: start; box-sizing: border-box; }
+            .page-wrapper.gh-has-sidebar > .wcpp-dynamic-hero { grid-column: 1 / -1; width: 100%; margin-bottom: 0 !important; box-sizing: border-box; }
+            #sidebar-container { display: block; position: sticky; top: var(--wcpp-sidebar-top, 84px); width: 336px; min-width: 336px; max-width: 336px; align-self: start; }
+        }
+
         /* CSS Variables for Light & Dark Mode */
         :root {
             --bg-color: #f8fafc;
             --text-color: #0f172a;
-            --text-muted: #64748b;
+            --text-muted: #475569;
             --card-bg: #ffffff;
             --border-color: #e2e8f0;
             --primary-color: #166534;
@@ -657,7 +699,13 @@
         .dir-clear-btn { background: #fee2e2; color: #991b1b; border-color: #fca5a5; font-weight: 800; }
 
         /* Directory Grid & Cards */
-        .dir-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+        .dir-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        @media (min-width: 641px) {
+            .dir-grid { gap: 16px; }
+        }
+        @media (min-width: 960px) {
+            .dir-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        }
         
         @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
@@ -668,6 +716,7 @@
             overflow: hidden; 
             display: flex;
             flex-direction: column;
+            min-width: 0;
             opacity: 0;
             animation: fadeSlideUp 0.35s ease forwards;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
@@ -681,7 +730,7 @@
         
         .dir-img-container {
             width: 100%;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 4 / 3;
             background: var(--tag-bg);
             overflow: hidden;
             position: relative;
@@ -782,6 +831,25 @@
             border-color: var(--primary-color);
             color: var(--primary-color);
         }
+        @media (max-width: 640px) {
+            .dir-card { border-radius: 12px; }
+            .dir-domain-badge { top: 6px; left: 6px; padding: 2px 7px; font-size: 0.64rem; }
+            .dir-card-content { padding: 10px; }
+            .dir-card h3 {
+                margin: 0 0 8px 0;
+                font-size: 0.88rem;
+                line-height: 1.3;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .dir-card p,
+            .dir-card-tags,
+            .dir-copy-btn { display: none; }
+            .dir-card-actions { padding-top: 8px; }
+            .dir-card-actions a { font-size: 0.8rem; }
+        }
         
         #loadMoreContainer { text-align: center; margin: 28px 0 8px; }
         #loadMoreBtn {
@@ -871,40 +939,131 @@
             #directory { padding: 28px; }
             .dir-controls { flex-direction: row; align-items: center; }
             .dir-controls select { width: auto; min-width: 220px; }
-            .dir-grid { grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 20px; }
             #loadMoreBtn { width: auto; }
             #themeToggleBtn { bottom: 30px; left: 30px; }
             #backToTopBtn { bottom: 30px; right: 30px; }
         }
 
+        @media (max-width: 640px) {
+            .dir-tag-btn, .quick-tag-pill, .dir-feed-pill { min-height: 44px; display: inline-flex; align-items: center; }
+        }
         @media print {
             body > *:not(#print-poster) { display: none !important; }
             #print-poster { display: block !important; text-align: center; padding: 40px 20px; }
         }
     </style>
-    <link rel="alternate" type="application/rss+xml" title="West Coast Plant Project Updates &amp; Seasonal Guides" href="https://www.plantproject.ca/feed.xml" />
 </head>
 <body id="top">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
-    <button id="themeToggleBtn" aria-label="Toggle Dark Mode">🌙</button>
+
+    <button id="themeToggleBtn" type="button" aria-label="Toggle Dark Mode" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 11.5A6.5 6.5 0 1 1 8.5 3.5 5 5 0 0 0 16.5 11.5Z"/></svg></button>
     <div id="toastNotification">Link copied to clipboard!</div>
 
     <!-- 1. Global Header Container -->
     <div id="header-container"></div>
     
-    <!-- 2. Main 2-Column Wrapper (Main Content + Standalone Sidebar) -->
-    <div class="page-wrapper">
-        <main class="main-content">
-
+    <!-- 2. Main 2-Column Wrapper (Full-Width Hero + Main Content + Standalone Sidebar) -->
+    <div class="page-wrapper gh-has-sidebar">
             <!-- Hero Welcome Card -->
-            <div class="hero-card">
-                <div class="hero-eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg> Community Seed &amp; Book Exchange</div>
-                <h1>West Coast Plant Project</h1>
-                <p>BC native plants, garden planners, planting calendars &amp; botanical guides for Metro Vancouver and the Fraser Valley &bull; Home of the <a href="seed-library.html" style="color:#ffffff; text-decoration:underline; font-weight:800;">Royal Heights Seed &amp; Book Library</a> in Surrey, BC.</p>
-                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
-                    <button type="button" onclick="if(window.triggerWCPPInstall) window.triggerWCPPInstall();" style="background:rgba(255,255,255,0.18); color:#ffffff; border:1px solid rgba(255,255,255,0.4); border-radius:999px; padding:7px 14px; font-weight:800; font-size:0.82rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; backdrop-filter:blur(4px);">📲 Install App on Phone / Desktop</button>
+            <div class="hero-card hero-card-v2 wcpp-dynamic-hero">
+                <button type="button" class="hero-install-corner" onclick="if(window.triggerWCPPInstall) window.triggerWCPPInstall();" aria-label="Install App on Phone or Desktop">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Install App</span>
+                </button>
+                <div class="hero-top-grid">
+                    <div class="hero-mascot-wrap" aria-hidden="true">
+                        <picture>
+                            <source media="(min-width: 641px)" srcset="/assets/mascots/hero_fern_frog.webp" type="image/webp">
+                            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true" aria-hidden="true" class="pnw-mascot hero-mascot-img" width="196" height="207" loading="eager" fetchpriority="high" decoding="sync">
+                        </picture>
+                    </div>
+                    <div class="hero-top-copy">
+                        <div class="hero-eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg><span class="hero-eyebrow-desktop"> Surrey, BC &middot; Metro Vancouver &amp; Fraser Valley</span><span class="hero-eyebrow-mobile">Community Seed &amp; Book Exchange</span></div>
+                        <h1>West Coast<br class="hero-mobile-br"> Plant Project</h1>
+                        <p class="hero-sub">
+                            <span class="hero-sub-desktop">BC native plant directory, garden planners, and coastal planting calendars &mdash; open botanical data for local growers.</span>
+                            <span class="hero-sub-mobile">BC native plant guides, planners &amp; calendars<br>Home of <a href="seed-library.html">Surrey Seed Library</a></span>
+                        </p>
+                        <form class="hero-search-form" action="plants.html" method="get" role="search">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="search" name="q" placeholder="Search BC native plants (salal, shade, bees)..." aria-label="Search BC native plants" autocomplete="off">
+                            <button type="submit">Search Flora</button>
+                        </form>
+                        <div class="hero-actions-band">
+                            <div class="hero-quick-links hero-quick-ctas">
+                                <a class="hero-ql-btn hero-ql-primary" href="plants.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg><span>Browse Full Directory</span><span class="hero-ql-arrow" aria-hidden="true">&rarr;</span></a>
+                                <a class="hero-ql-btn" href="plant-planner.html?mode=matchmaker"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"></path><path d="M12 11c0-4 3-6.5 7-6.5 0 4-2.5 7-7 6.5Z"></path><path d="M12 13c0-4-3-6.5-7-6.5 0 4 2.5 7 7 6.5Z"></path></svg><span>Find Plants for Your Yard</span></a>
+                                <a class="hero-ql-btn hero-ql-buy" href="orders.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span>Buy Plants</span></a>
+                            </div>
+                        </div>
+                        <div class="hero-mobile-ctas">
+                            <a href="plants.html" class="hero-mobile-btn hero-mobile-btn-primary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+                                <span>Flora Explorer</span>
+                            </a>
+                            <a href="orders.html" class="hero-mobile-btn hero-mobile-btn-secondary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                                <span>Shop Plants</span>
+                            </a>
+                            <a href="garden.html" class="hero-mobile-btn hero-mobile-btn-secondary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+                                <span>Bed Designer</span>
+                            </a>
+                            <a href="greenhouse.html" class="hero-mobile-btn hero-mobile-btn-secondary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V11l7-7 7 7v10"></path><path d="M9 21v-6h6v6"></path></svg>
+                                <span>Greenhouse</span>
+                            </a>
+                        </div>
+                        <div class="hero-mobile-meta" aria-label="Explore BC flora and fauna collections">
+                            <a class="hero-meta-pill" href="plants.html?origin=native"><strong data-wcpp-stat="bcNativeCount">2,777</strong> BC Native Plants</a>
+                            <a class="hero-meta-pill" href="plants.html"><strong data-wcpp-stat="totalPlantRecords">21,381</strong> Plants</a>
+                            <a class="hero-meta-pill" href="plants.html?group=fungi"><strong data-wcpp-stat="fungiCount">2,348</strong> Fungi</a>
+                            <a class="hero-meta-pill" href="plants.html?group=fauna&amp;fauna_cat=insects"><strong>10,707</strong> Insects</a>
+                            <a class="hero-meta-pill" href="plants.html?group=fauna&amp;fauna_cat=fish"><strong>551</strong> Fish</a>
+                            <a class="hero-meta-pill" href="plants.html?group=fauna&amp;fauna_cat=birds"><strong>537</strong> Birds</a>
+                            <a class="hero-meta-pill" href="plants.html?group=fauna"><strong data-wcpp-stat="faunaCount">15,559</strong> BC Fauna</a>
+                        </div>
+                        <div class="hero-mobile-horizon" aria-hidden="true">
+                            <picture>
+                                <source media="(max-width: 640px)" srcset="/assets/mascots/footer_crew_strip.webp" type="image/webp">
+                                <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true" aria-hidden="true" class="pnw-mascot hero-mobile-crew-img" width="560" height="206" loading="eager" fetchpriority="high" decoding="sync">
+                            </picture>
+                        </div>
+                    </div>
+                    <nav class="hero-right-guides" aria-label="Popular BC Native Plant Guides">
+                        <div class="hero-rg-title">Popular BC Guides</div>
+                        <div class="hero-rg-grid">
+                            <a class="hero-rg-chip" href="guide-shade-plants.html"><span>Shade Plants</span><span aria-hidden="true">&rarr;</span></a>
+                            <a class="hero-rg-chip" href="guide-pollinators.html"><span>Pollinators</span><span aria-hidden="true">&rarr;</span></a>
+                            <a class="hero-rg-chip" href="guide-deer-resistant.html"><span>Deer-Resistant</span><span aria-hidden="true">&rarr;</span></a>
+                            <a class="hero-rg-chip" href="guide-rain-garden.html"><span>Rain Garden</span><span aria-hidden="true">&rarr;</span></a>
+                            <a class="hero-rg-chip" href="guide-drought-tolerant.html"><span>Drought-Hardy</span><span aria-hidden="true">&rarr;</span></a>
+                            <a class="hero-rg-chip" href="guide-edible-natives.html"><span>Edible Natives</span><span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                    </nav>
+                </div>
+                <div class="hero-metrics-bar hero-stats-strip" aria-label="Project Highlights">
+                    <a class="hero-metric-link" href="plants.html?origin=native">
+                        <span class="hero-metric-val"><span data-wcpp-stat="bcNativeCount">2,777</span> <span class="hero-metric-arrow" aria-hidden="true">&nearr;</span></span>
+                        <span class="hero-metric-lbl">BC Native Plant Species</span>
+                    </a>
+                    <a class="hero-metric-link" href="plants.html">
+                        <span class="hero-metric-val"><span data-wcpp-stat="totalPlantRecords">21,381</span> <span class="hero-metric-arrow" aria-hidden="true">&nearr;</span></span>
+                        <span class="hero-metric-lbl">Total Plant Records</span>
+                    </a>
+                    <a class="hero-metric-link" href="plants.html?q=Coast+Salish">
+                        <span class="hero-metric-val">Coast Salish <span class="hero-metric-arrow" aria-hidden="true">&nearr;</span></span>
+                        <span class="hero-metric-lbl">Indigenous Names &amp; Ecology</span>
+                    </a>
+                    <a class="hero-metric-link" href="seed-library.html">
+                        <span class="hero-metric-val">Free Seed Library <span class="hero-metric-arrow" aria-hidden="true">&nearr;</span></span>
+                        <span class="hero-metric-lbl">Royal Heights, Surrey BC</span>
+                    </a>
                 </div>
             </div>
+
+        <main id="main-content" class="main-content">
 
             <!-- Mini Plant Quiz v3 (new question every visit) -->
             <style>
@@ -998,9 +1157,9 @@
                 }
                 function burst(emojis) {
                     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-                    const b = $("mqBurst"); b.innerHTML = "";
+                    const b = $("mqBurst"); b.replaceChildren();
                     for (let i = 0; i < 14; i++) { const s = document.createElement("span"); s.textContent = pick(emojis); s.style.left = (5 + Math.random() * 90) + "%"; s.style.animationDelay = (Math.random() * 0.35) + "s"; b.appendChild(s); }
-                    setTimeout(() => { b.innerHTML = ""; }, 2000);
+                    setTimeout(() => { b.replaceChildren(); }, 2000);
                 }
                 const fresh = (arr) => arr.filter(p => !used.has(p.s));
                 const TYPES = [
@@ -1031,7 +1190,7 @@
                     const opts = shuffle([qz.c].concat(qz.d));
                     $("mqQ").textContent = qz.q;
                     const hint = $("mqHint"); if (hint) hint.style.display = "";
-                    const fb = $("mqFeedback"); fb.className = "mq-fb"; fb.innerHTML = "";
+                    const fb = $("mqFeedback"); fb.className = "mq-fb"; fb.replaceChildren();
                     $("mqOpts").innerHTML = opts.map((o, i) => `<button type="button" class="mq-opt" data-mq="${esc(o.s)}"><span class="mq-letter">${"ABCD"[i]}</span><span>${esc(o.c)}</span></button>`).join("");
                     document.querySelectorAll("#mqOpts .mq-opt").forEach(b => b.addEventListener("click", () => answer(b, qz)));
                 }
@@ -1055,8 +1214,8 @@
                     fb.innerHTML = `<p><strong>${head}</strong> ${esc(qz.why)}${roundMsg}</p>
                         <div class="mq-actions">
                             <button type="button" class="mq-btn primary" id="mqNext">${done ? "Play another round ↻" : "Next question →"}</button>
-                            <a class="mq-btn outline" href="species-${esc(qz.c.s)}.html" data-mq-link="profile">Meet the ${esc(qz.c.c)}</a>
-                            <a class="mq-btn accent" href="plant-quiz.html" data-mq-link="matchmaker">Find plants for your yard &rarr;</a>
+                            <a class="mq-btn outline" href="plants.html?plant=${encodeURIComponent(qz.c.s)}" data-mq-link="profile">Meet the ${esc(qz.c.c)}</a>
+                            <a class="mq-btn accent" href="plant-planner.html?mode=matchmaker" data-mq-link="matchmaker">Find plants for your yard &rarr;</a>
                         </div>`;
                     $("mqNext").addEventListener("click", () => { ask(); $("mqQ").focus && $("mqQ").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
                     fb.querySelectorAll("[data-mq-link]").forEach(a => a.addEventListener("click", () => { if (window.WCPPAnalytics) window.WCPPAnalytics.track("select_content", { content_type: "mini_quiz_" + a.getAttribute("data-mq-link"), item_id: qz.c.s }); }));
@@ -1066,6 +1225,673 @@
                 }
                 chips();
                 fetch("data/quiz_plants.json").then(r => r.json()).then(d => { P = d; ask(); }).catch(() => { box.style.display = "none"; });
+            })();
+            </script>
+
+            <!-- Subscription Showcase: Plant Project Pro & Community Library Support -->
+            <style>
+                #proSubShowcase {
+                    position: relative;
+                    border-radius: 20px;
+                    overflow: hidden;
+                    border: 1px solid var(--border-color);
+                    background: var(--card-bg);
+                    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+                    margin: 18px 0;
+                }
+                body.dark-mode #proSubShowcase {
+                    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+                }
+                .pss-hero {
+                    background: linear-gradient(125deg, #0b3b24 0%, #14532d 52%, #0f766e 100%);
+                    color: #ffffff;
+                    padding: 20px 24px;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) auto;
+                    align-items: center;
+                    gap: 16px 24px;
+                }
+                .pss-hero-copy {
+                    min-width: 0;
+                }
+                @media (max-width: 640px) {
+                    .pss-hero {
+                        grid-template-columns: 1fr;
+                        padding: 18px 18px;
+                    }
+                    .pss-price-card {
+                        width: 100%;
+                    }
+                }
+                .pss-eyebrow {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 0.72rem;
+                    font-weight: 800;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    padding: 4px 10px;
+                    border-radius: 999px;
+                    background: rgba(255, 255, 255, 0.16);
+                    border: 1px solid rgba(255, 255, 255, 0.28);
+                    margin-bottom: 10px;
+                }
+                .pss-hero h2 {
+                    margin: 0 0 6px 0;
+                    font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+                    font-weight: 800;
+                    line-height: 1.18;
+                    letter-spacing: -0.02em;
+                    color: #ffffff;
+                }
+                .pss-hero p {
+                    margin: 0;
+                    font-size: 0.94rem;
+                    line-height: 1.5;
+                    color: rgba(255, 255, 255, 0.9);
+                }
+                .pss-price-card {
+                    position: relative;
+                    overflow: hidden;
+                    background: rgba(255, 255, 255, 0.12);
+                    border: 1px solid rgba(255, 255, 255, 0.24);
+                    backdrop-filter: blur(6px);
+                    border-radius: 16px;
+                    padding: 14px 16px;
+                    min-width: 235px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    cursor: pointer;
+                    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+                }
+                .pss-hero-mascot {
+                    position: absolute;
+                    right: 10px;
+                    bottom: 8px;
+                    width: 52px;
+                    height: 52px;
+                    object-fit: contain;
+                    pointer-events: none;
+                    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+                }
+                .pss-anchor {
+                    padding-right: 60px;
+                }
+                .pss-price-card:hover {
+                    background: rgba(255, 255, 255, 0.18);
+                    border-color: rgba(255, 255, 255, 0.45);
+                    transform: translateY(-1px);
+                }
+                .pss-price-link {
+                    text-decoration: none;
+                    color: inherit;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 6px;
+                }
+                .pss-price-cta {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    margin-top: 2px;
+                    font-size: 0.82rem;
+                    font-weight: 800;
+                    color: #ffffff;
+                }
+                .pss-toggle {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 3px;
+                    padding: 3px;
+                    border-radius: 999px;
+                    background: rgba(0, 0, 0, 0.24);
+                    align-self: flex-start;
+                }
+                .pss-toggle button {
+                    border: 0;
+                    background: transparent;
+                    color: rgba(255, 255, 255, 0.85);
+                    font: inherit;
+                    font-size: 0.78rem;
+                    font-weight: 800;
+                    padding: 4px 11px;
+                    border-radius: 999px;
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    transition: background 0.15s ease, color 0.15s ease;
+                }
+                .pss-toggle button[aria-pressed="true"] {
+                    background: #ffffff;
+                    color: #14532d;
+                }
+                .pss-save-badge {
+                    font-size: 0.68rem;
+                    font-weight: 800;
+                    padding: 1px 6px;
+                    border-radius: 999px;
+                    background: #dcfce7;
+                    color: #14532d;
+                }
+                .pss-toggle button[aria-pressed="false"] .pss-save-badge {
+                    background: rgba(255, 255, 255, 0.2);
+                    color: #ffffff;
+                }
+                .pss-price-row {
+                    display: flex;
+                    align-items: baseline;
+                    gap: 6px;
+                }
+                .pss-amount {
+                    font-size: 1.75rem;
+                    font-weight: 800;
+                    line-height: 1;
+                    letter-spacing: -0.02em;
+                }
+                .pss-period {
+                    font-size: 0.86rem;
+                    font-weight: 700;
+                    color: rgba(255, 255, 255, 0.85);
+                }
+                .pss-anchor {
+                    font-size: 0.78rem;
+                    color: #bbf7d0;
+                    font-weight: 700;
+                }
+
+                .pss-tabs {
+                    display: flex;
+                    gap: 6px;
+                    padding: 12px 20px 0;
+                    border-bottom: 1px solid var(--border-color);
+                    background: var(--tag-bg);
+                    overflow-x: auto;
+                }
+                .pss-tab {
+                    border: 0;
+                    background: transparent;
+                    color: var(--text-muted);
+                    font: inherit;
+                    font-size: 0.86rem;
+                    font-weight: 800;
+                    padding: 10px 14px;
+                    border-bottom: 3px solid transparent;
+                    cursor: pointer;
+                    white-space: nowrap;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    transition: color 0.15s ease, border-color 0.15s ease;
+                }
+                .pss-tab:hover {
+                    color: var(--text-color);
+                }
+                .pss-tab[aria-selected="true"] {
+                    color: var(--primary-color);
+                    border-bottom-color: var(--primary-color);
+                }
+
+                .pss-body {
+                    padding: 20px 24px 22px;
+                }
+                .pss-panel[hidden] {
+                    display: none;
+                }
+
+                .pss-impact-banner {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                    padding: 14px 16px;
+                    border-radius: 14px;
+                    background: rgba(22, 101, 52, 0.07);
+                    border: 1px solid rgba(22, 101, 52, 0.22);
+                    margin-bottom: 16px;
+                }
+                body.dark-mode .pss-impact-banner {
+                    background: rgba(22, 101, 52, 0.22);
+                    border-color: rgba(74, 222, 128, 0.28);
+                }
+                .pss-impact-icon {
+                    flex: 0 0 36px;
+                    height: 36px;
+                    border-radius: 10px;
+                    background: #166534;
+                    color: #ffffff;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .pss-impact-banner strong {
+                    display: block;
+                    font-size: 0.96rem;
+                    color: var(--text-color);
+                    margin-bottom: 2px;
+                }
+                .pss-impact-banner p {
+                    margin: 0;
+                    font-size: 0.87rem;
+                    color: var(--text-muted);
+                    line-height: 1.45;
+                }
+
+                .pss-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                    gap: 12px;
+                }
+                .pss-feat {
+                    padding: 14px;
+                    border-radius: 14px;
+                    border: 1px solid var(--border-color);
+                    background: var(--card-bg);
+                }
+                .pss-feat-head {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    margin-bottom: 5px;
+                }
+                .pss-feat-icon {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 8px;
+                    background: rgba(22, 101, 52, 0.11);
+                    color: var(--primary-color);
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                }
+                body.dark-mode .pss-feat-icon {
+                    background: rgba(74, 222, 128, 0.16);
+                    color: #86efac;
+                }
+                .pss-feat strong {
+                    font-size: 0.92rem;
+                    color: var(--text-color);
+                }
+                .pss-feat p {
+                    margin: 0;
+                    font-size: 0.84rem;
+                    color: var(--text-muted);
+                    line-height: 1.45;
+                }
+
+                .pss-compare {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 0.88rem;
+                }
+                .pss-compare th,
+                .pss-compare td {
+                    padding: 10px 12px;
+                    border-bottom: 1px solid var(--border-color);
+                    text-align: left;
+                }
+                .pss-compare th {
+                    font-size: 0.78rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.05em;
+                    color: var(--text-muted);
+                }
+                .pss-compare td:nth-child(2),
+                .pss-compare th:nth-child(2),
+                .pss-compare td:nth-child(3),
+                .pss-compare th:nth-child(3) {
+                    text-align: center;
+                    white-space: nowrap;
+                }
+                .pss-pro-col {
+                    color: var(--primary-color);
+                    font-weight: 800;
+                }
+
+                .pss-library-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+                    gap: 12px;
+                }
+                .pss-library-card {
+                    padding: 14px;
+                    border-radius: 14px;
+                    background: var(--tag-bg);
+                    border: 1px solid var(--border-color);
+                }
+                .pss-library-card strong {
+                    display: block;
+                    font-size: 0.92rem;
+                    color: var(--text-color);
+                    margin-bottom: 4px;
+                }
+                .pss-library-card p {
+                    margin: 0;
+                    font-size: 0.84rem;
+                    color: var(--text-muted);
+                    line-height: 1.45;
+                }
+
+                .pss-cta-bar {
+                    margin-top: 18px;
+                    padding-top: 16px;
+                    border-top: 1px solid var(--border-color);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 14px;
+                    flex-wrap: wrap;
+                }
+                .pss-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                }
+                .pss-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 7px;
+                    padding: 11px 20px;
+                    border-radius: 999px;
+                    font-family: inherit;
+                    font-size: 0.9rem;
+                    font-weight: 800;
+                    text-decoration: none;
+                    border: 1.5px solid transparent;
+                    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+                }
+                .pss-btn:hover {
+                    transform: translateY(-1px);
+                    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+                }
+                .pss-btn-primary {
+                    background: #166534;
+                    color: #ffffff;
+                }
+                .pss-btn-primary:hover {
+                    background: #14532d;
+                }
+                .pss-btn-secondary {
+                    background: var(--card-bg);
+                    color: var(--text-color);
+                    border-color: var(--border-color);
+                }
+                .pss-trust {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    flex-wrap: wrap;
+                    font-size: 0.8rem;
+                    color: var(--text-muted);
+                    font-weight: 700;
+                }
+                .pss-trust span {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                }
+            </style>
+
+            <section id="proSubShowcase" aria-label="Plant Project Pro Subscription">
+                <div class="pss-hero">
+                    <div class="pss-hero-copy">
+                        <span class="pss-eyebrow">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                            Plant Project Pro &bull; Community-Supported
+                        </span>
+                        <h2>Grow Smarter. Keep Our Community Library Free.</h2>
+                        <p>Unlock unlimited cloud-synced garden beds, solar &amp; shade mapping, the Greenhouse Simulator, real-time sensor tracking, and an ad-free experience&mdash;while every subscription directly funds free seeds and gardening books at our Surrey Seed &amp; Book Library.</p>
+                    </div>
+                    <div class="pss-price-card" id="homeSubPriceCard">
+                        <img src="/assets/mascots/spot_pro_crown_pot.svg" alt="" class="pss-hero-mascot" width="62" height="62" loading="lazy" decoding="async" aria-hidden="true">
+                        <div class="pss-toggle" role="group" aria-label="Billing interval">
+                            <button type="button" id="homeSubMonth" aria-pressed="true">Monthly</button>
+                            <button type="button" id="homeSubYear" aria-pressed="false">Yearly <span class="pss-save-badge">Save 32%</span></button>
+                        </div>
+                        <a href="/pricing" class="pss-price-link">
+                            <div class="pss-price-row">
+                                <span class="pss-amount" id="homeSubAmount">$6 CAD</span>
+                                <span class="pss-period" id="homeSubPeriod">/ month</span>
+                            </div>
+                            <div class="pss-anchor" id="homeSubAnchor">Cancel anytime &mdash; or save 32% with Yearly</div>
+                            <span class="pss-price-cta">Join Plant Project Pro &rarr;</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="pss-tabs" role="tablist" aria-label="Subscription details">
+                    <button type="button" class="pss-tab" role="tab" id="pssTabBenefits" aria-selected="true" aria-controls="pssPanelBenefits">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        What You Get
+                    </button>
+                    <button type="button" class="pss-tab" role="tab" id="pssTabCompare" aria-selected="false" aria-controls="pssPanelCompare">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+                        Free vs. Pro
+                    </button>
+                    <button type="button" class="pss-tab" role="tab" id="pssTabLibrary" aria-selected="false" aria-controls="pssPanelLibrary">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        Community Library Impact
+                    </button>
+                </div>
+
+                <div class="pss-body">
+                    <!-- Tab 1: What You Get -->
+                    <div class="pss-panel" id="pssPanelBenefits" role="tabpanel" aria-labelledby="pssTabBenefits">
+                        <div class="pss-impact-banner">
+                            <span class="pss-impact-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                            </span>
+                            <div>
+                                <strong>Every Subscription Directly Funds Our Free Community Library</strong>
+                                <p>Unlike big-tech gardening apps, your membership goes straight back into the local community&mdash;stocking heirloom &amp; BC native plant seeds, gardening books, and supplies at the Royal Heights Seed &amp; Book Library in Surrey.</p>
+                            </div>
+                        </div>
+                        <div class="pss-grid">
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg></span>
+                                    <strong>Unlimited Plants &amp; Beds</strong>
+                                </div>
+                                <p>Save unlimited plants and garden bed designs synced across phone, tablet, and desktop.</p>
+                            </div>
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg></span>
+                                    <strong>Solar &amp; Shade Mapping</strong>
+                                </div>
+                                <p>Visualize sun exposure and shade zones right inside the Garden Bed Designer for accurate crop placement.</p>
+                            </div>
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3Z"></path><path d="M9 21v-6h6v6"></path><path d="M12 3v7.5"></path></svg></span>
+                                    <strong>Greenhouse Simulator</strong>
+                                </div>
+                                <p>Design indoor &amp; greenhouse layouts with live DLI, VPD, and LED lighting physics before you build.</p>
+                            </div>
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg></span>
+                                    <strong>Real-Time Sensor &amp; Device Tracking</strong>
+                                </div>
+                                <p>Connect grow sensors and monitor live temperature, humidity, and VPD directly from your dashboard.</p>
+                            </div>
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+                                    <strong>Ad-Free Experience</strong>
+                                </div>
+                                <p>Browse every BC native plant profile, field guide, and growing tool completely free of ads or distractions.</p>
+                            </div>
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span>
+                                    <strong>One-Click Bed Duplication</strong>
+                                </div>
+                                <p>Clone last season&rsquo;s layout in seconds to plan spring, summer, and fall crop rotations effortlessly.</p>
+                            </div>
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></span>
+                                    <strong>Printable Garden Exports</strong>
+                                </div>
+                                <p>Export clean, take-outside garden plans so you can plant straight from your clipboard or notebook.</p>
+                            </div>
+                            <div class="pss-feat">
+                                <div class="pss-feat-head">
+                                    <span class="pss-feat-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+                                    <strong>Early Access &amp; Priority Support</strong>
+                                </div>
+                                <p>Get first access to new BC growing tools and direct priority support from our local team.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Free vs Pro -->
+                    <div class="pss-panel" id="pssPanelCompare" role="tabpanel" aria-labelledby="pssTabCompare" hidden>
+                        <table class="pss-compare">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Free ($0)</th>
+                                    <th class="pss-pro-col">Pro ($49/yr)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>BC Native Plant Field Guides, Quiz &amp; Calculators</td>
+                                    <td>Included</td>
+                                    <td class="pss-pro-col">Included</td>
+                                </tr>
+                                <tr>
+                                    <td>Cloud-Synced Saved Plants</td>
+                                    <td>Up to 25</td>
+                                    <td class="pss-pro-col">Unlimited</td>
+                                </tr>
+                                <tr>
+                                    <td>Saved Garden Bed Designs</td>
+                                    <td>Up to 2</td>
+                                    <td class="pss-pro-col">Unlimited</td>
+                                </tr>
+                                <tr>
+                                    <td>Solar &amp; Shade Map in Bed Designer</td>
+                                    <td>&mdash;</td>
+                                    <td class="pss-pro-col">Included</td>
+                                </tr>
+                                <tr>
+                                    <td>Greenhouse Simulator (Live DLI, VPD &amp; LED Physics)</td>
+                                    <td>&mdash;</td>
+                                    <td class="pss-pro-col">Included</td>
+                                </tr>
+                                <tr>
+                                    <td>Real-Time Sensor &amp; Device Tracking</td>
+                                    <td>&mdash;</td>
+                                    <td class="pss-pro-col">Included</td>
+                                </tr>
+                                <tr>
+                                    <td>Ad-Free Experience</td>
+                                    <td>&mdash;</td>
+                                    <td class="pss-pro-col">Included</td>
+                                </tr>
+                                <tr>
+                                    <td>One-Click Bed Duplication &amp; Printable Exports</td>
+                                    <td>&mdash;</td>
+                                    <td class="pss-pro-col">Included</td>
+                                </tr>
+                                <tr>
+                                    <td>Early Access &amp; Priority Support</td>
+                                    <td>&mdash;</td>
+                                    <td class="pss-pro-col">Included</td>
+                                </tr>
+                                <tr>
+                                    <td>Funds the Surrey Seed &amp; Book Community Library</td>
+                                    <td>&mdash;</td>
+                                    <td class="pss-pro-col">100% Supported</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tab 3: Community Library Impact -->
+                    <div class="pss-panel" id="pssPanelLibrary" role="tabpanel" aria-labelledby="pssTabLibrary" hidden>
+                        <div class="pss-library-grid">
+                            <div class="pss-library-card">
+                                <strong>Free Seeds for Neighbours</strong>
+                                <p>Revenue helps purchase locally adapted vegetable, herb, and BC native plant seeds so anyone in Surrey can start a garden at zero cost.</p>
+                            </div>
+                            <div class="pss-library-card">
+                                <strong>Botanical &amp; Gardening Books</strong>
+                                <p>We stock and maintain practical Pacific Northwest gardening, native flora, and ecology books in our free street-side exchange.</p>
+                            </div>
+                            <div class="pss-library-card">
+                                <strong>Independent &amp; Ad-Free Tools</strong>
+                                <p>Member support covers hosting, weather &amp; botanical datasets, and keeps our core BC native plant guides open and free for everyone.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pss-cta-bar">
+                        <div class="pss-actions">
+                            <a href="/pricing" class="pss-btn pss-btn-primary">Join Plant Project Pro &rarr;</a>
+                            <a href="/login?callbackUrl=%2Fpricing" class="pss-btn pss-btn-secondary">Start Free Account</a>
+                        </div>
+                        <div class="pss-trust">
+                            <span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Cancel in 1 click
+                            </span>
+                            <span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Saved plants never deleted
+                            </span>
+                            <span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                Billed in CAD via Stripe
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <script>
+            (function () {
+                const btnM = document.getElementById("homeSubMonth");
+                const btnY = document.getElementById("homeSubYear");
+                const amt = document.getElementById("homeSubAmount");
+                const per = document.getElementById("homeSubPeriod");
+                const anc = document.getElementById("homeSubAnchor");
+                if (btnM && btnY && amt && per && anc) {
+                    function setIntervalView(mode) {
+                        const isYear = mode === "year";
+                        btnY.setAttribute("aria-pressed", isYear ? "true" : "false");
+                        btnM.setAttribute("aria-pressed", isYear ? "false" : "true");
+                        amt.textContent = isYear ? "$49 CAD" : "$6 CAD";
+                        per.textContent = isYear ? "/ year" : "/ month";
+                        anc.textContent = isYear
+                            ? "Just $4.08/mo — less than a packet of seeds"
+                            : "Flexible monthly billing — switch to yearly anytime";
+                    }
+                    btnM.addEventListener("click", () => setIntervalView("month"));
+                    btnY.addEventListener("click", () => setIntervalView("year"));
+                }
+                const priceCard = document.getElementById("homeSubPriceCard");
+                if (priceCard) {
+                    priceCard.addEventListener("click", (e) => {
+                        if (e.target.closest(".pss-toggle") || e.target.closest("a")) return;
+                        window.location.href = "/pricing";
+                    });
+                }
+                const tabs = Array.from(document.querySelectorAll("#proSubShowcase [role='tab']"));
+                const panels = Array.from(document.querySelectorAll("#proSubShowcase [role='tabpanel']"));
+                tabs.forEach((tab) => {
+                    tab.addEventListener("click", () => {
+                        const targetId = tab.getAttribute("aria-controls");
+                        tabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
+                        panels.forEach((p) => { p.hidden = p.id !== targetId; });
+                    });
+                });
             })();
             </script>
 
@@ -1084,19 +1910,19 @@
             <details class="info-accordion" open>
                 <summary>Interactive Garden Planning Tools</summary>
                 <div class="tools-grid">
-                    <a href="nativeplants.html" class="tool-link-card">
+                    <a href="plant-planner.html?mode=compare" class="tool-link-card">
                         <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path></svg>West Coast Native Plant Planner</strong>
                         <span>Check historical native plant compatibility, 114-column data, and Indigenous names.</span>
                     </a>
                     <a href="plant-planner.html" class="tool-link-card">
-                        <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>BC Native Plant Card Explorer</strong>
-                        <span>Browse 13 ecological facets, herbarium cards, canopy simulator, and 5-tab species profiles.</span>
+                        <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>BC Native Plant Field Guide</strong>
+                        <span>Browse 13 ecological facets, botanical cards, canopy profiles, and Coast Salish ethnobotany.</span>
                     </a>
                     <a href="garden.html" class="tool-link-card">
-                        <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>Garden Plant Planner</strong>
-                        <span>Compare companion vegetable layouts and growing conditions across 70+ specs.</span>
+                        <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>Garden Bed Designer</strong>
+                        <span>Design raised beds and compare companion vegetable layouts across 70+ specs.</span>
                     </a>
-                    <a href="plant-quiz.html" class="tool-link-card"><strong>🌱 What Should I Plant? Quiz</strong><span>Answer 4 questions about your yard and get your best-matched BC native plants.</span></a>
+                    <a href="plant-planner.html?mode=matchmaker" class="tool-link-card"><strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><path d="M12 20V10"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4-2.5 7-7 6.5Z"/><path d="M12 13c0-4-3-6.5-7-6.5 0 4 2.5 7 7 6.5Z"/></svg>BC Native Plant Matchmaker</strong><span>Answer 4 questions about your yard and get your best-matched BC native plants.</span></a>
                     <a href="this-week.html" class="tool-link-card"><strong>📅 This Week in the Garden</strong><span>What&rsquo;s blooming, what to sow and this week&rsquo;s to-do list for Metro Van &amp; the Fraser Valley.</span></a>
                     <a href="calendar.html" class="tool-link-card">
                         <strong><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px; margin-right:5px;" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>BC Coastal Planting Calendar</strong>
@@ -1134,7 +1960,7 @@
                 <summary>Frequently Asked Questions</summary>
                 <div style="margin: 12px 0 4px 0; display: flex; flex-direction: column; gap: 12px; font-size: 0.92rem;">
                     <div><strong style="color: var(--text-color);">Where is the Surrey Royal Heights Seed & Book Library located?</strong><p style="margin: 4px 0 0 0; color: var(--text-muted);">The community seed and book exchange is located at 11531 97 Ave, Surrey, BC V3V 2B5, in the Royal Heights neighbourhood serving South Coastal British Columbia.</p></div>
-                    <div><strong style="color: var(--text-color);">Are the native plant databases and garden planning calculators free to use?</strong><p style="margin: 4px 0 0 0; color: var(--text-muted);">Yes. All interactive botanical tools—including the Native Plant Matrix, Card Explorer, Garden Bed Planner, Coastal Planting Calendar, Horticulture Calculators, Biological Control Guides, and Latin Decoder—are free and open-source under CC BY-NC-SA 4.0.</p></div>
+                    <div><strong style="color: var(--text-color);">Are the native plant databases and garden planning calculators free to use?</strong><p style="margin: 4px 0 0 0; color: var(--text-muted);">Yes. All interactive botanical tools—including the BC Native Plant Field Guide, BC Native Plant Comparison, Garden Bed Designer, Coastal Planting Calendar, Grower Calculators, Beneficials &amp; Biocontrol Guide, and Botanical Latin Decoder—are free and open-source under CC BY-NC-SA 4.0.</p></div>
                     <div><strong style="color: var(--text-color);">How do live plant orders and seasonal pre-orders work?</strong><p style="margin: 4px 0 0 0; color: var(--text-muted);">Live plants and seasonal starts listed on the Live Plant Orders page can be requested online and paid by Interac e-Transfer for local Surrey, BC pickup. Current seasonal availability and pickup windows are shown on each plant card.</p></div>
                     <div><strong style="color: var(--text-color);">How many British Columbia native plant records and Coast Salish attributes are catalogued?</strong><p style="margin: 4px 0 0 0; color: var(--text-muted);">The database covers 212 core Pacific Northwest species and 4,581 master British Columbia flora taxa across 114 botanical, ecological, Lepidoptera host, propagation, and Coast Salish Indigenous knowledge attributes.</p></div>
                     <div><strong style="color: var(--text-color);">How can visitors contribute or donate to the West Coast Plant Project?</strong><p style="margin: 4px 0 0 0; color: var(--text-muted);">Visitors can share surplus seeds or gardening books at the Royal Heights library exchange or contribute via Interac e-Transfer to willismdr@gmail.com through the Support & Donate page.</p></div>
@@ -1159,8 +1985,8 @@
                         <option value="https://docs.google.com/spreadsheets/d/e/2PACX-1vS3LzWlU8kCuQQD4cAkiCOfuOk3siCKCob4goIF4CmIee5fI6gcDjn70Zdojhab3fpj4O_K0LQQOqIi/pub?output=csv">Bees &amp; Other Insects</option>
                     </select>
                     <div class="dir-search-group">
-                        <input type="search" id="dirSearchInput" list="dirTopicSuggestions" placeholder="🔍 Search resources by title or topic...">
-                        <button id="surpriseBtn" class="dir-action-btn" onclick="dirSurpriseMe()" title="Open a random article">🎲 Surprise Me</button>
+                        <input type="search" id="dirSearchInput" list="dirTopicSuggestions" aria-label="Search site directory and resources" placeholder="🔍 Search resources by title or topic...">
+                        <button type="button" id="surpriseBtn" class="dir-action-btn" onclick="dirSurpriseMe()" title="Open a random article"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.7-4.2L16 7.5M16 3.5v4h-4"/></svg> Surprise Me</button>
                     </div>
                     <datalist id="dirTopicSuggestions"></datalist>
                 </div>
@@ -1173,7 +1999,7 @@
                 <details class="dir-filter-details">
                     <summary>Filter by Tags <span id="activeTagCount" class="dir-hidden">(0 active)</span></summary>
                     <div class="dir-tags-container" id="dirTagsContainer">
-                        <button id="dirClearFiltersBtn" class="dir-tag-btn dir-clear-btn dir-hidden">Clear All ✕</button>
+                        <button type="button" id="dirClearFiltersBtn" class="dir-tag-btn dir-clear-btn dir-hidden">Clear All <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
                     </div>
                 </details>
                 
@@ -1181,13 +2007,13 @@
                 
                 <div id="dirEmptyState" class="dir-message dir-hidden">
                     <p>No resources found matching your search or filters.</p>
-                    <button onclick="dirResetAllFilters()" class="dir-tag-btn dir-clear-btn" style="margin-top: 10px;">Reset Filters ✕</button>
+                    <button type="button" onclick="dirResetAllFilters()" class="dir-tag-btn dir-clear-btn" style="margin-top: 10px;">Reset Filters <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
                 </div>
 
                 <div class="dir-grid" id="dirResourceList"></div>
                 
                 <div id="loadMoreContainer" class="dir-hidden">
-                    <button id="loadMoreBtn" onclick="dirLoadMore()">Show More Resources ↓</button>
+                    <button type="button" id="loadMoreBtn" onclick="dirLoadMore()">Show More Resources ↓</button>
                 </div>
             </section>
 
@@ -1225,34 +2051,20 @@
     <!-- 4. Global Footer Container -->
     <div id="footer-container"></div>
     
-    <button id="backToTopBtn" aria-label="Back to top">↑</button>
+    <button type="button" id="backToTopBtn" aria-label="Back to top">↑</button>
 
     <!-- Printable QR Poster -->
     <div id="print-poster" style="display: none;">
         <div style="font-size: 32px; font-weight: 800; color: #166534; font-family: 'Nunito Sans', sans-serif; margin-bottom: 10px;">Royal Heights Seed &amp; Book Library</div>
         <div style="font-size: 20px; color: #555; font-family: 'Nunito Sans', sans-serif; font-weight: normal; margin-top: 0;">Scan to access our Garden Planning Tools &amp; Seed Directory</div>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://www.plantproject.ca/" alt="QR Code" style="width: 300px; height: 300px; margin: 30px auto; border: 8px solid #166534; border-radius: 16px;">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://www.plantproject.ca/" alt="QR Code to plantproject.ca" width="300" height="300" loading="lazy" decoding="async" style="width: 300px; height: 300px; margin: 30px auto; border: 8px solid #166534; border-radius: 16px;">
         <p style="font-size: 18px; color: #333; font-family: 'Nunito Sans', sans-serif; margin-top: 30px;">Located at <strong>11531 97 Avenue, Surrey</strong></p>
         <p style="font-size: 16px; color: #777; font-family: 'Nunito Sans', sans-serif;">www.plantproject.ca</p>
     </div>
 
     <script>
         /* === 1. THEME TOGGLE === */
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark-mode');
-            themeToggleBtn.innerHTML = '☀️';
-        }
-        themeToggleBtn.addEventListener('click', () => {
-            if (typeof window.toggleSiteTheme === 'function') {
-                window.toggleSiteTheme();
-                return;
-            }
-            document.body.classList.toggle('dark-mode');
-            const isDark = document.body.classList.contains('dark-mode');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-            themeToggleBtn.innerHTML = isDark ? '☀️' : '🌙';
-        });
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
 
         /* === 2. DIRECTORY ENGINE === */
         const dirFeedSelect = document.getElementById('dirFeedSelect');
@@ -1328,8 +2140,8 @@
         window.addEventListener('wcpp:articles-ready', syncDirCategoryOptions);
 
         function loadDirectoryFeed(csvUrl) {
-            dirResourceList.innerHTML = '';
-            dirDatalist.innerHTML = '';
+            dirResourceList.replaceChildren();
+            dirDatalist.replaceChildren();
             document.querySelectorAll('.dir-filter-tag, .quick-dynamic-pill').forEach(btn => btn.remove());
             dirSelectedTags.clear();
             dirSearchInput.value = '';
@@ -1414,7 +2226,7 @@
                     merged = merged.filter(item => baseUrls.has(String(item.URL || '').trim().toLowerCase()) || String(item.Category || '').toLowerCase() === selectedCatLabel.toLowerCase());
                 }
                 dirResources = merged;
-                dirDatalist.innerHTML = '';
+                dirDatalist.replaceChildren();
                 document.querySelectorAll('.dir-filter-tag, .quick-dynamic-pill').forEach(btn => btn.remove());
                 dirPopulateDatalist();
                 dirGenerateTagButtons();
@@ -1432,8 +2244,19 @@
                 });
             }
         });
-        syncDirCategoryOptions();
-        loadDirectoryFeed(dirFeedSelect.value);
+        const initDirectory = () => {
+            syncDirCategoryOptions();
+            loadDirectoryFeed(dirFeedSelect.value);
+        };
+        const scheduleDirectory = () => {
+            if ('requestIdleCallback' in window) requestIdleCallback(initDirectory, { timeout: 1200 });
+            else setTimeout(initDirectory, 250);
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', scheduleDirectory, { once: true });
+        } else {
+            scheduleDirectory();
+        }
 
         function dirPopulateDatalist() {
             dirResources.forEach(item => {
@@ -1583,7 +2406,7 @@
         }
 
         function dirDisplayResources() {
-            dirResourceList.innerHTML = '';
+            dirResourceList.replaceChildren();
             const itemsToShow = dirFilteredResources.slice(0, dirVisibleCount);
             if (itemsToShow.length > 0) {
                 if (dirLoadingState) dirLoadingState.classList.add('dir-hidden');
@@ -1603,11 +2426,11 @@
                     const displayLimit = 3;
                     tagsArray.forEach((tag, tagIndex) => {
                         const hiddenClass = tagIndex >= displayLimit ? ' dir-hidden extra-tag' : '';
-                        displayTagsHtml += `<span class="dir-card-tag${hiddenClass}" onclick="dirToggleTag('${tag.toLowerCase()}')">#${tag}</span>`; 
+                        displayTagsHtml += `<button type="button" class="dir-card-tag${hiddenClass}" onclick="dirToggleTag('${tag.toLowerCase()}')">#${tag}</button>`; 
                     });
                     if (tagsArray.length > displayLimit) {
                         const hiddenCount = tagsArray.length - displayLimit;
-                        displayTagsHtml += `<button class="dir-tag-toggle-btn" onclick="toggleExtraTags(this, ${hiddenCount})">+${hiddenCount} more</button>`;
+                        displayTagsHtml += `<button type="button" class="dir-tag-toggle-btn" onclick="toggleExtraTags(this, ${hiddenCount})">+${hiddenCount} more</button>`;
                     }
                 }
                 
@@ -1621,7 +2444,7 @@
                     <div class="dir-img-container">
                         <div class="dir-domain-badge">${domainName}</div>
                         <a href="${item.URL}" target="_blank" rel="noopener noreferrer" aria-label="Open ${safeTitle} website">
-                            <img src="${imgSrc}" alt="${safeTitle}" width="480" height="270" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1416879598555-22709e3e3b3a?auto=format&fit=crop&w=500&q=80';">
+                            <img src="${imgSrc}" alt="${safeTitle}" width="480" height="270" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1416879598555-22709e3e3b3a?auto=format&fit=crop&w=500&q=80';">
                         </a>
                     </div>
                     <div class="dir-card-content">
@@ -1630,7 +2453,7 @@
                         <p title="${safeDesc}">${safeDesc}</p>
                         <div class="dir-card-actions">
                             <a href="${item.URL}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${safeTitle}">Visit Site ↗</a>
-                            <button class="dir-copy-btn" onclick="dirCopyToClipboard('${item.URL}', this)">Copy Link</button>
+                            <button type="button" class="dir-copy-btn" onclick="dirCopyToClipboard('${item.URL}', this)">Copy Link</button>
                         </div>
                     </div>
                 `;
@@ -1652,9 +2475,9 @@
         }, 250));
 
         /* === 3. GLOBAL HEADER, SIDEBAR, FOOTER & MOBILE HELPERS === */
-        fetch("header.html?v=20261123b").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; });
-        fetch("sidebar.html?v=20261123b").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; });
-        fetch("footer.html?v=20261123b").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; });
+        fetch("header.html?v=20261213m").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; });
+        fetch("sidebar.html?v=20261212a").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; });
+        fetch("footer.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; });
 
         window.openDrawer = function() {
             const drawer = document.getElementById('mobile-drawer');

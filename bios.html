@@ -24,15 +24,36 @@
   gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
   gtag('set', 'ads_data_redaction', true);
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6"></script>
-<meta name="google-adsense-account" content="ca-pub-5064411102602053">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053" crossorigin="anonymous"></script>
-
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+      if (!window.__WCPP_SESSION__) {
+        var ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053';
+        document.head.appendChild(ads);
+      }
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
 </script>
+<meta name="google-adsense-account" content="ca-pub-5064411102602053">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -42,18 +63,18 @@
     <meta property="og:site_name" content="West Coast Plant Project">
     <meta property="og:locale" content="en_CA">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Bacterial Antagonists, PGPR &amp; Pest Control Database | West Coast Plant Project">
+    <meta property="og:title" content="Beneficials &amp; Biocontrol Guide | West Coast Plant Project">
     <meta property="og:description" content="Interactive reference database for biological pest control, beneficial insects, entomopathogenic nematodes, PGPR bacteria, and thermal developmental models.">
     <meta property="og:url" content="https://www.plantproject.ca/bios.html">
-    <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
+    <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Biological Control, Beneficial Insects &amp; PGPR Reference Database">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Bacterial Antagonists, PGPR &amp; Pest Control Database | West Coast Plant Project">
+    <meta name="twitter:title" content="Beneficials &amp; Biocontrol Guide | West Coast Plant Project">
     <meta name="twitter:description" content="Biological control agents, PGPR bacteria, beneficial insects, and greenhouse pest thermal models.">
-    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
-    <title>Bacterial Antagonists, PGPR &amp; Pest Control Database | West Coast Plant Project</title>
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png">
+    <title>Beneficials &amp; Biocontrol Guide | West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
@@ -64,12 +85,21 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json?v=20261121i">
 
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/site.css?v=20261121i">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/admin.js?v=20261121i" defer></script>
-    <script src="js/site.js?v=20261121i" defer></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"></noscript>
+    <link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+<style id="wcpp-critical-shell">
+  html, body { max-width: 100vw; overflow-x: clip; }
+  body { margin: 0; padding-top: 64px !important; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+  @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+  @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="js/admin.js?v=20261206a" defer></script>
+    <script src="js/site.js?v=20261220l" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -1190,7 +1220,7 @@
         :root {
             --bg-color: #f8fafc;
             --text-color: #0f172a;
-            --text-muted: #64748b;
+            --text-muted: #475569;
             --card-bg: #ffffff;
             --border-color: #e2e8f0;
             --primary-color: #166534;
@@ -1198,7 +1228,7 @@
             --tag-bg: #f1f5f9;
             --tag-hover: #e2e8f0;
             --toggle-bg: #eff6ff;
-            --toggle-text: #1d4ed8;
+            --toggle-text: #166534;
             --table-header-bg: #f8fafc;
             --highlight-bg: #fef08a;
             --highlight-text: #854d0e;
@@ -1549,12 +1579,13 @@
         .empirical-table tr:last-child td { border-bottom: none; }
 
         .cross-link-chip {
-            display: inline-block; background: var(--toggle-bg); color: var(--toggle-text);
-            border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 999px;
-            font-size: 0.8rem; font-weight: 800; cursor: pointer; margin: 3px 4px 3px 0;
+            display: inline-block; background: #f2f7f3; color: #1b4332;
+            border: 1px solid #c8dfd0; padding: 4px 10px; border-radius: 999px;
+            font-size: 0.8125rem; font-weight: 700; cursor: pointer; margin: 3px 4px 3px 0;
             transition: all 0.15s;
         }
-        .cross-link-chip:hover { background: var(--primary-color); color: #fff; }
+        .cross-link-chip:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .modal-body { padding-bottom: 96px; font-size: 0.875rem; }
 
         mark.search-hl { background: var(--highlight-bg); color: var(--highlight-text); padding: 0 2px; border-radius: 3px; font-weight: 700; }
 
@@ -1584,8 +1615,10 @@
     </style>
 </head>
 <body id="top">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
-    <button id="themeToggleBtn" aria-label="Toggle Dark Mode">🌙</button>
+
+    <button id="themeToggleBtn" type="button" aria-label="Toggle Dark Mode" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 11.5A6.5 6.5 0 1 1 8.5 3.5 5 5 0 0 0 16.5 11.5Z"/></svg></button>
     <div id="toastNotification">Link copied to clipboard!</div>
 
     <!-- 1. Global Header Container -->
@@ -1594,16 +1627,18 @@
     <!-- 2. Main 2-Column Wrapper (Main Content + Standalone Sidebar) -->
     <div class="page-wrapper">
         <main class="main-content">
-            <div class="card">
-                <h1>Bacterial Antagonists, PGPR &amp; Pest Control Database</h1>
-                <p class="subtitle">Comprehensive reference of soil beneficial bacteria, secondary metabolites, plant growth regulators, biocontrol agents, greenhouse pests, predatory mites &amp; insects, temperature development metrics, and chemical control guides.</p>
-            </div>
+            <section class="wcpp-studio-header" aria-label="Beneficials and Biocontrol Guide">
+                <div class="wcpp-studio-header-copy" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                    <h1>Beneficials &amp; Biocontrol Guide</h1>
+                    <p class="wcpp-studio-header-sub">Reference of soil beneficial bacteria, biocontrol agents, greenhouse pests, predatory mites &amp; insects, and temperature development thresholds.</p>
+                </div>
+            </section>
 
             <div class="controls-card card">
                 <div class="search-container">
                     <div class="search-input-wrapper">
-                        <input type="text" id="searchInput" placeholder="🔍 Search species, trade names, life stages, °C thresholds, crops, symptoms, REI...">
-                        <button class="clear-search-btn" id="clearSearchBtn" title="Clear search">&times;</button>
+                        <input type="text" id="searchInput" aria-label="Search biological controls, pests, crops, and symptoms" placeholder="🔍 Search species, trade names, life stages, °C thresholds, crops, symptoms, REI...">
+                        <button type="button" class="clear-search-btn" id="clearSearchBtn" title="Clear search">&times;</button>
                     </div>
                 </div>
 
@@ -1613,38 +1648,38 @@
                 </div>
 
                 <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
-                    <button type="button" class="chip" id="biosMyGardenChip" style="border-color:var(--primary-color);">⭐ My Garden Watchlist <span class="wcpp-garden-count" data-zero="1">0</span></button>
-                    <a href="calculators.html?calc=vpd" class="chip" style="text-decoration:none;">🧮 VPD &amp; Degree-Day Calculators ↗</a>
+                    <button type="button" class="chip" id="biosMyGardenChip" aria-pressed="false" style="border-color:var(--primary-color);"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><path d="M5 3.5h10v13l-5-3-5 3v-13Z"/></svg>My Garden Watchlist <span class="wcpp-garden-count" data-zero="1">0</span></button>
+                    <a href="calculators.html?calc=vpd" class="chip" style="text-decoration:none;">VPD &amp; Degree-Day Calculators ↗</a>
                 </div>
 
                 <div class="category-chips" id="categoryChips">
-                    <button class="chip active" data-category="All">All Categories</button>
-                    <button class="chip" data-category="Greenhouse Pests">Greenhouse Pests</button>
-                    <button class="chip" data-category="Beneficial Insects & Mites">Beneficial Insects &amp; Mites</button>
-                    <button class="chip" data-category="Entomopathogenic Fungi">Entomopathogenic Fungi</button>
-                    <button class="chip" data-category="Biocontrol">Biocontrol &amp; Nematodes</button>
-                    <button class="chip" data-category="Bacillus spp.">Bacillus spp.</button>
-                    <button class="chip" data-category="Fluorescent Pseudomonads">Fluorescent Pseudomonads</button>
-                    <button class="chip" data-category="Streptomyces">Streptomyces</button>
-                    <button class="chip" data-category="Plant Growth Regulators">Plant Growth Regulators</button>
-                    <button class="chip" data-category="Insecticides">Insecticides</button>
-                    <button class="chip" data-category="Miticides">Miticides</button>
+                    <button type="button" class="chip active" data-category="All" aria-pressed="true">All Categories</button>
+                    <button type="button" class="chip" data-category="Greenhouse Pests" aria-pressed="false">Greenhouse Pests</button>
+                    <button type="button" class="chip" data-category="Beneficial Insects & Mites" aria-pressed="false">Beneficial Insects &amp; Mites</button>
+                    <button type="button" class="chip" data-category="Entomopathogenic Fungi" aria-pressed="false">Entomopathogenic Fungi</button>
+                    <button type="button" class="chip" data-category="Biocontrol" aria-pressed="false">Biocontrol &amp; Nematodes</button>
+                    <button type="button" class="chip" data-category="Bacillus spp." aria-pressed="false">Bacillus spp.</button>
+                    <button type="button" class="chip" data-category="Fluorescent Pseudomonads" aria-pressed="false">Fluorescent Pseudomonads</button>
+                    <button type="button" class="chip" data-category="Streptomyces" aria-pressed="false">Streptomyces</button>
+                    <button type="button" class="chip" data-category="Plant Growth Regulators" aria-pressed="false">Plant Growth Regulators</button>
+                    <button type="button" class="chip" data-category="Insecticides" aria-pressed="false">Insecticides</button>
+                    <button type="button" class="chip" data-category="Miticides" aria-pressed="false">Miticides</button>
                 </div>
 
                 <div class="curator-toolbar-strip curator-only" id="biosCuratorBar">
-                    <span>🔓 <strong>Curator Mode Active</strong> (Add, edit, or delete biologicals &amp; pests locally; export or publish via Data Studio)</span>
+                    <span><strong>Curator Mode Active</strong> (Add, edit, or delete biologicals &amp; pests locally; export or publish via Data Studio)</span>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button type="button" class="curator-btn primary" id="curatorAddBioBtn">➕ Add Organism / Agent / Pest</button>
-                        <a href="admin.html?dataset=bios_custom" class="curator-btn" style="text-decoration:none;" rel="nofollow">🛠️ Open Data Studio</a>
+                        <button type="button" class="curator-btn primary" id="curatorAddBioBtn"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg> Add Organism / Agent / Pest</button>
+                        <a href="admin.html?dataset=bios_custom" class="curator-btn" style="text-decoration:none;" rel="nofollow">Open Data Studio</a>
                     </div>
                 </div>
 
                 <div class="stats-bar">
                     <div id="itemCounter">Showing all records</div>
                     <div class="view-toggles">
-                        <button class="view-btn active" data-view="table">Table View</button>
-                        <button class="view-btn" data-view="cards">Card Grid</button>
-                        <button class="view-btn" data-view="planner">📈 Development Planner</button>
+                        <button type="button" class="view-btn active" data-view="table" aria-pressed="true">Table View</button>
+                        <button type="button" class="view-btn" data-view="cards" aria-pressed="false">Card Grid</button>
+                        <button type="button" class="view-btn" data-view="planner" aria-pressed="false"> Development Planner</button>
                     </div>
                 </div>
             </div>
@@ -1690,7 +1725,7 @@
                     <div class="temp-simulator-bar">
                         <div class="temp-slider-row">
                             <strong>🌡️ Greenhouse Temperature Simulator:</strong>
-                            <input type="range" id="tempSimSlider" min="10" max="36" step="1" value="25">
+                            <input type="range" id="tempSimSlider" aria-label="Greenhouse temperature in degrees Celsius" min="10" max="36" step="1" value="25">
                             <span class="temp-readout" id="tempSimReadout">25°C</span>
                             <span style="font-size:0.82rem; color:var(--text-muted);">Compare how fast selected predators develop relative to pests at your target greenhouse temperature.</span>
                         </div>
@@ -1892,15 +1927,15 @@
 
     <!-- 4. Global Footer Container -->
     <div id="footer-container"></div>
-    <button id="backToTopBtn" aria-label="Back to top">↑</button>
+    <button type="button" id="backToTopBtn" aria-label="Back to top">↑</button>
 
     <!-- Species Profile Modal -->
-    <div class="modal-overlay" id="detailModal">
+    <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-card">
             <div class="modal-header">
                 <h3 id="modalTitle">Species Profile</h3>
                 <div class="modal-header-actions">
-                    <button type="button" class="btn-action" id="shareEntryBtn" title="Copy direct link to this profile">🔗 Share Link</button>
+                    <button type="button" class="btn-action" id="shareEntryBtn" title="Copy direct link to this profile"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H7"/></svg> Share Link</button>
                     <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
                 </div>
             </div>
@@ -1910,33 +1945,16 @@
 
     <script>
         /* === GLOBAL PARTIALS & THEME ENGINE === */
-        fetch("header.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
-        fetch("sidebar.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; }).catch(() => {});
-        fetch("footer.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
+        fetch("header.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
+        fetch("sidebar.html?v=20261212a").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; }).catch(() => {});
+        fetch("footer.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
 
         window.openDrawer = function() { const d = document.getElementById('mobile-drawer'); if(d) { d.classList.add('active'); document.body.style.overflow = 'hidden'; } };
         window.closeDrawer = function() { const d = document.getElementById('mobile-drawer'); if(d) { d.classList.remove('active'); document.body.style.overflow = 'auto'; } };
         window.toggleMpanel = function(id) { var el = document.getElementById(id); if(el) el.classList.toggle('show'); };
         window.onresize = function() { if(window.innerWidth >= 1080) window.closeDrawer(); };
 
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark-mode');
-            themeToggleBtn.innerHTML = '☀️';
-        }
-        themeToggleBtn.addEventListener('click', () => {
-            if (typeof window.toggleSiteTheme === 'function') {
-                window.toggleSiteTheme();
-            } else {
-                document.body.classList.toggle('dark-mode');
-                if (document.body.classList.contains('dark-mode')) {
-                    localStorage.setItem('theme', 'dark'); themeToggleBtn.innerHTML = '☀️';
-                } else {
-                    localStorage.setItem('theme', 'light'); themeToggleBtn.innerHTML = '🌙';
-                }
-            }
-            if (typeof updateChartTheme === 'function') updateChartTheme();
-        });
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
         window.addEventListener('click', (e) => {
             if (e.target && e.target.closest && e.target.closest('#headerThemeToggleBtn, #mobileThemeBtn')) {
                 setTimeout(() => { if (typeof updateChartTheme === 'function') updateChartTheme(); }, 20);
@@ -6091,7 +6109,7 @@
         }
 
         function renderTable() {
-            tableBody.innerHTML = '';
+            tableBody.replaceChildren();
             const term = searchInput.value.trim();
 
             currentData.forEach(row => {
@@ -6120,7 +6138,7 @@
         }
 
         function renderCards() {
-            cardViewContainer.innerHTML = '';
+            cardViewContainer.replaceChildren();
             const mapping = colMaps[activeCategory] || colMaps["All"];
             const term = searchInput.value.trim();
 
@@ -6151,8 +6169,8 @@
                     <div class="card-footer">
                         <span><strong>Ref:</strong> ${row.references || 'N/A'}</span>
                         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                            <button type="button" class="curator-btn curator-only card-curator-edit" style="padding:3px 8px; font-size:0.75rem;">✏️ Edit</button>
-                            <button type="button" class="curator-btn danger curator-only card-curator-del" style="padding:3px 8px; font-size:0.75rem;">🗑️</button>
+                            <button type="button" class="curator-btn curator-only card-curator-edit" style="padding:3px 8px; font-size:0.75rem;">Edit</button>
+                            <button type="button" class="curator-btn danger curator-only card-curator-del" style="padding:3px 8px; font-size:0.75rem;"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.8' aria-hidden='true'><path d='M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10'/></svg></button>
                             <span class="profile-pill">${pillText}</span>
                         </div>
                     </div>
@@ -6209,10 +6227,10 @@
                     </div>
                 `).join('');
                 stageSectionHTML = `
-                    <div class="profile-section">
-                        <h4>🔬 Life Stage Breakdown &amp; Morphology</h4>
-                        <div class="stage-grid">${boxes}</div>
-                    </div>
+                    <details class="profile-section">
+                        <summary style="cursor:pointer; font-weight:800; color:var(--primary-color); list-style:none;">▸ Life Stage Breakdown &amp; Morphology</summary>
+                        <div class="stage-grid" style="margin-top:10px;">${boxes}</div>
+                    </details>
                 `;
             }
 
@@ -6221,15 +6239,15 @@
                 const ths = row.devTable.headers.map(h => `<th>${formatLatinAndHighlight(h, term)}</th>`).join('');
                 const trs = row.devTable.rows.map(r => `<tr>${r.map(c => `<td>${formatLatinAndHighlight(c, term)}</td>`).join('')}</tr>`).join('');
                 devTableHTML = `
-                    <div class="profile-section">
-                        <h4>📈 ${formatLatinAndHighlight(row.devTable.caption, term)}</h4>
-                        <div class="empirical-table-wrap">
+                    <details class="profile-section">
+                        <summary style="cursor:pointer; font-weight:800; color:var(--primary-color); list-style:none;">▸ ${formatLatinAndHighlight(row.devTable.caption, term)}</summary>
+                        <div class="empirical-table-wrap" style="margin-top:10px;">
                             <table class="empirical-table">
                                 <thead><tr>${ths}</tr></thead>
                                 <tbody>${trs}</tbody>
                             </table>
                         </div>
-                    </div>
+                    </details>
                 `;
             }
 
@@ -6255,7 +6273,7 @@
                 const chips = Array.from(expandedRelIds).map(relId => {
                     const targetObj = database.find(d => d.id === relId);
                     if (!targetObj) return '';
-                    return `<button type="button" class="cross-link-chip" data-rel-id="${targetObj.id}">🔗 ${formatLatinAndHighlight(targetObj.metabolite, '')}</button>`;
+                    return `<button type="button" class="cross-link-chip" data-rel-id="${targetObj.id}">${formatLatinAndHighlight(targetObj.metabolite, '')}</button>`;
                 }).join('');
                 if (chips) {
                     relatedHTML = `
@@ -6270,11 +6288,11 @@
             let bioDetailsHTML = '';
             if (row.origin) bioDetailsHTML += `<p><strong>🌍 Origin, Spread &amp; Distribution:</strong> ${formatLinkedText(row.origin, term, row.id)}</p>`;
             if (row.appearance) bioDetailsHTML += `<p><strong>👁️ Key Characteristics &amp; Appearance:</strong> ${formatLinkedText(row.appearance, term, row.id)}</p>`;
-            if (row.lifeCycle) bioDetailsHTML += `<p><strong>🔄 Life Cycle &amp; Reproduction:</strong> ${formatLinkedText(row.lifeCycle, term, row.id)}</p>`;
-            if (row.conditions) bioDetailsHTML += `<p><strong>🌡️ Environmental Thresholds &amp; Microclimate:</strong> ${formatLinkedText(row.conditions, term, row.id)}</p>`;
-            if (row.damage && row.damage !== '-') bioDetailsHTML += `<p><strong>⚠️ Damage Symptoms &amp; Plant Impact:</strong> ${formatLinkedText(row.damage, term, row.id)}</p>`;
-            if (row.hostPlantsBeeSheet) bioDetailsHTML += `<p><strong>🐝 Host Plants &amp; Damage (140k+ Sheet Match):</strong> ${formatLinkedText(row.hostPlantsBeeSheet, term, row.id)}</p>`;
-            if (row.usage) bioDetailsHTML += `<p><strong>🛠️ Monitoring, Overwintering &amp; Application Guidelines:</strong> ${formatLinkedText(row.usage, term, row.id)}</p>`;
+            if (row.lifeCycle) bioDetailsHTML += `<p><strong>Life Cycle &amp; Reproduction:</strong> ${formatLinkedText(row.lifeCycle, term, row.id)}</p>`;
+            if (row.conditions) bioDetailsHTML += `<p><strong>Environmental Thresholds &amp; Microclimate:</strong> ${formatLinkedText(row.conditions, term, row.id)}</p>`;
+            if (row.damage && row.damage !== '-') bioDetailsHTML += `<p><strong>Damage Symptoms &amp; Plant Impact:</strong> ${formatLinkedText(row.damage, term, row.id)}</p>`;
+            if (row.hostPlantsBeeSheet) bioDetailsHTML += `<p data-wcpp-autolink="bio,plant"><strong>Host Plants &amp; Damage (140k+ Sheet Match):</strong> ${formatLinkedText(row.hostPlantsBeeSheet, term, row.id)}</p>`;
+            if (row.usage) bioDetailsHTML += `<p><strong>Monitoring, Overwintering &amp; Application Guidelines:</strong> ${formatLinkedText(row.usage, term, row.id)}</p>`;
 
             const modalBodyEl = document.getElementById('modalBody');
             modalBodyEl.innerHTML = `
@@ -6288,17 +6306,17 @@
                     <div style="margin: 10px 0;"><strong>🌱 Crops / Hosts (Click any crop to filter database):</strong><div style="margin-top:6px;">${formatCropTags(row.crops, term)}</div></div>
                     <p><strong>🎯 ${mapping.targets} (Click any linked species to jump to profile):</strong> ${formatLinkedText(row.targets, term, row.id)}</p>
                 </div>
-                ${bioDetailsHTML ? `<div class="profile-section"><h4>📋 Biological &amp; Agronomic Profile</h4>${bioDetailsHTML}</div>` : ''}
+                ${relatedHTML}
+                ${bioDetailsHTML ? `<div class="profile-section"><h4>Biological &amp; Agronomic Profile</h4>${bioDetailsHTML}</div>` : ''}
                 ${stageSectionHTML}
+                ${devTableHTML}
                 <div class="curator-toolbar-strip curator-only" style="margin-bottom:14px;">
-                    <span>🔓 <strong>Curator Controls</strong></span>
+                    <span><strong>Curator Controls</strong></span>
                     <div style="display:flex; gap:8px;">
-                        <button type="button" class="curator-btn primary" id="modalCuratorEditBtn">✏️ Edit Record</button>
-                        <button type="button" class="curator-btn danger" id="modalCuratorDeleteBtn">🗑️ Delete Record</button>
+                        <button type="button" class="curator-btn primary" id="modalCuratorEditBtn">Edit Record</button>
+                        <button type="button" class="curator-btn danger" id="modalCuratorDeleteBtn">Delete Record</button>
                     </div>
                 </div>
-                ${devTableHTML}
-                ${relatedHTML}
             `;
 
             const mEditBtn = document.getElementById('modalCuratorEditBtn');
@@ -6358,9 +6376,13 @@
 
         document.querySelectorAll('#categoryChips .chip[data-category]').forEach(chip => {
             chip.addEventListener('click', (e) => {
-                document.querySelectorAll('#categoryChips .chip[data-category]').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('#categoryChips .chip[data-category]').forEach(c => {
+                    c.classList.remove('active');
+                    c.setAttribute('aria-pressed', 'false');
+                });
                 const btn = e.currentTarget;
                 btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
                 activeCategory = btn.getAttribute('data-category');
                 if (currentView === 'planner') {
                     currentView = 'table';
@@ -6626,7 +6648,7 @@
         };
 
         const pestPalette = ["#ef4444", "#f97316", "#eab308", "#ec4899", "#f43f5e", "#d97706", "#be123c"];
-        const benPalette = ["#16a34a", "#0ea5e9", "#14b8a6", "#2563eb", "#10b981", "#06b6d4", "#65a30d", "#0284c7"];
+        const benPalette = ["#16a34a", "#0ea5e9", "#14b8a6", "#0f766e", "#10b981", "#06b6d4", "#65a30d", "#0284c7"];
         const microPalette = ["#9333ea", "#7c3aed", "#c026d3", "#6366f1", "#8b5cf6", "#a855f7", "#4f46e5"];
 
         // Stage-by-stage proportional profiles & adult/active longevity baselines (at ~25°C)
@@ -6824,7 +6846,7 @@
                         <div style="font-size:0.8rem; color:var(--text-muted);">Adjust day/night temperatures, photoperiod, humidity, and crop window to compare pests, predators/parasitoids, entomopathogenic fungi, nematodes, and PGPR bacteria.</div>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                        <a id="simCalcDeepLink" href="calculators.html?calc=vpd&amp;temp=25&amp;rh=75" class="btn-action" style="text-decoration:none;">🧮 Open Temp &amp; RH in Calculators ↗</a>
+                        <a id="simCalcDeepLink" href="calculators.html?calc=vpd&amp;temp=25&amp;rh=75" class="btn-action" style="text-decoration:none;">Open Temp &amp; RH in Calculators ↗</a>
                         <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:800; cursor:pointer; background:var(--card-bg); padding:6px 12px; border-radius:8px; border:1px solid var(--border-color);">
                             <input type="checkbox" id="diurnalToggle" checked style="accent-color:var(--primary-color);">
                             <span>Use Day/Night DIF Cycle</span>
@@ -6835,32 +6857,32 @@
                 <div class="sim-sliders-grid">
                     <div class="sim-slider-box">
                         <div class="sim-slider-header"><span>Day Temperature</span> <span class="sim-slider-val" id="valDayTemp">25°C</span></div>
-                        <input type="range" id="simDayTemp" min="10" max="36" step="0.5" value="25">
+                        <input type="range" id="simDayTemp" aria-label="Daytime temperature in degrees Celsius" min="10" max="36" step="0.5" value="25">
                         <div class="sim-slider-sub">Weighted 24h Effective Temp: <strong id="valEffTemp" style="color:var(--primary-color);">22.5°C</strong></div>
                     </div>
                     <div class="sim-slider-box" id="nightTempBox">
                         <div class="sim-slider-header"><span>Night Temperature</span> <span class="sim-slider-val" id="valNightTemp">19°C</span></div>
-                        <input type="range" id="simNightTemp" min="8" max="32" step="0.5" value="19">
+                        <input type="range" id="simNightTemp" aria-label="Nighttime temperature in degrees Celsius" min="8" max="32" step="0.5" value="19">
                         <div class="sim-slider-sub">DIF: <span id="valDifReadout">+6.0°C</span> (Day minus Night)</div>
                     </div>
                     <div class="sim-slider-box">
                         <div class="sim-slider-header"><span>Daylength (Photoperiod)</span> <span class="sim-slider-val" id="valPhotoperiod">14 hrs</span></div>
-                        <input type="range" id="simPhotoperiod" min="8" max="20" step="1" value="14">
+                        <input type="range" id="simPhotoperiod" aria-label="Daily photoperiod in hours" min="8" max="20" step="1" value="14">
                         <div class="sim-slider-sub">Controls day/night weighting &amp; diapause triggers</div>
                     </div>
                     <div class="sim-slider-box">
                         <div class="sim-slider-header"><span>Relative Humidity (RH)</span> <span class="sim-slider-val" id="valRH">75%</span></div>
-                        <input type="range" id="simRH" min="30" max="100" step="5" value="75">
+                        <input type="range" id="simRH" aria-label="Relative humidity percentage" min="30" max="100" step="5" value="75">
                         <div class="sim-slider-sub">Critical for fungal spore germination (&ge;75–80% RH) &amp; mite eggs</div>
                     </div>
                     <div class="sim-slider-box">
                         <div class="sim-slider-header"><span>Crop Simulation Window</span> <span class="sim-slider-val" id="valWindowDays">35 days</span></div>
-                        <input type="range" id="simWindowDays" min="14" max="90" step="7" value="35">
+                        <input type="range" id="simWindowDays" aria-label="Simulation crop window in days" min="14" max="90" step="7" value="35">
                         <div class="sim-slider-sub">Calculates completed cycles / generations in timeframe</div>
                     </div>
                     <div class="sim-slider-box">
                         <div class="sim-slider-header"><span>Biocontrol / Spray Lag</span> <span class="sim-slider-val" id="valReleaseLag">Day 3</span></div>
-                        <input type="range" id="simReleaseLag" min="0" max="21" step="1" value="3">
+                        <input type="range" id="simReleaseLag" aria-label="Biocontrol release lag in days" min="0" max="21" step="1" value="3">
                         <div class="sim-slider-sub">Days after pest arrival before biocontrols/fungi are applied</div>
                     </div>
                 </div>
@@ -6959,9 +6981,9 @@
             const pestList = document.getElementById('pestChecklist');
             const benList = document.getElementById('beneficialChecklist');
             const microList = document.getElementById('microbialChecklist');
-            if (pestList) pestList.innerHTML = '';
-            if (benList) benList.innerHTML = '';
-            if (microList) microList.innerHTML = '';
+            if (pestList) pestList.replaceChildren();
+            if (benList) benList.replaceChildren();
+            if (microList) microList.replaceChildren();
 
             chartableOrganisms.forEach(org => {
                 const groupType = getOrgGroupType(org);
@@ -7099,7 +7121,7 @@
                     if (!org) return '';
                     const d = interpolateDevDays(org.devCurve, effTemp);
                     const dText = d !== null ? ` • ${d}d at ${effTemp}°C` : '';
-                    return `<button type="button" class="sim-rec-chip" data-add-id="${org.id}">+ 🔴 ${formatLatinAndHighlight(org.metabolite, '')}${dText}</button>`;
+                    return `<button type="button" class="sim-rec-chip" data-add-id="${org.id}">+ ${formatLatinAndHighlight(org.metabolite, '')}${dText}</button>`;
                 }).join('');
                 htmlParts.push(`<div class="sim-recommend-group"><span class="sim-rec-label">Target Pests Controlled (Tap to Compare):</span>${chips}</div>`);
             }
@@ -7123,7 +7145,7 @@
         function updateSimulatorCards(effTemp) {
             const grid = document.getElementById('simCardsGrid');
             if (!grid) return;
-            grid.innerHTML = '';
+            grid.replaceChildren();
             const activeOrgs = chartableOrganisms.filter(o => selectedChartIds.has(o.id));
 
             if (activeOrgs.length === 0) {
@@ -8240,7 +8262,7 @@
 
             // Fast local JSON sync for BC Native Plants + safe CSV sync for Garden Bed Crops (no corsproxy)
             function loadNativePlantsLocalJson() {
-                fetch("./data/plants_212.json")
+                fetch("./data/plants_bc_native.json")
                     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
                     .then(rawJson => {
                         let list = (typeof window.unpackDatasetJson === "function")
@@ -8259,9 +8281,10 @@
                                 (p.Hulquminum_Downriver_Primary || p["Hul̓q̓umín̓um̓ Name"]) ? `hən̓q̓əmin̓əm̓: ${p.Hulquminum_Downriver_Primary || p["Hul̓q̓umín̓um̓ Name"]}` : "",
                                 p.SENCOTEN_Primary ? `SENĆOŦEN: ${p.SENCOTEN_Primary}` : ""
                             ].filter(Boolean).join(" • ");
+                            const cleanSemi = v => String(v || "").split(/\s*;\s*/).map(s => s.trim()).filter(Boolean).join(", ");
                             const soilParts = [
-                                p.Soil_Texture_Tags || p["Soil Texture / pH"] || p["Soil"],
-                                p.pH_Range ? `pH ${p.pH_Range}` : "",
+                                cleanSemi(p.Soil_Texture_Tags || p["Soil Texture / pH"] || p["Soil"]),
+                                p.pH_Range ? `pH ${cleanSemi(p.pH_Range)}` : "",
                                 p.Mycorrhizal_Association ? `Mycorrhizae: ${p.Mycorrhizal_Association}` : ""
                             ].filter(Boolean).join(" • ");
                             const habTemp = [
@@ -8274,9 +8297,9 @@
                                 family: String(p.Family || p["Family"] || "").trim(),
                                 nameMeaning: String(p.Name_Etymology || p["Name Meaning"] || "").trim(),
                                 sourceSheet: "BC Native Plants (114-Col Local)",
-                                lifecycle: [p.Lifecycle || p.Growth_Form || p["Lifecycle"] || p["Category / Life Form"], p.Bloom_Months || p["Bloom / Season"]].filter(Boolean).join(" • "),
-                                light: String(p.Light_Tags || p["Sun / Light"] || p["Light"] || "").trim(),
-                                waterNeeds: String(p.Moisture_Tags || p["Moisture / Water"] || p["Moisture"] || "").trim(),
+                                lifecycle: [p.Lifecycle || p.Growth_Form || p["Lifecycle"] || p["Category / Life Form"], cleanSemi(p.Bloom_Months || p["Bloom / Season"])].filter(Boolean).join(" • "),
+                                light: cleanSemi(p.Light_Tags || p["Sun / Light"] || p["Light"] || ""),
+                                waterNeeds: cleanSemi(p.Moisture_Tags || p["Moisture / Water"] || p["Moisture"] || ""),
                                 droughtTolerance: String(p.Drought_Tolerance || p["Drought Tolerance"] || "").trim(),
                                 soilNeeds: soilParts,
                                 origin: habTemp ? `BC Native Habitat: ${habTemp}` : "",
@@ -8424,7 +8447,7 @@
             const plantImageCache = new Map();
 
             function buildBotanicalSvgDataUri(title, subtitle, badge) {
-                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" aria-hidden="true">
                     <rect width="220" height="220" rx="18" fill="#064e3b"/>
                     <circle cx="180" cy="40" r="65" fill="#047857" opacity="0.35"/>
                     <path d="M55 165 C55 105, 110 65, 165 55 C155 110, 115 165, 55 165 Z" fill="#10b981" opacity="0.85"/>
@@ -8518,7 +8541,12 @@
                 modalBodyEl.querySelectorAll('[data-plant-popup]').forEach(el => {
                     el.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        window.openPlantModal(el.getAttribute('data-plant-popup'));
+                        const pname = el.getAttribute('data-plant-popup');
+                        if (window.WCPPEntities && typeof window.WCPPEntities.open === 'function') {
+                            window.WCPPEntities.open('plant', pname, el);
+                        } else {
+                            window.openPlantModal(pname);
+                        }
                     });
                 });
                 modalBodyEl.querySelectorAll('.cross-link-chip').forEach(btn => {
@@ -8597,44 +8625,59 @@
                 const encodedName = encodeURIComponent(prof.commonName);
                 const encodedLatin = encodeURIComponent((prof.latinName || prof.commonName).split('/')[0].trim());
 
+                const WCPP = window.WCPPEntities || {};
+                const isMeaningfulVal = typeof WCPP.isMeaningful === 'function'
+                    ? WCPP.isMeaningful
+                    : (v) => { const s = String(v == null ? '' : v).trim(); return Boolean(s && !/^(coming soon|n\/a|none|unknown|-|—)$/i.test(s)); };
+                const svgIcons = WCPP.SVG_ICONS || { leaf: '', bug: '', book: '', edit: '' };
+                const plantSlug = (prof.latinName || prof.commonName || '').split('/')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
                 let specs = [];
-                if (prof.lifecycle) specs.push({ lbl: "Lifecycle", val: prof.lifecycle });
-                if (prof.light) specs.push({ lbl: "Light Needs", val: prof.light });
-                if (prof.tempNeeds) specs.push({ lbl: "Temperature / Zone", val: prof.tempNeeds });
-                if (prof.waterNeeds) specs.push({ lbl: "Water / Moisture", val: prof.waterNeeds });
-                if (prof.droughtTolerance) specs.push({ lbl: "Drought Tolerance", val: prof.droughtTolerance });
-                if (prof.soilNeeds) specs.push({ lbl: "Soil & pH", val: prof.soilNeeds });
-                if (prof.feedingType) specs.push({ lbl: "Nutrient Feeding", val: prof.feedingType });
-                if (prof.height || prof.spacing) specs.push({ lbl: "Height / Spacing", val: [prof.height, prof.spacing ? `Spacing: ${prof.spacing}` : ''].filter(Boolean).join(' • ') });
-                if (prof.seedingDepth || prof.daysToEmergence) specs.push({ lbl: "Seeding & Emergence", val: [prof.seedingDepth ? `Depth: ${prof.seedingDepth}` : '', prof.daysToEmergence].filter(Boolean).join(' • ') });
+                if (isMeaningfulVal(prof.lifecycle)) specs.push({ lbl: "Lifecycle", val: prof.lifecycle });
+                if (isMeaningfulVal(prof.light)) specs.push({ lbl: "Light Needs", val: prof.light });
+                if (isMeaningfulVal(prof.tempNeeds)) specs.push({ lbl: "Temperature / Zone", val: prof.tempNeeds });
+                if (isMeaningfulVal(prof.waterNeeds)) specs.push({ lbl: "Water / Moisture", val: prof.waterNeeds });
+                if (isMeaningfulVal(prof.droughtTolerance)) specs.push({ lbl: "Drought Tolerance", val: prof.droughtTolerance });
+                if (isMeaningfulVal(prof.soilNeeds)) specs.push({
+                    lbl: "Soil & pH",
+                    html: typeof WCPP.renderPhScaleHtml === 'function' ? WCPP.renderPhScaleHtml(prof.soilNeeds) : prof.soilNeeds
+                });
+                if (isMeaningfulVal(prof.feedingType)) specs.push({ lbl: "Nutrient Feeding", val: prof.feedingType });
+                if (isMeaningfulVal(prof.height) || isMeaningfulVal(prof.spacing)) {
+                    specs.push({ lbl: "Height / Spacing", val: [isMeaningfulVal(prof.height) ? prof.height : '', isMeaningfulVal(prof.spacing) ? `Spacing: ${prof.spacing}` : ''].filter(Boolean).join(' · ') });
+                }
+                if (isMeaningfulVal(prof.seedingDepth) || isMeaningfulVal(prof.daysToEmergence)) {
+                    specs.push({ lbl: "Seeding & Emergence", val: [isMeaningfulVal(prof.seedingDepth) ? `Depth: ${prof.seedingDepth}` : '', isMeaningfulVal(prof.daysToEmergence) ? prof.daysToEmergence : ''].filter(Boolean).join(' · ') });
+                }
 
                 const specGridHTML = specs.length ? `
                     <div class="profile-section">
-                        <h4>Growing Conditions, Soil &amp; Agronomic Specs (${prof.sourceSheet || 'Plant Database'})</h4>
+                        <h4>Growing Conditions &amp; Soil</h4>
                         <div class="plant-spec-grid">
-                            ${specs.map(s => `<div class="plant-spec-box"><span class="spec-lbl">${s.lbl}</span><strong>${s.val}</strong></div>`).join('')}
+                            ${specs.map(s => `<div class="plant-spec-box"><span class="spec-lbl">${s.lbl}</span>${s.html ? `<div>${s.html}</div>` : `<strong>${s.val}</strong>`}</div>`).join('')}
                         </div>
                     </div>
                 ` : '';
 
                 let companionRows = [];
-                if (prof.companionsGeneral) companionRows.push(`<div><strong>Best Companion Plants (Sheet - Garden Bed Crops):</strong>${formatCompanionChips(prof.companionsGeneral)}</div>`);
-                if (prof.companionsRepel) companionRows.push(`<div style="margin-top:8px;"><strong>Companions that Repel / Deter Pests:</strong>${formatCompanionChips(prof.companionsRepel)}</div>`);
-                if (prof.companionsTrap) companionRows.push(`<div style="margin-top:8px;"><strong>Trap Crop Companions:</strong>${formatCompanionChips(prof.companionsTrap)}</div>`);
-                if (prof.companionsPredators) companionRows.push(`<div style="margin-top:8px;"><strong>Companions / Guilds that Attract Predators &amp; Pollinators:</strong>${formatCompanionChips(prof.companionsPredators)}</div>`);
-                if (prof.nativePairings) companionRows.push(`<div style="margin-top:8px;"><strong>BC Native Ecosystem Pairings (Sheet - BC Native Plants):</strong>${formatCompanionChips(prof.nativePairings)}</div>`);
-                if (prof.worstCompanions) companionRows.push(`<div style="margin-top:8px;"><strong>Worst Companion Plants (Avoid Planting Near):</strong>${formatCompanionChips(prof.worstCompanions, true)}</div>`);
+                if (isMeaningfulVal(prof.companionsGeneral)) companionRows.push(`<div><strong>Best Companion Plants:</strong>${formatCompanionChips(prof.companionsGeneral)}</div>`);
+                if (isMeaningfulVal(prof.companionsRepel)) companionRows.push(`<div style="margin-top:8px;"><strong>Companions that Repel / Deter Pests:</strong>${formatCompanionChips(prof.companionsRepel)}</div>`);
+                if (isMeaningfulVal(prof.companionsTrap)) companionRows.push(`<div style="margin-top:8px;"><strong>Trap Crop Companions:</strong>${formatCompanionChips(prof.companionsTrap)}</div>`);
+                if (isMeaningfulVal(prof.companionsPredators)) companionRows.push(`<div style="margin-top:8px;"><strong>Companions &amp; Guilds that Attract Predators &amp; Pollinators:</strong>${formatCompanionChips(prof.companionsPredators)}</div>`);
+                if (isMeaningfulVal(prof.nativePairings)) companionRows.push(`<div style="margin-top:8px;"><strong>BC Native Plant Ecosystem Pairings:</strong>${formatCompanionChips(prof.nativePairings)}</div>`);
+                if (isMeaningfulVal(prof.worstCompanions)) companionRows.push(`<div style="margin-top:8px;"><strong>Worst Companion Plants (Avoid Planting Near):</strong>${formatCompanionChips(prof.worstCompanions, true)}</div>`);
 
                 const companionSectionHTML = companionRows.length ? `
                     <div class="profile-section">
-                        <h4>Companion Planting, Trap Crops &amp; Native Guilds (Click any plant to view)</h4>
+                        <h4>Companion Planting, Trap Crops &amp; BC Native Plant Guilds</h4>
                         ${companionRows.join('')}
                     </div>
                 ` : '';
 
-                const renderBioChips = (arr) => arr.map(b =>
-                    `<button type="button" class="cross-link-chip" data-rel-id="${b.id}">${b.metabolite}</button>`
-                ).join('');
+                const renderBioChips = (arr) => {
+                    const chips = arr.map(b => `<button type="button" class="cross-link-chip" data-rel-id="${b.id}">${b.metabolite}</button>`);
+                    return typeof WCPP.renderCollapsibleChips === 'function' ? WCPP.renderCollapsibleChips(chips, 8) : chips.join('');
+                };
 
                 const savePlantBtn = window.WCPPGardenPlan
                     ? window.WCPPGardenPlan.renderButton({ commonName: prof.commonName, latinName: prof.latinName, category: 'garden' }, { compact: false })
@@ -8643,38 +8686,40 @@
                     ? window.WCPPInventory.renderCardBox({ commonName: prof.commonName, latinName: prof.latinName }, { pageTheme: 'bios' })
                     : '';
                 const plantStockHTML = stockCardInner
-                    ? `<div class="profile-section" style="margin-top:12px;"><h4>🌱 Surrey Live Stock &amp; Pre-Orders</h4>${stockCardInner}</div>`
+                    ? `<div class="profile-section" style="margin-top:12px;"><h4 class="wcpp-pop-heading">${svgIcons.leaf} Surrey Live Stock &amp; Pre-Orders</h4>${stockCardInner}</div>`
                     : '';
-                const plantBeeHostHTML = prof.hostBeesInsects
-                    ? `<div class="profile-section"><h4>🐝 Host Bees &amp; Insects (Genus species &amp; Damage)</h4><p style="margin:0; font-size:0.88rem; line-height:1.5;">${formatLatinAndHighlight(prof.hostBeesInsects, '')}</p></div>`
+                const plantBeeHostHTML = isMeaningfulVal(prof.hostBeesInsects)
+                    ? `<div class="profile-section"><h4 class="wcpp-pop-heading">${svgIcons.bug} Host Bees &amp; Insects</h4>${typeof WCPP.renderHostInsectsBlock === 'function' ? WCPP.renderHostInsectsBlock(prof.hostBeesInsects, { limit: 8 }) : `<p style="margin:0; font-size:0.875rem; line-height:1.5;">${formatLatinAndHighlight(prof.hostBeesInsects, '')}</p>`}</div>`
                     : '';
                 const plantArticlesHTML = window.WCPPArticles
-                    ? `<div class="profile-section">${window.WCPPArticles.renderSectionHTML({ commonName: prof.commonName, latinName: prof.latinName, family: prof.family, companions: [prof.companionsGeneral, prof.companionsPredators, prof.nativePairings].filter(Boolean).join(' '), preferredCategory: 'bees_insects' }, { maxCount: 2, compact: true, title: `📰 Related Articles for ${prof.commonName}` })}</div>`
+                    ? `<div class="profile-section">${window.WCPPArticles.renderSectionHTML({ commonName: prof.commonName, latinName: prof.latinName, family: prof.family, companions: [prof.companionsGeneral, prof.companionsPredators, prof.nativePairings].filter(Boolean).join(' '), preferredCategory: 'bees_insects' }, { maxCount: 2, compact: true, title: `Related Articles for ${prof.commonName}` })}</div>`
                     : '';
 
                 const modalBodyEl = document.getElementById('modalBody');
                 modalBodyEl.innerHTML = `
                     <div class="plant-hero-banner">
-                        <img id="plantModalHeroImg" class="plant-hero-img" src="${svgFallback}" alt="${prof.commonName}">
+                        <img id="plantModalHeroImg" class="plant-hero-img" src="${svgFallback}" alt="${prof.commonName}" width="480" height="320" decoding="async">
                         <div>
                             <div class="badge-group" style="margin-bottom:6px;">
-                                <span class="badge">${prof.sourceSheet || 'Plant Host Profile'}</span>
+                                <span class="badge">${(prof.sourceSheet || 'Plant Profile').replace(/\s*\(Local\)/i, '')}</span>
                                 ${prof.family ? `<span class="badge">${prof.family}</span>` : ''}
                             </div>
                             ${prof.latinName ? `<div class="sci-name" style="font-size:1.08rem; margin-bottom:4px;"><i>${prof.latinName}</i></div>` : ''}
-                            ${prof.indigenousNames ? `<div style="font-size:0.82rem; font-weight:800; color:var(--primary-color); margin-bottom:4px;">${prof.indigenousNames}</div>` : ''}
-                            ${prof.nameMeaning ? `<div style="font-size:0.78rem; color:var(--text-muted); font-style:italic; margin-bottom:4px;">Latin Meaning: ${prof.nameMeaning}</div>` : ''}
-                            <p style="margin:4px 0 0 0; font-size:0.9rem;">${prof.generalInfo || ''}</p>
+                            ${prof.indigenousNames ? `<div style="font-size:0.8125rem; font-weight:800; color:var(--primary-color); margin-bottom:4px;">${prof.indigenousNames}</div>` : ''}
+                            ${prof.nameMeaning ? `<div style="font-size:0.8125rem; color:var(--text-muted); font-style:italic; margin-bottom:4px;">Latin Meaning: ${prof.nameMeaning}</div>` : ''}
+                            <p style="margin:4px 0 0 0; font-size:0.875rem; line-height:1.55;">${prof.generalInfo || ''}</p>
                         </div>
                     </div>
 
                     <div class="plant-action-bar">
                         ${savePlantBtn}
+                        ${plantSlug ? `<a class="plant-action-pill" href="/plants.html?plant=${encodeURIComponent(plantSlug)}">Full Plant Profile →</a>` : ''}
                         <button type="button" class="plant-action-pill" id="btnFilterByThisPlant">Filter Database Table by "${cleanName}" (${connected.pests.length + connected.beneficials.length + connected.microbials.length + connected.chemicals.length} records)</button>
-                        <a class="plant-action-pill" href="garden.html?p1=${encodedName}" target="_blank" rel="noopener">Open in Garden Bed Planner ↗</a>
-                        <a class="plant-action-pill" href="nativeplants.html?p1=${encodedName}&lang=1" target="_blank" rel="noopener">Open in BC Native Plant Planner ↗</a>
-                        <a class="plant-action-pill" href="calculators.html?crop=${encodedName}" target="_blank" rel="noopener">Calculate Seed &amp; Fertilizer Rate ↗</a>
-                        ${prof.latinName ? `<a class="plant-action-pill" href="latin.html?q=${encodedLatin}" target="_blank" rel="noopener">Decode Latin Name ↗</a>` : ''}
+                        <a class="plant-action-pill" href="garden.html?view=designer&amp;plant=${encodedName}">Open in Garden Bed Designer →</a>
+                        <a class="plant-action-pill" href="plant-planner.html?mode=compare&amp;p1=${encodedName}">Open in BC Native Plant Comparison →</a>
+                        <a class="plant-action-pill" href="calculators.html?crop=${encodedName}">Calculate Seed &amp; Fertilizer Rate →</a>
+                        ${prof.latinName ? `<button type="button" class="plant-action-pill wcpp-token wcpp-token--latin wcpp-token--sm" data-wcpp-entity="latin" data-wcpp-id="${prof.latinName.split(/\s+/)[0].replace(/"/g, '&quot;')}">Decode Latin Name</button>` : ''}
+                        <a class="plant-action-pill curator-only" href="/admin.html?q=${encodedName}">${svgIcons.edit} Edit in Curator Studio</a>
                     </div>
 
                     ${plantStockHTML}
@@ -8829,15 +8874,19 @@
                     if (etymology && !modalBodyEl.querySelector('.etymology-pill-box')) {
                         const etyDiv = document.createElement('div');
                         etyDiv.className = 'etymology-pill-box';
-                        const cleanQ = encodeURIComponent((row.scientificName || row.metabolite).split('/')[0].replace(/\([^)]*\)/g, '').trim());
+                        const cleanRawLatin = (row.scientificName || row.metabolite).split('/')[0].replace(/\([^)]*\)/g, '').trim();
+                        const cleanFirstLatin = cleanRawLatin.split(/\s+/)[0] || cleanRawLatin;
                         etyDiv.innerHTML = `
                             <div><strong>Botanical / Zoological Latin Roots:</strong> ${etymology}</div>
-                            <a href="latin.html?q=${cleanQ}" target="_blank" rel="noopener" class="plant-action-pill" style="padding:3px 10px; font-size:0.75rem;">Open in Latin Decoder ↗</a>
+                            <button type="button" class="plant-action-pill wcpp-token wcpp-token--latin wcpp-token--sm" style="padding:3px 10px; font-size:0.75rem;" data-wcpp-entity="latin" data-wcpp-id="${cleanFirstLatin.replace(/"/g, '&quot;')}">Inspect Latin Root</button>
                         `;
                         const firstSection = modalBodyEl.querySelector('.profile-section');
                         if (firstSection) modalBodyEl.insertBefore(etyDiv, firstSection);
                     }
                     enhanceTargetAndCropCells(modalBodyEl);
+                    if (window.WCPPEntities && typeof window.WCPPEntities.autolink === 'function') {
+                        window.WCPPEntities.autolink(modalBodyEl);
+                    }
                 }
             };
 
@@ -8867,12 +8916,35 @@
             const params = new URLSearchParams(window.location.search);
             const deepLinkPlant = params.get('plant');
             const deepLinkView = params.get('view');
+            const deepLinkQ = params.get('q');
             if (deepLinkView === 'planner') {
                 const plannerBtn = document.querySelector('.view-btn[data-view="planner"]');
                 if (plannerBtn) plannerBtn.click();
             }
+            if (deepLinkQ) {
+                const qClean = deepLinkQ.trim();
+                const exactBio = database.find(d =>
+                    (d.id && d.id.toLowerCase() === qClean.toLowerCase()) ||
+                    (d.scientificName && d.scientificName.toLowerCase() === qClean.toLowerCase()) ||
+                    (d.metabolite && d.metabolite.toLowerCase() === qClean.toLowerCase())
+                );
+                const searchEl = document.getElementById('searchInput');
+                if (searchEl) {
+                    searchEl.value = qClean;
+                    searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                if (exactBio && typeof window.openModal === 'function') {
+                    setTimeout(() => window.openModal(exactBio), 180);
+                }
+            }
             if (deepLinkPlant) {
-                setTimeout(() => window.openPlantModal(deepLinkPlant), 200);
+                setTimeout(() => {
+                    if (window.WCPPEntities && typeof window.WCPPEntities.open === 'function') {
+                        window.WCPPEntities.open('plant', deepLinkPlant);
+                    } else {
+                        window.openPlantModal(deepLinkPlant);
+                    }
+                }, 200);
             }
 
             window.addEventListener('wcpp:inventory-ready', () => {
@@ -9298,7 +9370,7 @@
                         <div class="release-calc-grid">
                             <div>
                                 <span class="identity-label">Growing Area</span>
-                                <input type="number" id="relCalcArea" class="release-calc-input" value="100" min="1" step="10">
+                                <input type="number" id="relCalcArea" class="release-calc-input" aria-label="Treatment area in square metres" value="100" min="1" step="10">
                             </div>
                             <div>
                                 <span class="identity-label">Area Unit</span>
@@ -9530,11 +9602,11 @@
                 const compatHTML = buildCompatibilityHTMLForRow(row);
                 const calcBridgeHTML = `
                     <div class="profile-section" style="padding:12px 14px;">
-                        <h4 style="margin-bottom:8px;">🧮 Connect Environmental &amp; Dilution Calculators</h4>
+                        <h4 style="margin-bottom:8px;">Connect Environmental &amp; Dilution Calculators</h4>
                         <div class="plant-action-bar" style="margin-bottom:0;">
-                            <a class="plant-action-pill" href="calculators.html?calc=vpd&amp;weather=live">☀️ Live Climate VPD Calculator ↗</a>
-                            <a class="plant-action-pill" href="calculators.html?calc=gdd&amp;temp=25&amp;minTemp=18&amp;base=10">🌡️ Degree-Days (GDD) Calculator ↗</a>
-                            <a class="plant-action-pill" href="calculators.html?calc=h2o2&amp;use=rootdrench">💧 H₂O₂ Drench / Spray Dilution ↗</a>
+                            <a class="plant-action-pill" href="calculators.html?calc=vpd&amp;weather=live">Live Climate VPD Calculator ↗</a>
+                            <a class="plant-action-pill" href="calculators.html?calc=gdd&amp;temp=25&amp;minTemp=18&amp;base=10">Degree-Days (GDD) Calculator ↗</a>
+                            <a class="plant-action-pill" href="calculators.html?calc=h2o2&amp;use=rootdrench">H₂O₂ Drench / Spray Dilution ↗</a>
                         </div>
                     </div>
                 `;

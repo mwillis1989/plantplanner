@@ -69,6 +69,10 @@ function createMockD1() {
       return { first: match ? { id: match.id } : null };
     }
 
+    if (normalized.startsWith("SELECT id FROM users WHERE referral_code = ?")) {
+      return { first: null };
+    }
+
     if (normalized.startsWith("INSERT INTO users")) {
       const [
         id,
@@ -187,6 +191,13 @@ function createMockD1() {
       const [tokenHash] = args as [string];
       const idx = sessions.findIndex((s) => s.token_hash === tokenHash);
       if (idx >= 0) sessions.splice(idx, 1);
+      return { first: null };
+    }
+
+    if (
+      normalized.includes("FROM subscriptions WHERE user_id = ?") ||
+      normalized.includes("FROM feature_previews WHERE user_id = ?")
+    ) {
       return { first: null };
     }
 
@@ -596,7 +607,7 @@ describe("Google OAuth 2.0 & DB sessions integration", () => {
       },
       env,
     );
-    expect(await meAfter.json()).toEqual({ user: null });
+    expect(await meAfter.json()).toEqual({ user: null, greenhouseAccess: null });
   });
 
   it("rejects cross-origin POST /auth/logout with 403 CSRF error", async () => {

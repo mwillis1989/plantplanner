@@ -4,12 +4,18 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 export const UNCONFIGURED_GOOGLE_CLIENT_ID = "UNCONFIGURED_GOOGLE_CLIENT_ID";
 export const UNCONFIGURED_GOOGLE_CLIENT_SECRET =
   "UNCONFIGURED_GOOGLE_CLIENT_SECRET";
+export const UNCONFIGURED_FACEBOOK_APP_ID = "UNCONFIGURED_FACEBOOK_APP_ID";
+export const UNCONFIGURED_FACEBOOK_APP_SECRET =
+  "UNCONFIGURED_FACEBOOK_APP_SECRET";
+export const FACEBOOK_GRAPH_VERSION = "v27.0";
 
 export const SESSION_COOKIE_NAME = "wcpp_session";
 export const OAUTH_STATE_COOKIE = "wcpp_oauth_state";
 export const OAUTH_VERIFIER_COOKIE = "wcpp_oauth_verifier";
 export const OAUTH_NONCE_COOKIE = "wcpp_oauth_nonce";
 export const OAUTH_CALLBACK_COOKIE = "wcpp_oauth_callback";
+export const FACEBOOK_OAUTH_STATE_COOKIE = "wcpp_fb_oauth_state";
+export const FACEBOOK_OAUTH_CALLBACK_COOKIE = "wcpp_fb_oauth_callback";
 export const TOAST_COOKIE_NAME = "wcpp_toast";
 
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
@@ -40,13 +46,29 @@ export type AuthBindings = {
   ASSETS: Fetcher;
   ENVIRONMENT?: string;
   AUTH_SECRET?: string;
+  ASSET_MAP_PASSPHRASE?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  FACEBOOK_APP_ID?: string;
+  FACEBOOK_APP_SECRET?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_PUBLISHABLE_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_PRO_MONTHLY?: string;
   STRIPE_PRICE_PRO_YEARLY?: string;
+  REFERRAL_CREDIT_CENTS?: string;
+  REFERRAL_CREDIT_CURRENCY?: string;
+  PLAY_PACKAGE_NAME?: string;
+  PLAY_PRODUCT_PRO_MONTHLY?: string;
+  PLAY_PRODUCT_PRO_YEARLY?: string;
+  GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?: string;
+  GOOGLE_PLAY_WEBHOOK_SECRET?: string;
+  RESEND_API_KEY?: string;
+  GMAIL_RELAY_WEBHOOK_URL?: string;
+  RELAY_SECRET?: string;
+  GOOGLE_MAPS_BROWSER_KEY?: string;
+  GOOGLE_MAPS_SERVER_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
 };
 
 export type AuthVariables = {
@@ -94,6 +116,62 @@ export function getGoogleCredentials(env: AuthBindings): {
 export function getGoogleRedirectUri(requestUrl: string): string {
   const url = new URL(requestUrl);
   return `${url.origin}/auth/google/callback`;
+}
+
+export function getFacebookCredentials(env: AuthBindings): {
+  appId: string;
+  appSecret: string;
+  isConfigured: boolean;
+} {
+  const appId = env.FACEBOOK_APP_ID?.trim() || UNCONFIGURED_FACEBOOK_APP_ID;
+  const appSecret =
+    env.FACEBOOK_APP_SECRET?.trim() || UNCONFIGURED_FACEBOOK_APP_SECRET;
+  const isConfigured =
+    !appId.startsWith("UNCONFIGURED_") &&
+    !appSecret.startsWith("UNCONFIGURED_");
+  return { appId, appSecret, isConfigured };
+}
+
+export function getFacebookRedirectUri(requestUrl: string): string {
+  const url = new URL(requestUrl);
+  if (
+    url.hostname === "plantproject.ca" ||
+    url.hostname === "www.plantproject.ca"
+  ) {
+    return "https://www.plantproject.ca/auth/facebook/callback";
+  }
+  return `${url.origin}/auth/facebook/callback`;
+}
+
+export function constantTimeEqual(a: string, b: string): boolean {
+  const aBytes = new TextEncoder().encode(a);
+  const bBytes = new TextEncoder().encode(b);
+  const maxLen = Math.max(aBytes.length, bBytes.length);
+  let diff = aBytes.length ^ bBytes.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (aBytes[i] ?? 0) ^ (bBytes[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+export async function computeFacebookAppSecretProof(
+  accessToken: string,
+  appSecret: string,
+): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(appSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(accessToken),
+  );
+  return bytesToHex(new Uint8Array(signature));
 }
 
 export function createGoogleClient(

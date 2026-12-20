@@ -6,6 +6,16 @@ import {
   isPlanId,
 } from "../config/plans";
 import type { AppEnv, AuthBindings } from "../lib/auth";
+import { getUserEntitlements } from "../lib/entitlements";
+import {
+  getPlayCatalogConfig,
+  upsertPlaySubscription,
+  verifyAndAcknowledgePlaySubscription,
+} from "../lib/google-play";
+import {
+  handleReferralRefundOrDispute,
+  processReferralOnInvoicePaid,
+} from "../lib/referrals";
 import {
   createStripeClient,
   extractStripeId,
@@ -22,6 +32,8 @@ const HANDLED_WEBHOOK_EVENTS = new Set<string>([
   "customer.subscription.deleted",
   "invoice.paid",
   "invoice.payment_failed",
+  "charge.refunded",
+  "charge.dispute.created",
 ]);
 
 function extractSubscriptionContextFromEvent(event: Stripe.Event): {
@@ -115,6 +127,25 @@ billingRoutes.post("/api/billing/checkout", requireApiAuth, async (c) => {
     return c.json(
       { error: "Invalid interval. Expected 'month' or 'year'." },
       400,
+    );
+  }
+
+  const activePlaySub = await c.env.DB.prepare(
+    `SELECT status, current_period_end FROM play_subscriptions
+     WHERE user_id = ? AND status IN ('active', 'trialing', 'past_due')
+     LIMIT 1`,
+  )
+    .bind(user.id)
+    .first<{ status: string; current_period_end: string | null }>()
+    .catch(() => null);
+
+  if (activePlaySub) {
+    return c.json(
+      {
+        error:
+          "You already have an active Plant Project Pro subscription through Google Play. Manage it in Google Play before starting a web subscription.",
+      },
+      409,
     );
   }
 
@@ -222,6 +253,63 @@ billingRoutes.post("/api/webhooks/stripe", async (c) => {
     return c.json({ received: true, ignored: true }, 200);
   }
 
+  if (event.type === "checkout.session.completed") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    if (session.metadata?.orderType === "plant_shop" && session.metadata?.orderId) {
+      const orderId = session.metadata.orderId;
+      const paymentIntentId = extractStripeId(session.payment_intent);
+      const paidStatus =
+        session.metadata.allPreOrders === "true"
+          ? "Pre-Order — Paid (Stripe)"
+          : "Paid (Stripe) — Ready for Pickup";
+      await c.env.DB.prepare(
+        `UPDATE shop_orders
+         SET status = ?,
+             stripe_payment_intent_id = COALESCE(?, stripe_payment_intent_id),
+             updated_at = datetime('now')
+         WHERE order_id = ?`,
+      )
+        .bind(paidStatus, paymentIntentId, orderId)
+        .run();
+      await markProcessedStmt.run();
+      return c.json({ received: true, plantOrderId: orderId }, 200);
+    }
+  }
+
+  if (
+    event.type === "charge.refunded" ||
+    event.type === "charge.dispute.created"
+  ) {
+    let customerId: string | null = null;
+    if (event.type === "charge.refunded") {
+      const charge = event.data.object as Stripe.Charge;
+      customerId = extractStripeId(charge.customer);
+    } else {
+      const dispute = event.data.object as Stripe.Dispute;
+      if (typeof dispute.charge === "object" && dispute.charge !== null) {
+        customerId = extractStripeId(dispute.charge.customer);
+      } else if (typeof dispute.charge === "string") {
+        const stripe = createStripeClient(c.env);
+        const charge = await stripe.charges.retrieve(dispute.charge);
+        customerId = extractStripeId(charge.customer);
+      }
+    }
+
+    if (customerId) {
+      const userId = await resolveUserIdForSubscription(c.env, customerId, []);
+      if (userId) {
+        await handleReferralRefundOrDispute(c.env.DB, {
+          userId,
+          eventType: event.type,
+          eventId: event.id,
+        });
+      }
+    }
+
+    await markProcessedStmt.run();
+    return c.json({ received: true }, 200);
+  }
+
   const { subscriptionId, userIdHint } =
     extractSubscriptionContextFromEvent(event);
 
@@ -294,7 +382,307 @@ billingRoutes.post("/api/webhooks/stripe", async (c) => {
     nowIso,
   );
 
-  await c.env.DB.batch([upsertSubscriptionStmt, markProcessedStmt]);
+  if (event.type === "invoice.paid") {
+    await upsertSubscriptionStmt.run();
+    await processReferralOnInvoicePaid(c.env, stripe, {
+      payingUserId: userId,
+      payerStripeCustomerId: normalized.stripeCustomerId,
+      invoice: event.data.object as Stripe.Invoice,
+      nowIso,
+    });
+    await markProcessedStmt.run();
+  } else {
+    await c.env.DB.batch([upsertSubscriptionStmt, markProcessedStmt]);
+  }
 
   return c.json({ received: true }, 200);
+});
+
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+billingRoutes.get("/api/billing/status", requireApiAuth, async (c) => {
+  c.header("Cache-Control", "no-store");
+  const user = c.get("user");
+  if (!user) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const entitlements = await getUserEntitlements(c.env.DB, user.id);
+  const play = getPlayCatalogConfig(c.env);
+  return c.json({ entitlements, play }, 200);
+});
+
+billingRoutes.post(
+  "/api/billing/google-play/verify",
+  requireApiAuth,
+  async (c) => {
+    c.header("Cache-Control", "no-store");
+    const user = c.get("user");
+    if (!user) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    let body: { purchaseToken?: unknown; productId?: unknown };
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+
+    const purchaseToken =
+      typeof body.purchaseToken === "string" ? body.purchaseToken.trim() : "";
+    const productIdHint =
+      typeof body.productId === "string" ? body.productId.trim() : null;
+    if (!purchaseToken || purchaseToken.length > 512) {
+      return c.json({ error: "Valid purchaseToken is required." }, 400);
+    }
+
+    // Guard against linking another user's active Google Play subscription token
+    const existingOwner = await c.env.DB.prepare(
+      `SELECT user_id, status FROM play_subscriptions WHERE purchase_token = ? LIMIT 1`,
+    )
+      .bind(purchaseToken)
+      .first<{ user_id: string; status: string }>()
+      .catch(() => null);
+
+    if (
+      existingOwner &&
+      existingOwner.user_id !== user.id &&
+      (existingOwner.status === "active" ||
+        existingOwner.status === "trialing" ||
+        existingOwner.status === "past_due")
+    ) {
+      return c.json(
+        {
+          error:
+            "This Google Play subscription is already linked to a different West Coast Plant Project account. Sign in with that account to access Pro.",
+        },
+        409,
+      );
+    }
+
+    try {
+      const verified = await verifyAndAcknowledgePlaySubscription({
+        env: c.env,
+        purchaseToken,
+        productIdHint,
+      });
+
+      await upsertPlaySubscription(c.env.DB, user.id, verified);
+      const entitlements = await getUserEntitlements(c.env.DB, user.id);
+
+      return c.json(
+        {
+          ok: true,
+          subscription: {
+            productId: verified.productId,
+            status: verified.status,
+            interval: verified.interval,
+            currentPeriodEnd: verified.currentPeriodEnd,
+            cancelAtPeriodEnd: verified.cancelAtPeriodEnd,
+            acknowledged: verified.acknowledged,
+          },
+          entitlements,
+        },
+        200,
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Google Play purchase verification failed.";
+      const statusCode = /not configured/i.test(message) ? 503 : 502;
+      return c.json({ error: message }, statusCode);
+    }
+  },
+);
+
+billingRoutes.post(
+  "/api/billing/google-play/restore",
+  requireApiAuth,
+  async (c) => {
+    c.header("Cache-Control", "no-store");
+    const user = c.get("user");
+    if (!user) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    let body: {
+      purchases?: Array<{ purchaseToken?: unknown; itemId?: unknown }>;
+    };
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+
+    const items = Array.isArray(body.purchases)
+      ? body.purchases.slice(0, 10)
+      : [];
+    let syncedCount = 0;
+    let lastError: string | null = null;
+
+    for (const item of items) {
+      const token =
+        typeof item?.purchaseToken === "string"
+          ? item.purchaseToken.trim()
+          : "";
+      if (!token) continue;
+      const productIdHint =
+        typeof item?.itemId === "string" ? item.itemId.trim() : null;
+
+      const existingOwner = await c.env.DB.prepare(
+        `SELECT user_id, status FROM play_subscriptions WHERE purchase_token = ? LIMIT 1`,
+      )
+        .bind(token)
+        .first<{ user_id: string; status: string }>()
+        .catch(() => null);
+
+      if (
+        existingOwner &&
+        existingOwner.user_id !== user.id &&
+        (existingOwner.status === "active" ||
+          existingOwner.status === "trialing" ||
+          existingOwner.status === "past_due")
+      ) {
+        continue;
+      }
+
+      try {
+        const verified = await verifyAndAcknowledgePlaySubscription({
+          env: c.env,
+          purchaseToken: token,
+          productIdHint,
+        });
+        await upsertPlaySubscription(c.env.DB, user.id, verified);
+        syncedCount += 1;
+      } catch (err) {
+        lastError =
+          err instanceof Error ? err.message : "Purchase verification failed.";
+      }
+    }
+
+    const entitlements = await getUserEntitlements(c.env.DB, user.id);
+    if (items.length > 0 && syncedCount === 0 && lastError) {
+      const statusCode = /not configured/i.test(lastError) ? 503 : 502;
+      return c.json({ error: lastError, entitlements }, statusCode);
+    }
+
+    return c.json({ ok: true, syncedCount, entitlements }, 200);
+  },
+);
+
+billingRoutes.post("/api/webhooks/google-play", async (c) => {
+  c.header("Cache-Control", "no-store");
+
+  const expectedSecret = (c.env.GOOGLE_PLAY_WEBHOOK_SECRET || "").trim();
+  if (!expectedSecret) {
+    return c.json(
+      { error: "GOOGLE_PLAY_WEBHOOK_SECRET is not configured." },
+      503,
+    );
+  }
+
+  const queryToken = c.req.query("token") || "";
+  const authHeader = c.req.header("authorization") || "";
+  const bearerToken = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : "";
+  const providedToken = bearerToken || queryToken;
+
+  if (!providedToken || !constantTimeEqual(providedToken, expectedSecret)) {
+    return c.json({ error: "Unauthorized webhook request." }, 401);
+  }
+
+  let envelope: {
+    message?: { data?: string; messageId?: string };
+  };
+  try {
+    envelope = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const messageId = envelope?.message?.messageId || null;
+  if (messageId) {
+    const existing = await c.env.DB.prepare(
+      `SELECT event_id FROM processed_webhook_events WHERE event_id = ? LIMIT 1`,
+    )
+      .bind(`gplay:${messageId}`)
+      .first<{ event_id: string }>();
+    if (existing) {
+      return c.json({ received: true, duplicate: true }, 200);
+    }
+  }
+
+  const encoded = envelope?.message?.data;
+  if (!encoded || typeof encoded !== "string") {
+    return c.json({ received: true, ignored: true }, 200);
+  }
+
+  let notification: {
+    packageName?: string;
+    subscriptionNotification?: {
+      purchaseToken?: string;
+      subscriptionId?: string;
+      notificationType?: number;
+    };
+    testNotification?: { version?: string };
+  };
+  try {
+    const decoded = atob(encoded);
+    notification = JSON.parse(decoded);
+  } catch {
+    return c.json({ error: "Invalid base64 Pub/Sub message payload" }, 400);
+  }
+
+  const nowIso = new Date().toISOString();
+  const markProcessed = messageId
+    ? c.env.DB.prepare(
+        `INSERT OR IGNORE INTO processed_webhook_events (event_id, event_type, processed_at)
+         VALUES (?, ?, ?)`,
+      ).bind(`gplay:${messageId}`, "google_play.rtdn", nowIso)
+    : null;
+
+  if (notification.testNotification) {
+    if (markProcessed) await markProcessed.run();
+    return c.json({ received: true, test: true }, 200);
+  }
+
+  const subNotif = notification.subscriptionNotification;
+  const purchaseToken = subNotif?.purchaseToken?.trim();
+  if (!purchaseToken) {
+    if (markProcessed) await markProcessed.run();
+    return c.json({ received: true, ignored: true }, 200);
+  }
+
+  const existingRow = await c.env.DB.prepare(
+    `SELECT user_id, product_id FROM play_subscriptions WHERE purchase_token = ? LIMIT 1`,
+  )
+    .bind(purchaseToken)
+    .first<{ user_id: string; product_id: string }>();
+
+  if (!existingRow) {
+    // Token has not yet been linked by the signed-in app client; acknowledge Pub/Sub so it doesn't loop forever
+    if (markProcessed) await markProcessed.run();
+    return c.json({ received: true, unlinked: true }, 200);
+  }
+
+  const verified = await verifyAndAcknowledgePlaySubscription({
+    env: c.env,
+    purchaseToken,
+    productIdHint: subNotif?.subscriptionId || existingRow.product_id,
+  });
+
+  await upsertPlaySubscription(c.env.DB, existingRow.user_id, verified, nowIso);
+  if (markProcessed) await markProcessed.run();
+
+  return c.json({ received: true, status: verified.status }, 200);
 });

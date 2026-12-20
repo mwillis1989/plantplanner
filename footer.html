@@ -37,9 +37,16 @@
     .footer-brand p {
         margin: 0 0 14px 0;
         font-size: 0.92rem;
-        color: var(--text-muted, #64748b);
+        color: var(--text-muted, #475569);
         max-width: 420px;
         line-height: 1.6;
+    }
+
+    .footer-brand-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
     }
 
     .footer-location-pill {
@@ -57,15 +64,16 @@
 
     .footer-links {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 24px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px 28px;
         align-items: start;
     }
 
     .footer-col {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 7px;
+        min-width: 0;
     }
 
     .footer-col h3 {
@@ -91,29 +99,30 @@
         transform: translateX(2px);
     }
 
-    .footer-col a.back-to-top {
+    .gh-site-footer a.back-to-top {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-        padding: 10px 18px;
+        padding: 6px 14px;
         border-radius: 999px;
         background: var(--wcpp-btn-soft-bg, #ecfdf5);
         border: 1px solid var(--wcpp-btn-soft-border, #a7f3d0);
         color: var(--wcpp-secondary, #0f766e);
+        text-decoration: none;
         font-weight: 800;
-        font-size: 0.86rem;
+        font-size: 0.8rem;
         transition: all 0.2s ease;
     }
 
-    .footer-col a.back-to-top:hover {
+    .gh-site-footer a.back-to-top:hover {
         background: var(--wcpp-btn-bg, linear-gradient(135deg, #1f7a4c 0%, #0f766e 100%));
         color: #ffffff;
         border-color: transparent;
         transform: translateY(-2px);
     }
 
-    body.dark-mode .footer-col a.back-to-top:hover {
+    body.dark-mode .gh-site-footer a.back-to-top:hover {
         color: #0f172a;
     }
 
@@ -123,7 +132,7 @@
         padding: 20px 24px;
         border-top: 1px solid var(--border-color, #e2e8f0);
         font-size: 0.82rem;
-        color: var(--text-muted, #64748b);
+        color: var(--text-muted, #475569);
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
@@ -132,10 +141,69 @@
         box-sizing: border-box;
     }
 
+    @media (max-width: 639px) {
+        .gh-footer-container {
+            padding: 28px 18px 22px;
+            gap: 24px;
+        }
+
+        .footer-links {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px 18px;
+        }
+
+        .footer-col-guides {
+            order: 3;
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color, #e2e8f0);
+        }
+
+        .footer-col-guides h3 {
+            grid-column: 1 / -1;
+            margin-bottom: 4px;
+        }
+
+        .copyright {
+            padding: 16px 18px;
+        }
+    }
+
     @media (min-width: 900px) {
         .gh-footer-container {
-            grid-template-columns: 1.3fr 2fr;
+            grid-template-columns: 1.2fr 2fr;
             gap: 48px;
+        }
+    }
+    .footer-brand {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .footer-brand-crew {
+        display: none;
+        margin-top: 22px;
+        pointer-events: none;
+    }
+
+    .footer-brand-crew img {
+        display: block;
+        width: min(390px, 100%);
+        height: auto;
+        animation: none !important;
+        user-select: none;
+    }
+
+    body.dark-mode .footer-brand-crew img {
+        filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    @media (min-width: 900px) {
+        .footer-brand-crew {
+            display: block;
         }
     }
 </style>
@@ -149,46 +217,55 @@
                 <span>West Coast Plant Project</span>
             </h2>
             <p>An open-source database documenting the native and compatible ecosystems of the West Coast for gardeners across Metro Vancouver and the Fraser Valley &mdash; and home of the <a href="/seed-library.html" style="color:inherit; font-weight:800;">Surrey Royal Heights Seed &amp; Book Library</a>.</p>
-            <div class="footer-location-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span>Surrey, British Columbia</span>
+            <div class="footer-brand-meta">
+                <div class="footer-location-pill">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    <span>Surrey, British Columbia</span>
+                </div>
+                <a href="#top" class="back-to-top">↑ Back to Top</a>
+            </div>
+            <div class="footer-brand-crew" aria-hidden="true">
+                <picture>
+                    <source srcset="/assets/mascots/footer_crew_strip.webp" type="image/webp">
+                    <img src="/assets/mascots/footer_crew_strip.svg" alt="" aria-hidden="true" class="pnw-mascot" width="390" height="143" loading="lazy" decoding="async">
+                </picture>
             </div>
         </div>
 
         <!-- Links -->
         <div class="footer-links">
             <div class="footer-col">
-                <h3>Plants &amp; Tools</h3>
-                <a href="/nativeplants.html">Native Plants</a>
-                <a href="/plant-planner.html">Card Explorer</a>
-                <a href="/garden.html">Garden Plants</a>
-                <a href="/calendar.html">Plant Calendar</a>
+                <h3>Guides &amp; Tools</h3>
+                <a href="/plants.html">Flora Explorer</a>
+                <a href="/plant-planner.html">BC Native Plant Field Guide</a>
+                <a href="/garden.html?view=designer">Garden Bed Designer</a>
+                <a href="/greenhouse.html">Greenhouse Designer</a>
+                <a href="/garden.html?view=compare">Companion &amp; Crop Planner</a>
                 <a href="/this-week.html">This Week in the Garden</a>
-                <a href="/plant-quiz.html">Plant Quiz</a>
-                <a href="/calculators.html">Calculators</a>
-                <a href="/latin.html">Latin Decoder</a>
-                <a href="/flora-index.html">All 4,581 BC Flora Index</a>
-                <a href="/bios.html">Control Guides</a>
-                <a href="/orders.html">Live Plant Orders</a>
-                <a href="/seed-library.html">Seed &amp; Book Library</a>
+                <a href="/calendar.html">BC Planting Calendar</a>
+                <a href="/bios.html">Beneficials &amp; Biocontrol Guide</a>
+                <a href="/calculators.html">Grower Calculators</a>
+                <a href="/latin.html">Botanical Latin Decoder</a>
             </div>
 
-            <div class="footer-col">
+            <div class="footer-col footer-col-guides">
                 <h3>Regional Guides</h3>
                 <a href="/guide-shade-plants.html">Shade Plants (BC)</a>
-                <a href="/guide-deer-resistant.html">Deer-Resistant Natives</a>
+                <a href="/guide-deer-resistant.html">Deer-Resistant Native Plants</a>
                 <a href="/guide-rain-garden.html">Rain Garden &amp; Wet Soil</a>
                 <a href="/guide-pollinators.html">Pollinator &amp; Butterfly</a>
-                <a href="/guide-drought-tolerant.html">Drought-Tolerant Natives</a>
+                <a href="/guide-drought-tolerant.html">Drought-Tolerant Native Plants</a>
                 <a href="/guide-edible-natives.html">Edible &amp; Traditional Plants</a>
+                <a href="/flora-index.html">A–Z BC Native Flora Index</a>
             </div>
 
             <div class="footer-col">
                 <h3>Project &amp; Research</h3>
                 <a href="/">Home</a>
-                <a href="/articles.html">News &amp; Articles</a>
-                <a href="/feed.xml">RSS Feed</a>
-                <a href="/updates.html">Recent Site Updates</a>
+                <a href="/articles.html">Field Notes &amp; Research</a>
+                <a href="/orders.html">Plant Shop</a>
+                <a href="/seed-library.html">Surrey Seed &amp; Book Library</a>
+                <a href="/updates.html">What’s New</a>
                 <a href="#cite" id="footerCiteBtn" onclick="event.preventDefault(); if(window.WCPPAdmin) WCPPAdmin.openCitationModal();">Cite This Dataset (BibTeX / APA)</a>
                 <a href="/admin.html" class="curator-only" rel="nofollow">Curator Data Studio</a>
                 <a href="#curator" id="footerCuratorBtn" onclick="event.preventDefault(); if(window.WCPPAdmin) WCPPAdmin.openLoginModal();">Curator Login</a>
@@ -196,11 +273,6 @@
                 <a href="/support.html">Support &amp; Donations</a>
                 <a href="/privacy.html">Privacy Policy</a>
                 <a href="#privacy" id="footerPrivacyBtn" onclick="event.preventDefault(); if(window.WCPPAnalytics) WCPPAnalytics.openPrivacyModal();">Privacy &amp; Analytics</a>
-            </div>
-
-            <div class="footer-col" style="align-items: flex-start;">
-                <h3>Navigation</h3>
-                <a href="#top" class="back-to-top">↑ Back to Top</a>
             </div>
         </div>
     </div>

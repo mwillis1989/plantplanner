@@ -13,15 +13,36 @@
   gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
   gtag('set', 'ads_data_redaction', true);
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6"></script>
-<meta name="google-adsense-account" content="ca-pub-5064411102602053">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053" crossorigin="anonymous"></script>
-
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+      if (!window.__WCPP_SESSION__) {
+        var ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053';
+        document.head.appendChild(ads);
+      }
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
 </script>
+<meta name="google-adsense-account" content="ca-pub-5064411102602053">
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -31,18 +52,18 @@
     <meta property="og:site_name" content="West Coast Plant Project">
     <meta property="og:locale" content="en_CA">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Articles &amp; Resources | West Coast Plant Project">
+    <meta property="og:title" content="Field Notes &amp; Research | West Coast Plant Project">
     <meta property="og:description" content="Curated Pacific Northwest horticulture articles, extension publications, native plant guides, and soil ecology resources from the West Coast Plant Project.">
     <meta property="og:url" content="https://www.plantproject.ca/articles.html">
-    <meta property="og:image" content="https://www.plantproject.ca/og-image.png">
+    <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Horticulture Articles &amp; Resources — West Coast Plant Project">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Articles &amp; Resources | West Coast Plant Project">
+    <meta name="twitter:title" content="Field Notes &amp; Research | West Coast Plant Project">
     <meta name="twitter:description" content="Curated Pacific Northwest horticulture articles, extension guides, and soil ecology resources.">
-    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
-    <title>Articles &amp; Resources | West Coast Plant Project</title>
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png">
+    <title>Field Notes &amp; Research | West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
@@ -52,8 +73,9 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json?v=20261121i">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"></noscript>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -115,7 +137,7 @@
                 "South Coastal BC",
                 "Surrey BC"
               ],
-              "image": "https://www.plantproject.ca/og-image.png",
+              "image": "https://www.plantproject.ca/og-image-v2.png",
               "mainEntityOfPage": "https://www.plantproject.ca/articles.html",
               "author": {
                 "@type": "Organization",
@@ -146,7 +168,7 @@
                 "South Coastal BC",
                 "Surrey BC"
               ],
-              "image": "https://www.plantproject.ca/og-image.png",
+              "image": "https://www.plantproject.ca/og-image-v2.png",
               "mainEntityOfPage": "https://www.plantproject.ca/articles.html",
               "author": {
                 "@type": "Organization",
@@ -177,7 +199,7 @@
                 "South Coastal BC",
                 "Surrey BC"
               ],
-              "image": "https://www.plantproject.ca/og-image.png",
+              "image": "https://www.plantproject.ca/og-image-v2.png",
               "mainEntityOfPage": "https://www.plantproject.ca/articles.html",
               "author": {
                 "@type": "Organization",
@@ -208,7 +230,7 @@
                 "South Coastal BC",
                 "Surrey BC"
               ],
-              "image": "https://www.plantproject.ca/og-image.png",
+              "image": "https://www.plantproject.ca/og-image-v2.png",
               "mainEntityOfPage": "https://www.plantproject.ca/articles.html",
               "author": {
                 "@type": "Organization",
@@ -239,7 +261,7 @@
                 "South Coastal BC",
                 "Surrey BC"
               ],
-              "image": "https://www.plantproject.ca/og-image.png",
+              "image": "https://www.plantproject.ca/og-image-v2.png",
               "mainEntityOfPage": "https://www.plantproject.ca/articles.html",
               "author": {
                 "@type": "Organization",
@@ -270,7 +292,7 @@
                 "South Coastal BC",
                 "Surrey BC"
               ],
-              "image": "https://www.plantproject.ca/og-image.png",
+              "image": "https://www.plantproject.ca/og-image-v2.png",
               "mainEntityOfPage": "https://www.plantproject.ca/articles.html",
               "author": {
                 "@type": "Organization",
@@ -297,7 +319,7 @@
         :root {
             --bg-color: #f8fafc;
             --text-color: #0f172a;
-            --text-muted: #64748b;
+            --text-muted: #475569;
             --card-bg: #ffffff;
             --border-color: #e2e8f0;
             --primary-color: #166534;
@@ -305,7 +327,7 @@
             --tag-bg: #f1f5f9;
             --tag-hover: #e2e8f0;
             --toggle-bg: #eff6ff;
-            --toggle-text: #1d4ed8;
+            --toggle-text: #166534;
         }
 
         body.dark-mode {
@@ -347,12 +369,14 @@
         .page-wrapper {
             display: flex;
             flex-direction: column;
+            align-items: stretch;
             max-width: 1480px;
+            width: 100%;
             margin: 0 auto;
             padding: 16px;
             gap: 24px;
         }
-        .main-content { width: 100%; min-width: 0; }
+        .main-content { width: 100%; max-width: 100%; min-width: 0; }
 
         .page-header-card {
             background: var(--card-bg);
@@ -467,8 +491,17 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (min-width: 641px) {
+            .grid { gap: 16px; }
+        }
+        @media (min-width: 960px) {
+            .grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 20px;
+            }
         }
         .card {
             background-color: var(--card-bg);
@@ -478,6 +511,7 @@
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
             display: flex;
             flex-direction: column;
+            min-width: 0;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .card:hover {
@@ -488,7 +522,7 @@
         .img-container {
             position: relative;
             width: 100%;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 4 / 3;
             background: var(--tag-bg);
             overflow: hidden;
             border-bottom: 1px solid var(--border-color);
@@ -594,6 +628,25 @@
             border-color: var(--primary-color);
             color: var(--primary-color);
         }
+        @media (max-width: 640px) {
+            .card { border-radius: 12px; }
+            .domain-badge { top: 6px; left: 6px; padding: 2px 7px; font-size: 0.64rem; }
+            .card-content { padding: 10px; }
+            .card h3 {
+                margin: 0 0 8px 0;
+                font-size: 0.88rem;
+                line-height: 1.3;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .card p,
+            .card-tags,
+            .copy-btn { display: none; }
+            .card-actions { padding-top: 8px; }
+            .card a.visit-link { font-size: 0.8rem; }
+        }
 
         .message {
             text-align: center;
@@ -606,15 +659,205 @@
         }
         .hidden { display: none !important; }
         body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important; }
+
+        /* === FIELD NOTES BLOG SECTION === */
+        .wcpp-blog-section {
+            margin: 0 0 24px 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .wcpp-blog-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .wcpp-blog-head h2 {
+            margin: 0;
+            font-family: var(--wcpp-serif, 'Fraunces', Georgia, serif);
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .wcpp-blog-sub {
+            margin: 2px 0 0 0;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        .wcpp-blog-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        @media (max-width: 720px) {
+            .wcpp-blog-section { padding: 14px; border-radius: 14px; }
+            .wcpp-blog-grid { grid-template-columns: 1fr; gap: 12px; }
+        }
+        .wcpp-blog-card {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .wcpp-blog-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        }
+        .wcpp-blog-cover {
+            width: 100%;
+            height: 168px;
+            object-fit: cover;
+            display: block;
+            background: #e2e8f0;
+        }
+        .wcpp-blog-body {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 8px;
+        }
+        .wcpp-blog-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .wcpp-blog-cat {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+        body.dark-mode .wcpp-blog-cat {
+            background: #064e3b;
+            color: #a7f3d0;
+            border-color: #047857;
+        }
+        .wcpp-blog-title {
+            margin: 0;
+            font-family: var(--wcpp-serif, 'Fraunces', Georgia, serif);
+            font-size: 1.05rem;
+            line-height: 1.3;
+            color: var(--text-color);
+        }
+        .wcpp-blog-summary {
+            margin: 0;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .wcpp-blog-footer {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .wcpp-blog-read-btn {
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.8125rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .wcpp-blog-read-btn:hover { background: var(--primary-hover); }
+        .wcpp-blog-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 12000;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .wcpp-blog-modal {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            max-width: 760px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+            padding: 24px;
+            position: relative;
+        }
+        .wcpp-blog-modal-content {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            white-space: pre-line;
+            margin: 14px 0 18px 0;
+        }
+        .wcpp-blog-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .wcpp-blog-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            background: var(--tag-bg);
+            color: var(--text-color);
+            text-decoration: none;
+            border: 1px solid var(--border-color);
+        }
+        .wcpp-blog-chip:hover { border-color: var(--primary-color); color: var(--primary-color); }
     </style>
-    <link rel="stylesheet" href="css/site.css?v=20261121i">
-    <script src="js/admin.js?v=20261121i" defer></script>
-    <script src="js/site.js?v=20261121i" defer></script>
-    <link rel="alternate" type="application/rss+xml" title="West Coast Plant Project Updates &amp; Seasonal Guides" href="https://www.plantproject.ca/feed.xml" />
+    <link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+<style id="wcpp-critical-shell">
+  html, body { max-width: 100vw; overflow-x: clip; }
+  body { margin: 0; padding-top: 64px !important; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+  @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+  @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+</style>
+    <script src="js/admin.js?v=20261206a" defer></script>
+    <script src="js/site.js?v=20261220l" defer></script>
 </head>
 <body id="top">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
-    <button id="themeToggleBtn" aria-label="Toggle Dark Mode">🌙</button>
+
+    <button id="themeToggleBtn" type="button" aria-label="Toggle Dark Mode" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 11.5A6.5 6.5 0 1 1 8.5 3.5 5 5 0 0 0 16.5 11.5Z"/></svg></button>
 
     <!-- 1. Global Header Target -->
     <div id="header-container"></div>
@@ -622,9 +865,9 @@
     <!-- 2. Main 2-Column Wrapper (Main Content + Standalone Sidebar) -->
     <div class="page-wrapper">
         <main class="main-content">
-            <div class="page-header-card">
+            <div class="page-header-card wcpp-page-banner">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
-                    <h1>Articles &amp; Resources</h1>
+                    <h1>Field Notes &amp; Research</h1>
                     <span id="articleResultCount" style="font-size: 0.88rem; font-weight: 800; color: var(--text-muted);"></span>
                 </div>
                 <p>Search our curated database of ecological research, First Nations knowledge, plant science, and pollinator references.</p>
@@ -642,8 +885,8 @@
                         <option value="https://docs.google.com/spreadsheets/d/e/2PACX-1vS3LzWlU8kCuQQD4cAkiCOfuOk3siCKCob4goIF4CmIee5fI6gcDjn70Zdojhab3fpj4O_K0LQQOqIi/pub?output=csv" data-feed-key="bees_insects">Bees &amp; Other Insects</option>
                     </select>
                     
-                    <input type="text" id="searchInput" list="topicSuggestions" placeholder="🔍 Search articles &amp; resources...">
-                    <button type="button" class="surprise-btn" onclick="surpriseArticle()">🎲 Surprise Me</button>
+                    <input type="text" id="searchInput" list="topicSuggestions" aria-label="Search articles and research notes" placeholder="🔍 Search articles &amp; resources...">
+                    <button type="button" class="surprise-btn" onclick="surpriseArticle()"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.7-4.2L16 7.5M16 3.5v4h-4"/></svg> Surprise Me</button>
                     <datalist id="topicSuggestions"></datalist>
                 </div>
 
@@ -652,18 +895,39 @@
                     <button type="button" id="toggleAllTagsBtn" class="tag-btn hidden" style="font-weight:700;">Show all tags</button>
                 </div>
                 <div class="tags-container" id="tagsContainer">
-                    <button id="clearFiltersBtn" class="tag-btn clear-btn hidden">Clear All ✕</button>
+                    <button type="button" id="clearFiltersBtn" class="tag-btn clear-btn hidden">Clear All <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
                 </div>
             </div>
             
             <div class="curator-toolbar-strip curator-only" id="articlesCuratorBar" style="margin-bottom:16px;">
-                <span>🔓 <strong>Curator Mode Active</strong> (Add, edit, or remove directory links &amp; categories locally; publish via Data Studio)</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 5.6-1.5"/></svg> <strong>Curator Mode Active</strong> (Add, edit, or delete blog posts &amp; directory links; changes sync to cloud)</span>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="curator-btn primary" id="curatorAddArticleBtn">➕ Add Article / Resource</button>
-                    <button type="button" class="curator-btn" id="curatorAddArticleCatBtn">🏷️ + Add Category</button>
-                    <a href="admin.html?dataset=articles_custom" class="curator-btn" style="text-decoration:none;" rel="nofollow">🛠️ Open Data Studio</a>
+                    <button type="button" class="curator-btn primary" id="curatorAddBlogBtn"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg> New Blog Post</button>
+                    <button type="button" class="curator-btn" id="curatorAddArticleBtn"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg> Add Article / Resource</button>
+                    <button type="button" class="curator-btn" id="curatorAddArticleCatBtn"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h10l1 9.5H4L5 7Z"/><path d="M7.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/></svg> Add Category</button>
+                    <a href="admin.html?dataset=blog_posts" class="curator-btn" style="text-decoration:none;" rel="nofollow">Blog Studio</a>
+                    <a href="admin.html?dataset=articles_custom" class="curator-btn" style="text-decoration:none;" rel="nofollow">Links Studio</a>
                 </div>
             </div>
+
+            <!-- Editable Field Notes Blog -->
+            <section id="fieldNotesBlogSection" class="wcpp-blog-section" aria-label="Field Notes Blog">
+                <div class="wcpp-blog-head">
+                    <div>
+                        <h2>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            Field Notes Blog
+                            <span id="wcppBlogCount" style="font-family:inherit;font-size:0.8125rem;font-weight:700;color:var(--text-muted);"></span>
+                        </h2>
+                        <p class="wcpp-blog-sub">Seasonal South Coastal BC planting guides, ecology notes, and nursery updates.</p>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <button type="button" class="curator-btn primary curator-only" id="blogSectionNewBtn"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg> Write Post</button>
+                        <button type="button" class="copy-btn" id="wcppBlogToggleBtn" aria-expanded="true">Collapse</button>
+                    </div>
+                </div>
+                <div id="wcppBlogGrid" class="wcpp-blog-grid"></div>
+            </section>
 
             <div id="loadingState" class="message">Loading resources...</div>
             <div id="emptyState" class="message hidden">No resources found. Try adjusting your search or filters.</div>
@@ -674,12 +938,12 @@
             <details style="margin-top:20px;background:var(--card-bg,#fff);border:1px solid var(--border-color,#e2e8f0);border-radius:14px;padding:14px 18px;">
                 <summary style="cursor:pointer;font-weight:800;">📰 Seasonal South Coastal BC Guides (6) &amp; Curated Horticulture Archive (121)</summary>
                 <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px;">
-                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h3 style="margin:0 0 4px 0;font-size:1rem;">What to Plant &amp; Protect Right Now in November (South Coastal BC)</h3><div style="font-size:0.78rem;color:var(--text-muted,#64748b);margin-bottom:6px;">2026-11-20 &bull; Seasonal Planting Guide</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>November in Surrey &amp; Zone 8a is prime window for planting dormant native shrubs and oaks before winter freezes, direct-sowing cold-stratified meadow seeds (Camas, Nodding Onion, Lupine), and mulching garlic &amp; overwintered brassicas.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">South Coastal BC&#x27;s mild maritime November rain creates ideal soil moisture for establishing native woody perennials without summer irrigation stress.<br><br>1. Native Shrubs &amp; Trees to Plant Now: Bare-root and 1-gallon Nootka Rose (Rosa nutkana), Red-Flowering Currant (Ribes sanguineum), Saskatoon Serviceberry (Amelanchier alnifolia), Salal (Gaultheria shallon), Western Sword Fern (Polystichum munitum), and Garry Oak (Quercus garryana) establish deep winter roots right now.<br><br>2. Fall Seeds Needing Natural Cold Stratification: Sow Great Camas (Camassia leichtlinii), Common Camas, Nodding Onion (Allium cernuum), Broad-Leaved Shooting Star, and Large-Leaved Lupine outdoors before December so natural winter chill breaks seed dormancy.<br><br>3. Vegetable Beds &amp; Frost Care: Finish planting Hardneck Seed Garlic cloves before sustained frost, cover Lettuce, Swiss Chard, and Lacinato Kale with breathable row cover when temperatures dip below 4°C, and top-dress Asparagus, Rhubarb, and Strawberry crowns with leaf mulch.</div></article>
-                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h3 style="margin:0 0 4px 0;font-size:1rem;">December Coastal Gardening: Dormant Live-Staking, Cold Frames &amp; Early Seed Orders</h3><div style="font-size:0.78rem;color:var(--text-muted,#64748b);margin-bottom:6px;">2026-11-20 &bull; Seasonal Planting Guide</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Keep cool-season kale and leeks ventilated in cold frames, take dormant hardwood cuttings of Red-Osier Dogwood and Pacific Ninebark, and reserve spring vegetable &amp; native plant pre-orders.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Even as frost advisories arrive in Surrey and the Lower Mainland, December offers rewarding stewardship tasks for resilient spring gardens.<br><br>1. Dormant Hardwood Live-Staking: Take pencil-thick dormant cuttings of Red-Osier Dogwood (Cornus sericea), Pacific Ninebark (Physocarpus capitatus), and Salmonberry (Rubus spectabilis) and push them directly into moist riparian or rain-garden soil.<br><br>2. Cold-Frame &amp; Cloche Management: Prop open cold frames on sunny afternoons to prevent fungal damping-off on overwintering Lettuce, Spinach, and Corn Salad (Mâche).<br><br>3. Planning January Starts &amp; Pre-Orders: Audit seed packets and reserve spring starts early—such as Sungold Cherry Tomatoes, Sweet Bell Peppers, and potted Garry Oaks—via our Live Plant Orders &amp; Pre-Orders page.</div></article>
-                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h3 style="margin:0 0 4px 0;font-size:1rem;">Designing High-Pollinator Coastal Spring Guilds: Native Shrubs, Camas &amp; Companion Beds</h3><div style="font-size:0.78rem;color:var(--text-muted,#64748b);margin-bottom:6px;">2026-11-18 &bull; Pollinators &amp; Ecology</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Combine early-blooming Red-Flowering Currant and Oregon Grape with Camas, Yarrow, Basil, and Marigolds to sustain bumblebees, mason bees, and Rufous Hummingbirds from March through autumn.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Early spring pollinators in Coastal BC emerge as soon as daytime temperatures reach 10–12°C, often before orchard or vegetable crops flower.<br><br>1. Early Spring Nectar Anchors: Ribes sanguineum (Red-Flowering Currant) and Mahonia aquifolium (Tall Oregon Grape) feed queen Bombus bumblebees, Osmia mason bees, and migrating Rufous Hummingbirds in March–April.<br><br>2. Summer Meadow &amp; Companion Guilds: Layer Achillea millefolium (Common Yarrow), Allium cernuum (Nodding Onion), and Lupinus polyphyllus alongside Tomato, Sweet Pepper, and Genovese Sweet Basil beds to attract predatory hoverflies, lacewings, and parasitoid wasps.</div></article>
-                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h3 style="margin:0 0 4px 0;font-size:1rem;">Host Plants &amp; Insect Ecology: Why Native Canopy Species Anchor Backyard Food Webs</h3><div style="font-size:0.78rem;color:var(--text-muted,#64748b);margin-bottom:6px;">2026-11-20 &bull; Bees &amp; Other Insects</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Insights from our 140,000+ host-plant insect dataset: how Garry Oak, Saskatoon Serviceberry, and Nootka Rose support dozens of native butterfly, moth, and pollinator species.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Native insects and birds rely on coevolved host plants whose leaf chemistry larvae can digest. Using our cross-referenced host-plant insect dataset:<br><br>• Quercus garryana (Garry Oak) and Amelanchier alnifolia (Saskatoon Serviceberry) anchor complex caterpillar and pollinator food webs that feed chickadees, warblers, and native songbirds.<br>• Rosa nutkana (Nootka Rose) and Fragaria chiloensis (Coastal Wild Strawberry) offer nectar, pollen, and structural shelter across sunny borders.<br><br>Inspect any plant in our Native Plant Card Explorer or Garden Bed Planner to view documented insect Genus species and feeding niches.</div></article>
-                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h3 style="margin:0 0 4px 0;font-size:1rem;">Summer Drought Resilience in Zone 8a: Deep-Rooted Natives &amp; Living Mulches</h3><div style="font-size:0.78rem;color:var(--text-muted,#64748b);margin-bottom:6px;">2026-11-15 &bull; Soil &amp; Waterwise Care</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Reduce summer watering in Metro Vancouver &amp; Fraser Valley gardens using drought-adapted Garry Oak, Woolly Sunflower, Common Yarrow, and Coastal Wild Strawberry groundcovers.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">South Coastal BC summers regularly bring 6–8 weeks of dry weather in July and August. Pairing deep-rooted native perennials with dense living groundcovers keeps soil temperatures cool and reduces evaporation.<br><br>• Sunny Dry Slopes: Pair Eriophyllum lanatum (Woolly Sunflower), Achillea millefolium (Common Yarrow), and Arctostaphylos uva-ursi (Kinnikinnick).<br>• Shaded Understory: Polystichum munitum (Western Sword Fern) and Gaultheria shallon (Salal) stabilize slopes under conifers while staying evergreen all year.</div></article>
-                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h3 style="margin:0 0 4px 0;font-size:1rem;">Coast Salish Food Systems &amp; Cultural Stewardship of Camas Meadows</h3><div style="font-size:0.78rem;color:var(--text-muted,#64748b);margin-bottom:6px;">2026-11-12 &bull; First Nations &amp; Ethnobotany</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Exploring Hul&#x27;qumi&#x27;num, Halq&#x27;emeylem, and SENCOTEN plant knowledge around Camassia, Gaultheria shallon, and traditional meadow stewardship across the Salish Sea.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Across Coast Salish territories, Camassia quamash and Camassia leichtlinii meadows, berry-bearing Ribes and Rubus shrubs, and coastal Garry oak savannas were actively tended through selective harvesting, soil aeration, and low-intensity cultural fire.<br><br>Explore our 114-column BC Native Plant Planner to search diacritic-insensitive Hul&#x27;qumi&#x27;num, Halq&#x27;emeylem, Downriver hən̓q̓əmin̓əm̓, and SENĆOŦEN plant names alongside culinary and material technology records.</div></article>
+                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h2 style="margin:0 0 4px 0;font-size:1rem;">What to Plant &amp; Protect Right Now in November (South Coastal BC)</h2><div style="font-size:0.78rem;color:var(--text-muted,#475569);margin-bottom:6px;">2026-11-20 &bull; Seasonal Planting Guide</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>November in Surrey &amp; Zone 8a is prime window for planting dormant native shrubs and oaks before winter freezes, direct-sowing cold-stratified meadow seeds (Camas, Nodding Onion, Lupine), and mulching garlic &amp; overwintered brassicas.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">South Coastal BC&#x27;s mild maritime November rain creates ideal soil moisture for establishing native woody perennials without summer irrigation stress.<br><br>1. Native Shrubs &amp; Trees to Plant Now: Bare-root and 1-gallon Nootka Rose (Rosa nutkana), Red-Flowering Currant (Ribes sanguineum), Saskatoon Serviceberry (Amelanchier alnifolia), Salal (Gaultheria shallon), Western Sword Fern (Polystichum munitum), and Garry Oak (Quercus garryana) establish deep winter roots right now.<br><br>2. Fall Seeds Needing Natural Cold Stratification: Sow Great Camas (Camassia leichtlinii), Common Camas, Nodding Onion (Allium cernuum), Broad-Leaved Shooting Star, and Large-Leaved Lupine outdoors before December so natural winter chill breaks seed dormancy.<br><br>3. Vegetable Beds &amp; Frost Care: Finish planting Hardneck Seed Garlic cloves before sustained frost, cover Lettuce, Swiss Chard, and Lacinato Kale with breathable row cover when temperatures dip below 4°C, and top-dress Asparagus, Rhubarb, and Strawberry crowns with leaf mulch.</div></article>
+                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h2 style="margin:0 0 4px 0;font-size:1rem;">December Coastal Gardening: Dormant Live-Staking, Cold Frames &amp; Early Seed Orders</h2><div style="font-size:0.78rem;color:var(--text-muted,#475569);margin-bottom:6px;">2026-11-20 &bull; Seasonal Planting Guide</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Keep cool-season kale and leeks ventilated in cold frames, take dormant hardwood cuttings of Red-Osier Dogwood and Pacific Ninebark, and reserve spring vegetable &amp; native plant pre-orders.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Even as frost advisories arrive in Surrey and the Lower Mainland, December offers rewarding stewardship tasks for resilient spring gardens.<br><br>1. Dormant Hardwood Live-Staking: Take pencil-thick dormant cuttings of Red-Osier Dogwood (Cornus sericea), Pacific Ninebark (Physocarpus capitatus), and Salmonberry (Rubus spectabilis) and push them directly into moist riparian or rain-garden soil.<br><br>2. Cold-Frame &amp; Cloche Management: Prop open cold frames on sunny afternoons to prevent fungal damping-off on overwintering Lettuce, Spinach, and Corn Salad (Mâche).<br><br>3. Planning January Starts &amp; Pre-Orders: Audit seed packets and reserve spring starts early—such as Sungold Cherry Tomatoes, Sweet Bell Peppers, and potted Garry Oaks—via our Live Plant Orders &amp; Pre-Orders page.</div></article>
+                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h2 style="margin:0 0 4px 0;font-size:1rem;">Designing High-Pollinator Coastal Spring Guilds: Native Shrubs, Camas &amp; Companion Beds</h2><div style="font-size:0.78rem;color:var(--text-muted,#475569);margin-bottom:6px;">2026-11-18 &bull; Pollinators &amp; Ecology</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Combine early-blooming Red-Flowering Currant and Oregon Grape with Camas, Yarrow, Basil, and Marigolds to sustain bumblebees, mason bees, and Rufous Hummingbirds from March through autumn.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Early spring pollinators in Coastal BC emerge as soon as daytime temperatures reach 10–12°C, often before orchard or vegetable crops flower.<br><br>1. Early Spring Nectar Anchors: Ribes sanguineum (Red-Flowering Currant) and Mahonia aquifolium (Tall Oregon Grape) feed queen Bombus bumblebees, Osmia mason bees, and migrating Rufous Hummingbirds in March–April.<br><br>2. Summer Meadow &amp; Companion Guilds: Layer Achillea millefolium (Common Yarrow), Allium cernuum (Nodding Onion), and Lupinus polyphyllus alongside Tomato, Sweet Pepper, and Genovese Sweet Basil beds to attract predatory hoverflies, lacewings, and parasitoid wasps.</div></article>
+                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h2 style="margin:0 0 4px 0;font-size:1rem;">Host Plants &amp; Insect Ecology: Why Native Canopy Species Anchor Backyard Food Webs</h2><div style="font-size:0.78rem;color:var(--text-muted,#475569);margin-bottom:6px;">2026-11-20 &bull; Bees &amp; Other Insects</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Insights from our 140,000+ host-plant insect dataset: how Garry Oak, Saskatoon Serviceberry, and Nootka Rose support dozens of native butterfly, moth, and pollinator species.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Native insects and birds rely on coevolved host plants whose leaf chemistry larvae can digest. Using our cross-referenced host-plant insect dataset:<br><br>• Quercus garryana (Garry Oak) and Amelanchier alnifolia (Saskatoon Serviceberry) anchor complex caterpillar and pollinator food webs that feed chickadees, warblers, and native songbirds.<br>• Rosa nutkana (Nootka Rose) and Fragaria chiloensis (Coastal Wild Strawberry) offer nectar, pollen, and structural shelter across sunny borders.<br><br>Inspect any plant in our BC Native Plant Field Guide or Garden Bed Designer to view documented insect Genus species and feeding niches.</div></article>
+                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h2 style="margin:0 0 4px 0;font-size:1rem;">Summer Drought Resilience in Zone 8a: Deep-Rooted Natives &amp; Living Mulches</h2><div style="font-size:0.78rem;color:var(--text-muted,#475569);margin-bottom:6px;">2026-11-15 &bull; Soil &amp; Waterwise Care</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Reduce summer watering in Metro Vancouver &amp; Fraser Valley gardens using drought-adapted Garry Oak, Woolly Sunflower, Common Yarrow, and Coastal Wild Strawberry groundcovers.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">South Coastal BC summers regularly bring 6–8 weeks of dry weather in July and August. Pairing deep-rooted native perennials with dense living groundcovers keeps soil temperatures cool and reduces evaporation.<br><br>• Sunny Dry Slopes: Pair Eriophyllum lanatum (Woolly Sunflower), Achillea millefolium (Common Yarrow), and Arctostaphylos uva-ursi (Kinnikinnick).<br>• Shaded Understory: Polystichum munitum (Western Sword Fern) and Gaultheria shallon (Salal) stabilize slopes under conifers while staying evergreen all year.</div></article>
+                    <article style="padding:12px;border:1px solid var(--border-color,#e2e8f0);border-radius:10px;"><h2 style="margin:0 0 4px 0;font-size:1rem;">Coast Salish Food Systems &amp; Cultural Stewardship of Camas Meadows</h2><div style="font-size:0.78rem;color:var(--text-muted,#475569);margin-bottom:6px;">2026-11-12 &bull; First Nations &amp; Ethnobotany</div><p style="margin:0 0 6px 0;font-size:0.88rem;"><strong>Exploring Hul&#x27;qumi&#x27;num, Halq&#x27;emeylem, and SENCOTEN plant knowledge around Camassia, Gaultheria shallon, and traditional meadow stewardship across the Salish Sea.</strong></p><div style="font-size:0.84rem;color:var(--text-muted,#475569);">Across Coast Salish territories, Camassia quamash and Camassia leichtlinii meadows, berry-bearing Ribes and Rubus shrubs, and coastal Garry oak savannas were actively tended through selective harvesting, soil aeration, and low-intensity cultural fire.<br><br>Explore our 114-column BC Native Plant Planner to search diacritic-insensitive Hul&#x27;qumi&#x27;num, Halq&#x27;emeylem, Downriver hən̓q̓əmin̓əm̓, and SENĆOŦEN plant names alongside culinary and material technology records.</div></article>
                 </div>
                 <ul style="margin:14px 0 0 18px;font-size:0.84rem;line-height:1.5;">
                     <li><a href="https://link.springer.com/article/10.1007/s11252-026-01984-8" target="_blank" rel="noopener noreferrer">Native-plant landscaping enhances floral visitation by insects and birds in residential yards</a> (Ecosystem Information) — Native plant landscaping is gaining traction in cities worldwide for its potential to enhance biodiversity and ecosystem function.</li>
@@ -815,26 +1079,12 @@
 
     <script>
         // === 1. THEME TOGGLE ===
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark-mode');
-            themeToggleBtn.innerHTML = '☀️';
-        }
-        themeToggleBtn.addEventListener('click', () => {
-            if (typeof window.toggleSiteTheme === 'function') {
-                window.toggleSiteTheme();
-                return;
-            }
-            document.body.classList.toggle('dark-mode');
-            const isDark = document.body.classList.contains('dark-mode');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-            themeToggleBtn.innerHTML = isDark ? '☀️' : '🌙';
-        });
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
 
         // === 2. FETCH HEADER, SIDEBAR & FOOTER ===
-        fetch("header.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; });
-        fetch("sidebar.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; });
-        fetch("footer.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; });
+        fetch("header.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; });
+        fetch("sidebar.html?v=20261212a").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; });
+        fetch("footer.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; });
 
         window.openDrawer = function() {
             const drawer = document.getElementById('mobile-drawer');
@@ -1265,7 +1515,7 @@
                 if (item.Tags) {
                     const tagsArray = item.Tags.split(',').map(normalizeTag).filter(Boolean);
                     tagsArray.forEach(tag => {
-                        if (tag) displayTagsHtml += `<span class="card-tag" onclick="toggleTag('${escapeAttr(tag)}')">#${escapeAttr(tag)}</span>`;
+                        if (tag) displayTagsHtml += `<button type="button" class="card-tag" onclick="toggleTag('${escapeAttr(tag)}')">#${escapeAttr(tag)}</button>`;
                     });
                 }
                 let domainName = 'Link';
@@ -1279,23 +1529,26 @@
                     <div class="img-container">
                         <div class="domain-badge">${escapeAttr(domainName)}</div>
                         <a href="${safeUrl}" target="_blank" rel="noopener noreferrer">
-                            <img src="${escapeAttr(imgSrc)}" alt="${safeTitle}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1416879598555-22709e3e3b3a?auto=format&fit=crop&w=500&q=80';">
+                            <img src="${escapeAttr(imgSrc)}" alt="${safeTitle}" width="480" height="270" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1416879598555-22709e3e3b3a?auto=format&fit=crop&w=500&q=80';">
                         </a>
                     </div>
                     <div class="card-content">
                         <div class="card-tags">${displayTagsHtml}</div>
                         <h3><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a></h3>
-                        <p>${safeDesc}</p>
+                        <p data-wcpp-autolink="bio,plant">${safeDesc}</p>
                         <div class="card-actions">
                             <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="visit-link">Visit Site ↗</a>
-                            <button class="copy-btn" onclick="copyToClipboard(decodeURIComponent('${encUrl}'), this)">Copy Link</button>
-                            <button type="button" class="curator-btn curator-only" style="padding:5px 9px; font-size:0.75rem;" onclick="openArticleRecordEditor('${encUrl}', false)" title="Edit article">✏️</button>
-                            <button type="button" class="curator-btn danger curator-only" style="padding:5px 9px; font-size:0.75rem;" onclick="deleteArticleRecord('${encUrl}')" title="Delete article">🗑️</button>
+                            <button type="button" class="copy-btn" onclick="copyToClipboard(decodeURIComponent('${encUrl}'), this)">Copy Link</button>
+                            <button type="button" class="curator-btn curator-only" style="padding:5px 9px; font-size:0.75rem;" onclick="openArticleRecordEditor('${encUrl}', false)" title="Edit article" aria-label="Edit article"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13.5 3.5l3 3-9.5 9.5H4v-3l9.5-9.5Z"/></svg></button>
+                            <button type="button" class="curator-btn danger curator-only" style="padding:5px 9px; font-size:0.75rem;" onclick="deleteArticleRecord('${encUrl}')" title="Delete article" aria-label="Delete article"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>
                         </div>
                     </div>
                 `;
                 resourceList.appendChild(card);
             });
+            if (window.WCPPEntities && typeof window.WCPPEntities.autolink === 'function') {
+                window.WCPPEntities.autolink(resourceList);
+            }
         }
         searchInput.addEventListener('input', () => {
             filterAndDisplay();
@@ -1406,7 +1659,190 @@
                 if (!e.detail || !e.detail.datasetKey || e.detail.datasetKey === "articles_custom") {
                     window.rebuildArticlesWithCurator();
                 }
+                if (!e.detail || !e.detail.datasetKey || e.detail.datasetKey === "blog_posts") {
+                    if (typeof window.rebuildBlogWithCurator === "function") window.rebuildBlogWithCurator();
+                }
             });
+
+            // === EDITABLE FIELD NOTES BLOG CONTROLLER ===
+            (function initFieldNotesBlog() {
+                const blogGrid = document.getElementById("wcppBlogGrid");
+                const blogCount = document.getElementById("wcppBlogCount");
+                const toggleBtn = document.getElementById("wcppBlogToggleBtn");
+                if (!blogGrid) return;
+
+                let basePosts = [];
+                let activePosts = [];
+
+                const esc = (s) => String(s == null ? "" : s)
+                    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+                const slugify = (str) => String(str || "post")
+                    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64) || ("post-" + Date.now());
+
+                const buildBlogFields = () => [
+                    { key: "Title", label: "Post Title", type: "text", required: true },
+                    { key: "Category", label: "Category", type: "text", placeholder: "e.g. Seasonal Planting Guide, Pollinators & Ecology" },
+                    { key: "Month_Season", label: "Month / Season", type: "text", placeholder: "e.g. December / Winter" },
+                    { key: "Published_Date", label: "Published Date (YYYY-MM-DD)", type: "text", placeholder: "2026-12-13" },
+                    { key: "Author", label: "Author", type: "text", placeholder: "West Coast Plant Project" },
+                    { key: "Summary", label: "Short Summary (shown on card)", type: "textarea" },
+                    { key: "Content_Body", label: "Full Article Body", type: "textarea" },
+                    { key: "Featured_Plants", label: "Featured Plants (comma-separated)", type: "text", placeholder: "Garry Oak, Red-Flowering Currant, Salal" },
+                    { key: "Tags", label: "Tags (comma-separated)", type: "text", placeholder: "native plants, coastal bc, winter" },
+                    { key: "Image_URL", label: "Cover Photo URL (optional, real photo)", type: "url", placeholder: "https://..." }
+                ];
+
+                const renderBlog = () => {
+                    if (blogCount) blogCount.textContent = `(${activePosts.length})`;
+                    if (!activePosts.length) {
+                        blogGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.875rem;padding:12px 0;">No blog posts yet. Enable Curator Mode to write your first post.</div>`;
+                        return;
+                    }
+                    blogGrid.innerHTML = activePosts.map((p) => {
+                        const encId = encodeURIComponent(p.Blog_ID || "");
+                        const imgHtml = p.Image_URL
+                            ? `<img class="wcpp-blog-cover" src="${esc(p.Image_URL)}" alt="${esc(p.Title)}" width="640" height="360" loading="lazy" decoding="async">`
+                            : "";
+                        return `
+                        <article class="wcpp-blog-card" id="blog-${esc(p.Blog_ID)}">
+                            ${imgHtml}
+                            <div class="wcpp-blog-body">
+                                <div class="wcpp-blog-meta">
+                                    ${p.Category ? `<span class="wcpp-blog-cat">${esc(p.Category)}</span>` : ""}
+                                    ${p.Published_Date ? `<span>${esc(p.Published_Date)}</span>` : ""}
+                                    ${p.Month_Season ? `<span>&bull; ${esc(p.Month_Season)}</span>` : ""}
+                                </div>
+                                <h3 class="wcpp-blog-title">${esc(p.Title || "Untitled Post")}</h3>
+                                ${p.Summary ? `<p class="wcpp-blog-summary">${esc(p.Summary)}</p>` : ""}
+                                <div class="wcpp-blog-footer">
+                                    <button type="button" class="wcpp-blog-read-btn" onclick="openBlogReader('${encId}')">Read Article</button>
+                                    <div style="display:flex;gap:6px;align-items:center;">
+                                        <button type="button" class="curator-btn curator-only" style="padding:5px 9px;font-size:0.75rem;" onclick="openBlogPostEditor('${encId}', false)" title="Edit blog post" aria-label="Edit blog post"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13.5 3.5l3 3-9.5 9.5H4v-3l9.5-9.5Z"/></svg></button>
+                                        <button type="button" class="curator-btn danger curator-only" style="padding:5px 9px;font-size:0.75rem;" onclick="deleteBlogPost('${encId}')" title="Delete blog post" aria-label="Delete blog post"><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>`;
+                    }).join("");
+                };
+
+                window.rebuildBlogWithCurator = function() {
+                    let merged = basePosts.slice();
+                    if (window.WCPPAdmin && typeof window.WCPPAdmin.applyOverrides === "function") {
+                        merged = window.WCPPAdmin.applyOverrides("blog_posts", merged, "Blog_ID");
+                    }
+                    merged.sort((a, b) => String(b.Published_Date || "").localeCompare(String(a.Published_Date || "")));
+                    activePosts = merged;
+                    renderBlog();
+                };
+
+                window.openBlogReader = function(encId) {
+                    const id = decodeURIComponent(encId || "");
+                    const post = activePosts.find(p => p.Blog_ID === id);
+                    if (!post) return;
+                    const existing = document.getElementById("wcppBlogReaderBackdrop");
+                    if (existing) existing.remove();
+
+                    const plants = String(post.Featured_Plants || "").split(",").map(s => s.trim()).filter(Boolean);
+                    const tags = String(post.Tags || "").split(",").map(s => s.trim()).filter(Boolean);
+
+                    const backdrop = document.createElement("div");
+                    backdrop.id = "wcppBlogReaderBackdrop";
+                    backdrop.className = "wcpp-blog-modal-backdrop";
+                    backdrop.innerHTML = `
+                        <div class="wcpp-blog-modal" role="dialog" aria-modal="true" aria-label="${esc(post.Title)}">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                                <div class="wcpp-blog-meta">
+                                    ${post.Category ? `<span class="wcpp-blog-cat">${esc(post.Category)}</span>` : ""}
+                                    ${post.Published_Date ? `<span>${esc(post.Published_Date)}</span>` : ""}
+                                    ${post.Author ? `<span>&bull; ${esc(post.Author)}</span>` : ""}
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;">
+                                    <button type="button" class="curator-btn curator-only" style="padding:5px 10px;font-size:0.78rem;" onclick="document.getElementById('wcppBlogReaderBackdrop')?.remove();openBlogPostEditor('${encId}', false)">Edit Post</button>
+                                    <button type="button" class="copy-btn" id="wcppBlogReaderClose" aria-label="Close">Close</button>
+                                </div>
+                            </div>
+                            <h2 style="margin:10px 0 8px 0;font-family:var(--wcpp-serif,'Fraunces',Georgia,serif);font-size:1.5rem;line-height:1.25;color:var(--primary-color);">${esc(post.Title)}</h2>
+                            ${post.Image_URL ? `<img src="${esc(post.Image_URL)}" alt="${esc(post.Title)}" width="800" height="450" decoding="async" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin:8px 0 12px 0;">` : ""}
+                            ${post.Summary ? `<p style="font-weight:700;font-size:0.98rem;margin:0 0 12px 0;">${esc(post.Summary)}</p>` : ""}
+                            <div class="wcpp-blog-modal-content">${esc(post.Content_Body || "")}</div>
+                            ${plants.length ? `<div style="margin-top:12px;"><strong style="font-size:0.8125rem;color:var(--text-muted);">Featured Plants:</strong><div class="wcpp-blog-chips">${plants.map(pl => `<a class="wcpp-blog-chip" href="plants.html?q=${encodeURIComponent(pl)}">${esc(pl)}</a>`).join("")}</div></div>` : ""}
+                            ${tags.length ? `<div style="margin-top:10px;"><strong style="font-size:0.8125rem;color:var(--text-muted);">Tags:</strong><div class="wcpp-blog-chips">${tags.map(t => `<span class="wcpp-blog-chip">#${esc(t)}</span>`).join("")}</div></div>` : ""}
+                        </div>`;
+                    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.remove(); });
+                    backdrop.querySelector("#wcppBlogReaderClose").addEventListener("click", () => backdrop.remove());
+                    document.body.appendChild(backdrop);
+                };
+
+                window.openBlogPostEditor = function(encId, isNew) {
+                    if (!window.WCPPAdmin) return;
+                    const idKey = encId ? decodeURIComponent(encId) : "";
+                    const found = isNew ? null : activePosts.find(p => p.Blog_ID === idKey);
+                    const today = new Date().toISOString().slice(0, 10);
+                    window.WCPPAdmin.openRecordModal({
+                        datasetKey: "blog_posts",
+                        title: isNew ? "Write New Blog Post" : `Edit "${found ? found.Title : idKey}"`,
+                        fields: buildBlogFields(),
+                        initialRecord: found || {
+                            Category: "Seasonal Planting Guide",
+                            Published_Date: today,
+                            Author: "West Coast Plant Project"
+                        },
+                        isNew: !!isNew,
+                        idField: "Blog_ID",
+                        onSave: async (data) => {
+                            if (!data.Title || !data.Title.trim()) { alert("Title is required."); return; }
+                            if (isNew) {
+                                data.Blog_ID = slugify(data.Title) + "-" + String(Date.now()).slice(-4);
+                                await window.WCPPAdmin.addRecord("blog_posts", data);
+                            } else {
+                                await window.WCPPAdmin.savePatch("blog_posts", idKey, data);
+                            }
+                            window.rebuildBlogWithCurator();
+                        },
+                        onDelete: isNew ? null : async () => {
+                            await window.WCPPAdmin.deleteRecord("blog_posts", idKey);
+                            window.rebuildBlogWithCurator();
+                        }
+                    });
+                };
+
+                window.deleteBlogPost = async function(encId) {
+                    if (!window.WCPPAdmin) return;
+                    const idKey = decodeURIComponent(encId || "");
+                    if (!confirm("Delete this blog post?")) return;
+                    await window.WCPPAdmin.deleteRecord("blog_posts", idKey);
+                    window.rebuildBlogWithCurator();
+                };
+
+                const newBlogBtn1 = document.getElementById("curatorAddBlogBtn");
+                const newBlogBtn2 = document.getElementById("blogSectionNewBtn");
+                if (newBlogBtn1) newBlogBtn1.addEventListener("click", () => window.openBlogPostEditor("", true));
+                if (newBlogBtn2) newBlogBtn2.addEventListener("click", () => window.openBlogPostEditor("", true));
+
+                if (toggleBtn) {
+                    toggleBtn.addEventListener("click", () => {
+                        const hidden = blogGrid.classList.toggle("hidden");
+                        toggleBtn.textContent = hidden ? "Expand" : "Collapse";
+                        toggleBtn.setAttribute("aria-expanded", hidden ? "false" : "true");
+                    });
+                }
+
+                fetch("data/blog_posts.json?v=20261213a")
+                    .then(r => r.ok ? r.json() : [])
+                    .then(data => {
+                        basePosts = Array.isArray(data) ? data : [];
+                        window.rebuildBlogWithCurator();
+                        // Deep-link support (?blog=<id> or #blog-<id>)
+                        const params = new URLSearchParams(window.location.search);
+                        const qBlog = params.get("blog") || (window.location.hash.startsWith("#blog-") ? window.location.hash.slice(6) : "");
+                        if (qBlog && activePosts.some(p => p.Blog_ID === qBlog)) {
+                            window.openBlogReader(encodeURIComponent(qBlog));
+                        }
+                    })
+                    .catch(() => { basePosts = []; window.rebuildBlogWithCurator(); });
+            })();
 
             const waitAdmin = () => {
                 if (window.WCPPAdmin && window.WCPPAdmin.ready) {
@@ -1414,6 +1850,9 @@
                         syncArticleFeedOptions();
                         if (window._articlesBaseList !== undefined || window.WCPPAdmin.getOverrides("articles_custom").added.length) {
                             window.rebuildArticlesWithCurator();
+                        }
+                        if (typeof window.rebuildBlogWithCurator === "function") {
+                            window.rebuildBlogWithCurator();
                         }
                     });
                 } else {

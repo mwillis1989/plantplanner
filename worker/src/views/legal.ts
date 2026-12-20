@@ -14,13 +14,17 @@ const LEGAL_STYLE = `<style>
 export function renderPrivacyPage(user: AuthUser | null): string {
   return renderLayout({
     title: "Privacy Policy",
+    description:
+      "Privacy policy for West Coast Plant Project (plantproject.ca): accounts, billing, analytics, plant orders, data retention, and your privacy choices under BC PIPA and PIPEDA.",
+    canonicalUrl: "https://www.plantproject.ca/privacy.html",
     user,
     extraHead: LEGAL_STYLE,
+    enableAnalytics: true,
     body: `<article class="wcpp-card wcpp-legal-card">
       <h1>Privacy Policy</h1>
-      <p class="wcpp-legal-meta"><em>Last updated: December 2, 2026</em></p>
+      <p class="wcpp-legal-meta"><em>Last updated: December 6, 2026</em></p>
       <p>
-        This policy explains how <strong>[COMPANY_NAME]</strong> ("West Coast Plant Project", "Surrey Royal Heights Seed &amp; Book Library", "we", "us") collects, uses, and protects information on <strong>www.plantproject.ca</strong>. We operate from Surrey, British Columbia, and handle personal information in line with British Columbia's <em>Personal Information Protection Act</em> (PIPA) and Canada's <em>PIPEDA</em>.
+        This policy explains how <strong>West Coast Plant Project</strong> ("Surrey Royal Heights Seed &amp; Book Library", "we", "us") collects, uses, and protects information on <strong>www.plantproject.ca</strong> and the West Coast Plant Project mobile app. We operate from Surrey, British Columbia, and handle personal information in line with British Columbia's <em>Personal Information Protection Act</em> (PIPA) and Canada's <em>PIPEDA</em>.
       </p>
 
       <h2>1. Accounts &amp; Google OAuth Sign-In</h2>
@@ -63,7 +67,7 @@ export function renderPrivacyPage(user: AuthUser | null): string {
 
       <h2>8. Data Retention &amp; Account Deletion</h2>
       <p>
-        Detailed Google Analytics event data is kept for up to 14 months. Account data (profile, saved plants, garden bed designs) is kept while your account is active. You can permanently delete your account at any time from <a href="/settings">Account Settings</a>, which cancels any active Stripe subscription and removes your account data from our database.
+        Detailed Google Analytics event data is kept for up to 14 months. Account data (profile, saved plants, garden bed designs, and greenhouse layouts) is kept while your account is active. You can permanently delete your account at any time from <a href="/settings">Account Settings</a> or follow the instructions on our <a href="/delete-account">Account Deletion page</a>, which cancels any active Stripe subscription and permanently removes your account data from our database.
       </p>
 
       <h2>9. Service Providers</h2>
@@ -73,9 +77,9 @@ export function renderPrivacyPage(user: AuthUser | null): string {
 
       <h2>10. Your Choices &amp; Contact</h2>
       <ul>
-        <li>Manage newsletter preferences or delete your account in <a href="/settings">Account Settings</a>.</li>
+        <li>Manage newsletter preferences or delete your account in <a href="/settings">Account Settings</a> (or visit <a href="/delete-account">/delete-account</a>).</li>
         <li>Install the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics opt-out browser add-on</a> or block cookies in your browser.</li>
-        <li>Questions or privacy requests: <a href="mailto:willismdr@gmail.com">willismdr@gmail.com</a>, [COMPANY_NAME] (West Coast Plant Project), 11531 97 Ave, Surrey, BC V3V 2B5.</li>
+        <li>Questions or privacy requests: <a href="mailto:willismdr@gmail.com">willismdr@gmail.com</a>, West Coast Plant Project, 11531 97 Ave, Surrey, BC V3V 2B5, Canada.</li>
       </ul>
     </article>`,
   });
@@ -84,13 +88,17 @@ export function renderPrivacyPage(user: AuthUser | null): string {
 export function renderTermsPage(user: AuthUser | null): string {
   return renderLayout({
     title: "Terms of Service",
+    description:
+      "Terms of Service for West Coast Plant Project (plantproject.ca): accounts, Pro subscriptions, local BC live plant orders, and botanical information disclaimer.",
+    canonicalUrl: "https://www.plantproject.ca/terms",
     user,
     extraHead: LEGAL_STYLE,
+    enableAnalytics: true,
     body: `<article class="wcpp-card wcpp-legal-card">
       <h1>Terms of Service</h1>
-      <p class="wcpp-legal-meta"><em>Last updated: December 2, 2026</em></p>
+      <p class="wcpp-legal-meta"><em>Last updated: December 6, 2026</em></p>
       <p>
-        By accessing or using <strong>www.plantproject.ca</strong> ("the Service"), operated by <strong>[COMPANY_NAME]</strong> ("West Coast Plant Project", "we", "us"), you agree to these Terms of Service.
+        By accessing or using <strong>www.plantproject.ca</strong> and the West Coast Plant Project app ("the Service"), operated by <strong>West Coast Plant Project</strong> ("we", "us"), you agree to these Terms of Service.
       </p>
 
       <h2>1. Accounts &amp; Eligibility</h2>
@@ -120,7 +128,7 @@ export function renderTermsPage(user: AuthUser | null): string {
 
       <h2>6. Limitation of Liability</h2>
       <p>
-        The Service is provided "as is" without warranties of any kind. To the maximum extent permitted by British Columbia and Canadian law, [COMPANY_NAME] is not liable for indirect, incidental, or consequential damages arising from your use of the Service.
+        The Service is provided "as is" without warranties of any kind. To the maximum extent permitted by British Columbia and Canadian law, West Coast Plant Project is not liable for indirect, incidental, or consequential damages arising from your use of the Service.
       </p>
 
       <h2>7. Governing Law &amp; Contact</h2>
@@ -134,11 +142,15 @@ export function renderTermsPage(user: AuthUser | null): string {
 export function renderContactPage(user: AuthUser | null): string {
   return renderLayout({
     title: "Contact Us",
+    description:
+      "Contact West Coast Plant Project in Surrey, BC for questions about BC native plants, the Royal Heights Seed & Book Library, plant orders, or Pro accounts.",
+    canonicalUrl: "https://www.plantproject.ca/contact",
     user,
     extraHead: LEGAL_STYLE,
+    enableAnalytics: true,
     body: `<article class="wcpp-card wcpp-legal-card">
       <h1>Contact Us</h1>
-      <p class="wcpp-legal-meta">West Coast Plant Project &bull; [COMPANY_NAME]</p>
+      <p class="wcpp-legal-meta">West Coast Plant Project &bull; Surrey, British Columbia</p>
       <p>
         Have a question about BC native plants, the Surrey Royal Heights Seed &amp; Book Library, your account, or a Pro subscription? We'd love to hear from you.
       </p>
@@ -151,16 +163,66 @@ export function renderContactPage(user: AuthUser | null): string {
 
       <h2>Location</h2>
       <p>
-        <strong>[COMPANY_NAME]</strong> — West Coast Plant Project<br />
+        <strong>West Coast Plant Project</strong><br />
         11531 97 Ave, Surrey, BC V3V 2B5, Canada
       </p>
 
       <h2>Self-Service Account &amp; Billing</h2>
       <ul>
-        <li>Manage your profile, newsletter opt-in, or account deletion in <a href="/settings">Account Settings</a>.</li>
+        <li>Manage your profile, newsletter opt-in, or account deletion in <a href="/settings">Account Settings</a> (or see <a href="/delete-account">Account Deletion</a>).</li>
         <li>Update payment methods, download invoices, or cancel a Pro subscription in <a href="/settings/billing">Billing Settings</a>.</li>
         <li>Read our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.</li>
       </ul>
+    </article>`,
+  });
+}
+
+export function renderDeleteAccountPage(user: AuthUser | null): string {
+  const actionBlock = user
+    ? `<p><a class="wcpp-btn wcpp-btn-primary" href="/settings#deleteHeading" style="display:inline-flex;align-items:center;gap:0.4rem;text-decoration:none;">Go to Account Settings to Delete Account</a></p>`
+    : `<p><a class="wcpp-btn wcpp-btn-primary" href="/login?returnTo=%2Fsettings%23deleteHeading" style="display:inline-flex;align-items:center;gap:0.4rem;text-decoration:none;">Sign In to Delete Your Account</a></p>`;
+
+  return renderLayout({
+    title: "Delete Account & Data",
+    description:
+      "How to permanently delete your West Coast Plant Project account and associated data.",
+    canonicalUrl: "https://www.plantproject.ca/delete-account",
+    user,
+    extraHead: LEGAL_STYLE,
+    enableAnalytics: true,
+    body: `<article class="wcpp-card wcpp-legal-card">
+      <h1>Delete Your Account &amp; Data</h1>
+      <p class="wcpp-legal-meta">West Coast Plant Project &bull; www.plantproject.ca</p>
+      <p>
+        You can permanently delete your West Coast Plant Project account at any time from the website or the Android app.
+      </p>
+
+      <h2>How to Delete Your Account Immediately</h2>
+      <ol>
+        <li>Sign in to your account and open <a href="/settings#deleteHeading">Account Settings</a>.</li>
+        <li>Scroll to the <strong>Delete Account</strong> section.</li>
+        <li>Type <code>DELETE</code> to confirm and select <strong>Delete My Account</strong>.</li>
+      </ol>
+      ${actionBlock}
+
+      <h2>What Data Is Permanently Deleted</h2>
+      <ul>
+        <li>Your account profile (name, email address, Google sign-in link, and avatar URL).</li>
+        <li>All active sessions and newsletter preferences.</li>
+        <li>All saved BC native plants, garden bed designs, and greenhouse studio layouts stored in your account.</li>
+        <li>Any active Stripe Pro subscription is canceled automatically before deletion completes.</li>
+      </ul>
+
+      <h2>What Data May Be Retained</h2>
+      <p>
+        Billing records required by law for completed transactions (such as Stripe invoices and tax receipts) and live nursery order fulfillment records may be retained as required under Canadian tax and accounting regulations.
+      </p>
+
+      <h2>Need Help?</h2>
+      <p>
+        If you cannot sign in and want us to delete your account manually, email
+        <a href="mailto:willismdr@gmail.com">willismdr@gmail.com</a> from the email address associated with your account and we will complete your request within 7 days.
+      </p>
     </article>`,
   });
 }

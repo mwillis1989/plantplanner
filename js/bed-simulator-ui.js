@@ -69,7 +69,10 @@
         tunnels: true,
         sunPath: true
     };
+    let _farmLayersOpen = false;
+    let _farmMapExpanded = false;
     let _sunOrientationDeg = 180;
+    let _satLockedBounds = null;
     let _shadowShow = true;
     let _shadowMonth = 6;
     let _shadowDay = 21;
@@ -80,6 +83,35 @@
     let _gpsLabel = "";
     let _gpsLoading = false;
     let _farmSnapEnabled = true;
+    let _measureActive = false;
+    let _measurePoints = [];
+    let _measureClosed = false;
+    let _measureHoverPt = null;
+    let _mapZoom = 1;
+    let _mapPanX = 0;
+    let _mapPanY = 0;
+    let _satEnabled = false;
+    let _satAutoEnabledBySolar = false;
+    let _satMapType = "satellite"; // "satellite" | "hybrid"
+    let _satOpacity = 0.78;
+    let _satAlignMode = false; // false = Edit Beds, true = Align Map
+    let _satKeyMissing = false;
+    let _elevData = null;
+    let _elevLoading = false;
+    let _elevShowDrainage = true;
+    let _solarEnabled = false;
+    let _solarLoading = false;
+    let _solarError = "";
+    let _solarUpgradePrompt = false;
+    let _solarMode = "annual"; // "annual" | "hourly"
+    let _solarRadiusM = 50;
+    let _solarMonth = 6;
+    let _solarHour = 13;
+    let _solarOpacity = 0.72;
+    let _solarInspector = null;
+    const _openLayoutAccordions = new Set();
+    const _farmActivePointers = new Map();
+    let _farmPinchState = null;
     let _farmDragState = null;
     let _suppressFarmBlockClick = false;
     let _docFarmPointerBound = false;
@@ -179,6 +211,81 @@
         return _v6ModPromise;
     }
 
+    const FALLBACK_CITY_COORDS = {
+        "Vancouver": { lat: 49.2827, lon: -123.1207 },
+        "Victoria": { lat: 48.4284, lon: -123.3656 },
+        "Burnaby": { lat: 49.2488, lon: -122.9805 },
+        "Richmond": { lat: 49.1666, lon: -123.1336 },
+        "Delta": { lat: 49.0847, lon: -123.0586 },
+        "North Shore": { lat: 49.3200, lon: -123.0724 },
+        "Tri-Cities": { lat: 49.2838, lon: -122.7932 },
+        "Surrey": { lat: 49.1678, lon: -122.8274 },
+        "Fraser Valley": { lat: 49.0504, lon: -122.3045 },
+        "Sunshine Coast": { lat: 49.4742, lon: -123.7548 },
+        "Gulf Islands": { lat: 48.8543, lon: -123.5048 },
+        "Nanaimo": { lat: 49.1659, lon: -123.9401 },
+        "Squamish": { lat: 49.7016, lon: -123.1558 }
+    };
+
+    function getActiveMapCoords() {
+        if (_gpsLat !== null && _gpsLon !== null && Number.isFinite(Number(_gpsLat)) && Number.isFinite(Number(_gpsLon))) {
+            return { lat: Number(_gpsLat), lon: Number(_gpsLon), label: _gpsLabel || "" };
+        }
+        const c = core();
+        const climateInfo = c && typeof c.getClimateInfo === "function" ? c.getClimateInfo() : null;
+        const cityName = (climateInfo && climateInfo.name) ? String(climateInfo.name).trim() : "Surrey";
+        const table = (global.WCPPClimate && global.WCPPClimate.CITY_FROST_DATA) || FALLBACK_CITY_COORDS;
+        const entry = table[cityName] || FALLBACK_CITY_COORDS[cityName] || FALLBACK_CITY_COORDS["Surrey"];
+        const lat = Number.isFinite(Number(entry && entry.lat)) ? Number(entry.lat) : 49.1678;
+        const lon = Number.isFinite(Number(entry && entry.lon)) ? Number(entry.lon) : -122.8274;
+        return { lat: lat, lon: lon, label: cityName };
+    }
+
+    function updateFarmTimeLapseFrame(season) {
+        const root = document.getElementById("wcppBedSimRoot");
+        if (!root) return;
+        const activeSeason = season || (_state ? core().getActiveSeason(_state) : null);
+        if (!activeSeason) return;
+        updateFarmSvgLayer(root, activeSeason);
+        const v6Mod = getV6Module();
+        const barEl = root.querySelector(".wcpp-bs-v6-timelapse-bar");
+        if (barEl && v6Mod && typeof v6Mod.renderFarmTimeLapseBar === "function") {
+            const tmp = document.createElement("div");
+            tmp.innerHTML = v6Mod.renderFarmTimeLapseBar(getV6Ctx(), activeSeason);
+            const nextBar = tmp.firstElementChild;
+            if (nextBar) {
+                // Patch text/attributes in-place so Play/Pause/All Season buttons & slider never detach during playback
+                const curPlay = barEl.querySelector('[data-v6-action="tl-toggle-play"]');
+                const nxtPlay = nextBar.querySelector('[data-v6-action="tl-toggle-play"]');
+                if (curPlay && nxtPlay) {
+                    curPlay.className = nxtPlay.className;
+                    curPlay.textContent = nxtPlay.textContent;
+                }
+                const curAll = barEl.querySelector('[data-v6-action="tl-set-month"]');
+                const nxtAll = nextBar.querySelector('[data-v6-action="tl-set-month"]');
+                if (curAll && nxtAll) {
+                    curAll.className = nxtAll.className;
+                }
+                const curBadge = barEl.querySelector(".wcpp-bs-badge");
+                const nxtBadge = nextBar.querySelector(".wcpp-bs-badge");
+                if (curBadge && nxtBadge) {
+                    curBadge.className = nxtBadge.className;
+                    curBadge.textContent = nxtBadge.textContent;
+                }
+                const curSlider = barEl.querySelector('[data-v6-action="tl-slider"]');
+                const nxtSlider = nextBar.querySelector('[data-v6-action="tl-slider"]');
+                if (curSlider && nxtSlider) {
+                    curSlider.value = nxtSlider.value;
+                }
+                const curSum = barEl.querySelector(".wcpp-bs-v6-tl-summary");
+                const nxtSum = nextBar.querySelector(".wcpp-bs-v6-tl-summary");
+                if (curSum && nxtSum) {
+                    curSum.textContent = nxtSum.textContent;
+                }
+            }
+        }
+    }
+
     function getV6Ctx() {
         return {
             core: core,
@@ -186,6 +293,7 @@
             getCatalog: function () { return _catalog; },
             getSubTab: function () { return _subTab; },
             renderSimulator: renderSimulator,
+            updateFarmTimeLapseFrame: updateFarmTimeLapseFrame,
             showToast: showToast,
             svgIcon: svgIcon
         };
@@ -263,15 +371,49 @@
             .trim();
     }
 
-    function showToast(msg) {
+    function performUndo() {
+        const c = core();
+        if (!c || !_state || !c.canUndo(_state)) return false;
+        c.undo(_state);
+        rehydrateAllSeasons();
+        saveCurrentStateSafely();
+        _optimizerPreview = null;
+        renderSimulator();
+        showToast("Undid last change.");
+        return true;
+    }
+
+    function showToast(msg, opts) {
         const el = document.getElementById("toast");
         if (!el) return;
-        el.textContent = msg;
+        const options = opts && typeof opts === "object" ? opts : {};
+        const showUndo = Boolean(options.undo);
+        el.textContent = "";
+        if (showUndo) {
+            el.classList.add("has-action");
+            const span = document.createElement("span");
+            span.textContent = msg;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "wcpp-toast-undo-btn";
+            btn.textContent = "Undo";
+            btn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                clearTimeout(el._wcppBsTid);
+                performUndo();
+            });
+            el.appendChild(span);
+            el.appendChild(btn);
+        } else {
+            el.classList.remove("has-action");
+            el.textContent = msg;
+        }
         el.classList.add("show");
         clearTimeout(el._wcppBsTid);
+        const duration = options.duration || (showUndo ? 5500 : 2600);
         el._wcppBsTid = setTimeout(function () {
             el.classList.remove("show");
-        }, 2600);
+        }, duration);
     }
 
     function svgIcon(name, size) {
@@ -288,6 +430,7 @@
             redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
             print: '<polyline points="6 9 6 3 18 3 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/>',
             download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+            copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
             upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
             sun: '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>',
             check: '<polyline points="20 6 9 17 4 12"/>',
@@ -315,7 +458,8 @@
             thermometer: '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>',
             shade: '<path d="M12 3L4 9v12h16V9l-8-6z"/><path d="M9 21V12h6v9"/>',
             rotate: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
-            blueprint: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>'
+            blueprint: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+            ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>'
         };
         return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] || "") + "</svg>";
     }
@@ -837,6 +981,27 @@
         const season = c.getActiveSeason(_state);
         if (!season) return;
 
+        try {
+            const rawBridge = localStorage.getItem("wcpp_gh_bridge_return_v1");
+            if (rawBridge) {
+                const payload = JSON.parse(rawBridge);
+                if (payload && payload.blockId && Array.isArray(season.blocks)) {
+                    const blk = season.blocks.find(function (x) { return x.id === payload.blockId; });
+                    if (blk) {
+                        localStorage.removeItem("wcpp_gh_bridge_return_v1");
+                        if (payload.lengthM && isFinite(payload.lengthM)) blk.bedLengthM = Math.max(1, +Number(payload.lengthM).toFixed(1));
+                        if (isFinite(payload.rotationDeg)) blk.angleDeg = Math.round(Number(payload.rotationDeg)) % 360;
+                        if (payload.widthM && isFinite(payload.widthM) && blk.bedCount > 0) {
+                            const pathTotal = Math.max(0, blk.bedCount - 1) * (blk.pathWidthCm || 30);
+                            blk.bedWidthCm = Math.max(30, Math.round((Number(payload.widthM) * 100 - pathTotal) / blk.bedCount));
+                        }
+                        if (typeof c.saveState === "function") c.saveState(_state);
+                        showToast("Synced " + (blk.name || "Greenhouse") + " from Greenhouse Designer" + (payload.cropName ? " (" + payload.cropName + ")" : "") + ".");
+                    }
+                }
+            }
+        } catch (_) {}
+
         c.pushUndo(_state);
         const frost = c.getFrostWindow(season.year);
         let importedCount = 0;
@@ -1092,16 +1257,17 @@
     }
 
     function doesPlantingMatchFilter(p, crop, rels) {
-        const q = _cropMapSearch.trim().toLowerCase();
+        const normQ = (s) => String(s || "").toLowerCase().replace(/×/g, "x").replace(/['‘’‚‛"“”„‟`´]/g, "").replace(/\s+/g, " ").trim();
+        const q = normQ(_cropMapSearch);
         if (q) {
-            const hay = [
+            const hay = normQ([
                 p.label,
                 p.cropName,
                 p.notes,
                 crop && crop.latin,
                 crop && crop.family,
                 crop && crop.category
-            ].filter(Boolean).join(" ").toLowerCase();
+            ].filter(Boolean).join(" "));
             if (!hay.includes(q)) return false;
         }
         if (_cropMapFilter === "all") return true;
@@ -1152,7 +1318,7 @@
                     svgIcon("clock", 12) +
                     "<span>" + escHtml(autoLabel) + "</span>" +
                 "</span>" +
-                (!_catalog.enriched ? '<span class="wcpp-bs-badge">Enriching 389+ species...</span>' : '<span class="wcpp-bs-badge wcpp-bs-status-ok">' + _catalog.crops.length + " species ready</span>") +
+                (!_catalog.enriched ? '<span class="wcpp-bs-badge">Enriching species catalog...</span>' : '<span class="wcpp-bs-badge wcpp-bs-status-ok">' + _catalog.crops.length + " species ready</span>") +
             "</div>" +
             '<div class="wcpp-bs-toolbar-group">' +
                 '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm wcpp-bs-btn-primary" data-action="open-blueprints" title="Browse curated Coastal BC starter garden blueprints">' +
@@ -1171,12 +1337,6 @@
                     svgIcon(_isFullscreen ? "minimize" : "fullscreen", 13) +
                     "<span>" + (_isFullscreen ? "Exit Full Screen" : "Full Screen") + "</span>" +
                 "</button>" +
-                (hasNativeFs ? (
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="toggle-native-fullscreen" title="Browser Fullscreen">' +
-                        svgIcon(isNativeFs ? "minimize" : "fullscreen", 13) +
-                        "<span>" + (isNativeFs ? "Exit Native" : "Expand") + "</span>" +
-                    "</button>"
-                ) : "") +
             "</div>" +
         "</div>";
     }
@@ -1260,39 +1420,93 @@
 
         return '<div class="wcpp-bs-toolbar">' +
             '<div class="wcpp-bs-toolbar-row">' +
-                '<div class="wcpp-bs-toolbar-group">' +
-                    '<select class="wcpp-bs-select" data-action="preset-change" aria-label="Farm Preset">' + presetOptions + "</select>" +
-                    '<select class="wcpp-bs-select" data-action="season-change" aria-label="Season Year">' + yearOptions + "</select>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="duplicate-season" title="Duplicate active season forward one year">' + svgIcon("plus", 13) + "<span>Duplicate Season</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="auto-rotate-season" title="Create Season ' + nextRotateYear + ' and auto-rotate non-perennial crops to minimize family rotation conflicts">' + svgIcon("rotate", 13) + "<span>Auto-Rotate to " + nextRotateYear + "</span></button>" +
-                    '<div class="wcpp-bs-segmented" role="group" aria-label="Measurement Units">' +
-                        '<button type="button" class="wcpp-bs-seg-btn' + (_state.units !== "imperial" ? " is-active" : "") + '" data-action="set-units" data-units="metric">Metric</button>' +
-                        '<button type="button" class="wcpp-bs-seg-btn' + (_state.units === "imperial" ? " is-active" : "") + '" data-action="set-units" data-units="imperial">Imperial</button>' +
+                '<div class="wcpp-bs-toolbar-section wcpp-bs-toolbar-sec-climate">' +
+                    '<div class="wcpp-bs-mobile-subhead">Season &amp; Climate</div>' +
+                    '<div class="wcpp-bs-toolbar-group wcpp-bs-grid-2">' +
+                        '<select class="wcpp-bs-select" data-action="preset-change" aria-label="Farm Preset">' + presetOptions + "</select>" +
+                        '<select class="wcpp-bs-select" data-action="season-change" aria-label="Season Year">' + yearOptions + "</select>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="duplicate-season" title="Duplicate active season forward one year">' + svgIcon("plus", 13) + "<span>Duplicate Season</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="auto-rotate-season" title="Create Season ' + nextRotateYear + ' and auto-rotate non-perennial crops to minimize family rotation conflicts">' + svgIcon("rotate", 13) + "<span>Auto-Rotate to " + nextRotateYear + "</span></button>" +
+                        '<div class="wcpp-bs-segmented" role="group" aria-label="Measurement Units">' +
+                            '<button type="button" class="wcpp-bs-seg-btn' + (_state.units !== "imperial" ? " is-active" : "") + '" data-action="set-units" data-units="metric">Metric</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn' + (_state.units === "imperial" ? " is-active" : "") + '" data-action="set-units" data-units="imperial">Imperial</button>' +
+                        "</div>" +
+                        '<button type="button" class="wcpp-bs-chip-toggle' + (climateOn ? " is-on" : "") + '" data-action="toggle-climate" aria-pressed="' + (climateOn ? "true" : "false") + '" title="Adjust DTM week-by-week from South Coastal BC monthly temps">' +
+                            svgIcon("sun", 13) +
+                            "<span>Climate DTM: " + (climateOn ? "ON" : "OFF") + "</span>" +
+                        "</button>" +
+                        '<span class="wcpp-bs-climate-pill" title="Active municipality frost window">' +
+                            escHtml(climateInfo.name) + " \u00b7 " + escHtml(climateInfo.lastSpring) + " \u2013 " + escHtml(climateInfo.firstFall) +
+                        "</span>" +
                     "</div>" +
-                    '<button type="button" class="wcpp-bs-chip-toggle' + (climateOn ? " is-on" : "") + '" data-action="toggle-climate" title="Adjust DTM week-by-week from South Coastal BC monthly temps">' +
-                        svgIcon("sun", 13) +
-                        "<span>Climate DTM: " + (climateOn ? "ON" : "OFF") + "</span>" +
-                    "</button>" +
-                    '<span class="wcpp-bs-climate-pill" title="Active municipality frost window">' +
-                        escHtml(climateInfo.name) + " \u00b7 " + escHtml(climateInfo.lastSpring) + " \u2013 " + escHtml(climateInfo.firstFall) +
-                    "</span>" +
                 "</div>" +
-                '<div class="wcpp-bs-toolbar-group">' +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="undo"' + (undoOk ? "" : " disabled") + ' title="Undo (Ctrl+Z)">' + svgIcon("undo", 13) + "<span>Undo</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="redo"' + (redoOk ? "" : " disabled") + ' title="Redo (Ctrl+Y)">' + svgIcon("redo", 13) + "<span>Redo</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-sm" data-action="add-planting">' + svgIcon("plus", 14) + "<span>Add Planting</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="open-playground" title="Open interactive Plant Playground for the active bed or container">' + svgIcon("playground", 14) + "<span>Plant Playground</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="open-shape-designer" title="Open architectural graph-paper custom bed shape designer">' + svgIcon("shape", 14) + "<span>Draw Bed Shape</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="import-garden" title="Import crops saved in My Garden Plan">' + svgIcon("nursery", 13) + "<span>Import My Garden</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="print">' + svgIcon("print", 13) + "<span>Print</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="export-csv">' + svgIcon("download", 13) + "<span>CSV</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="export-json">' + svgIcon("download", 13) + "<span>JSON</span></button>" +
-                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="import-json">' + svgIcon("upload", 13) + "<span>Import JSON</span></button>" +
-                    '<input type="file" id="wcppBsImportJsonInput" accept="application/json,.json" hidden>' +
+                '<div class="wcpp-bs-toolbar-section wcpp-bs-toolbar-sec-actions">' +
+                    '<div class="wcpp-bs-mobile-subhead">Garden Actions</div>' +
+                    '<div class="wcpp-bs-toolbar-group wcpp-bs-grid-actions">' +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="undo"' + (undoOk ? "" : " disabled") + ' title="Undo (Ctrl+Z)">' + svgIcon("undo", 13) + "<span>Undo</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="redo"' + (redoOk ? "" : " disabled") + ' title="Redo (Ctrl+Y)">' + svgIcon("redo", 13) + "<span>Redo</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-sm wcpp-bs-span-2" data-action="add-planting">' + svgIcon("plus", 14) + "<span>Add Planting</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="open-playground" title="Open interactive Plant Playground for the active bed or container">' + svgIcon("playground", 14) + "<span>Plant Playground</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="open-shape-designer" title="Open architectural graph-paper custom bed shape designer">' + svgIcon("shape", 14) + "<span>Draw Bed Shape</span></button>" +
+                    "</div>" +
+                "</div>" +
+                '<div class="wcpp-bs-toolbar-section wcpp-bs-toolbar-sec-export">' +
+                    '<div class="wcpp-bs-mobile-subhead">Import &amp; Export</div>' +
+                    '<div class="wcpp-bs-toolbar-group wcpp-bs-grid-export">' +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="import-garden" title="Import crops saved in My Garden Plan">' + svgIcon("nursery", 13) + "<span>Import My Garden</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="print">' + svgIcon("print", 13) + "<span>Print</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="export-csv">' + svgIcon("download", 13) + "<span>CSV</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="export-json">' + svgIcon("download", 13) + "<span>JSON</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="copy-shopping-list" title="Copy grouped seed &amp; start shopping list to clipboard">' + svgIcon("copy", 13) + "<span>Seed List</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="import-json">' + svgIcon("upload", 13) + "<span>Import JSON</span></button>" +
+                        '<input type="file" id="wcppBsImportJsonInput" accept="application/json,.json" hidden>' +
+                    "</div>" +
                 "</div>" +
             "</div>" +
+            renderBedKpiStrip(season, climateInfo) +
             (_subTab === "crop-map" ? renderDisplaySwitchesRow(opts) : "") +
         "</div>";
+    }
+
+    function renderBedKpiStrip(season, climateInfo) {
+        const c = core();
+        const blocks = (season && season.blocks) || [];
+        const plantings = (season && season.plantings) || [];
+        let totalAreaM2 = 0;
+        let totalBeds = 0;
+        blocks.forEach(function (b) {
+            const count = Math.max(1, Number(b.bedCount || 1));
+            const w = Math.max(0.2, Number(b.bedWidthM || 0.75));
+            const l = Math.max(0.3, Number(b.bedLengthM || 3.0));
+            totalBeds += count;
+            totalAreaM2 += count * w * l;
+        });
+        const fams = new Set();
+        let nativeCount = 0;
+        plantings.forEach(function (p) {
+            const crop = _catalog && _catalog.cropMap ? c.resolveCrop(_catalog.cropMap, p.cropName) : null;
+            if (crop && crop.family) fams.add(crop.family);
+            if (crop && crop.isNative) nativeCount += 1;
+        });
+        const nativePct = plantings.length ? Math.round((nativeCount / plantings.length) * 100) : 0;
+        const areaTxt = _state.units === "imperial"
+            ? (totalAreaM2 * 10.7639).toFixed(0) + " ft²"
+            : totalAreaM2.toFixed(1) + " m²";
+
+        return '<div class="wcpp-bs-quickbar" role="region" aria-label="Garden plan metrics and quick calculators" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bs-border,#e2e8f0);font-size:0.78rem;">' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+                '<span class="wcpp-bs-climate-pill" title="Total growing surface across ' + totalBeds + ' bed(s)"><strong>' + areaTxt + '</strong> (' + totalBeds + ' beds)</span>' +
+                '<span class="wcpp-bs-climate-pill"><strong>' + plantings.length + '</strong> plantings · <strong>' + fams.size + '</strong> families</span>' +
+                '<span class="wcpp-bs-climate-pill" title="Share of BC Native Plants in active season">BC Native Plants: <strong>' + nativePct + '%</strong></span>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="weekly-tasks" title="This week\'s sowing, transplant &amp; harvest checklist">This Week</button>' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="soil-calc" title="Calculate soil volume, compost &amp; mulch bags for all beds">Soil Calc</button>' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="water-calc" title="Estimate daily/weekly drip irrigation demand">Water Calc</button>' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="gap-finder" title="Find open shoulder-season bed windows for fast catch crops">Gap Finder</button>' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="shortcuts" title="Keyboard shortcuts (?)">?</button>' +
+            '</div>' +
+        '</div>';
     }
 
     function renderDisplaySwitchesRow(opts) {
@@ -1960,16 +2174,14 @@
         });
         const W = 820;
         const H = 500;
-        const pad = 54;
+        const isNarrowMobile = typeof global.innerWidth === "number" && global.innerWidth < 640;
+        const pad = isNarrowMobile ? 28 : 54;
 
         if (_selectedStructureId && !structures.some(function (s) { return s.id === _selectedStructureId; })) {
             _selectedStructureId = null;
         }
         if (_selectedBlockId && !blocks.some(function (b) { return b.id === _selectedBlockId; })) {
             _selectedBlockId = null;
-        }
-        if (!_selectedBlockId && !_selectedStructureId && blocks.length) {
-            _selectedBlockId = blocks[0].id;
         }
 
         const layouts = blocks.map(function (b, idx) {
@@ -1998,8 +2210,8 @@
                     : (beds * bwM + Math.max(0, beds - 1) * pwM));
             const hasX = b.x !== null && b.x !== undefined && Number.isFinite(Number(b.x));
             const hasY = b.y !== null && b.y !== undefined && Number.isFinite(Number(b.y));
-            const xM = hasX ? Number(b.x) / 14 : (idx % 2) * 26;
-            const yM = hasY ? Number(b.y) / 14 : Math.floor(idx / 2) * 38;
+            const xM = hasX ? Number(b.x) / 14 : (idx % 2) * 14;
+            const yM = hasY ? Number(b.y) / 14 : Math.floor(idx / 2) * 18;
             return { b: b, isCustom: isCustom, isCont: isCont, cGeom: cGeom, geom: geom, beds: beds, bwM: bwM, pwM: pwM, lenM: lenM, widthM: widthM, xM: xM, yM: yM };
         });
 
@@ -2035,20 +2247,35 @@
                 maxY = Math.max(maxY, cy + r);
             });
         }
+        if (_satEnabled && _satLockedBounds) {
+            minX = _satLockedBounds.minX;
+            minY = _satLockedBounds.minY;
+            maxX = _satLockedBounds.maxX;
+            maxY = _satLockedBounds.maxY;
+        } else if (_satEnabled && !_satLockedBounds) {
+            _satLockedBounds = { minX: minX, minY: minY, maxX: maxX, maxY: maxY };
+        } else if (!_satEnabled && _satLockedBounds) {
+            _satLockedBounds = null;
+        }
         const onlyContainers = layouts.length > 0 && layouts.every(function (l) { return l.isCont; });
         const minSpan = onlyContainers ? 6 : 12;
         const spanX = Math.max(minSpan, maxX - minX);
         const spanY = Math.max(minSpan, maxY - minY);
-        const pxPerM = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
-        const offsetX = (W - spanX * pxPerM) / 2 - minX * pxPerM;
-        const offsetY = (H - spanY * pxPerM) / 2 - minY * pxPerM;
+        const basePxPerM = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+        const zoom = Math.max(0.4, Math.min(8, Number(_mapZoom) || 1));
+        const pxPerM = basePxPerM * zoom;
+        const worldCenterX = (minX + maxX) / 2;
+        const worldCenterY = (minY + maxY) / 2;
+        const offsetX = W / 2 - (worldCenterX + _mapPanX) * pxPerM;
+        const offsetY = H / 2 - (worldCenterY + _mapPanY) * pxPerM;
 
         let gridLines = "";
+        const gridStroke = _satEnabled ? "rgba(255,255,255,0.22)" : "#e5e7eb";
         for (let gx = 60; gx < W; gx += 60) {
-            gridLines += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + H + '" stroke="#e5e7eb" stroke-width="1"/>';
+            gridLines += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + H + '" stroke="' + gridStroke + '" stroke-width="1"/>';
         }
         for (let gy = 60; gy < H; gy += 60) {
-            gridLines += '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="#e5e7eb" stroke-width="1"/>';
+            gridLines += '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="' + gridStroke + '" stroke-width="1"/>';
         }
 
         const allPlacedPlants = (season && Array.isArray(season.placedPlants)) ? season.placedPlants : [];
@@ -2140,7 +2367,9 @@
                     : (l.geom.areaM2 + " m\u00b2");
                 const fillCol = isGh ? "#ecfeff" : (b.isFallow ? "#fef3c7" : "#ecfdf5");
                 const strokeCol = isSelected ? "#166534" : (isGh ? "#0f766e" : "#15803d");
-                bodySvg = '<g transform="translate(' + x0.toFixed(1) + "," + y0.toFixed(1) + ") scale(" + scalePxPerCm.toFixed(6) + ')">' +
+                bodySvg = '<rect class="wcpp-bs-custom-hit-rect" x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + pxW.toFixed(1) + '" height="' + pxH.toFixed(1) + '" fill="transparent"/>' +
+                    '<g transform="translate(' + x0.toFixed(1) + "," + y0.toFixed(1) + ") scale(" + scalePxPerCm.toFixed(6) + ')">' +
+                    '<path d="' + escHtml(l.geom.pathD) + '" fill="transparent" stroke="transparent" stroke-width="18" vector-effect="non-scaling-stroke"/>' +
                     '<path d="' + escHtml(l.geom.pathD) + '" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="' + (isSelected ? 2.6 : 1.8) + '" vector-effect="non-scaling-stroke"' + (b.isFallow ? ' stroke-dasharray="6 4"' : "") + "/>" +
                     "</g>";
                 if (blockPlaced.length && pBounds) {
@@ -2152,10 +2381,11 @@
                         bodySvg += '<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="2.3" fill="' + escHtml(dotCol) + '" stroke="#ffffff" stroke-width="0.6"/>';
                     });
                 }
-                if (pxW >= 32 && pxH >= 24) {
+                if (_farmLayers.blockNames && pxW >= 32 && pxH >= 24) {
                     const ax = x0 + l.geom.cx * scalePxPerCm;
                     const ay = y0 + l.geom.cy * scalePxPerCm;
-                    bodySvg += '<text x="' + ax.toFixed(1) + '" y="' + (ay + 3).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">' + escHtml(areaDisp) + "</text>";
+                    const ayText = ay + 3;
+                    bodySvg += '<text class="wcpp-bs-farm-svg-label wcpp-bs-farm-area-label" data-farm-area-label="true" x="' + ax.toFixed(1) + '" y="' + ayText.toFixed(1) + '" transform="rotate(' + (-angle) + " " + ax.toFixed(1) + " " + ayText.toFixed(1) + ')" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">' + escHtml(areaDisp) + "</text>";
                 }
             } else {
                 bodySvg = '<rect x="' + x0 + '" y="' + y0 + '" width="' + pxW + '" height="' + pxH + '" rx="6" ' +
@@ -2207,28 +2437,53 @@
                 }
             }
 
+            const lblY = y0 - 7;
             const labelSvg = _farmLayers.blockNames
-                ? '<text data-farm-block-label="true" x="' + cx.toFixed(1) + '" y="' + (y0 - 7).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#111827">' +
+                ? '<text class="wcpp-bs-farm-svg-label wcpp-bs-farm-block-label" data-farm-block-label="true" x="' + cx.toFixed(1) + '" y="' + lblY.toFixed(1) + '" transform="rotate(' + (-angle) + " " + cx.toFixed(1) + " " + lblY.toFixed(1) + ')" text-anchor="middle" font-size="12" font-weight="800" fill="#111827">' +
                     escHtml(b.name) + " (" + angle + "\u00b0)</text>"
                 : "";
 
             const stemY0 = _farmLayers.blockNames ? (y0 - 20) : y0;
             const knobY = stemY0 - 18;
             const rotateHandleSvg = isSelected
-                ? '<g class="wcpp-bs-farm-rotate-handle" data-farm-rotate-block="' + escHtml(b.id) + '">' +
+                ? '<g class="wcpp-bs-farm-rotate-handle" data-farm-rotate-block="' + escHtml(b.id) + '" style="touch-action:none;">' +
                     '<line x1="' + cx.toFixed(1) + '" y1="' + stemY0.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + knobY.toFixed(1) + '" stroke="#166534" stroke-width="1.6" stroke-dasharray="3 3"/>' +
-                    '<circle cx="' + cx.toFixed(1) + '" cy="' + knobY.toFixed(1) + '" r="14" fill="transparent"/>' +
+                    '<circle cx="' + cx.toFixed(1) + '" cy="' + knobY.toFixed(1) + '" r="18" fill="transparent"/>' +
                     '<circle cx="' + cx.toFixed(1) + '" cy="' + knobY.toFixed(1) + '" r="6.5" fill="#ffffff" stroke="#166534" stroke-width="2"/>' +
                   "</g>"
                 : "";
 
+            let resizeHandlesSvg = "";
+            if (isSelected && l.isCustom && l.geom) {
+                const rW = Math.max(12, l.widthM * pxPerM);
+                const rH = Math.max(12, l.lenM * pxPerM);
+                const corners = [
+                    { id: "nw", x: x0, y: y0, cursor: "nwse-resize" },
+                    { id: "ne", x: x0 + rW, y: y0, cursor: "nesw-resize" },
+                    { id: "se", x: x0 + rW, y: y0 + rH, cursor: "nwse-resize" },
+                    { id: "sw", x: x0, y: y0 + rH, cursor: "nesw-resize" }
+                ];
+                resizeHandlesSvg = '<g class="wcpp-bs-farm-resize-handles">' +
+                    '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + rW.toFixed(1) + '" height="' + rH.toFixed(1) + '" fill="none" stroke="#166534" stroke-width="1.2" stroke-dasharray="4 3" pointer-events="none"/>' +
+                    corners.map(function (cn) {
+                        return '<g class="wcpp-bs-farm-resize-handle" data-farm-resize-block="' + escHtml(b.id) + '" data-resize-corner="' + cn.id + '" style="cursor:' + cn.cursor + '; touch-action:none;">' +
+                            '<circle cx="' + cn.x.toFixed(1) + '" cy="' + cn.y.toFixed(1) + '" r="18" fill="transparent"/>' +
+                            '<rect x="' + (cn.x - 5.5).toFixed(1) + '" y="' + (cn.y - 5.5).toFixed(1) + '" width="11" height="11" rx="2.5" fill="#ffffff" stroke="#166534" stroke-width="2"/>' +
+                        "</g>";
+                    }).join("") +
+                "</g>";
+            }
+
             const contCls = getContainerCardClass(b);
             return '<g class="wcpp-bs-farm-block is-draggable' + (l.isCustom ? " is-custom-shape" : "") + contCls + (isSelected ? " is-selected" : "") + '" ' +
+                'style="touch-action:none;" ' +
                 'data-action="select-farm-block" ' +
                 'data-farm-drag-block="' + escHtml(b.id) + '" ' +
                 'data-block-id="' + escHtml(b.id) + '" ' +
                 'data-orig-x-m="' + l.xM.toFixed(4) + '" ' +
                 'data-orig-y-m="' + l.yM.toFixed(4) + '" ' +
+                'data-orig-w-m="' + l.widthM.toFixed(4) + '" ' +
+                'data-orig-h-m="' + l.lenM.toFixed(4) + '" ' +
                 'data-cx="' + cx.toFixed(2) + '" ' +
                 'data-cy="' + cy.toFixed(2) + '" ' +
                 'data-angle="' + angle + '" ' +
@@ -2236,11 +2491,17 @@
                 bodySvg +
                 labelSvg +
                 rotateHandleSvg +
+                resizeHandlesSvg +
             "</g>";
         }).join("");
 
-        const shadowPolys = (_shadowShow && structures.length && typeof c.computeCastShadowPolygons === "function")
-            ? c.computeCastShadowPolygons(structures, blocks, _shadowMonth, _shadowHour, 49.19)
+        const activeLat = _gpsLat !== null ? _gpsLat : 49.2;
+        const shadowPolys = (_shadowShow && (structures.length || blocks.length) && typeof c.computeCastShadowPolygons === "function")
+            ? c.computeCastShadowPolygons(structures, blocks, _shadowMonth, _shadowHour, activeLat, {
+                dayOfMonth: _shadowDay,
+                lonDeg: _gpsLon,
+                sunOrientationDeg: _sunOrientationDeg
+            })
             : [];
 
         const castShadowsSvg = shadowPolys.map(function (sp) {
@@ -2292,8 +2553,9 @@
                     'fill="#92400e" stroke="' + (isSelS ? "#d97706" : "#451a03") + '" stroke-width="' + (isSelS ? 2.4 : 1.5) + '"/>';
             }
 
+            const sLblY = sy0 - 6;
             const sLabelSvg = _farmLayers.blockNames
-                ? '<text data-farm-structure-label="true" x="' + scx.toFixed(1) + '" y="' + (sy0 - 6).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#111827">' +
+                ? '<text class="wcpp-bs-farm-svg-label wcpp-bs-farm-structure-label" data-farm-structure-label="true" x="' + scx.toFixed(1) + '" y="' + sLblY.toFixed(1) + '" transform="rotate(' + (-sAngle) + " " + scx.toFixed(1) + " " + sLblY.toFixed(1) + ')" text-anchor="middle" font-size="11" font-weight="800" fill="#111827">' +
                     escHtml(s.name) + " (" + escHtml(hDisp) + ", " + sAngle + "\u00b0)</text>"
                 : "";
 
@@ -2334,62 +2596,93 @@
             const ey = H / 2 + Math.sin(eastRad) * 175;
             const wx = W / 2 + Math.cos(westRad) * 215;
             const wy = H / 2 + Math.sin(westRad) * 175;
+            // Solve quadratic Bezier control point so t=0.5 passes directly through (sunCx, sunCy)
+            const ctrlX = 2 * sunCx - 0.5 * (ex + wx);
+            const ctrlY = 2 * sunCy - 0.5 * (ey + wy);
 
             sunPathSvg = '<g aria-label="Coastal BC Sun Path Overlay">' +
-                '<path d="M ' + ex.toFixed(1) + " " + ey.toFixed(1) + " Q " + sunCx.toFixed(1) + " " + sunCy.toFixed(1) + " " + wx.toFixed(1) + " " + wy.toFixed(1) + '" ' +
+                '<path d="M ' + ex.toFixed(1) + " " + ey.toFixed(1) + " Q " + ctrlX.toFixed(1) + " " + ctrlY.toFixed(1) + " " + wx.toFixed(1) + " " + wy.toFixed(1) + '" ' +
                     'fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>' +
                 '<circle cx="' + sunCx.toFixed(1) + '" cy="' + sunCy.toFixed(1) + '" r="9" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>' +
                 '<text x="' + sunCx.toFixed(1) + '" y="' + (sunCy + 22).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">Solar Peak ' + _sunOrientationDeg + "\u00b0</text>" +
             "</g>";
         }
 
-        const scaleM = _state.units === "imperial" ? 9.144 : 10;
-        const scaleLabel = _state.units === "imperial" ? "30 ft scale" : "10 m scale";
-        const scalePx = Math.max(30, Math.min(180, scaleM * pxPerM));
         const activeAxisUnit = _farmAxisUnit || (_state.units === "imperial" ? "ft" : "m");
-        const activeLat = _gpsLat !== null ? _gpsLat : 49.2;
-        const locFooterLabel = _gpsLabel || ("South Coastal BC (" + activeLat.toFixed(1) + "\u00b0N)");
+        const mapCoords = getActiveMapCoords();
+        const locFooterLabel = _gpsLabel || ((mapCoords.label || "South Coastal BC") + " (" + activeLat.toFixed(2) + "\u00b0N, " + Math.abs(mapCoords.lon).toFixed(2) + "\u00b0W)");
 
-        // X and Y axis rulers along top and left edges
+        function pickNiceStepM(minStepM, unit) {
+            if (unit === "ft") {
+                const minFt = minStepM / 0.3048;
+                const ftSteps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500];
+                const chosenFt = ftSteps.find(function (s) { return s >= minFt; }) || Math.ceil(minFt / 100) * 100;
+                return chosenFt * 0.3048;
+            }
+            const mSteps = [0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200];
+            return mSteps.find(function (s) { return s >= minStepM; }) || Math.ceil(minStepM / 50) * 50;
+        }
+
+        const scaleStepM = pickNiceStepM(55 / Math.max(0.01, pxPerM), activeAxisUnit);
+        const scalePx = Math.max(36, Math.min(180, scaleStepM * pxPerM));
+        const scaleLabel = (typeof c.formatAxisMeasurement === "function"
+            ? c.formatAxisMeasurement(scaleStepM * 100, activeAxisUnit)
+            : (scaleStepM.toFixed(1).replace(/\.0$/, "") + " m")) + " scale";
+
+        // X and Y axis rulers anchored cleanly to minX / minY (zero duplicate 0 m ticks)
         let axisRulersSvg = "";
         if (typeof c.formatAxisMeasurement === "function" && pxPerM > 0) {
             const xTicks = [];
             const yTicks = [];
-            const rawStepM = activeAxisUnit === "ft" ? (Math.max(1, Math.round(spanX / 6 / 0.3048)) * 0.3048) : Math.max(0.5, Math.round((spanX / 6) * 2) / 2);
-            const stepM = Math.max(0.5, rawStepM);
-            const startXM = Math.ceil(minX / stepM) * stepM;
-            for (let xm = startXM; xm <= maxX + 0.01; xm += stepM) {
+            const stepMX = pickNiceStepM(92 / pxPerM, activeAxisUnit);
+            const stepMY = pickNiceStepM(52 / pxPerM, activeAxisUnit);
+            const visMinX = (48 - offsetX) / pxPerM;
+            const visMaxX = (W - 80 - offsetX) / pxPerM;
+            const firstKX = Math.max(0, Math.ceil((visMinX - minX) / stepMX));
+            let lastLabelPxX = -Infinity;
+            for (let kx = firstKX; minX + kx * stepMX <= visMaxX + 0.001; kx++) {
+                const relXM = kx * stepMX;
+                const xm = minX + relXM;
                 const px = offsetX + xm * pxPerM;
-                if (px >= 34 && px <= W - 78) {
-                    const lbl = c.formatAxisMeasurement(Math.max(0, (xm - minX) * 100), activeAxisUnit);
+                if (px >= 52 && px <= W - 82 && (px - lastLabelPxX) >= 72) {
+                    lastLabelPxX = px;
+                    const lbl = c.formatAxisMeasurement(relXM * 100, activeAxisUnit);
                     xTicks.push(
-                        '<line x1="' + px.toFixed(1) + '" y1="0" x2="' + px.toFixed(1) + '" y2="10" stroke="#64748b" stroke-width="1"/>' +
-                        '<text x="' + px.toFixed(1) + '" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">' + escHtml(lbl) + "</text>"
+                        '<line x1="' + px.toFixed(1) + '" y1="0" x2="' + px.toFixed(1) + '" y2="9" stroke="#64748b" stroke-width="1"/>' +
+                        '<text x="' + px.toFixed(1) + '" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">' + escHtml(lbl) + "</text>"
                     );
                 }
             }
-            const startYM = Math.ceil(minY / stepM) * stepM;
-            for (let ym = startYM; ym <= maxY + 0.01; ym += stepM) {
+            const visMinY = (30 - offsetY) / pxPerM;
+            const visMaxY = (H - 42 - offsetY) / pxPerM;
+            const firstKY = Math.max(0, Math.ceil((visMinY - minY) / stepMY));
+            let lastLabelPxY = -Infinity;
+            for (let ky = firstKY; minY + ky * stepMY <= visMaxY + 0.001; ky++) {
+                const relYM = ky * stepMY;
+                const ym = minY + relYM;
                 const py = offsetY + ym * pxPerM;
-                if (py >= 28 && py <= H - 42) {
-                    const lbl = c.formatAxisMeasurement(Math.max(0, (ym - minY) * 100), activeAxisUnit);
+                if (py >= 32 && py <= H - 44 && (py - lastLabelPxY) >= 36) {
+                    lastLabelPxY = py;
+                    const lbl = c.formatAxisMeasurement(relYM * 100, activeAxisUnit);
                     yTicks.push(
-                        '<line x1="0" y1="' + py.toFixed(1) + '" x2="10" y2="' + py.toFixed(1) + '" stroke="#64748b" stroke-width="1"/>' +
-                        '<text x="13" y="' + (py + 3).toFixed(1) + '" text-anchor="start" font-size="9" font-weight="700" fill="#475569">' + escHtml(lbl) + "</text>"
+                        '<line x1="0" y1="' + py.toFixed(1) + '" x2="8" y2="' + py.toFixed(1) + '" stroke="#64748b" stroke-width="1"/>' +
+                        '<text x="11" y="' + (py + 3).toFixed(1) + '" text-anchor="start" font-size="8.5" font-weight="700" fill="#475569">' + escHtml(lbl) + "</text>"
                     );
                 }
             }
             axisRulersSvg = '<g class="wcpp-bs-farm-axis-rulers" aria-label="Garden Map Axis Rulers (' + escHtml(activeAxisUnit) + ')">' +
-                '<rect x="0" y="0" width="' + W + '" height="24" fill="rgba(248,250,252,0.88)"/>' +
-                '<rect x="0" y="24" width="44" height="' + (H - 24) + '" fill="rgba(248,250,252,0.82)"/>' +
+                '<rect x="0" y="0" width="' + W + '" height="24" fill="rgba(248,250,252,0.92)"/>' +
+                '<rect x="0" y="24" width="46" height="' + (H - 24) + '" fill="rgba(248,250,252,0.88)"/>' +
                 '<line x1="0" y1="24" x2="' + W + '" y2="24" stroke="#cbd5e1" stroke-width="1"/>' +
-                '<line x1="44" y1="24" x2="44" y2="' + H + '" stroke="#cbd5e1" stroke-width="1"/>' +
+                '<line x1="46" y1="24" x2="46" y2="' + H + '" stroke="#cbd5e1" stroke-width="1"/>' +
                 '<text x="6" y="16" font-size="8.5" font-weight="800" fill="#166534">' + escHtml(activeAxisUnit.toUpperCase()) + "</text>" +
                 xTicks.join("") + yTicks.join("") +
             "</g>";
         }
 
-        return '<svg id="wcppBsFarmMapSvg" class="wcpp-bs-farm-svg is-interactive" viewBox="0 0 ' + W + " " + H + '" ' +
+        const measureLayerSvg = renderMeasureSvgLayer(pxPerM, offsetX, offsetY);
+
+        return '<svg id="wcppBsFarmMapSvg" class="wcpp-bs-farm-svg is-interactive' + (_measureActive ? " is-measuring" : "") + '" viewBox="0 0 ' + W + " " + H + '" ' +
             'data-px-per-m="' + pxPerM.toFixed(4) + '" ' +
             'data-offset-x="' + offsetX.toFixed(4) + '" ' +
             'data-offset-y="' + offsetY.toFixed(4) + '" ' +
@@ -2399,13 +2692,28 @@
                     '<line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2"/>' +
                 "</pattern>" +
             "</defs>" +
-            '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>' +
+            '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + (_satEnabled ? "transparent" : "#ffffff") + '"/>' +
             gridLines +
             blocksSvg +
             castShadowsSvg +
             structuresSvg +
             sunPathSvg +
+            '<g id="wcppBsAlignGuidesLayer" class="wcpp-bs-align-guides-layer" pointer-events="none">' +
+                '<line id="wcppBsAlignGuideX" class="wcpp-bs-align-guide-line" x1="0" y1="0" x2="0" y2="0" opacity="0"/>' +
+                '<line id="wcppBsAlignGuideY" class="wcpp-bs-align-guide-line" x1="0" y1="0" x2="0" y2="0" opacity="0"/>' +
+            "</g>" +
             axisRulersSvg +
+            '<g id="wcppBsMeasureLayer" class="wcpp-bs-measure-layer">' + measureLayerSvg + "</g>" +
+            (_elevData && _elevShowDrainage
+                ? ('<g transform="translate(' + (W - 56) + ', ' + (H - 56) + ')" aria-label="Downhill drainage direction ' + escHtml(_elevData.drainageCardinal) + '">' +
+                    '<circle cx="0" cy="0" r="24" fill="rgba(240,253,250,0.94)" stroke="#0d9488" stroke-width="1.5"/>' +
+                    '<g transform="rotate(' + Number(_elevData.drainageAzimuthDeg || 0) + ')">' +
+                        '<line x1="0" y1="12" x2="0" y2="-11" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/>' +
+                        '<polygon points="0,-16 5,-7 -5,-7" fill="#0f766e"/>' +
+                    "</g>" +
+                    '<text x="0" y="34" text-anchor="middle" font-size="8.5" font-weight="800" fill="#115e59">Drain ' + escHtml(_elevData.drainageCardinal) + " (" + _elevData.slopePct + "%)</text>" +
+                  "</g>")
+                : "") +
             '<g transform="translate(' + (W - 56) + ', 52)">' +
                 '<circle cx="0" cy="0" r="24" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
                 '<polygon points="0,-18 5,-3 0,-7 -5,-3" fill="#166534"/>' +
@@ -2424,8 +2732,295 @@
         "</svg>";
     }
 
+    function getActiveMeasureUnit() {
+        if (_farmAxisUnit) return _farmAxisUnit;
+        return (_state && _state.units === "imperial") ? "ft" : "m";
+    }
+
+    function formatMeasureDist(meters) {
+        const m = Math.max(0, Number(meters) || 0);
+        const unit = getActiveMeasureUnit();
+        if (unit === "ft") {
+            const ft = m * 3.28084;
+            if (ft < 1 && ft > 0) return (ft * 12).toFixed(1).replace(/\.0$/, "") + " in";
+            return (ft < 10 ? ft.toFixed(2) : ft.toFixed(1)).replace(/\.?0+$/, "") + " ft";
+        }
+        if (unit === "cm") {
+            const cm = m * 100;
+            return (cm < 10 ? cm.toFixed(1) : String(Math.round(cm))).replace(/\.0$/, "") + " cm";
+        }
+        if (m < 1 && m > 0) return Math.round(m * 100) + " cm";
+        return (m < 10 ? m.toFixed(2) : m.toFixed(1)).replace(/\.?0+$/, "") + " m";
+    }
+
+    function formatMeasureArea(areaM2) {
+        const a = Math.max(0, Number(areaM2) || 0);
+        const unit = getActiveMeasureUnit();
+        if (unit === "ft") {
+            const ft2 = a * 10.7639;
+            return (ft2 < 10 ? ft2.toFixed(2) : ft2.toFixed(1)).replace(/\.?0+$/, "") + " ft\u00b2";
+        }
+        return (a < 10 ? a.toFixed(2) : a.toFixed(1)).replace(/\.?0+$/, "") + " m\u00b2";
+    }
+
+    function snapMeasureWorldPoint(rawX, rawY, prevPt, shiftKey) {
+        let x = rawX;
+        let y = rawY;
+        const unit = getActiveMeasureUnit();
+        const stepM = unit === "ft" ? 0.3048 : (unit === "cm" ? 0.1 : 0.5);
+
+        if (shiftKey && prevPt) {
+            const dx = x - prevPt.x;
+            const dy = y - prevPt.y;
+            let dist = Math.hypot(dx, dy);
+            const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+            if (_farmSnapEnabled && dist > 0) {
+                dist = Math.round(dist / stepM) * stepM;
+            }
+            x = prevPt.x + Math.cos(angle) * dist;
+            y = prevPt.y + Math.sin(angle) * dist;
+        } else if (_farmSnapEnabled) {
+            x = Math.round(x / stepM) * stepM;
+            y = Math.round(y / stepM) * stepM;
+        }
+        return { x: +x.toFixed(4), y: +y.toFixed(4) };
+    }
+
+    function computeMeasureMetrics(points, closed, hoverPt) {
+        let totalM = 0;
+        const n = points.length;
+        for (let i = 1; i < n; i++) {
+            totalM += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+        }
+        let areaM2 = 0;
+        if (closed && n >= 3) {
+            totalM += Math.hypot(points[0].x - points[n - 1].x, points[0].y - points[n - 1].y);
+            let sum = 0;
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                sum += points[i].x * points[j].y - points[j].x * points[i].y;
+            }
+            areaM2 = Math.abs(sum) / 2;
+        }
+        let previewSegM = 0;
+        if (!closed && n >= 1 && hoverPt) {
+            previewSegM = Math.hypot(hoverPt.x - points[n - 1].x, hoverPt.y - points[n - 1].y);
+        }
+        return {
+            totalM: totalM,
+            liveTotalM: totalM + previewSegM,
+            previewSegM: previewSegM,
+            areaM2: areaM2
+        };
+    }
+
+    function renderMeasurePillSvg(mx, my, label, isPreview) {
+        const w = Math.max(42, label.length * 6.4 + 14);
+        const h = 18;
+        return '<g class="wcpp-bs-measure-pill' + (isPreview ? " is-preview" : "") + '" pointer-events="none">' +
+            '<rect x="' + (mx - w / 2).toFixed(1) + '" y="' + (my - h / 2 - 10).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="9"/>' +
+            '<text x="' + mx.toFixed(1) + '" y="' + (my - 10 + 3.5).toFixed(1) + '" text-anchor="middle">' + escHtml(label) + "</text>" +
+        "</g>";
+    }
+
+    function renderMeasureSvgLayer(pxPerM, offsetX, offsetY) {
+        if (!_measureActive && _measurePoints.length === 0) return "";
+        const pts = _measurePoints;
+        const n = pts.length;
+        if (n === 0) return "";
+
+        const svgPts = pts.map(function (p) {
+            return {
+                x: offsetX + p.x * pxPerM,
+                y: offsetY + p.y * pxPerM
+            };
+        });
+
+        let out = "";
+
+        if (_measureClosed && n >= 3) {
+            const polyStr = svgPts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+            out += '<polygon class="wcpp-bs-measure-poly" points="' + polyStr + '" pointer-events="none"/>';
+        }
+
+        const segCount = _measureClosed && n >= 3 ? n : (n - 1);
+        for (let i = 0; i < segCount; i++) {
+            const a = svgPts[i];
+            const b = svgPts[(i + 1) % n];
+            const wa = pts[i];
+            const wb = pts[(i + 1) % n];
+            const distM = Math.hypot(wb.x - wa.x, wb.y - wa.y);
+            out += '<line class="wcpp-bs-measure-line-halo" x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '" pointer-events="none"/>';
+            out += '<line class="wcpp-bs-measure-line" x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '" pointer-events="none"/>';
+            if (distM > 0.005) {
+                out += renderMeasurePillSvg((a.x + b.x) / 2, (a.y + b.y) / 2, formatMeasureDist(distM), false);
+            }
+        }
+
+        let isCloseTarget = false;
+        if (_measureActive && !_measureClosed && n >= 1 && _measureHoverPt) {
+            const lastSvg = svgPts[n - 1];
+            let hx = offsetX + _measureHoverPt.x * pxPerM;
+            let hy = offsetY + _measureHoverPt.y * pxPerM;
+            if (n >= 3 && Math.hypot(hx - svgPts[0].x, hy - svgPts[0].y) <= 14) {
+                isCloseTarget = true;
+                hx = svgPts[0].x;
+                hy = svgPts[0].y;
+            }
+            const hoverDistM = isCloseTarget
+                ? Math.hypot(pts[0].x - pts[n - 1].x, pts[0].y - pts[n - 1].y)
+                : Math.hypot(_measureHoverPt.x - pts[n - 1].x, _measureHoverPt.y - pts[n - 1].y);
+            out += '<line class="wcpp-bs-measure-preview-halo" x1="' + lastSvg.x.toFixed(1) + '" y1="' + lastSvg.y.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" pointer-events="none"/>';
+            out += '<line class="wcpp-bs-measure-preview-line" x1="' + lastSvg.x.toFixed(1) + '" y1="' + lastSvg.y.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" pointer-events="none"/>';
+            if (hoverDistM > 0.005) {
+                out += renderMeasurePillSvg((lastSvg.x + hx) / 2, (lastSvg.y + hy) / 2, formatMeasureDist(hoverDistM), true);
+            }
+        }
+
+        for (let i = 0; i < n; i++) {
+            const p = svgPts[i];
+            const closeCls = (i === 0 && isCloseTarget) ? " is-close-target" : "";
+            out += '<g class="wcpp-bs-measure-handle' + closeCls + '" data-measure-point-idx="' + i + '">' +
+                '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="11" fill="transparent"/>' +
+                (i === 0 && isCloseTarget
+                    ? '<circle class="wcpp-bs-measure-close-ring" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="10"/>'
+                    : "") +
+                '<circle class="wcpp-bs-measure-dot" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5.5"/>' +
+            "</g>";
+        }
+
+        return out;
+    }
+
+    function renderMeasureHudInnerHtml() {
+        const n = _measurePoints.length;
+        const m = computeMeasureMetrics(_measurePoints, _measureClosed, _measureActive ? _measureHoverPt : null);
+        const distStr = n === 0
+            ? "Click map to drop points (Shift = 45\u00b0/90\u00b0)"
+            : ("Total Distance: <strong>" + escHtml(formatMeasureDist(_measureActive && !_measureClosed && _measureHoverPt ? m.liveTotalM : m.totalM)) + "</strong>");
+        const areaStr = (_measureClosed && n >= 3)
+            ? ('<span class="wcpp-bs-measure-sep">\u00b7</span><span>Total Area: <strong>' + escHtml(formatMeasureArea(m.areaM2)) + "</strong></span>")
+            : "";
+        return '<div class="wcpp-bs-measure-hud-stats">' +
+                svgIcon("ruler", 14) +
+                "<span>" + distStr + "</span>" +
+                areaStr +
+            "</div>" +
+            '<div class="wcpp-bs-measure-hud-actions">' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="measure-undo"' + (n === 0 ? " disabled" : "") + ">Undo Point</button>" +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="measure-clear"' + (n === 0 ? " disabled" : "") + ">Clear</button>" +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-xs" data-action="measure-done">Done (Esc)</button>' +
+            "</div>";
+    }
+
+    function updateMeasureOverlayDom(svgEl) {
+        const svg = svgEl || document.getElementById("wcppBsFarmMapSvg");
+        if (svg) {
+            const pxPerM = Math.max(0.01, Number(svg.getAttribute("data-px-per-m") || 10));
+            const offsetX = Number(svg.getAttribute("data-offset-x") || 0);
+            const offsetY = Number(svg.getAttribute("data-offset-y") || 0);
+            const layer = svg.querySelector("#wcppBsMeasureLayer");
+            if (layer) {
+                layer.innerHTML = renderMeasureSvgLayer(pxPerM, offsetX, offsetY);
+            }
+            svg.classList.toggle("is-measuring", _measureActive);
+        }
+        const hud = document.getElementById("wcppBsMeasureHud");
+        if (hud) {
+            if (_measureActive || _measurePoints.length > 0) {
+                hud.hidden = false;
+                hud.innerHTML = renderMeasureHudInnerHtml();
+            } else {
+                hud.hidden = true;
+            }
+        }
+    }
+
     function renderFarmMapWrapInnerHtml(season) {
-        return '<div class="wcpp-bs-farm-drag-hud" id="wcppBsFarmDragHud" hidden></div>' + renderFarmSvg(season);
+        const hostStyle = _satEnabled
+            ? ('opacity:' + _satOpacity + ';')
+            : "display:none;";
+        const alignBanner = (_satEnabled && _satAlignMode)
+            ? '<div class="wcpp-bs-align-banner">Align Map Mode \u2014 Drag or pinch to position satellite imagery under your beds</div>'
+            : "";
+        const showMeasureHud = _measureActive || _measurePoints.length > 0;
+        return '<div id="wcppBsGoogleMapHost" class="wcpp-bs-gmap-host" style="' + hostStyle + '"></div>' +
+            alignBanner +
+            '<div class="wcpp-bs-farm-drag-hud" id="wcppBsFarmDragHud" aria-hidden="true"></div>' +
+            '<div class="wcpp-bs-farm-zoom-hint" id="wcppBsFarmZoomHint" aria-hidden="true">Ctrl + scroll to zoom</div>' +
+            '<div id="wcppBsFarmSvgLayer" class="wcpp-bs-farm-svg-layer">' + renderFarmSvg(season) + "</div>" +
+            '<div class="wcpp-bs-measure-hud" id="wcppBsMeasureHud" role="region" aria-label="Map Measurement Tool"' + (showMeasureHud ? "" : " hidden") + ">" +
+                (showMeasureHud ? renderMeasureHudInnerHtml() : "") +
+            "</div>";
+    }
+
+    function syncSatelliteOverlay(rootEl) {
+        if (!_satEnabled) return;
+        const overlay = global.WCPPGardenMapOverlay;
+        if (!overlay || typeof overlay.mountOrSyncMap !== "function") return;
+        const scope = rootEl || document;
+        const hostEl = scope.querySelector ? scope.querySelector("#wcppBsGoogleMapHost") : document.getElementById("wcppBsGoogleMapHost");
+        const svgEl = scope.querySelector ? scope.querySelector("#wcppBsFarmMapSvg") : document.getElementById("wcppBsFarmMapSvg");
+        if (!hostEl || !svgEl) return;
+        hostEl.style.display = "";
+        hostEl.style.opacity = String(_satOpacity);
+        const svgPxPerM = Math.max(0.05, Number(svgEl.getAttribute("data-px-per-m") || 15));
+        const rect = svgEl.getBoundingClientRect();
+        const cssPxPerSvgUnit = rect && rect.width > 0 ? (rect.width / 820) : 1;
+        const cssPxPerM = svgPxPerM * cssPxPerSvgUnit;
+        const coords = getActiveMapCoords();
+        const lat = coords.lat;
+        const lon = coords.lon;
+
+        overlay.mountOrSyncMap(hostEl, {
+            lat: lat,
+            lon: lon,
+            panXM: _mapPanX,
+            panYM: _mapPanY,
+            cssPxPerM: cssPxPerM,
+            mapType: _satMapType,
+            alignMode: _satAlignMode,
+            onAlignChange: function (pos) {
+                if (!_satAlignMode || !pos) return;
+                _gpsLat = pos.lat;
+                _gpsLon = pos.lon;
+                _mapPanX = 0;
+                _mapPanY = 0;
+                _gpsLabel = "Aligned (" + _gpsLat.toFixed(4) + "\u00b0, " + _gpsLon.toFixed(4) + "\u00b0)";
+            }
+        }).then(function (mapInst) {
+            if (_solarEnabled && mapInst && global.WCPPGardenSolarOverlay && typeof global.WCPPGardenSolarOverlay.syncGroundOverlay === "function") {
+                global.WCPPGardenSolarOverlay.syncGroundOverlay(mapInst, {
+                    mode: _solarMode,
+                    month: _solarMonth,
+                    day: 21,
+                    hour: _solarHour,
+                    opacity: _solarOpacity
+                });
+            }
+        }).catch(function (err) {
+            if (err && err.code === "MAPS_KEY_MISSING") {
+                _satKeyMissing = true;
+                _satEnabled = false;
+                showToast("Google Maps browser key not set yet. Add GOOGLE_MAPS_BROWSER_KEY in wrangler.jsonc to enable Satellite View.");
+                renderSimulator();
+            }
+        });
+    }
+
+    function updateFarmSvgLayer(rootEl, season) {
+        const scope = rootEl || document;
+        const layer = scope.querySelector ? scope.querySelector("#wcppBsFarmSvgLayer") : document.getElementById("wcppBsFarmSvgLayer");
+        if (layer) {
+            layer.innerHTML = renderFarmSvg(season);
+            syncSatelliteOverlay(scope);
+            return;
+        }
+        const wrap = scope.querySelector ? scope.querySelector(".wcpp-bs-farm-svg-wrap") : null;
+        if (wrap) {
+            wrap.innerHTML = renderFarmMapWrapInnerHtml(season);
+            syncSatelliteOverlay(scope);
+        }
     }
 
     function renderFarmLayoutTab(season) {
@@ -2445,15 +3040,22 @@
             return '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="apply-std-bed" data-std-id="' + escHtml(pr.id) + '">' + escHtml(pr.name) + "</button>";
         }).join("");
 
-        const layerSwitches = [
+        const layerItems = [
             { key: "blockNames", label: "Block Names" },
             { key: "bedNumbers", label: "Bed Numbers" },
             { key: "tunnels", label: "Tunnels" },
             { key: "sunPath", label: "Sun Path" }
-        ].map(function (sw) {
+        ];
+        const activeLayerCount = layerItems.filter(function (sw) { return Boolean(_farmLayers[sw.key]); }).length;
+        const layerSwitches = layerItems.map(function (sw) {
             const on = Boolean(_farmLayers[sw.key]);
-            return '<button type="button" class="wcpp-bs-switch' + (on ? " is-on" : "") + '" data-action="toggle-farm-layer" data-layer="' + sw.key + '">' + escHtml(sw.label) + "</button>";
+            return '<button type="button" class="wcpp-bs-switch' + (on ? " is-on" : "") + '" data-action="toggle-farm-layer" data-layer="' + sw.key + '" aria-pressed="' + (on ? "true" : "false") + '">' + escHtml(sw.label) + "</button>";
         }).join("");
+        const layersPopoverHtml =
+            '<div class="wcpp-bs-layers-wrap">' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs wcpp-bs-layers-btn' + (_farmLayersOpen ? " is-open" : "") + '" data-action="toggle-farm-layers-menu" aria-expanded="' + (_farmLayersOpen ? "true" : "false") + '" title="Toggle map labels, tunnels &amp; sun path">Layers (' + activeLayerCount + "/" + layerItems.length + ") \u25be</button>" +
+                (_farmLayersOpen ? ('<div class="wcpp-bs-layers-popover" role="group" aria-label="Map Layers">' + layerSwitches + "</div>") : "") +
+            "</div>";
 
         const blocksListHtml = blocks.map(function (b) {
             const isSel = _selectedBlockId === b.id;
@@ -2480,7 +3082,7 @@
                 ? ("Hydrozone Mismatch \u00b7 Summer: " + hz.summerCadenceLabel)
                 : ("Summer Watering: " + hz.summerCadenceLabel + " (" + hz.dominantTier + ")");
 
-            return '<div class="wcpp-bs-entity-card' + contClass + '" style="' + (isSel ? "border-color:var(--bs-primary);" : "") + '">' +
+            return '<div class="wcpp-bs-entity-card' + contClass + (isSel ? " is-selected" : "") + '" data-entity-block-id="' + escHtml(b.id) + '">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
                     '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
                         "<strong>" + escHtml(b.name) + " (" + escHtml(getBlockTypeLabel(b)) + ")</strong>" +
@@ -2490,6 +3092,7 @@
                         '<span class="wcpp-bs-hydrozone-badge ' + hzCls + '" title="' + escHtml((hz.notes || []).join(" ")) + '">' + svgIcon("droplet", 11) + "<span>" + escHtml(hzBadgeText) + "</span></span>" +
                     "</div>" +
                     '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                        (b.type === "greenhouse" ? '<a href="greenhouse.html?blockId=' + encodeURIComponent(b.id) + '" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-xs" data-action="open-in-greenhouse" data-block-id="' + escHtml(b.id) + '" style="text-decoration:none;">Open in Greenhouse Designer (Pro) \u2192</a>' : "") +
                         '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-xs" data-action="open-playground" data-block-id="' + escHtml(b.id) + '" data-bed-number="1">' + svgIcon("playground", 12) + "<span>Plant Playground (" + placedCount + ")</span></button>" +
                         '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="edit-container-media" data-block-id="' + escHtml(b.id) + '">' + svgIcon("mix", 12) + "<span>Edit Media</span></button>" +
                         (isCustom ? '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="edit-block-shape" data-block-id="' + escHtml(b.id) + '">Edit Shape</button>' : "") +
@@ -2531,7 +3134,7 @@
                 ? (c.mToFt(s.heightM) + " ft tall")
                 : (Number(s.heightM).toFixed(1).replace(/\.0$/, "") + " m tall");
             const unitLabel = isImp ? "ft" : "m";
-            return '<div class="wcpp-bs-entity-card" style="' + (isSelS ? "border-color:var(--bs-interplant);" : "") + '">' +
+            return '<div class="wcpp-bs-entity-card' + (isSelS ? " is-selected is-selected-structure" : "") + '" data-entity-structure-id="' + escHtml(s.id) + '">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
                     '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
                         "<strong>" + escHtml(s.name) + "</strong>" +
@@ -2603,7 +3206,7 @@
         }).join("") : '<p style="margin:0; font-size:0.83rem; color:var(--bs-muted);">No movable tunnels in this season.</p>';
 
         const solarPos = typeof c.computeSolarPosition === "function"
-            ? c.computeSolarPosition(_shadowMonth, _shadowHour, 49.19)
+            ? c.computeSolarPosition(_shadowMonth, _shadowHour, _gpsLat !== null ? _gpsLat : 49.2, _shadowDay, _gpsLon)
             : { altitudeDeg: 45, azimuthDeg: 180, isDaylight: true };
         const shadowMonthOpts = [3, 4, 5, 6, 7, 8, 9, 10].map(function (mo) {
             return '<option value="' + mo + '"' + (_shadowMonth === mo ? " selected" : "") + ">" + MONTHS[mo - 1] + "</option>";
@@ -2617,18 +3220,59 @@
             return '<button type="button" class="wcpp-bs-seg-btn' + (active ? " is-active" : "") + '" data-action="set-shadow-month" data-month="' + sp.mo + '">' + sp.label + "</button>";
         }).join("");
 
-        return '<div class="wcpp-bs-split-layout">' +
-            '<div style="display:flex; flex-direction:column; gap:16px;">' +
-                '<div class="wcpp-bs-card">' +
-                    '<div class="wcpp-bs-card-header"><h3>Standard Bed Defaults</h3></div>' +
-                    '<div class="wcpp-bs-preset-pills">' + presetsHtml + "</div>" +
-                    '<div class="wcpp-bs-form-grid">' +
-                        '<div class="wcpp-bs-field"><label>Bed Width (' + (isImp ? "in" : "cm") + ')</label><input class="wcpp-bs-input" type="number" min="12" value="' + widthVal + '" data-std-input="bedWidth"></div>' +
-                        '<div class="wcpp-bs-field"><label>Path Width (' + (isImp ? "in" : "cm") + ')</label><input class="wcpp-bs-input" type="number" min="6" value="' + pathVal + '" data-std-input="pathWidth"></div>' +
-                        '<div class="wcpp-bs-field"><label>Bed Length (' + (isImp ? "ft" : "m") + ')</label><input class="wcpp-bs-input" type="number" step="0.5" min="1" value="' + lenVal + '" data-std-input="bedLength"></div>' +
-                        '<div class="wcpp-bs-field"><label>Nursery Bench (' + (isImp ? "ft\u00b2" : "m\u00b2") + ')</label><input class="wcpp-bs-input" type="number" min="1" value="' + benchVal + '" data-std-input="benchArea"></div>' +
+        const selStructRaw = _selectedStructureId ? structures.find(function (s) { return s.id === _selectedStructureId; }) : null;
+        const selStruct = selStructRaw
+            ? (typeof c.normalizeShadeStructure === "function" ? c.normalizeShadeStructure(selStructRaw, 0) : selStructRaw)
+            : null;
+        const selBlock = (!selStruct && _selectedBlockId) ? blocks.find(function (b) { return b.id === _selectedBlockId; }) : null;
+        let selectionBarHtml = "";
+        if (selBlock) {
+            const selIsCustom = selBlock.shapeType === "custom" && Boolean(selBlock.customShape);
+            const selPlacedCount = getBlockPlacedPlantCount(season, selBlock.id);
+            selectionBarHtml =
+                '<div class="wcpp-bs-selection-bar is-active" role="region" aria-label="Selected Bed or Container Actions">' +
+                    '<div class="wcpp-bs-selbar-title">' +
+                        '<span class="wcpp-bs-selbar-dot"></span>' +
+                        '<strong class="wcpp-bs-selbar-name" title="' + escHtml(selBlock.name) + '">' + escHtml(selBlock.name) + "</strong>" +
                     "</div>" +
-                "</div>" +
+                    '<div class="wcpp-bs-selbar-actions">' +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-xs" data-action="open-playground" data-block-id="' + escHtml(selBlock.id) + '" data-bed-number="1">' + svgIcon("playground", 12) + "<span>Plant Playground (" + selPlacedCount + ")</span></button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="edit-container-media" data-block-id="' + escHtml(selBlock.id) + '">' + svgIcon("mix", 12) + "<span>Edit Media</span></button>" +
+                        (selIsCustom ? '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="edit-block-shape" data-block-id="' + escHtml(selBlock.id) + '">Edit Shape</button>' : "") +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="rotate-block-90" data-block-id="' + escHtml(selBlock.id) + '">Rotate +90\u00b0</button>' +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="duplicate-block" data-block-id="' + escHtml(selBlock.id) + '">Duplicate</button>' +
+                        '<button type="button" class="wcpp-bs-chip-toggle' + (selBlock.isFallow ? " is-on" : "") + '" data-action="toggle-fallow" data-block-id="' + escHtml(selBlock.id) + '">Fallow' + (selBlock.isFallow ? ": ON" : "") + "</button>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-danger wcpp-bs-btn-xs" data-action="delete-block" data-block-id="' + escHtml(selBlock.id) + '">Remove</button>' +
+                    "</div>" +
+                    '<button type="button" class="wcpp-bs-selbar-close" data-action="deselect-farm-entity" aria-label="Deselect" title="Deselect (Esc)">\u00d7</button>' +
+                "</div>";
+        } else if (selStruct) {
+            const selHDisp = isImp
+                ? (c.mToFt(selStruct.heightM) + " ft tall")
+                : (Number(selStruct.heightM).toFixed(1).replace(/\.0$/, "") + " m tall");
+            const selAngleDisp = Math.round(Number(selStruct.angleDeg) || 0) + "\u00b0";
+            selectionBarHtml =
+                '<div class="wcpp-bs-selection-bar is-active is-structure" role="region" aria-label="Selected Shade Structure Actions">' +
+                    '<div class="wcpp-bs-selbar-title">' +
+                        '<span class="wcpp-bs-selbar-dot"></span>' +
+                        '<strong class="wcpp-bs-selbar-name" title="' + escHtml(selStruct.name) + '">' + escHtml(selStruct.name) + "</strong>" +
+                        '<span class="wcpp-bs-badge wcpp-bs-selbar-meta">' + escHtml(selHDisp + " \u00b7 " + selAngleDisp) + "</span>" +
+                    "</div>" +
+                    '<div class="wcpp-bs-selbar-actions">' +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="rotate-structure-45" data-structure-id="' + escHtml(selStruct.id) + '">Rotate +45\u00b0</button>' +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-danger wcpp-bs-btn-xs" data-action="delete-structure" data-structure-id="' + escHtml(selStruct.id) + '">Remove</button>' +
+                    "</div>" +
+                    '<button type="button" class="wcpp-bs-selbar-close" data-action="deselect-farm-entity" aria-label="Deselect" title="Deselect (Esc)">\u00d7</button>' +
+                "</div>";
+        } else {
+            selectionBarHtml =
+                '<div class="wcpp-bs-selection-bar is-empty" role="region" aria-label="Selected Map Shape Actions">' +
+                    '<span class="wcpp-bs-selbar-hint">Click any bed, container, or shade structure on the map for quick actions</span>' +
+                "</div>";
+        }
+
+        return '<div class="wcpp-bs-split-layout' + (_farmMapExpanded ? " is-map-expanded" : "") + '">' +
+            '<div class="wcpp-bs-split-rail" style="display:flex; flex-direction:column; gap:12px;">' +
                 '<div class="wcpp-bs-card">' +
                     '<div class="wcpp-bs-card-header">' +
                         "<h3>Field Blocks, Greenhouses &amp; Containers</h3>" +
@@ -2643,40 +3287,64 @@
                     "</div>" +
                     '<div class="wcpp-bs-entity-list">' + blocksListHtml + "</div>" +
                 "</div>" +
-                '<div class="wcpp-bs-card">' +
-                    '<div class="wcpp-bs-card-header">' +
-                        "<h3>Shade Structures &amp; Obstacles (" + structures.length + ")</h3>" +
-                        '<div style="display:flex; gap:5px; flex-wrap:wrap;">' + structurePresetBtns + "</div>" +
-                    "</div>" +
-                    '<div class="wcpp-bs-entity-list">' + structuresListHtml + "</div>" +
-                "</div>" +
-                '<div class="wcpp-bs-card">' +
-                    '<div class="wcpp-bs-card-header">' +
-                        "<h3>My Custom Shapes (" + savedShapes.length + ")</h3>" +
-                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="open-shape-designer">' + svgIcon("plus", 12) + "<span>New Shape</span></button>" +
-                    "</div>" +
-                    '<div class="wcpp-bs-saved-shapes-grid">' + savedShapesHtml + "</div>" +
-                "</div>" +
-                '<div class="wcpp-bs-card">' +
-                    '<div class="wcpp-bs-card-header"><h3>Movable Tunnels</h3></div>' +
-                    '<div class="wcpp-bs-entity-list" style="margin-bottom:12px;">' + tunnelsListHtml + "</div>" +
-                    (blocks.length ? (
-                        '<div class="wcpp-bs-form-grid" style="padding-top:10px; border-top:1px solid var(--bs-border-soft);">' +
-                            '<div class="wcpp-bs-field"><label>Tunnel Name</label><input class="wcpp-bs-input" id="wcppNewTunnelName" type="text" value="Caterpillar Tunnel ' + (tunnels.length + 1) + '"></div>' +
-                            '<div class="wcpp-bs-field"><label>Type</label><select class="wcpp-bs-select" id="wcppNewTunnelType"><option value="Caterpillar">Caterpillar</option><option value="Mini">Mini Hoop</option><option value="High">High Tunnel</option></select></div>' +
-                            '<div class="wcpp-bs-field"><label>Block</label><select class="wcpp-bs-select" id="wcppNewTunnelBlock">' + blockOptions + "</select></div>" +
-                            '<div class="wcpp-bs-field"><label>Start Bed</label><input class="wcpp-bs-input" id="wcppNewTunnelStart" type="number" min="1" value="1"></div>' +
-                            '<div class="wcpp-bs-field"><label>End Bed</label><input class="wcpp-bs-input" id="wcppNewTunnelEnd" type="number" min="1" value="2"></div>' +
-                            '<div class="wcpp-bs-field" style="grid-column:1 / -1;"><label>Reserve Side Beds for Tunnel Legs</label><label style="display:flex;align-items:center;gap:6px;min-height:36px;font-weight:700;"><input type="checkbox" id="wcppNewTunnelDisable" checked> Reserve Side Beds for Tunnel Legs</label><div style="font-size:0.75rem;color:var(--bs-muted);margin-top:2px;">Keeps the beds on either side of the tunnel unplanted so hoops and anchors have room.</div></div>' +
+                '<details class="wcpp-bs-card wcpp-bs-accordion" data-accordion-key="std-defaults"' + (_openLayoutAccordions.has("std-defaults") ? " open" : "") + '>' +
+                    '<summary class="wcpp-bs-accordion-summary"><h3>Standard Bed Defaults</h3><span class="wcpp-bs-badge">' + escHtml(widthVal + (isImp ? " in" : " cm") + " \u00d7 " + lenVal + (isImp ? " ft" : " m")) + "</span></summary>" +
+                    '<div class="wcpp-bs-accordion-body">' +
+                        '<div class="wcpp-bs-preset-pills">' + presetsHtml + "</div>" +
+                        '<div class="wcpp-bs-form-grid">' +
+                            '<div class="wcpp-bs-field"><label>Bed Width (' + (isImp ? "in" : "cm") + ')</label><input class="wcpp-bs-input" type="number" min="12" value="' + widthVal + '" data-std-input="bedWidth"></div>' +
+                            '<div class="wcpp-bs-field"><label>Path Width (' + (isImp ? "in" : "cm") + ')</label><input class="wcpp-bs-input" type="number" min="6" value="' + pathVal + '" data-std-input="pathWidth"></div>' +
+                            '<div class="wcpp-bs-field"><label>Bed Length (' + (isImp ? "ft" : "m") + ')</label><input class="wcpp-bs-input" type="number" step="0.5" min="1" value="' + lenVal + '" data-std-input="bedLength"></div>' +
+                            '<div class="wcpp-bs-field"><label>Nursery Bench (' + (isImp ? "ft\u00b2" : "m\u00b2") + ')</label><input class="wcpp-bs-input" type="number" min="1" value="' + benchVal + '" data-std-input="benchArea"></div>' +
                         "</div>" +
-                        '<div style="margin-top:10px;"><button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-sm" data-action="add-tunnel">' + svgIcon("plus", 13) + "<span>Add Movable Tunnel</span></button></div>"
-                    ) : "") +
-                "</div>" +
+                    "</div>" +
+                "</details>" +
+                '<details class="wcpp-bs-card wcpp-bs-accordion" data-accordion-key="shade-structures"' + (_openLayoutAccordions.has("shade-structures") ? " open" : "") + '>' +
+                    '<summary class="wcpp-bs-accordion-summary"><h3>Shade Structures &amp; Obstacles (' + structures.length + ')</h3><span class="wcpp-bs-accordion-hint">Trees, fences, houses</span></summary>' +
+                    '<div class="wcpp-bs-accordion-body">' +
+                        '<div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;">' + structurePresetBtns + "</div>" +
+                        '<div class="wcpp-bs-entity-list">' + structuresListHtml + "</div>" +
+                    "</div>" +
+                "</details>" +
+                '<details class="wcpp-bs-card wcpp-bs-accordion" data-accordion-key="custom-shapes"' + (_openLayoutAccordions.has("custom-shapes") ? " open" : "") + '>' +
+                    '<summary class="wcpp-bs-accordion-summary"><h3>My Custom Shapes (' + savedShapes.length + ')</h3><span class="wcpp-bs-accordion-hint">Keyhole, L-shape, freeform</span></summary>' +
+                    '<div class="wcpp-bs-accordion-body">' +
+                        '<div style="margin-bottom:8px;"><button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="open-shape-designer">' + svgIcon("plus", 12) + "<span>New Shape</span></button></div>" +
+                        '<div class="wcpp-bs-saved-shapes-grid">' + savedShapesHtml + "</div>" +
+                    "</div>" +
+                "</details>" +
+                '<details class="wcpp-bs-card wcpp-bs-accordion" data-accordion-key="movable-tunnels"' + (_openLayoutAccordions.has("movable-tunnels") ? " open" : "") + '>' +
+                    '<summary class="wcpp-bs-accordion-summary"><h3>Movable Tunnels (' + tunnels.length + ')</h3><span class="wcpp-bs-accordion-hint">Caterpillar &amp; hoop houses</span></summary>' +
+                    '<div class="wcpp-bs-accordion-body">' +
+                        '<div class="wcpp-bs-entity-list" style="margin-bottom:12px;">' + tunnelsListHtml + "</div>" +
+                        (blocks.length ? (
+                            '<div class="wcpp-bs-form-grid" style="padding-top:10px; border-top:1px solid var(--bs-border-soft);">' +
+                                '<div class="wcpp-bs-field"><label>Tunnel Name</label><input class="wcpp-bs-input" id="wcppNewTunnelName" type="text" value="Caterpillar Tunnel ' + (tunnels.length + 1) + '"></div>' +
+                                '<div class="wcpp-bs-field"><label>Type</label><select class="wcpp-bs-select" id="wcppNewTunnelType"><option value="Caterpillar">Caterpillar</option><option value="Mini">Mini Hoop</option><option value="High">High Tunnel</option></select></div>' +
+                                '<div class="wcpp-bs-field"><label>Block</label><select class="wcpp-bs-select" id="wcppNewTunnelBlock">' + blockOptions + "</select></div>" +
+                                '<div class="wcpp-bs-field"><label>Start Bed</label><input class="wcpp-bs-input" id="wcppNewTunnelStart" type="number" min="1" value="1"></div>' +
+                                '<div class="wcpp-bs-field"><label>End Bed</label><input class="wcpp-bs-input" id="wcppNewTunnelEnd" type="number" min="1" value="2"></div>' +
+                                '<div class="wcpp-bs-field" style="grid-column:1 / -1;"><label style="display:flex;align-items:center;gap:6px;min-height:32px;font-weight:700;cursor:pointer;"><input type="checkbox" id="wcppNewTunnelDisable" checked> Reserve Side Beds for Tunnel Legs</label><div style="font-size:0.75rem;color:var(--bs-muted);margin-top:2px;">Keeps the beds on either side of the tunnel unplanted so hoops and anchors have room.</div></div>' +
+                            "</div>" +
+                            '<div style="margin-top:10px;"><button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-sm" data-action="add-tunnel">' + svgIcon("plus", 13) + "<span>Add Movable Tunnel</span></button></div>"
+                        ) : "") +
+                    "</div>" +
+                "</details>" +
             "</div>" +
-            '<div class="wcpp-bs-card">' +
-                '<div class="wcpp-bs-card-header">' +
-                    "<h3>Physical Garden Map (To Scale)</h3>" +
+            '<div class="wcpp-bs-card wcpp-bs-map-card">' +
+                '<div class="wcpp-bs-card-header wcpp-bs-map-header">' +
+                    '<div class="wcpp-bs-map-title-row">' +
+                        "<h3>Physical Garden Map (To Scale)</h3>" +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs wcpp-bs-expand-map-btn' + (_farmMapExpanded ? " wcpp-bs-btn-primary" : "") + '" data-action="toggle-farm-map-expand" aria-pressed="' + (_farmMapExpanded ? "true" : "false") + '" title="' + (_farmMapExpanded ? "Show left-hand blocks &amp; settings list" : "Collapse left-hand list to expand map") + '">' + (_farmMapExpanded ? "Show List" : "Expand Map") + "</button>" +
+                    "</div>" +
                     '<div class="wcpp-bs-toolbar-group">' +
+                        '<div class="wcpp-bs-segmented" role="group" aria-label="Map Zoom Controls">' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="farm-zoom-out" title="Zoom Out" aria-label="Zoom Out">\u2212</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="farm-zoom-in" title="Zoom In" aria-label="Zoom In">+</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="farm-zoom-fit" title="Fit All Blocks">Fit</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="farm-zoom-reset" title="Reset Zoom &amp; Pan">Reset</button>' +
+                        "</div>" +
+                        '<span class="wcpp-bs-badge" id="wcppBsFarmZoomBadge">' + Math.round(_mapZoom * 100) + "%</span>" +
                         '<div class="wcpp-bs-segmented" role="group" aria-label="Map Ruler Units">' +
                             ["ft", "m", "cm"].map(function (u) {
                                 const activeU = _farmAxisUnit || (isImp ? "ft" : "m");
@@ -2686,10 +3354,14 @@
                         '<button type="button" class="wcpp-bs-chip-toggle' + (_farmSnapEnabled ? " is-on" : "") + '" data-action="toggle-farm-snap" aria-pressed="' + (_farmSnapEnabled ? "true" : "false") + '" title="Snap dragged beds to 0.5 m / 1 ft grid or move freely">' +
                             escHtml(_farmSnapEnabled ? ("Snap Grid: " + (isImp ? "1 ft" : "0.5 m")) : "Snap Grid: Free") +
                         "</button>" +
-                        layerSwitches +
+                        '<button type="button" class="wcpp-bs-chip-toggle wcpp-bs-measure-toggle' + (_measureActive ? " is-on" : "") + '" data-action="toggle-farm-measure" aria-pressed="' + (_measureActive ? "true" : "false") + '" title="Measure distances &amp; areas on the map (Shortcut: M)">' +
+                            svgIcon("ruler", 13) + "<span>Measure</span>" +
+                        "</button>" +
+                        '<button type="button" class="wcpp-bs-switch' + (_satEnabled ? " is-on" : "") + '" data-action="toggle-sat-overlay" aria-pressed="' + (_satEnabled ? "true" : "false") + '">Satellite View</button>' +
+                        '<button type="button" class="wcpp-bs-switch' + (_solarEnabled ? " is-on" : "") + '" data-action="toggle-solar-overlay" aria-pressed="' + (_solarEnabled ? "true" : "false") + '">Solar Shade<span class="wcpp-bs-pro-pill">Pro</span></button>' +
+                        layersPopoverHtml +
                     "</div>" +
                 "</div>" +
-                '<p class="wcpp-bs-farm-hint">Drag any bed, greenhouse, container, custom shape, or shade structure on the grid to reposition \u00b7 Drag the top handle to rotate</p>' +
                 '<div class="wcpp-bs-shadow-scrubber" role="region" aria-label="Sun and Cast Shadow Scrubber">' +
                     '<button type="button" class="wcpp-bs-switch' + (_shadowShow ? " is-on" : "") + '" data-action="toggle-shadow-overlay" aria-pressed="' + (_shadowShow ? "true" : "false") + '">Show Shadows</button>' +
                     '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs' + (_gpsLat !== null ? " wcpp-bs-btn-primary" : "") + '" data-action="use-my-gps"' + (_gpsLoading ? " disabled" : "") + '>' + escHtml(_gpsLoading ? "Locating\u2026" : (_gpsLat !== null ? "GPS Active" : "Use My GPS")) + "</button>" +
@@ -2698,24 +3370,122 @@
                     '<label for="wcppShadowHourSlider" style="font-weight:800;">Time:</label>' +
                     '<input id="wcppShadowHourSlider" type="range" min="7" max="20" step="1" value="' + _shadowHour + '" data-action="shadow-hour-slider" aria-label="Shadow Time of Day (7 AM to 8 PM)">' +
                     '<span class="wcpp-bs-shadow-readout" id="wcppBsShadowReadout">' + escHtml((function () {
-                        const lat = _gpsLat !== null ? _gpsLat : 49.2;
+                        const mc = getActiveMapCoords();
+                        const lat = mc.lat;
+                        const lon = mc.lon;
                         const sp = typeof c.computeSolarPosition === "function"
-                            ? c.computeSolarPosition(_shadowMonth, _shadowHour, lat, _shadowDay, _gpsLon)
+                            ? c.computeSolarPosition(_shadowMonth, _shadowHour, lat, _shadowDay, lon)
                             : solarPos;
                         const peak = typeof c.computeSunPeakSummary === "function"
-                            ? c.computeSunPeakSummary(_shadowMonth, _shadowDay, lat, _gpsLon, _gpsLabel)
+                            ? c.computeSunPeakSummary(_shadowMonth, _shadowDay, lat, lon, _gpsLabel || mc.label)
+                            : null;
+                        const pd = typeof c.computePhotoperiodAndDli === "function"
+                            ? c.computePhotoperiodAndDli(_shadowMonth, _shadowDay, lat)
                             : null;
                         const base = MONTHS[_shadowMonth - 1] + " " + _shadowDay + " \u00b7 " + formatHour12(_shadowHour) + " \u00b7 Alt " + Math.round(sp.altitudeDeg) + "\u00b0 \u00b7 Az " + Math.round(sp.azimuthDeg) + "\u00b0";
-                        return peak && peak.peakAltitudeDeg ? (base + " \u00b7 Peak " + Math.round(peak.peakAltitudeDeg) + "\u00b0" + (peak.peakTimeLabel ? " @ " + peak.peakTimeLabel : "")) : base;
+                        const peakPart = peak && peak.peakAltitudeDeg ? (" \u00b7 Peak " + Math.round(peak.peakAltitudeDeg) + "\u00b0" + (peak.peakTimeLabel ? " @ " + peak.peakTimeLabel : "")) : "";
+                        const pdPart = pd ? (" \u00b7 " + pd.photoperiodHrs + "h daylight \u00b7 ~" + pd.dliMol + " DLI (" + pd.lightTier + ")") : "";
+                        return base + peakPart + pdPart;
                     })()) + "</span>" +
                 "</div>" +
-                '<div class="wcpp-bs-slider-row" style="margin-bottom:12px;">' +
-                    '<label for="wcppSunSlider" style="font-size:0.82rem; font-weight:800;">Sun Orientation Angle:</label>' +
-                    '<input id="wcppSunSlider" type="range" min="0" max="360" value="' + _sunOrientationDeg + '" data-action="sun-slider">' +
-                    '<span class="wcpp-bs-badge">' + _sunOrientationDeg + "\u00b0</span>" +
-                "</div>" +
+                '<details class="wcpp-bs-map-drawer" data-accordion-key="map-drawer"' + (_openLayoutAccordions.has("map-drawer") || _satEnabled || _elevData ? " open" : "") + ">" +
+                    '<summary class="wcpp-bs-map-drawer-summary">' +
+                        '<span>Sun Angle (' + _sunOrientationDeg + '\u00b0), Satellite Alignment &amp; Elevation</span>' +
+                        '<span class="wcpp-bs-map-drawer-hint">Drag beds to move \u00b7 Top handle to rotate \u00b7 Empty grid to pan</span>' +
+                    "</summary>" +
+                    '<div class="wcpp-bs-map-drawer-body">' +
+                        '<div class="wcpp-bs-slider-row">' +
+                            '<label for="wcppSunSlider" style="font-size:0.82rem; font-weight:800;">Sun Orientation Angle:</label>' +
+                            '<input id="wcppSunSlider" type="range" min="0" max="360" value="' + _sunOrientationDeg + '" data-action="sun-slider"' + (_satEnabled ? " disabled" : "") + '>' +
+                            '<span class="wcpp-bs-badge">' + _sunOrientationDeg + "\u00b0</span>" +
+                            '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="snap-sun-noon"' + (_satEnabled ? " disabled" : "") + ' title="Snap Sun Orientation to True Solar Noon (180\u00b0 S in N. Hemisphere, 0\u00b0 N in S. Hemisphere)">Snap True Solar Noon</button>' +
+                            (_satEnabled ? '<span style="font-size:0.74rem; font-weight:700; color:#15803d;">\u2713 Map North Locked</span>' : "") +
+                        "</div>" +
+                        '<div class="wcpp-bs-sat-bar" role="region" aria-label="Satellite Overlay and Elevation Controls">' +
+                            (_satEnabled ? (
+                                '<div class="wcpp-bs-segmented" role="group" aria-label="Map Interaction Mode">' +
+                                    '<button type="button" class="wcpp-bs-seg-btn' + (!_satAlignMode ? " is-active" : "") + '" data-action="set-sat-mode" data-mode="edit" title="Single-finger drags beds; 2-finger pinch/drag pans &amp; zooms map">Edit Beds</button>' +
+                                    '<button type="button" class="wcpp-bs-seg-btn' + (_satAlignMode ? " is-active" : "") + '" data-action="set-sat-mode" data-mode="align" title="Lock beds and drag/pinch satellite map directly to align">Align Map</button>' +
+                                "</div>" +
+                                '<div class="wcpp-bs-segmented" role="group" aria-label="Satellite Map Type">' +
+                                    '<button type="button" class="wcpp-bs-seg-btn' + (_satMapType === "satellite" ? " is-active" : "") + '" data-action="set-sat-type" data-map-type="satellite">Sat</button>' +
+                                    '<button type="button" class="wcpp-bs-seg-btn' + (_satMapType === "hybrid" ? " is-active" : "") + '" data-action="set-sat-type" data-map-type="hybrid">Hybrid</button>' +
+                                "</div>" +
+                                '<label for="wcppSatOpacitySlider" style="font-weight:700;">Opacity:</label>' +
+                                '<input id="wcppSatOpacitySlider" type="range" min="20" max="100" step="2" value="' + Math.round(_satOpacity * 100) + '" data-action="sat-opacity" style="width:78px;" aria-label="Satellite Imagery Opacity">'
+                            ) : (_satKeyMissing ? '<span style="font-size:0.75rem; color:var(--bs-muted);">Add <code>GOOGLE_MAPS_BROWSER_KEY</code> to enable satellite tiles</span>' : "")) +
+                            '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="fetch-elevation"' + (_elevLoading ? " disabled" : "") + '>' + escHtml(_elevLoading ? "Checking Elevation\u2026" : (_elevData ? "Refresh Elevation" : "Elevation & Slope")) + "</button>" +
+                            (_elevData ? (
+                                '<span class="wcpp-bs-elev-badge" title="Provider: ' + escHtml(_elevData.provider || "open-meteo") + '">' +
+                                    escHtml(
+                                        "Elev: " + (isImp ? (Math.round(_elevData.centerElevationM * 3.28084) + " ft") : (_elevData.centerElevationM + " m")) +
+                                        " \u00b7 Slope: " + _elevData.slopePct + "% (" + _elevData.gradeLabel + ") \u2193 " + _elevData.drainageCardinal
+                                    ) +
+                                "</span>" +
+                                '<button type="button" class="wcpp-bs-switch' + (_elevShowDrainage ? " is-on" : "") + '" data-action="toggle-drainage-arrow" aria-pressed="' + (_elevShowDrainage ? "true" : "false") + '">Drainage Arrow</button>'
+                            ) : "") +
+                        "</div>" +
+                    "</div>" +
+                "</details>" +
+                (_solarUpgradePrompt ? (
+                    '<div class="wcpp-bs-solar-upgrade" role="region" aria-label="Plant Project Pro Required">' +
+                        '<div><strong>Solar Shade Mapping (Pro)</strong> \u2014 Unlock real-world aerial sunlight heatmaps, hourly tree &amp; building shade scrubbing, and point sun-hour inspection.</div>' +
+                        '<div style="display:flex; gap:6px; align-items:center;">' +
+                            '<a href="/pricing" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-xs">Upgrade to Pro</a>' +
+                            '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="dismiss-solar-upgrade">Dismiss</button>' +
+                        "</div>" +
+                    "</div>"
+                ) : "") +
+                (_solarEnabled ? (
+                    '<div class="wcpp-bs-solar-panel" role="region" aria-label="Solar Shade Mapping Controls">' +
+                        '<div class="wcpp-bs-solar-row">' +
+                            '<div class="wcpp-bs-segmented" role="group" aria-label="Solar Layer Mode">' +
+                                '<button type="button" class="wcpp-bs-seg-btn' + (_solarMode === "annual" ? " is-active" : "") + '" data-action="set-solar-mode" data-solar-mode="annual">Annual Sunlight</button>' +
+                                '<button type="button" class="wcpp-bs-seg-btn' + (_solarMode === "hourly" ? " is-active" : "") + '" data-action="set-solar-mode" data-solar-mode="hourly">Hourly Shade</button>' +
+                            "</div>" +
+                            '<div class="wcpp-bs-segmented" role="group" aria-label="Solar Radius">' +
+                                [25, 50, 100].map(function (r) {
+                                    return '<button type="button" class="wcpp-bs-seg-btn' + (_solarRadiusM === r ? " is-active" : "") + '" data-action="set-solar-radius" data-radius="' + r + '">' + r + "m</button>";
+                                }).join("") +
+                            "</div>" +
+                            '<label for="wcppSolarOpacitySlider" style="font-weight:700;">Opacity:</label>' +
+                            '<input id="wcppSolarOpacitySlider" type="range" min="0" max="100" step="2" value="' + Math.round(_solarOpacity * 100) + '" data-action="solar-opacity" style="width:78px;" aria-label="Solar Overlay Opacity">' +
+                            (_solarMode === "hourly" ? (
+                                '<select class="wcpp-bs-select" data-action="solar-month" aria-label="Solar Shade Month">' +
+                                    MONTHS.map(function (mName, idx) {
+                                        const mo = idx + 1;
+                                        return '<option value="' + mo + '"' + (_solarMonth === mo ? " selected" : "") + ">" + mName + "</option>";
+                                    }).join("") +
+                                "</select>" +
+                                '<label for="wcppSolarHourSlider" style="font-weight:700;">' + escHtml(formatHour12(_solarHour)) + "</label>" +
+                                '<input id="wcppSolarHourSlider" type="range" min="5" max="21" step="1" value="' + _solarHour + '" data-action="solar-hour" style="width:96px;" aria-label="Solar Shade Time of Day (5 AM to 9 PM)">'
+                            ) : "") +
+                        "</div>" +
+                        (_solarLoading ? '<div class="wcpp-bs-solar-skeleton">Downloading &amp; decoding aerial Solar GeoTIFF layers\u2026</div>' : "") +
+                        (_solarError ? '<div class="wcpp-bs-solar-error">' + escHtml(_solarError) + "</div>" : "") +
+                        '<div class="wcpp-bs-solar-legend">' +
+                            '<span>Heavy Shade</span><div class="wcpp-bs-solar-legend-bar"></div><span>Full Sun (kWh/kW/yr)</span>' +
+                            (_solarInspector ? (function () {
+                                const lat = getActiveMapCoords().lat;
+                                const pd = typeof c.computePhotoperiodAndDli === "function"
+                                    ? c.computePhotoperiodAndDli(_solarMonth, 21, lat, {
+                                        dailySunHours: _solarInspector.dailySunHours,
+                                        annualFluxKwh: _solarInspector.annualFluxKwh
+                                    })
+                                    : null;
+                                return '<span class="wcpp-bs-solar-inspector" id="wcppBsSolarInspector">' +
+                                    '<strong>' + escHtml(_solarInspector.category) + "</strong>" +
+                                    (_solarInspector.dailySunHours !== null ? (' \u00b7 ' + _solarInspector.dailySunHours + ' hrs/day (' + MONTHS[_solarMonth - 1] + ')') : "") +
+                                    (pd ? (' \u00b7 ' + pd.photoperiodHrs + 'h photoperiod \u00b7 ' + pd.dliMol + ' mol/m\u00b2/d DLI (' + pd.lightTier + ')') : "") +
+                                    (_solarInspector.annualFluxKwh !== null ? (' \u00b7 ' + _solarInspector.annualFluxKwh + ' kWh/kW/yr') : "") +
+                                "</span>";
+                            })() : '<span style="font-weight:500; color:#64748b;">Click anywhere on the map to inspect sun hours &amp; DLI</span>') +
+                        "</div>" +
+                    "</div>"
+                ) : "") +
+                selectionBarHtml +
+                '<div class="wcpp-bs-farm-svg-wrap' + (_satEnabled ? " is-sat-active" : "") + (_satEnabled && _satAlignMode ? " is-align-mode" : "") + '">' + renderFarmMapWrapInnerHtml(season) + "</div>" +
                 (getV6Module() && typeof getV6Module().renderFarmTimeLapseBar === "function" ? getV6Module().renderFarmTimeLapseBar(getV6Ctx(), season) : "") +
-                '<div class="wcpp-bs-farm-svg-wrap">' + renderFarmMapWrapInnerHtml(season) + "</div>" +
                 renderSunWarningsHtml(season) +
             "</div>" +
         "</div>";
@@ -3517,11 +4287,11 @@
                 : "0 active counters in bed";
 
             const cropChips = (pest.crops || []).map(function (cName) {
-                return '<span class="wcpp-bs-badge">' + escHtml(cName) + "</span>";
+                return '<button type="button" class="wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="' + escHtml(cName) + '">' + escHtml(cName) + "</button>";
             }).join("");
 
             const bioLinks = (pest.bioEntries || []).slice(0, 4).map(function (be) {
-                return '<a class="wcpp-bs-bio-pill" href="bios.html?entry=' + encodeURIComponent(be.id) + '" target="_blank" rel="noopener">' + escHtml(be.name) + " \u2197</a>";
+                return '<button type="button" class="wcpp-bs-bio-pill wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(be.id) + '">' + escHtml(be.name) + "</button>";
             }).join("");
 
             const hostCropsAttr = escHtml((pest.crops || []).join("|"));
@@ -3542,7 +4312,7 @@
                 'data-action="select-defense-pest" data-pest-id="' + escHtml(pest.id) + '" ' +
                 'tabindex="0" role="button" aria-pressed="' + (isSel ? "true" : "false") + '">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                    "<strong>" + escHtml(pest.name) + "</strong>" +
+                    '<button type="button" class="wcpp-token wcpp-token--pest wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(pest.id || pest.name) + '">' + escHtml(pest.name) + "</button>" +
                     '<span class="wcpp-bs-defense-status ' + (pest.isProtected ? "is-protected" : "is-unprotected") + '">' +
                         (pest.isProtected ? "Protected" : "Unprotected") +
                     "</span>" +
@@ -3559,9 +4329,44 @@
             "</div>";
         }).join("");
 
+        const renderPlantChipList = function (list) {
+            const seen = new Set();
+            return (list || []).map(function (c) { return String(c || "").trim(); }).filter(function (c) {
+                if (!c) return false;
+                const k = c.toLowerCase();
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+            }).map(function (c) {
+                return '<button type="button" class="wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="' + escHtml(c) + '">' + escHtml(c) + "</button>";
+            }).join("");
+        };
+
+        const renderPestChipList = function (list) {
+            // Deduplicate e.g. "Corn Earworm" when "Corn Earworm (Helicoverpa zea)" is also present
+            const items = (list || []).map(function (p) { return String(p || "").trim(); }).filter(Boolean);
+            const byBase = new Map();
+            items.forEach(function (p) {
+                const base = p.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+                const prev = byBase.get(base);
+                if (!prev || (p.indexOf("(") !== -1 && prev.indexOf("(") === -1)) {
+                    byBase.set(base, p);
+                }
+            });
+            return Array.from(byBase.values()).map(function (p) {
+                return '<button type="button" class="wcpp-token wcpp-token--pest wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(p) + '">' + escHtml(p) + "</button>";
+            }).join("");
+        };
+
         const diseaseSummary = (pd.diseases || []).length
-            ? '<div class="wcpp-bs-defense-card"><strong>Disease Watch (' + pd.diseases.length + ')</strong><div style="font-size:0.79rem; color:var(--bs-muted);">' +
-                pd.diseases.slice(0, 6).map(function (dis) { return escHtml(dis.name) + " (" + escHtml(dis.crops.slice(0, 3).join(", ")) + ")"; }).join(" \u00b7 ") +
+            ? '<div class="wcpp-bs-defense-card"><strong>Disease Watch (' + pd.diseases.length + ')</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">' +
+                pd.diseases.slice(0, 16).map(function (dis) {
+                    var disBtn = '<button type="button" class="wcpp-token wcpp-token--pest wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(dis.id || dis.name) + '">' + escHtml(dis.name) + "</button>";
+                    var cropBtns = (dis.crops && dis.crops.length) ? renderPlantChipList(dis.crops) : "";
+                    return '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' + disBtn +
+                        (cropBtns ? '<span style="font-size:0.72rem; color:var(--bs-muted);">on</span>' + cropBtns : "") +
+                        "</div>";
+                }).join("") +
               "</div></div>"
             : "";
 
@@ -3574,17 +4379,21 @@
         const predsList = pd.predators || [];
         const predatorCards = predsList.map(function (pred) {
             const bioLinks = (pred.bioEntries || []).slice(0, 4).map(function (be) {
-                return '<a class="wcpp-bs-bio-pill" href="bios.html?entry=' + encodeURIComponent(be.id) + '" target="_blank" rel="noopener">' + escHtml(be.name) + " \u2197</a>";
+                return '<button type="button" class="wcpp-bs-bio-pill wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(be.id) + '">' + escHtml(be.name) + "</button>";
             }).join("");
             const supCrops = (pred.supportedByCrops && pred.supportedByCrops.length) ? pred.supportedByCrops : (pred.crops || []);
+            const supChips = renderPlantChipList(supCrops);
+            const counterChips = renderPestChipList(pred.targetsPestNames);
             return '<div class="wcpp-bs-defense-card' + getCounterMatchClass(pred.targetsPests) + '">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                    "<strong>" + escHtml(pred.name) + "</strong>" +
+                    '<button type="button" class="wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml((pred.bioEntries && pred.bioEntries[0] && pred.bioEntries[0].id) || pred.name) + '"><strong>' + escHtml(pred.name) + "</strong></button>" +
                     '<span class="wcpp-bs-defense-role-badge">' + escHtml(pred.roleLabel || "Beneficial Insect") + "</span>" +
                 "</div>" +
-                '<div style="font-size:0.78rem; color:var(--bs-muted);">Supported by: ' + escHtml(supCrops.join(", ")) + "</div>" +
-                (pred.targetsPestNames && pred.targetsPestNames.length
-                    ? '<div style="font-size:0.76rem; color:var(--bs-primary); font-weight:700;">Counters: ' + escHtml(pred.targetsPestNames.join(", ")) + "</div>"
+                (supChips
+                    ? '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;"><span style="font-size:0.74rem; color:var(--bs-muted); font-weight:700;">Supported by:</span>' + supChips + "</div>"
+                    : "") +
+                (counterChips
+                    ? '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;"><span style="font-size:0.74rem; color:var(--bs-primary); font-weight:700;">Counters:</span>' + counterChips + "</div>"
                     : "") +
                 (bioLinks ? '<div class="wcpp-bs-bio-links">' + bioLinks + "</div>" : "") +
             "</div>";
@@ -3595,16 +4404,20 @@
         });
         const repelCards = repelItems.map(function (bio) {
             const bioLinks = (bio.bioEntries || []).slice(0, 3).map(function (be) {
-                return '<a class="wcpp-bs-bio-pill" href="bios.html?entry=' + encodeURIComponent(be.id) + '" target="_blank" rel="noopener">' + escHtml(be.name) + " \u2197</a>";
+                return '<button type="button" class="wcpp-bs-bio-pill wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(be.id) + '">' + escHtml(be.name) + "</button>";
             }).join("");
+            const srcChips = bio.sourceCrop ? renderPlantChipList([bio.sourceCrop]) : "";
+            const targetChips = renderPestChipList((bio.targetsPestNames && bio.targetsPestNames.length) ? bio.targetsPestNames : (bio.targets || []));
             return '<div class="wcpp-bs-defense-card' + getCounterMatchClass(bio.targetsPests) + '">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
                     "<strong>" + escHtml(bio.name) + "</strong>" +
                     '<span class="wcpp-bs-defense-role-badge">' + escHtml(bio.roleLabel || "Repellent Companion") + "</span>" +
                 "</div>" +
-                '<div style="font-size:0.78rem; color:var(--bs-muted);">Source: ' + escHtml(bio.sourceCrop) + (bio.targets && bio.targets.length ? " \u00b7 Targets: " + escHtml(bio.targets.slice(0, 4).join(", ")) : "") + "</div>" +
-                (bio.targetsPestNames && bio.targetsPestNames.length
-                    ? '<div style="font-size:0.76rem; color:var(--bs-primary); font-weight:700;">Counters: ' + escHtml(bio.targetsPestNames.join(", ")) + "</div>"
+                (srcChips
+                    ? '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;"><span style="font-size:0.74rem; color:var(--bs-muted); font-weight:700;">Source:</span>' + srcChips + "</div>"
+                    : "") +
+                (targetChips
+                    ? '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;"><span style="font-size:0.74rem; color:var(--bs-primary); font-weight:700;">Counters:</span>' + targetChips + "</div>"
                     : "") +
                 (bioLinks ? '<div class="wcpp-bs-bio-links">' + bioLinks + "</div>" : "") +
             "</div>";
@@ -3615,8 +4428,9 @@
                 id: b.id,
                 name: b.name,
                 roleLabel: b.roleLabel || "Microbial Ally",
+                sourceCrop: b.sourceCrop || "",
                 sourceText: "Associated with: " + b.sourceCrop,
-                targetsText: (b.targets && b.targets.length) ? b.targets.slice(0, 4).join(", ") : "",
+                targetsList: (b.targets && b.targets.length) ? b.targets.slice(0, 6) : [],
                 targetsPests: b.targetsPests || [],
                 bioEntries: b.bioEntries || []
             };
@@ -3633,8 +4447,9 @@
                     id: "bios-" + cb.id,
                     name: cb.name,
                     roleLabel: cb.roleLabel || "Beneficial Insect",
+                    sourceCrop: "",
                     sourceText: "Targeted biocontrol for " + selectedPestObj.name,
-                    targetsText: cb.targets || "",
+                    targetsList: cb.targets ? String(cb.targets).split(/[,;]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 6) : [],
                     targetsPests: [selectedPestObj.id],
                     bioEntries: [{ id: cb.id, name: cb.name }]
                 });
@@ -3642,14 +4457,21 @@
         }
         const allyCards = allyItems.map(function (ally) {
             const bioLinks = (ally.bioEntries || []).slice(0, 3).map(function (be) {
-                return '<a class="wcpp-bs-bio-pill" href="bios.html?entry=' + encodeURIComponent(be.id) + '" target="_blank" rel="noopener">' + escHtml(be.name) + " \u2197</a>";
+                return '<button type="button" class="wcpp-bs-bio-pill wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(be.id) + '">' + escHtml(be.name) + "</button>";
             }).join("");
+            const srcChips = ally.sourceCrop ? renderPlantChipList([ally.sourceCrop]) : "";
+            const targetChips = renderPestChipList(ally.targetsList);
             return '<div class="wcpp-bs-defense-card' + getCounterMatchClass(ally.targetsPests) + '">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                    "<strong>" + escHtml(ally.name) + "</strong>" +
+                    '<button type="button" class="wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml((ally.bioEntries && ally.bioEntries[0] && ally.bioEntries[0].id) || ally.name) + '"><strong>' + escHtml(ally.name) + "</strong></button>" +
                     '<span class="wcpp-bs-defense-role-badge">' + escHtml(ally.roleLabel || "Microbial Ally") + "</span>" +
                 "</div>" +
-                '<div style="font-size:0.78rem; color:var(--bs-muted);">' + escHtml(ally.sourceText) + (ally.targetsText ? (" \u00b7 Targets: " + escHtml(ally.targetsText)) : "") + "</div>" +
+                (srcChips
+                    ? '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;"><span style="font-size:0.74rem; color:var(--bs-muted); font-weight:700;">Associated with:</span>' + srcChips + "</div>"
+                    : '<div style="font-size:0.78rem; color:var(--bs-muted);">' + escHtml(ally.sourceText) + "</div>") +
+                (targetChips
+                    ? '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;"><span style="font-size:0.74rem; color:var(--bs-primary); font-weight:700;">Targets:</span>' + targetChips + "</div>"
+                    : "") +
                 (bioLinks ? '<div class="wcpp-bs-bio-links">' + bioLinks + "</div>" : "") +
             "</div>";
         }).join("");
@@ -3668,13 +4490,13 @@
             if (sp.sencoten) names.push('<span class="wcpp-bs-salish-badge">SEN\u0106O\u0166EN: ' + escHtml(sp.sencoten) + "</span>");
             return '<div class="wcpp-bs-heritage-card">' +
                 '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">' +
-                    "<strong>" + escHtml(sp.cropName) + "</strong>" +
+                    '<button type="button" class="wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="' + escHtml(sp.urlSlug || sp.cropName) + '">' + escHtml(sp.cropName) + "</button>" +
                     (sp.latin ? '<em style="font-size:0.78rem; color:var(--bs-muted);">' + escHtml(sp.latin) + "</em>" : "") +
                 "</div>" +
                 '<div style="display:flex; flex-wrap:wrap; gap:5px;">' + names.join("") + "</div>" +
-                '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
-                    (sp.latin ? '<a class="wcpp-bs-latin-link" href="latin.html?q=' + encodeURIComponent(sp.latin) + '" target="_blank" rel="noopener">Decode Latin \u2197</a>' : "") +
-                    (sp.urlSlug ? '<a class="wcpp-bs-latin-link" href="species-' + encodeURIComponent(sp.urlSlug) + '.html" target="_blank" rel="noopener">Species Profile \u2197</a>' : "") +
+                '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                    (sp.latin ? '<button type="button" class="wcpp-bs-latin-link wcpp-token wcpp-token--latin wcpp-token--sm" data-wcpp-entity="latin" data-wcpp-id="' + escHtml(String(sp.latin).split(/\s+/)[0]) + '">Decode Latin</button>' : "") +
+                    (sp.urlSlug ? '<button type="button" class="wcpp-bs-latin-link wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="' + escHtml(sp.urlSlug) + '">Species Profile</button>' : "") +
                 "</div>" +
             "</div>";
         }).join("");
@@ -3686,11 +4508,11 @@
             const firstGenus = String(lh.hostGenera || lh.latin || "").split(/[,\s;]+/).filter(Boolean)[0] || "";
             return '<div class="wcpp-bs-heritage-card">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-                    "<strong>" + escHtml(lh.cropName) + "</strong>" +
+                    '<button type="button" class="wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="' + escHtml(lh.cropName) + '">' + escHtml(lh.cropName) + "</button>" +
                     '<span class="wcpp-bs-lep-badge">' + (lh.totalHostCount || tags.length) + " Lepidoptera spp.</span>" +
                 "</div>" +
                 (tags.length ? '<div style="display:flex; flex-wrap:wrap; gap:5px;">' + tags.join("") + "</div>" : "") +
-                (firstGenus ? '<a class="wcpp-bs-latin-link" href="latin.html?q=' + encodeURIComponent(firstGenus) + '" target="_blank" rel="noopener">Decode Taxon (' + escHtml(firstGenus) + ") \u2197</a>" : "") +
+                (firstGenus ? '<button type="button" class="wcpp-bs-latin-link wcpp-token wcpp-token--latin wcpp-token--sm" data-wcpp-entity="latin" data-wcpp-id="' + escHtml(firstGenus) + '">Decode Taxon (' + escHtml(firstGenus) + ")</button>" : "") +
             "</div>";
         }).join("");
 
@@ -3843,6 +4665,27 @@
         const season = c.getActiveSeason(_state);
         if (!season) return;
 
+        try {
+            const rawBridge = localStorage.getItem("wcpp_gh_bridge_return_v1");
+            if (rawBridge) {
+                const payload = JSON.parse(rawBridge);
+                if (payload && payload.blockId && Array.isArray(season.blocks)) {
+                    const blk = season.blocks.find(function (x) { return x.id === payload.blockId; });
+                    if (blk) {
+                        localStorage.removeItem("wcpp_gh_bridge_return_v1");
+                        if (payload.lengthM && isFinite(payload.lengthM)) blk.bedLengthM = Math.max(1, +Number(payload.lengthM).toFixed(1));
+                        if (isFinite(payload.rotationDeg)) blk.angleDeg = Math.round(Number(payload.rotationDeg)) % 360;
+                        if (payload.widthM && isFinite(payload.widthM) && blk.bedCount > 0) {
+                            const pathTotal = Math.max(0, blk.bedCount - 1) * (blk.pathWidthCm || 30);
+                            blk.bedWidthCm = Math.max(30, Math.round((Number(payload.widthM) * 100 - pathTotal) / blk.bedCount));
+                        }
+                        if (typeof c.saveState === "function") c.saveState(_state);
+                        showToast("Synced " + (blk.name || "Greenhouse") + " from Greenhouse Designer" + (payload.cropName ? " (" + payload.cropName + ")" : "") + ".");
+                    }
+                }
+            }
+        } catch (_) {}
+
         const scrollState = captureScrollOffsets();
         const focusDesc = captureFocusDescriptor(root);
 
@@ -3891,6 +4734,11 @@
                 : '<div class="wcpp-bs-card"><p style="margin:0; font-size:0.84rem; color:var(--bs-muted);">Loading Garden Journal &amp; Royal Heights Seed Library...</p></div>';
         } else tabBody = renderEcologyTab(season);
 
+        const preservedSatHost = root.querySelector("#wcppBsGoogleMapHost");
+        if (preservedSatHost && preservedSatHost.parentNode) {
+            preservedSatHost.parentNode.removeChild(preservedSatHost);
+        }
+
         root.innerHTML =
             renderStudioBar(plans.length) +
             renderSharedPlanBanner() +
@@ -3898,6 +4746,23 @@
             renderKpiStrip(season, score, nursery) +
             renderToolbar(season) +
             tabBody;
+
+        if (preservedSatHost) {
+            const freshSatHost = root.querySelector("#wcppBsGoogleMapHost");
+            if (freshSatHost && freshSatHost.parentNode) {
+                preservedSatHost.className = freshSatHost.className;
+                preservedSatHost.style.opacity = freshSatHost.style.opacity;
+                preservedSatHost.style.display = freshSatHost.style.display;
+                if (!_satEnabled) {
+                    preservedSatHost.style.display = "none";
+                    preservedSatHost.replaceChildren();
+                }
+                freshSatHost.parentNode.replaceChild(preservedSatHost, freshSatHost);
+            }
+        }
+        if (_satEnabled && _subTab === "farm-layout") {
+            syncSatelliteOverlay(root);
+        }
 
         restoreScrollOffsets(scrollState);
         restoreFocusDescriptor(root, focusDesc);
@@ -4479,8 +5344,240 @@
         if (bd) {
             bd.hidden = true;
             bd.classList.remove("is-open");
-            bd.innerHTML = "";
+            bd.replaceChildren();
         }
+    }
+
+    function copySeedShoppingList() {
+        const c = core();
+        const season = c.getActiveSeason(_state);
+        const plantings = (season && season.plantings) || [];
+        if (!plantings.length) {
+            showToast("Add at least one planting before copying a seed list.");
+            return;
+        }
+        const byCrop = {};
+        plantings.forEach(function (p) {
+            const name = p.cropName || "Crop";
+            if (!byCrop[name]) byCrop[name] = { count: 0, method: p.method || "direct", dates: [] };
+            byCrop[name].count += 1;
+            if (p.startDate) byCrop[name].dates.push(p.startDate);
+        });
+        const lines = [
+            "West Coast Plant Project — Seed & Start Shopping List (" + _state.activeSeason + ")",
+            "Total Plantings: " + plantings.length + " · Unique Crops: " + Object.keys(byCrop).length,
+            ""
+        ];
+        Object.keys(byCrop).sort().forEach(function (name) {
+            const info = byCrop[name];
+            const pkts = Math.max(1, Math.ceil(info.count / 2));
+            const firstDate = info.dates.sort()[0] || "TBD";
+            const kind = info.method === "transplant" ? "starts / tray" : "seed pkt(s)";
+            lines.push("- [ ] " + name + " — " + pkts + " " + kind + " (" + info.count + " bed slot" + (info.count === 1 ? "" : "s") + ", first start: " + firstDate + ")");
+        });
+        const text = lines.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+                showToast("Seed & start shopping list copied to clipboard!");
+            }).catch(function () { showToast("Copy failed — clipboard permission denied."); });
+        } else {
+            showToast("Clipboard unavailable in this browser.");
+        }
+    }
+
+    function openQuickToolModal(mode) {
+        const c = core();
+        const season = c.getActiveSeason(_state);
+        const blocks = (season && season.blocks) || [];
+        const plantings = (season && season.plantings) || [];
+        const bd = document.getElementById("wcppBsModalBackdrop");
+        if (!bd) return;
+
+        let totalAreaM2 = 0;
+        let totalLengthM = 0;
+        blocks.forEach(function (b) {
+            const cnt = Math.max(1, Number(b.bedCount || 1));
+            const w = Math.max(0.2, Number(b.bedWidthM || 0.75));
+            const l = Math.max(0.3, Number(b.bedLengthM || 3.0));
+            totalAreaM2 += cnt * w * l;
+            totalLengthM += cnt * l;
+        });
+
+        let title = "Garden Tool";
+        let bodyHtml = "";
+
+        if (mode === "weekly-tasks") {
+            title = "This Week in Your Garden (" + _state.activeSeason + ")";
+            const nowMs = Date.now();
+            const dayMs = 86400000;
+            const sowNow = [], transNow = [], harvNow = [], upcoming = [];
+            plantings.forEach(function (p) {
+                const startMs = p.startDate ? Date.parse(p.startDate + "T12:00:00") : NaN;
+                const harvMs = p.harvestStart ? Date.parse(p.harvestStart + "T12:00:00") : NaN;
+                const endMs = p.harvestEnd ? Date.parse(p.harvestEnd + "T12:00:00") : harvMs + 21 * dayMs;
+                const label = (p.cropName || "Crop") + (p.bedIndex ? " (Bed " + p.bedIndex + ")" : "");
+                if (!isNaN(startMs) && Math.abs(startMs - nowMs) <= 10 * dayMs) {
+                    if (p.method === "transplant") transNow.push(label + " · " + p.startDate);
+                    else sowNow.push(label + " · " + p.startDate);
+                } else if (!isNaN(harvMs) && nowMs >= harvMs - 5 * dayMs && nowMs <= endMs) {
+                    harvNow.push(label + " · Harvest window");
+                } else if (!isNaN(startMs) && startMs > nowMs && startMs <= nowMs + 30 * dayMs) {
+                    upcoming.push(label + " · Starts " + p.startDate);
+                }
+            });
+            function listBlock(heading, arr) {
+                if (!arr.length) return "";
+                return '<div style="margin-bottom:10px;"><strong style="display:block;margin-bottom:4px;">' + heading + ' (' + arr.length + ')</strong><ul style="margin:0;padding-left:18px;font-size:0.86rem;line-height:1.5;">' +
+                    arr.map(function (x) { return "<li>" + escHtml(x) + "</li>"; }).join("") + "</ul></div>";
+            }
+            const combined = listBlock("Direct Sow Now", sowNow) + listBlock("Transplant Window", transNow) + listBlock("Ready to Harvest", harvNow) + listBlock("Coming Up (Next 30 Days)", upcoming);
+            bodyHtml = (combined || '<p style="color:var(--bs-muted);font-size:0.88rem;">No plantings fall within the current 10–30 day window. Switch Season Year or add spring/fall crops.</p>') +
+                '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">' +
+                '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm wcpp-bs-btn-primary" id="wcppBsCopyWeeklyBtn">Copy Checklist</button>' +
+                '</div>';
+        } else if (mode === "soil-calc") {
+            title = "Soil Volume & Compost Bag Calculator";
+            const renderSoilStats = function (depthCm) {
+                const volM3 = totalAreaM2 * (depthCm / 100);
+                const litres = Math.round(volM3 * 1000);
+                const cuYd = (volM3 * 1.30795).toFixed(2);
+                const bags25 = Math.ceil(litres / 25);
+                const compost25 = Math.ceil((litres * 0.30) / 25);
+                const mulch50 = Math.ceil((totalAreaM2 * 0.05 * 1000) / 50);
+                return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px;">' +
+                    '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">Total Soil Volume</div><strong style="font-size:1.05rem;">' + litres.toLocaleString() + ' L</strong><div style="font-size:0.74rem;">' + cuYd + ' yd³</div></div>' +
+                    '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">25 L Soil Bags</div><strong style="font-size:1.05rem;">' + bags25 + ' bags</strong><div style="font-size:0.74rem;">Full bed fill</div></div>' +
+                    '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">Compost Top-Dress (30%)</div><strong style="font-size:1.05rem;">' + compost25 + ' bags</strong><div style="font-size:0.74rem;">25 L compost</div></div>' +
+                    '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">5 cm Bark/Straw Mulch</div><strong style="font-size:1.05rem;">' + mulch50 + ' bags</strong><div style="font-size:0.74rem;">50 L mulch</div></div>' +
+                '</div>';
+            };
+            bodyHtml = '<div style="font-size:0.86rem;margin-bottom:8px;">Active Growing Area: <strong>' + totalAreaM2.toFixed(1) + ' m²</strong> (' + (totalAreaM2 * 10.7639).toFixed(0) + ' ft²)</div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" id="wcppBsDepthGroup">' +
+                    '<span style="font-size:0.8rem;font-weight:700;">Bed Depth:</span>' +
+                    [15, 20, 30, 45].map(function (d) {
+                        return '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm' + (d === 30 ? ' wcpp-bs-btn-primary' : '') + '" data-soil-depth="' + d + '" aria-pressed="' + (d === 30 ? 'true' : 'false') + '">' + d + ' cm</button>';
+                    }).join("") +
+                '</div>' +
+                '<div id="wcppBsSoilOutput">' + renderSoilStats(30) + '</div>';
+            bd._renderSoilStats = renderSoilStats;
+        } else if (mode === "water-calc") {
+            title = "Drip Irrigation & Watering Demand (Coastal BC)";
+            const baseLPerM2Day = 4.2; // BC July peak ~4.2 mm/day
+            const dailyL = Math.round(totalAreaM2 * baseLPerM2Day);
+            const weeklyL = dailyL * 7;
+            const dailyGal = (dailyL * 0.264172).toFixed(1);
+            const dripLinesM = Math.round(totalLengthM * 2); // 2 lines per 75cm bed
+            const emitters = Math.ceil(dripLinesM / 0.30);
+            bodyHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">' +
+                '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">Peak Summer / Day</div><strong style="font-size:1.05rem;">' + dailyL + ' L/day</strong><div style="font-size:0.74rem;">' + dailyGal + ' US gal</div></div>' +
+                '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">Weekly Demand</div><strong style="font-size:1.05rem;">' + weeklyL + ' L/wk</strong><div style="font-size:0.74rem;">~29 mm / wk</div></div>' +
+                '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">Drip Line (2 lines/bed)</div><strong style="font-size:1.05rem;">' + dripLinesM + ' m</strong><div style="font-size:0.74rem;">' + Math.round(dripLinesM * 3.28084) + ' ft</div></div>' +
+                '<div class="wcpp-bs-climate-pill" style="padding:10px;display:block;"><div style="font-size:0.72rem;opacity:0.75;">30 cm Emitters</div><strong style="font-size:1.05rem;">' + emitters + '</strong><div style="font-size:0.74rem;">2 L/hr · ~' + Math.max(10, Math.round((dailyL / Math.max(1, emitters * 2)) * 60)) + ' min/day</div></div>' +
+            '</div>';
+        } else if (mode === "gap-finder") {
+            title = "Succession Gap Finder — Fast BC Catch Crops";
+            const catchCrops = [
+                { name: "Radish", dtm: 28, window: "Early Spring / Sept" },
+                { name: "Arugula", dtm: 35, window: "Spring / Fall" },
+                { name: "Spinach", dtm: 42, window: "Cool Shoulder Season" },
+                { name: "Green Bean (Bush)", dtm: 55, window: "Mid-Summer Gap" },
+                { name: "Kale", dtm: 60, window: "Overwintering BC Fall" }
+            ];
+            const firstBlock = blocks[0];
+            const usedBeds = new Set(plantings.map(function (p) { return String(p.blockId) + ":" + String(p.bedIndex || 1); }));
+            const openSlots = [];
+            blocks.forEach(function (b) {
+                const cnt = Math.max(1, Number(b.bedCount || 1));
+                for (let i = 1; i <= cnt; i++) {
+                    if (!usedBeds.has(String(b.id) + ":" + i)) {
+                        openSlots.push({ blockId: b.id, blockName: b.name || "Block", bedIndex: i });
+                    }
+                }
+            });
+            bodyHtml = '<div style="font-size:0.86rem;margin-bottom:10px;">' +
+                (openSlots.length
+                    ? 'Found <strong>' + openSlots.length + ' open bed(s)</strong> ready for fast catch crops (e.g. ' + escHtml(openSlots[0].blockName) + ' Bed ' + openSlots[0].bedIndex + ').'
+                    : 'All beds have at least 1 planting — click any catch crop below to interplant or add a fall succession in ' + escHtml(firstBlock ? firstBlock.name : 'Bed 1') + '.') +
+                '</div>' +
+                '<div style="display:flex;flex-direction:column;gap:6px;">' +
+                catchCrops.map(function (cc) {
+                    const targetBlock = openSlots[0] ? openSlots[0].blockId : (firstBlock ? firstBlock.id : "");
+                    const targetBed = openSlots[0] ? openSlots[0].bedIndex : 1;
+                    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid var(--bs-border,#e2e8f0);border-radius:8px;font-size:0.84rem;">' +
+                        '<span><strong>' + escHtml(cc.name) + '</strong> · ' + cc.dtm + 'd DTM · ' + escHtml(cc.window) + '</span>' +
+                        '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm wcpp-bs-btn-primary" data-fill-gap-crop="' + escHtml(cc.name) + '" data-fill-block="' + escHtml(targetBlock) + '" data-fill-bed="' + targetBed + '">+ Fill Gap</button>' +
+                    '</div>';
+                }).join("") +
+                '</div>';
+        } else if (mode === "shortcuts") {
+            title = "Garden Bed Designer Shortcuts";
+            bodyHtml = '<table style="width:100%;font-size:0.85rem;border-collapse:collapse;">' +
+                '<tr><td style="padding:6px 4px;"><kbd>Ctrl+Z</kbd> / <kbd>⌘Z</kbd></td><td style="padding:6px 4px;">Undo last bed or planting edit</td></tr>' +
+                '<tr><td style="padding:6px 4px;"><kbd>Ctrl+Y</kbd> / <kbd>⌘Shift+Z</kbd></td><td style="padding:6px 4px;">Redo edit</td></tr>' +
+                '<tr><td style="padding:6px 4px;"><kbd>Esc</kbd></td><td style="padding:6px 4px;">Close active modal or dialog</td></tr>' +
+                '<tr><td style="padding:6px 4px;"><kbd>?</kbd></td><td style="padding:6px 4px;">Open this keyboard shortcuts guide</td></tr>' +
+            '</table>';
+        }
+
+        _modalMode = "quick-tool";
+        bd.hidden = false;
+        bd.classList.add("is-open");
+        bd.innerHTML =
+            '<div class="wcpp-bs-modal" style="max-width:560px;">' +
+                '<div class="wcpp-bs-modal-head">' +
+                    '<h3 style="margin:0;">' + escHtml(title) + '</h3>' +
+                    '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-sm" data-action="close-modal">Close</button>' +
+                '</div>' +
+                '<div class="wcpp-bs-modal-body" style="padding:14px 16px;">' + bodyHtml + '</div>' +
+            '</div>';
+
+        const depthGroup = bd.querySelector("#wcppBsDepthGroup");
+        if (depthGroup && bd._renderSoilStats) {
+            depthGroup.addEventListener("click", function (ev) {
+                const btn = ev.target && ev.target.closest ? ev.target.closest("[data-soil-depth]") : null;
+                if (!btn) return;
+                const d = Number(btn.getAttribute("data-soil-depth") || 30);
+                depthGroup.querySelectorAll("[data-soil-depth]").forEach(function (b) {
+                    const active = b === btn;
+                    b.classList.toggle("wcpp-bs-btn-primary", active);
+                    b.setAttribute("aria-pressed", active ? "true" : "false");
+                });
+                const out = bd.querySelector("#wcppBsSoilOutput");
+                if (out) out.innerHTML = bd._renderSoilStats(d);
+            });
+        }
+        const copyWeekly = bd.querySelector("#wcppBsCopyWeeklyBtn");
+        if (copyWeekly) {
+            copyWeekly.addEventListener("click", function () {
+                const txt = bd.querySelector(".wcpp-bs-modal-body").innerText.replace(/Copy Checklist\s*$/, "").trim();
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(function () { showToast("Weekly checklist copied!"); });
+                }
+            });
+        }
+        bd.querySelectorAll("[data-fill-gap-crop]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const cropName = btn.getAttribute("data-fill-gap-crop");
+                const blockId = btn.getAttribute("data-fill-block");
+                const bedIndex = Number(btn.getAttribute("data-fill-bed") || 1);
+                if (!blockId) { showToast("Create a bed block first."); return; }
+                mutateState(function () {
+                    const s = c.getActiveSeason(_state);
+                    const startDate = _state.activeSeason + "-08-15";
+                    s.plantings.push({
+                        id: "p_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+                        blockId: blockId,
+                        bedIndex: bedIndex,
+                        cropName: cropName,
+                        method: "direct",
+                        startDate: startDate,
+                        rows: 2
+                    });
+                });
+                closeModal();
+                showToast("Added " + cropName + " succession to Bed " + bedIndex + "!");
+            });
+        });
     }
 
     function renderModalHeroHtml(crop, prof) {
@@ -4516,13 +5613,14 @@
                         ? ('<span class="wcpp-bs-badge wcpp-bs-badge-extra">Non-Native Plant</span>' +
                             (crop.extraKind === "cultivar" ? '<span class="wcpp-bs-badge wcpp-bs-badge-cultivar">Cultivar</span>' : "") +
                             (crop.extraKind === "subspecies" ? '<span class="wcpp-bs-badge wcpp-bs-badge-subspecies">Subspecies / Var.</span>' : ""))
-                        : (crop && crop.isNativeBC ? '<span class="wcpp-bs-badge wcpp-bs-status-ok">BC Native</span>' : "")) +
+                        : (crop && crop.isNativeBC ? '<span class="wcpp-bs-badge wcpp-bs-status-ok">BC Native Plant</span>' : "")) +
                     '<span class="wcpp-bs-badge" id="wcppBsModalPhotoSource">' + escHtml(sourceTxt) + "</span>" +
                 "</div>" +
                 (salishPills.length ? '<div style="display:flex; flex-wrap:wrap; gap:5px;">' + salishPills.join("") + "</div>" : "") +
                 '<div class="wcpp-bs-hero-links">' +
-                    (sci ? '<a class="wcpp-bs-latin-link" href="latin.html?q=' + encodeURIComponent(sci) + '" target="_blank" rel="noopener">Decode Latin Name \u2197</a>' : "") +
-                    (prof && prof.urlSlug && !(crop && crop.isExtraCatalog) ? '<a class="wcpp-bs-latin-link" href="species-' + encodeURIComponent(prof.urlSlug) + '.html" target="_blank" rel="noopener">Species Page \u2197</a>' : "") +
+                    '<button type="button" class="wcpp-bs-latin-link wcpp-token wcpp-token--crop wcpp-token--sm" data-wcpp-entity="crop" data-wcpp-id="' + escHtml((crop && (crop.name || crop.commonName)) || sci || "") + '">Full Crop Profile</button>' +
+                    (sci ? '<button type="button" class="wcpp-bs-latin-link wcpp-token wcpp-token--latin wcpp-token--sm" data-wcpp-entity="latin" data-wcpp-id="' + escHtml(String(sci).split(/\s+/)[0]) + '">Decode Latin Name</button>' : "") +
+                    (prof && prof.urlSlug && !(crop && crop.isExtraCatalog) ? '<button type="button" class="wcpp-bs-latin-link wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="' + escHtml(prof.urlSlug) + '">Species Profile</button>' : "") +
                     '<span id="wcppBsModalInvBadge">' + invBadgeHtml + "</span>" +
                 "</div>" +
             "</div>" +
@@ -4534,7 +5632,7 @@
             return '<div class="wcpp-bs-ecology-box" id="wcppBsModalEcologyHost"><strong>Ecology &amp; Biocontrol Profile</strong><div style="color:var(--bs-muted);margin-top:4px;">Standard agronomic defaults applied.</div></div>';
         }
         const bioLinks = (prof.matchedBioEntries || []).slice(0, 6).map(function (be) {
-            return '<a class="wcpp-bs-bio-pill" href="bios.html?entry=' + encodeURIComponent(be.id) + '" target="_blank" rel="noopener">' + escHtml(be.name) + " \u2197</a>";
+            return '<button type="button" class="wcpp-bs-bio-pill wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="' + escHtml(be.id) + '">' + escHtml(be.name) + "</button>";
         }).join("");
 
         const bits = [];
@@ -4793,13 +5891,13 @@
         const c = core();
         const crop = c.resolveCrop(_catalog.cropMap, _plantingDraft.cropName);
         if (!crop || !crop.latin || !global.WCPPExtraPlants || typeof global.WCPPExtraPlants.getVariantCounts !== "function" || !global.WCPPExtraPlants.isCountsLoaded()) {
-            host.innerHTML = "";
+            host.replaceChildren();
             return;
         }
         const counts = global.WCPPExtraPlants.getVariantCounts(crop.latin, crop.name);
         const botTotal = (counts.cultivars || 0) + (counts.subspecies || 0);
         if (botTotal <= 0) {
-            host.innerHTML = "";
+            host.replaceChildren();
             return;
         }
         host.innerHTML = '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs wcpp-bs-extra-chip-btn" id="wcppBsCultivarQuickBtn" data-action="toggle-crop-variants">' +
@@ -4812,7 +5910,8 @@
             return '<div class="wcpp-bs-extra-empty">Loading extended plant catalog...</div>';
         }
         if (!_extraSearchText || _extraSearchText.trim().length < 2) {
-            return '<div class="wcpp-bs-extra-empty">Type 2+ characters to search 14,800+ species, cultivars &amp; subspecies (lazy-loaded on demand).</div>';
+            const extraCount = (window.WCPPSiteStats && window.WCPPSiteStats.extraTotal) ? window.WCPPSiteStats.extraTotal.toLocaleString() : "14,869";
+            return '<div class="wcpp-bs-extra-empty">Type 2+ characters to search <span data-wcpp-stat="extraTotal">' + extraCount + '</span> species, cultivars &amp; subspecies (lazy-loaded on demand).</div>';
         }
         if (!_extraResults.length) {
             return '<div class="wcpp-bs-extra-empty">No matching extended species or cultivars found for "' + escHtml(_extraSearchText.trim()) + '".</div>';
@@ -5057,6 +6156,11 @@
                                 '<div class="wcpp-bs-crop-dropdown"' + (_cropDropdownOpen ? "" : " hidden") + ">" + dropdownItems + "</div>" +
                             "</div>" +
                             (crop && crop.isEstimatedDefault ? '<small style="color:var(--bs-muted);">Category-level agronomic spacing defaults applied (editable below).</small>' : "") +
+                        "</div>" +
+                        '<div class="wcpp-bs-field" style="position:relative;">' +
+                            '<label for="wcppModalMasterFloraSearch">Or Search Full 20,000+ Flora &amp; Cultivar Catalog</label>' +
+                            '<input type="search" class="wcpp-bs-input" id="wcppModalMasterFloraSearch" placeholder="Type any species or cultivar (e.g. Abelia, Lavender, Maple)..." autocomplete="off">' +
+                            '<div id="wcppModalMasterFloraResults" hidden style="position:absolute; top:100%; left:0; right:0; z-index:50; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 10px 24px rgba(15,23,42,0.16); max-height:220px; overflow-y:auto; margin-top:4px;"></div>' +
                         "</div>" +
                         renderExtraPickerSectionHtml(d, crop, isImp) +
                         '<div class="wcpp-bs-form-grid">' +
@@ -5335,6 +6439,79 @@
         }
         bd.hidden = false;
         bd.classList.add("is-open");
+
+        if (_modalMode === "planting") {
+            const mfInput = document.getElementById("wcppModalMasterFloraSearch");
+            const mfBox = document.getElementById("wcppModalMasterFloraResults");
+            if (mfInput && mfBox && !mfInput.dataset.bound) {
+                mfInput.dataset.bound = "1";
+                let mfTimer = null;
+                let mfResults = [];
+                mfInput.addEventListener("input", function () {
+                    const q = String(mfInput.value || "").trim();
+                    if (mfTimer) clearTimeout(mfTimer);
+                    if (q.length < 2) {
+                        mfBox.hidden = true;
+                        mfBox.replaceChildren();
+                        return;
+                    }
+                    mfTimer = setTimeout(function () {
+                        fetch("/api/plants/search?q=" + encodeURIComponent(q) + "&limit=15")
+                            .then(function (r) { return r.ok ? r.json() : null; })
+                            .then(function (data) {
+                                if (!data || !Array.isArray(data.results) || !data.results.length) {
+                                    mfBox.innerHTML = '<div style="padding:8px 10px; font-size:0.78rem; color:#64748b;">No matching species found</div>';
+                                    mfBox.hidden = false;
+                                    return;
+                                }
+                                mfResults = data.results;
+                                mfBox.innerHTML = mfResults.map(function (item, idx) {
+                                    const sub = item.latinName && item.latinName !== item.commonName ? item.latinName : item.plantType;
+                                    return '<button type="button" data-mf-idx="' + idx + '" style="display:block; width:100%; text-align:left; padding:7px 10px; border:0; border-bottom:1px solid #f1f5f9; background:#fff; cursor:pointer; font-size:0.8rem;">' +
+                                        '<div style="font-weight:700; color:#0f172a;">' + escHtml(item.commonName) + "</div>" +
+                                        '<div style="font-size:0.72rem; color:#64748b;">' + escHtml(sub) + " · " + escHtml(item.plantType) + " · ~" + item.spacingCm + " cm spacing</div>" +
+                                    "</button>";
+                                }).join("");
+                                mfBox.hidden = false;
+                            })
+                            .catch(function () { mfBox.hidden = true; });
+                    }, 200);
+                });
+                mfBox.addEventListener("click", function (e) {
+                    const btn = e.target.closest("button[data-mf-idx]");
+                    if (!btn || !_plantingDraft || !_catalog) return;
+                    const item = mfResults[Number(btn.getAttribute("data-mf-idx"))];
+                    if (!item) return;
+                    const cname = item.commonName || item.latinName;
+                    const normKey = cname.toLowerCase();
+                    if (!_catalog.cropMap.get(normKey)) {
+                        const newCrop = {
+                            name: cname,
+                            latin: item.latinName || "",
+                            family: item.family || "Ornamental / Flora",
+                            category: item.plantType || "Flora",
+                            method: "Transplant",
+                            dtmDays: 75,
+                            harvestWindowDays: 45,
+                            rowsPerBed: item.spacingCm >= 60 ? 1 : 2,
+                            inRowCm: item.spacingCm || 45,
+                            isEstimatedDefault: true,
+                            isMasterFlora: true
+                        };
+                        _catalog.crops.push(newCrop);
+                        _catalog.cropMap.set(normKey, newCrop);
+                        if (item.latinName) _catalog.cropMap.set(item.latinName.toLowerCase(), newCrop);
+                    }
+                    _plantingDraft.cropName = cname;
+                    _plantingDraft.label = cname;
+                    _plantingDraft.inRowCm = item.spacingCm || 45;
+                    _plantingDraft.rowsPerBed = item.spacingCm >= 60 ? 1 : 2;
+                    _cropSearchText = cname;
+                    _cropDropdownOpen = false;
+                    renderModal();
+                });
+            }
+        }
     }
 
     function refreshModalPreviewsOnly() {
@@ -5548,12 +6725,33 @@
         const c = core();
         const season = c.getActiveSeason(_state);
         if (!season) return;
+
+        try {
+            const rawBridge = localStorage.getItem("wcpp_gh_bridge_return_v1");
+            if (rawBridge) {
+                const payload = JSON.parse(rawBridge);
+                if (payload && payload.blockId && Array.isArray(season.blocks)) {
+                    const blk = season.blocks.find(function (x) { return x.id === payload.blockId; });
+                    if (blk) {
+                        localStorage.removeItem("wcpp_gh_bridge_return_v1");
+                        if (payload.lengthM && isFinite(payload.lengthM)) blk.bedLengthM = Math.max(1, +Number(payload.lengthM).toFixed(1));
+                        if (isFinite(payload.rotationDeg)) blk.angleDeg = Math.round(Number(payload.rotationDeg)) % 360;
+                        if (payload.widthM && isFinite(payload.widthM) && blk.bedCount > 0) {
+                            const pathTotal = Math.max(0, blk.bedCount - 1) * (blk.pathWidthCm || 30);
+                            blk.bedWidthCm = Math.max(30, Math.round((Number(payload.widthM) * 100 - pathTotal) / blk.bedCount));
+                        }
+                        if (typeof c.saveState === "function") c.saveState(_state);
+                        showToast("Synced " + (blk.name || "Greenhouse") + " from Greenhouse Designer" + (payload.cropName ? " (" + payload.cropName + ")" : "") + ".");
+                    }
+                }
+            }
+        } catch (_) {}
         const p = (season.plantings || []).find(function (x) { return x.id === _dragState.plantingId; });
         if (!p) return;
 
         const block = (season.blocks || []).find(function (b) { return b.id === targetBlockId; });
         const crop = c.resolveCrop(_catalog.cropMap, p.cropName);
-        const copy = JSON.parse(JSON.stringify(p));
+        const copy = structuredClone(p);
         copy.blockId = targetBlockId;
         copy.bedStart = targetBed;
 
@@ -5623,6 +6821,27 @@
         const c = core();
         const season = c.getActiveSeason(_state);
         if (!season) return;
+
+        try {
+            const rawBridge = localStorage.getItem("wcpp_gh_bridge_return_v1");
+            if (rawBridge) {
+                const payload = JSON.parse(rawBridge);
+                if (payload && payload.blockId && Array.isArray(season.blocks)) {
+                    const blk = season.blocks.find(function (x) { return x.id === payload.blockId; });
+                    if (blk) {
+                        localStorage.removeItem("wcpp_gh_bridge_return_v1");
+                        if (payload.lengthM && isFinite(payload.lengthM)) blk.bedLengthM = Math.max(1, +Number(payload.lengthM).toFixed(1));
+                        if (isFinite(payload.rotationDeg)) blk.angleDeg = Math.round(Number(payload.rotationDeg)) % 360;
+                        if (payload.widthM && isFinite(payload.widthM) && blk.bedCount > 0) {
+                            const pathTotal = Math.max(0, blk.bedCount - 1) * (blk.pathWidthCm || 30);
+                            blk.bedWidthCm = Math.max(30, Math.round((Number(payload.widthM) * 100 - pathTotal) / blk.bedCount));
+                        }
+                        if (typeof c.saveState === "function") c.saveState(_state);
+                        showToast("Synced " + (blk.name || "Greenhouse") + " from Greenhouse Designer" + (payload.cropName ? " (" + payload.cropName + ")" : "") + ".");
+                    }
+                }
+            }
+        } catch (_) {}
         const p = (season.plantings || []).find(function (x) { return x.id === pid; });
         if (!p) return;
         const crop = c.resolveCrop(_catalog.cropMap, p.cropName);
@@ -5641,6 +6860,27 @@
         const c = core();
         const season = c.getActiveSeason(_state);
         if (!season) return;
+
+        try {
+            const rawBridge = localStorage.getItem("wcpp_gh_bridge_return_v1");
+            if (rawBridge) {
+                const payload = JSON.parse(rawBridge);
+                if (payload && payload.blockId && Array.isArray(season.blocks)) {
+                    const blk = season.blocks.find(function (x) { return x.id === payload.blockId; });
+                    if (blk) {
+                        localStorage.removeItem("wcpp_gh_bridge_return_v1");
+                        if (payload.lengthM && isFinite(payload.lengthM)) blk.bedLengthM = Math.max(1, +Number(payload.lengthM).toFixed(1));
+                        if (isFinite(payload.rotationDeg)) blk.angleDeg = Math.round(Number(payload.rotationDeg)) % 360;
+                        if (payload.widthM && isFinite(payload.widthM) && blk.bedCount > 0) {
+                            const pathTotal = Math.max(0, blk.bedCount - 1) * (blk.pathWidthCm || 30);
+                            blk.bedWidthCm = Math.max(30, Math.round((Number(payload.widthM) * 100 - pathTotal) / blk.bedCount));
+                        }
+                        if (typeof c.saveState === "function") c.saveState(_state);
+                        showToast("Synced " + (blk.name || "Greenhouse") + " from Greenhouse Designer" + (payload.cropName ? " (" + payload.cropName + ")" : "") + ".");
+                    }
+                }
+            }
+        } catch (_) {}
         const p = (season.plantings || []).find(function (x) { return x.id === pid; });
         if (!p) return;
         const crop = c.resolveCrop(_catalog.cropMap, p.cropName);
@@ -5745,6 +6985,15 @@
     }
 
     function bindRootEvents(root) {
+        root.addEventListener("toggle", function (e) {
+            const det = e.target;
+            if (!det || det.tagName !== "DETAILS") return;
+            const key = det.getAttribute("data-accordion-key");
+            if (!key) return;
+            if (det.open) _openLayoutAccordions.add(key);
+            else _openLayoutAccordions.delete(key);
+        }, true);
+
         root.addEventListener("focusin", function (e) {
             const bar = e.target.closest(".wcpp-bs-bar");
             if (!bar || !_state || !_catalog) return;
@@ -5928,19 +7177,13 @@
                 openBlueprintsGallery();
             } else if (act === "set-units") {
                 const u = actionEl.getAttribute("data-units");
+                _farmAxisUnit = u === "imperial" ? "ft" : "m";
                 syncPrefsCookie({ unitSystem: u });
                 commitStateChange(function () { _state.units = u; }, { rehydrate: false });
             } else if (act === "toggle-climate") {
                 commitStateChange(function () { _state.climateAdjusted = _state.climateAdjusted === false; });
             } else if (act === "undo") {
-                if (c.canUndo(_state)) {
-                    c.undo(_state);
-                    rehydrateAllSeasons();
-                    saveCurrentStateSafely();
-                    _optimizerPreview = null;
-                    renderSimulator();
-                    showToast("Undid last change.");
-                }
+                performUndo();
             } else if (act === "redo") {
                 if (c.canRedo(_state)) {
                     c.redo(_state);
@@ -5967,6 +7210,10 @@
                 importFromMyGardenPlan();
             } else if (act === "print") {
                 global.print();
+            } else if (act === "weekly-tasks" || act === "soil-calc" || act === "water-calc" || act === "gap-finder" || act === "shortcuts") {
+                openQuickToolModal(act);
+            } else if (act === "copy-shopping-list") {
+                copySeedShoppingList();
             } else if (act === "export-csv") {
                 const runExportCsv = function () {
                     const csv = "\uFEFF" + c.exportScheduleCsv(_state, _catalog.cropMap);
@@ -6050,6 +7297,9 @@
             } else if (act === "apply-std-bed") {
                 const pr = c.STANDARD_BED_PRESETS.find(function (x) { return x.id === actionEl.getAttribute("data-std-id"); });
                 if (pr) {
+                    if (pr.units && pr.units !== _state.units) {
+                        _farmAxisUnit = pr.units === "imperial" ? "ft" : "m";
+                    }
                     commitStateChange(function () {
                         _state.units = pr.units;
                         _state.farmDefaults = Object.assign({}, _state.farmDefaults, {
@@ -6065,9 +7315,204 @@
                 const layer = actionEl.getAttribute("data-layer");
                 _farmLayers[layer] = !_farmLayers[layer];
                 renderSimulator();
+            } else if (act === "toggle-farm-layers-menu") {
+                _farmLayersOpen = !_farmLayersOpen;
+                renderSimulator();
+            } else if (act === "toggle-farm-map-expand") {
+                _farmMapExpanded = !_farmMapExpanded;
+                renderSimulator();
             } else if (act === "toggle-farm-snap") {
                 _farmSnapEnabled = !_farmSnapEnabled;
                 renderSimulator();
+            } else if (act === "toggle-farm-measure") {
+                _measureActive = !_measureActive;
+                if (!_measureActive) _measureHoverPt = null;
+                renderSimulator();
+            } else if (act === "measure-undo") {
+                if (_measureClosed) {
+                    _measureClosed = false;
+                } else if (_measurePoints.length > 0) {
+                    _measurePoints.pop();
+                }
+                updateMeasureOverlayDom();
+            } else if (act === "measure-clear") {
+                _measurePoints = [];
+                _measureClosed = false;
+                _measureHoverPt = null;
+                updateMeasureOverlayDom();
+            } else if (act === "measure-done") {
+                _measureActive = false;
+                _measureHoverPt = null;
+                renderSimulator();
+            } else if (act === "dismiss-solar-upgrade") {
+                _solarUpgradePrompt = false;
+                renderSimulator();
+            } else if (act === "toggle-solar-overlay") {
+                if (_solarEnabled) {
+                    _solarEnabled = false;
+                    _solarError = "";
+                    _solarInspector = null;
+                    if (global.WCPPGardenSolarOverlay && typeof global.WCPPGardenSolarOverlay.clearGroundOverlay === "function") {
+                        global.WCPPGardenSolarOverlay.clearGroundOverlay();
+                    }
+                    if (_satAutoEnabledBySolar) {
+                        _satAutoEnabledBySolar = false;
+                        _satEnabled = false;
+                        _satAlignMode = false;
+                        _satLockedBounds = null;
+                        if (global.WCPPGardenMapOverlay && typeof global.WCPPGardenMapOverlay.destroyMap === "function") {
+                            global.WCPPGardenMapOverlay.destroyMap();
+                        }
+                    }
+                    renderSimulator();
+                    return;
+                }
+                if (!global.__WCPP_SESSION__) {
+                    _solarUpgradePrompt = true;
+                    _solarError = "";
+                    renderSimulator();
+                    return;
+                }
+                const solarMod = global.WCPPGardenSolarOverlay;
+                if (!solarMod || typeof solarMod.loadSolarSession !== "function") {
+                    showToast("Solar Shade module is still loading.");
+                    return;
+                }
+                _solarUpgradePrompt = false;
+                _solarError = "";
+                _solarLoading = true;
+                _solarEnabled = true;
+                if (!_satEnabled) {
+                    _satEnabled = true;
+                    _satAutoEnabledBySolar = true;
+                }
+                renderSimulator();
+                setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+                const mcSolar = getActiveMapCoords();
+                const lat = mcSolar.lat;
+                const lon = mcSolar.lon;
+                solarMod.loadSolarSession(lat, lon, _solarRadiusM, _solarMonth).then(function () {
+                    _solarLoading = false;
+                    _solarInspector = solarMod.inspectPoint(lat, lon, _solarMonth, 21);
+                    renderSimulator();
+                    setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+                }).catch(function (err) {
+                    _solarLoading = false;
+                    if (err && (err.status === 403 || err.code === "PRO_REQUIRED")) {
+                        _solarEnabled = false;
+                        _solarUpgradePrompt = true;
+                        if (_satAutoEnabledBySolar) {
+                            _satAutoEnabledBySolar = false;
+                            _satEnabled = false;
+                            _satAlignMode = false;
+                            _satLockedBounds = null;
+                            if (global.WCPPGardenMapOverlay && typeof global.WCPPGardenMapOverlay.destroyMap === "function") {
+                                global.WCPPGardenMapOverlay.destroyMap();
+                            }
+                        }
+                    } else {
+                        _solarError = (err && err.message) || "Solar shade data unavailable for this location.";
+                    }
+                    renderSimulator();
+                });
+            } else if (act === "set-solar-mode") {
+                _solarMode = actionEl.getAttribute("data-solar-mode") === "hourly" ? "hourly" : "annual";
+                renderSimulator();
+                setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+            } else if (act === "set-solar-radius") {
+                const nextR = Number(actionEl.getAttribute("data-radius")) || 50;
+                if (nextR !== _solarRadiusM) {
+                    _solarRadiusM = nextR;
+                    const solarMod = global.WCPPGardenSolarOverlay;
+                    if (solarMod && _solarEnabled) {
+                        _solarLoading = true;
+                        _solarError = "";
+                        renderSimulator();
+                        const mcRad = getActiveMapCoords();
+                        const lat = mcRad.lat;
+                        const lon = mcRad.lon;
+                        solarMod.loadSolarSession(lat, lon, _solarRadiusM, _solarMonth).then(function () {
+                            _solarLoading = false;
+                            _solarInspector = solarMod.inspectPoint(lat, lon, _solarMonth, 21);
+                            renderSimulator();
+                            setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+                        }).catch(function (err) {
+                            _solarLoading = false;
+                            _solarError = (err && err.message) || "Could not reload solar radius.";
+                            renderSimulator();
+                        });
+                    }
+                }
+            } else if (act === "toggle-sat-overlay") {
+                _satAutoEnabledBySolar = false;
+                _satEnabled = !_satEnabled;
+                if (!_satEnabled) {
+                    _satAlignMode = false;
+                    _satLockedBounds = null;
+                    if (global.WCPPGardenMapOverlay && typeof global.WCPPGardenMapOverlay.destroyMap === "function") {
+                        global.WCPPGardenMapOverlay.destroyMap();
+                    }
+                } else {
+                    const mcSat = getActiveMapCoords();
+                    _sunOrientationDeg = mcSat.lat >= 0 ? 180 : 0;
+                    if (_state && _state.farmDefaults) _state.farmDefaults.sunOrientationDeg = _sunOrientationDeg;
+                }
+                renderSimulator();
+                if (_satEnabled) {
+                    setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+                }
+            } else if (act === "set-sat-mode") {
+                _satAlignMode = actionEl.getAttribute("data-mode") === "align";
+                renderSimulator();
+                setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+            } else if (act === "set-sat-type") {
+                _satMapType = actionEl.getAttribute("data-map-type") === "hybrid" ? "hybrid" : "satellite";
+                renderSimulator();
+                setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+            } else if (act === "toggle-drainage-arrow") {
+                _elevShowDrainage = !_elevShowDrainage;
+                updateFarmSvgLayer(root, season);
+                renderSimulator();
+                if (_satEnabled) setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+            } else if (act === "fetch-elevation") {
+                const overlay = global.WCPPGardenMapOverlay;
+                if (!overlay || typeof overlay.fetchElevationAndSlope !== "function") {
+                    showToast("Elevation module is still loading.");
+                    return;
+                }
+                const mcElev = getActiveMapCoords();
+                const lat = mcElev.lat;
+                const lon = mcElev.lon;
+                _elevLoading = true;
+                renderSimulator();
+                overlay.fetchElevationAndSlope(lat, lon, 30, 30).then(function (res) {
+                    _elevLoading = false;
+                    _elevData = res;
+                    renderSimulator();
+                    if (_satEnabled) setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+                    showToast("Elevation: " + res.centerElevationM + " m · Slope: " + res.slopePct + "% (" + res.gradeLabel + ") draining " + res.drainageCardinal + ".");
+                }).catch(function (err) {
+                    _elevLoading = false;
+                    renderSimulator();
+                    showToast((err && err.message) || "Could not fetch elevation right now.");
+                });
+            } else if (act === "farm-zoom-in") {
+                _mapZoom = Math.min(8, +(_mapZoom * 1.35).toFixed(3));
+                const zBadge = document.getElementById("wcppBsFarmZoomBadge");
+                if (zBadge) zBadge.textContent = Math.round(_mapZoom * 100) + "%";
+                updateFarmSvgLayer(root, season);
+            } else if (act === "farm-zoom-out") {
+                _mapZoom = Math.max(0.4, +(_mapZoom / 1.35).toFixed(3));
+                const zBadge = document.getElementById("wcppBsFarmZoomBadge");
+                if (zBadge) zBadge.textContent = Math.round(_mapZoom * 100) + "%";
+                updateFarmSvgLayer(root, season);
+            } else if (act === "farm-zoom-fit" || act === "farm-zoom-reset") {
+                _mapZoom = 1;
+                _mapPanX = 0;
+                _mapPanY = 0;
+                const zBadge = document.getElementById("wcppBsFarmZoomBadge");
+                if (zBadge) zBadge.textContent = "100%";
+                updateFarmSvgLayer(root, season);
             } else if (act === "select-farm-block") {
                 if (_suppressFarmBlockClick) {
                     _suppressFarmBlockClick = false;
@@ -6082,7 +7527,49 @@
                     return;
                 }
                 _selectedStructureId = actionEl.getAttribute("data-structure-id");
+                _selectedBlockId = null;
                 renderSimulator();
+            } else if (act === "deselect-farm-entity") {
+                _selectedBlockId = null;
+                _selectedStructureId = null;
+                renderSimulator();
+            } else if (act === "rotate-block-90") {
+                const bid = actionEl.getAttribute("data-block-id") || _selectedBlockId;
+                const blk = season && (season.blocks || []).find(function (b) { return b.id === bid; });
+                if (blk) {
+                    const nextAngle = ((Math.round(Number(blk.angleDeg) || 0) + 90) % 360 + 360) % 360;
+                    commitStateChange(function () {
+                        blk.angleDeg = nextAngle;
+                    }, { rehydrate: false });
+                    showToast('Rotated "' + blk.name + '" to ' + nextAngle + "\u00b0.");
+                }
+            } else if (act === "duplicate-block") {
+                const bid = actionEl.getAttribute("data-block-id") || _selectedBlockId;
+                const src = season && (season.blocks || []).find(function (b) { return b.id === bid; });
+                if (src) {
+                    const dup = structuredClone(src);
+                    dup.id = "blk_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+                    dup.name = (src.name || "Block") + " (Copy)";
+                    dup.x = +((Number(src.x) || 0) + 28).toFixed(2);
+                    dup.y = +((Number(src.y) || 0) + 28).toFixed(2);
+                    commitStateChange(function () {
+                        if (!Array.isArray(season.blocks)) season.blocks = [];
+                        season.blocks.push(dup);
+                        _selectedBlockId = dup.id;
+                        _selectedStructureId = null;
+                    }, { rehydrate: false });
+                    showToast("Duplicated " + (src.name || "block") + ".");
+                }
+            } else if (act === "rotate-structure-45") {
+                const sid = actionEl.getAttribute("data-structure-id") || _selectedStructureId;
+                const stObj = season && (season.structures || []).find(function (s) { return s.id === sid; });
+                if (stObj) {
+                    const nextAngle = ((Math.round(Number(stObj.angleDeg) || 0) + 45) % 360 + 360) % 360;
+                    commitStateChange(function () {
+                        stObj.angleDeg = nextAngle;
+                    }, { rehydrate: false });
+                    showToast('Rotated "' + stObj.name + '" to ' + nextAngle + "\u00b0.");
+                }
             } else if (act === "add-structure") {
                 if (!season || typeof c.createShadeStructure !== "function") return;
                 const presetId = actionEl.getAttribute("data-preset-id") || "fence";
@@ -6097,19 +7584,27 @@
                         if (!Array.isArray(season.structures)) season.structures = [];
                         season.structures.push(ns);
                         _selectedStructureId = ns.id;
+                        _selectedBlockId = null;
                     }, { rehydrate: false });
                     showToast("Added shade structure: " + ns.name);
                 }
             } else if (act === "delete-structure") {
                 const sid = actionEl.getAttribute("data-structure-id");
+                const st = (season.structures || []).find(function (s) { return s.id === sid; });
                 commitStateChange(function () {
                     season.structures = (season.structures || []).filter(function (s) { return s.id !== sid; });
                     if (_selectedStructureId === sid) _selectedStructureId = null;
                 }, { rehydrate: false });
-                showToast("Removed shade structure.");
+                showToast("Removed shade structure" + (st && st.name ? ' "' + st.name + '"' : "") + ".", { undo: true });
             } else if (act === "toggle-shadow-overlay") {
                 _shadowShow = !_shadowShow;
                 renderSimulator();
+            } else if (act === "snap-sun-noon") {
+                const lat = _gpsLat !== null ? _gpsLat : 49.2;
+                _sunOrientationDeg = lat >= 0 ? 180 : 0;
+                if (_state && _state.farmDefaults) _state.farmDefaults.sunOrientationDeg = _sunOrientationDeg;
+                renderSimulator();
+                showToast("Sun Orientation snapped to True Solar Noon (" + _sunOrientationDeg + "\u00b0 " + (lat >= 0 ? "South" : "North") + ").");
             } else if (act === "set-farm-axis-unit") {
                 const u = actionEl.getAttribute("data-unit");
                 if (u === "ft" || u === "m" || u === "cm") {
@@ -6201,6 +7696,26 @@
                     renderSimulator();
                     showToast("Removed shape from library.");
                 }
+            } else if (act === "open-in-greenhouse") {
+                const bid = actionEl.getAttribute("data-block-id");
+                const blk = (season.blocks || []).find(function (x) { return x.id === bid; });
+                if (blk) {
+                    try {
+                        const mc = typeof getActiveMapCoords === "function" ? getActiveMapCoords() : { lat: 49.1913, lon: -122.8490, label: "Surrey, BC" };
+                        const totalWidthM = Math.max(3, +((((blk.bedCount || 2) * (blk.bedWidthCm || 75) + Math.max(0, (blk.bedCount || 2) - 1) * (blk.pathWidthCm || 30)) / 100)).toFixed(2));
+                        localStorage.setItem("wcpp_gh_bridge_v1", JSON.stringify({
+                            blockId: blk.id,
+                            name: blk.name || "Greenhouse",
+                            widthM: totalWidthM,
+                            lengthM: Math.max(3, +(blk.bedLengthM || 15)),
+                            angleDeg: Number(blk.angleDeg || 0),
+                            lat: mc.lat,
+                            lon: mc.lon,
+                            cityLabel: mc.label || "Lower Mainland, BC",
+                            updatedAt: Date.now()
+                        }));
+                    } catch (_) {}
+                }
             } else if (act === "add-block") {
                 const bType = actionEl.getAttribute("data-block-type") === "greenhouse" ? "greenhouse" : "field";
                 const fd = _state.farmDefaults || {};
@@ -6225,6 +7740,16 @@
                 }, { rehydrate: false });
             } else if (act === "delete-block") {
                 const bid = actionEl.getAttribute("data-block-id");
+                const blk = (season.blocks || []).find(function (b) { return b.id === bid; });
+                const scheduledCount = (season.plantings || []).filter(function (p) { return p && p.blockId === bid; }).length;
+                const placedCount = (season.placedPlants || []).filter(function (pp) { return pp && pp.blockId === bid; }).length;
+                if (scheduledCount > 0 || placedCount > 0) {
+                    const parts = [];
+                    if (scheduledCount > 0) parts.push(scheduledCount + " scheduled planting" + (scheduledCount === 1 ? "" : "s"));
+                    if (placedCount > 0) parts.push(placedCount + " placed plant" + (placedCount === 1 ? "" : "s"));
+                    const ok = window.confirm('Remove block "' + (blk ? blk.name : "this block") + '"? It has ' + parts.join(" and ") + " (scheduled plantings will move to Planting Bench).");
+                    if (!ok) return;
+                }
                 commitStateChange(function () {
                     season.blocks = season.blocks.filter(function (b) { return b.id !== bid; });
                     season.tunnels = season.tunnels.filter(function (t) { return t.blockId !== bid; });
@@ -6232,7 +7757,9 @@
                     season.plantings.forEach(function (p) {
                         if (p.blockId === bid) { p.blockId = null; p.bedStart = null; }
                     });
+                    if (_selectedBlockId === bid) _selectedBlockId = null;
                 });
+                showToast("Removed block" + (blk && blk.name ? ' "' + blk.name + '"' : "") + ".", { undo: true });
             } else if (act === "toggle-fallow") {
                 const bid = actionEl.getAttribute("data-block-id");
                 commitStateChange(function () {
@@ -6260,9 +7787,11 @@
                 });
             } else if (act === "delete-tunnel") {
                 const tid = actionEl.getAttribute("data-tunnel-id");
+                const tun = (season.tunnels || []).find(function (t) { return t.id === tid; });
                 commitStateChange(function () {
                     season.tunnels = season.tunnels.filter(function (t) { return t.id !== tid; });
                 });
+                showToast("Removed tunnel" + (tun && tun.name ? ' "' + tun.name + '"' : "") + ".", { undo: true });
             } else if (act === "toggle-tunnel-neighbors") {
                 const tid = actionEl.getAttribute("data-tunnel-id");
                 commitStateChange(function () {
@@ -6332,6 +7861,20 @@
             if (act === "preset-change") {
                 const pr = (_catalog.starterPresets || []).find(function (p) { return p.id === t.value; });
                 if (pr) {
+                    if (pr.id === _state.activePresetId) return;
+                    const hasEdits = Boolean(c.canUndo(_state) || c.canRedo(_state));
+                    const hasPlantings = Object.keys(_state.seasons || {}).some(function (yr) {
+                        const s = _state.seasons[yr];
+                        return Boolean(s && ((s.plantings && s.plantings.length > 0) || (s.placedPlants && s.placedPlants.length > 0)));
+                    });
+                    if (hasEdits || hasPlantings) {
+                        const ok = window.confirm('Switch to "' + (pr.name || pr.id) + '" preset? This will replace your current beds and plantings (you can still Undo).');
+                        if (!ok) {
+                            t.value = _state.activePresetId || "";
+                            return;
+                        }
+                    }
+                    const prevUnits = _state.units;
                     c.pushUndo(_state);
                     const fresh = c.createStateFromPreset(pr, _catalog);
                     fresh.undoStack = _state.undoStack;
@@ -6339,11 +7882,14 @@
                     fresh.planId = _state.planId;
                     fresh.planName = _state.planName || pr.name;
                     _state = fresh;
+                    if (_state.units !== prevUnits) {
+                        _farmAxisUnit = _state.units === "imperial" ? "ft" : "m";
+                    }
                     rehydrateAllSeasons();
                     saveCurrentStateSafely();
                     _optimizerPreview = null;
                     renderSimulator();
-                    showToast("Loaded preset: " + pr.name);
+                    showToast("Loaded preset: " + pr.name, { undo: true });
                 }
                 return;
             }
@@ -6487,28 +8033,106 @@
                 refreshCropMapBodyOnly();
                 return;
             }
+            if (act === "solar-opacity") {
+                _solarOpacity = Math.max(0, Math.min(1, (Number(e.target.value) || 72) / 100));
+                const mapInst = global.WCPPGardenMapOverlay && global.WCPPGardenMapOverlay.getMapInstance && global.WCPPGardenMapOverlay.getMapInstance();
+                if (mapInst && global.WCPPGardenSolarOverlay) {
+                    global.WCPPGardenSolarOverlay.syncGroundOverlay(mapInst, {
+                        mode: _solarMode,
+                        month: _solarMonth,
+                        day: 21,
+                        hour: _solarHour,
+                        opacity: _solarOpacity
+                    });
+                }
+                return;
+            }
+            if (act === "solar-hour") {
+                _solarHour = Math.max(5, Math.min(21, Number(e.target.value) || 13));
+                const lbl = e.target.previousElementSibling;
+                if (lbl && lbl.tagName === "LABEL") lbl.textContent = formatHour12(_solarHour);
+                const mapInst = global.WCPPGardenMapOverlay && global.WCPPGardenMapOverlay.getMapInstance && global.WCPPGardenMapOverlay.getMapInstance();
+                if (mapInst && global.WCPPGardenSolarOverlay) {
+                    global.WCPPGardenSolarOverlay.syncGroundOverlay(mapInst, {
+                        mode: _solarMode,
+                        month: _solarMonth,
+                        day: 21,
+                        hour: _solarHour,
+                        opacity: _solarOpacity
+                    });
+                }
+                return;
+            }
+            if (act === "solar-month") {
+                _solarMonth = Math.max(1, Math.min(12, Number(e.target.value) || 6));
+                _shadowMonth = Math.max(3, Math.min(10, _solarMonth));
+                const solarMod = global.WCPPGardenSolarOverlay;
+                if (solarMod && _solarEnabled) {
+                    _solarLoading = true;
+                    renderSimulator();
+                    solarMod.ensureMonthHourlyLoaded(_solarMonth).then(function () {
+                        _solarLoading = false;
+                        const mcRad = getActiveMapCoords();
+                        const lat = mcRad.lat;
+                        const lon = mcRad.lon;
+                        _solarInspector = solarMod.inspectPoint(lat, lon, _solarMonth, 21);
+                        renderSimulator();
+                        setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+                    }).catch(function () {
+                        _solarLoading = false;
+                        renderSimulator();
+                    });
+                }
+                return;
+            }
+            if (act === "sat-opacity") {
+                _satOpacity = Math.max(0.2, Math.min(1, (Number(e.target.value) || 78) / 100));
+                const hostEl = root.querySelector("#wcppBsGoogleMapHost");
+                if (hostEl) hostEl.style.opacity = String(_satOpacity);
+                return;
+            }
             if (act === "sun-slider") {
-                _sunOrientationDeg = Number(e.target.value) || 0;
+                let rawDeg = Number(e.target.value) || 0;
+                const snapTargets = [0, 45, 90, 135, 180, 225, 270, 315, 360];
+                for (let si = 0; si < snapTargets.length; si++) {
+                    if (Math.abs(rawDeg - snapTargets[si]) <= 3) {
+                        rawDeg = snapTargets[si];
+                        e.target.value = String(rawDeg);
+                        break;
+                    }
+                }
+                _sunOrientationDeg = rawDeg;
                 if (_state && _state.farmDefaults) _state.farmDefaults.sunOrientationDeg = _sunOrientationDeg;
-                const wrap = root.querySelector(".wcpp-bs-farm-svg-wrap");
                 const badge = e.target.parentElement && e.target.parentElement.querySelector(".wcpp-bs-badge");
                 if (badge) badge.textContent = _sunOrientationDeg + "\u00b0";
-                if (wrap) wrap.innerHTML = renderFarmMapWrapInnerHtml(core().getActiveSeason(_state));
+                updateFarmSvgLayer(root, core().getActiveSeason(_state));
                 return;
             }
             if (act === "shadow-hour-slider") {
                 const c = core();
                 _shadowHour = Math.max(7, Math.min(20, Number(e.target.value) || 13));
+                _solarHour = _shadowHour;
+                const lat = _gpsLat !== null ? _gpsLat : 49.2;
                 const solarPos = typeof c.computeSolarPosition === "function"
-                    ? c.computeSolarPosition(_shadowMonth, _shadowHour, 49.19)
+                    ? c.computeSolarPosition(_shadowMonth, _shadowHour, lat, _shadowDay, _gpsLon)
                     : { altitudeDeg: 50, azimuthDeg: 180 };
+                const peak = typeof c.computeSunPeakSummary === "function"
+                    ? c.computeSunPeakSummary(_shadowMonth, _shadowDay, lat, _gpsLon, _gpsLabel)
+                    : null;
+                const pd = typeof c.computePhotoperiodAndDli === "function"
+                    ? c.computePhotoperiodAndDli(_shadowMonth, _shadowDay, lat)
+                    : null;
                 const readout = document.getElementById("wcppBsShadowReadout");
                 if (readout) {
-                    readout.textContent = MONTHS[_shadowMonth - 1] + " \u00b7 " + formatHour12(_shadowHour) +
+                    const base = MONTHS[_shadowMonth - 1] + " " + _shadowDay + " \u00b7 " + formatHour12(_shadowHour) +
                         " \u00b7 Alt " + Math.round(solarPos.altitudeDeg) + "\u00b0 \u00b7 Az " + Math.round(solarPos.azimuthDeg) + "\u00b0";
+                    const peakPart = peak && peak.peakAltitudeDeg
+                        ? (" \u00b7 Peak " + Math.round(peak.peakAltitudeDeg) + "\u00b0" + (peak.peakTimeLabel ? " @ " + peak.peakTimeLabel : ""))
+                        : "";
+                    const pdPart = pd ? (" \u00b7 " + pd.photoperiodHrs + "h daylight \u00b7 ~" + pd.dliMol + " DLI (" + pd.lightTier + ")") : "";
+                    readout.textContent = base + peakPart + pdPart;
                 }
-                const wrap = root.querySelector(".wcpp-bs-farm-svg-wrap");
-                if (wrap) wrap.innerHTML = renderFarmMapWrapInnerHtml(c.getActiveSeason(_state));
+                updateFarmSvgLayer(root, c.getActiveSeason(_state));
             }
         });
 
@@ -6524,16 +8148,97 @@
             }
         });
 
+        const ALIGN_SNAP_THRESHOLD_M = 0.25;
+
+        function formatWorldCoordInRulerUnit(valM) {
+            const c = core();
+            const unit = _farmAxisUnit || (_state && _state.units === "imperial" ? "ft" : "m");
+            if (c && typeof c.formatAxisMeasurement === "function") {
+                const sign = valM < -0.0005 ? "-" : "";
+                return sign + c.formatAxisMeasurement(Math.abs(valM) * 100, unit);
+            }
+            if (unit === "ft") return (valM / 0.3048).toFixed(1) + " ft";
+            if (unit === "in") return Math.round(valM / 0.0254) + " in";
+            if (unit === "cm") return Math.round(valM * 100) + " cm";
+            return valM.toFixed(2) + " m";
+        }
+
+        function formatFarmTransformHud(xM, yM, angleDeg, suffix) {
+            const normAngle = ((Math.round(Number(angleDeg || 0)) % 360) + 360) % 360;
+            return "X: " + formatWorldCoordInRulerUnit(xM) +
+                " \u00b7 Y: " + formatWorldCoordInRulerUnit(yM) +
+                " \u00b7 " + normAngle + "\u00b0" +
+                (suffix ? (" " + suffix) : "");
+        }
+
         function updateFarmDragHud(text) {
             const hud = document.getElementById("wcppBsFarmDragHud");
             if (!hud) return;
-            if (!text) {
-                hud.hidden = true;
-                hud.textContent = "";
+            if (!text || _measureActive) {
+                hud.classList.remove("is-visible");
+                hud.setAttribute("aria-hidden", "true");
             } else {
-                hud.hidden = false;
                 hud.textContent = text;
+                hud.classList.add("is-visible");
+                hud.setAttribute("aria-hidden", "false");
             }
+        }
+
+        function clearFarmAlignGuides(st) {
+            if (!st) return;
+            if (st.guideXEl) st.guideXEl.setAttribute("opacity", "0");
+            if (st.guideYEl) st.guideYEl.setAttribute("opacity", "0");
+        }
+
+        function computeMagneticAlignment(rawXM, rawYM, wM, hM, neighbors) {
+            let bestDx = ALIGN_SNAP_THRESHOLD_M + 1e-6;
+            let bestSnapX = null;
+            let guideX = null;
+            let bestDy = ALIGN_SNAP_THRESHOLD_M + 1e-6;
+            let bestSnapY = null;
+            let guideY = null;
+
+            const dragXOffsets = [0, wM / 2, wM];
+            const dragYOffsets = [0, hM / 2, hM];
+
+            for (let i = 0; i < neighbors.length; i++) {
+                const n = neighbors[i];
+                const nXs = [n.x, n.x + n.w / 2, n.x + n.w];
+                const nYs = [n.y, n.y + n.h / 2, n.y + n.h];
+
+                for (let di = 0; di < 3; di++) {
+                    const dOff = dragXOffsets[di];
+                    const dVal = rawXM + dOff;
+                    for (let ni = 0; ni < 3; ni++) {
+                        const diff = Math.abs(dVal - nXs[ni]);
+                        if (diff <= ALIGN_SNAP_THRESHOLD_M && diff < bestDx) {
+                            bestDx = diff;
+                            bestSnapX = nXs[ni] - dOff;
+                            guideX = { xM: nXs[ni], neighbor: n };
+                        }
+                    }
+                }
+
+                for (let di = 0; di < 3; di++) {
+                    const dOff = dragYOffsets[di];
+                    const dVal = rawYM + dOff;
+                    for (let ni = 0; ni < 3; ni++) {
+                        const diff = Math.abs(dVal - nYs[ni]);
+                        if (diff <= ALIGN_SNAP_THRESHOLD_M && diff < bestDy) {
+                            bestDy = diff;
+                            bestSnapY = nYs[ni] - dOff;
+                            guideY = { yM: nYs[ni], neighbor: n };
+                        }
+                    }
+                }
+            }
+
+            return {
+                snapX: bestSnapX,
+                snapY: bestSnapY,
+                guideX: guideX,
+                guideY: guideY
+            };
         }
 
         function releaseFarmPointerCapture(st) {
@@ -6556,7 +8261,7 @@
                 y: +(st.curYM * 14).toFixed(2),
                 angleDeg: st.curAngleDeg
             });
-            const polys = c.computeCastShadowPolygons([previewStruct], (season && season.blocks) || [], _shadowMonth, _shadowHour, 49.19);
+            const polys = c.computeCastShadowPolygons([previewStruct], (season && season.blocks) || [], _shadowMonth, _shadowHour, _gpsLat !== null ? _gpsLat : 49.2);
             const polyEl = Array.from(st.svg.querySelectorAll(".wcpp-bs-shadow-poly")).find(function (el) {
                 return el.getAttribute("data-shadow-source") === st.targetId;
             });
@@ -6579,6 +8284,78 @@
             st.didMove = true;
             if (st.blockEl) st.blockEl.classList.add("is-dragging");
 
+            if (st.type === "measure-point") {
+                const rawXM = (coords.x - st.offsetX) / st.pxPerM;
+                const rawYM = (coords.y - st.offsetY) / st.pxPerM;
+                const prevPt = st.pointIdx > 0 ? _measurePoints[st.pointIdx - 1] : (_measurePoints.length > 1 ? _measurePoints[1] : null);
+                const snapped = snapMeasureWorldPoint(rawXM, rawYM, prevPt, e.shiftKey);
+                if (_measurePoints[st.pointIdx]) {
+                    _measurePoints[st.pointIdx] = snapped;
+                    updateMeasureOverlayDom(st.svg);
+                }
+                return;
+            }
+
+            if (st.type === "pan") {
+                const dxM = (coords.x - st.startSvgX) / st.pxPerM;
+                const dyM = (coords.y - st.startSvgY) / st.pxPerM;
+                _mapPanX = +(st.origPanX - dxM).toFixed(3);
+                _mapPanY = +(st.origPanY - dyM).toFixed(3);
+                if (_state) {
+                    updateFarmSvgLayer(root, core().getActiveSeason(_state));
+                    st.svg = document.getElementById("wcppBsFarmMapSvg") || st.svg;
+                }
+                return;
+            }
+
+            if (st.type === "resize") {
+                const rad = (st.origAngleDeg * Math.PI) / 180;
+                const cosA = Math.cos(-rad);
+                const sinA = Math.sin(-rad);
+                const dxSvg = coords.x - st.startSvgX;
+                const dySvg = coords.y - st.startSvgY;
+                const localDxM = (dxSvg * cosA - dySvg * sinA) / st.pxPerM;
+                const localDyM = (dxSvg * sinA + dySvg * cosA) / st.pxPerM;
+
+                const corner = st.resizeCorner || "se";
+                let newW = st.origWM + (corner.indexOf("e") !== -1 ? localDxM : -localDxM);
+                let newH = st.origHM + (corner.indexOf("s") !== -1 ? localDyM : -localDyM);
+                const isImp = _state && _state.units === "imperial";
+                if (_farmSnapEnabled) {
+                    const stepM = isImp ? 0.3048 : 0.5;
+                    newW = Math.round(newW / stepM) * stepM;
+                    newH = Math.round(newH / stepM) * stepM;
+                }
+                newW = Math.max(0.5, +newW.toFixed(3));
+                newH = Math.max(0.5, +newH.toFixed(3));
+
+                const scaleX = newW / Math.max(0.1, st.origWM);
+                const scaleY = newH / Math.max(0.1, st.origHM);
+                const newXM = corner.indexOf("w") !== -1 ? (st.origXM + (st.origWM - newW)) : st.origXM;
+                const newYM = corner.indexOf("n") !== -1 ? (st.origYM + (st.origHM - newH)) : st.origYM;
+                st.curWM = newW;
+                st.curHM = newH;
+                st.curScaleX = scaleX;
+                st.curScaleY = scaleY;
+                st.curXM = newXM;
+                st.curYM = newYM;
+
+                if (st.blockEl) {
+                    const ax = st.offsetX + (corner.indexOf("w") !== -1 ? (st.origXM + st.origWM) : st.origXM) * st.pxPerM;
+                    const ay = st.offsetY + (corner.indexOf("n") !== -1 ? (st.origYM + st.origHM) : st.origYM) * st.pxPerM;
+                    st.blockEl.setAttribute(
+                        "transform",
+                        "rotate(" + st.origAngleDeg + " " + st.cx.toFixed(1) + " " + st.cy.toFixed(1) + ") " +
+                        "translate(" + ax.toFixed(1) + " " + ay.toFixed(1) + ") scale(" + scaleX.toFixed(4) + " " + scaleY.toFixed(4) + ") translate(" + (-ax).toFixed(1) + " " + (-ay).toFixed(1) + ")"
+                    );
+                }
+                const dimText = isImp
+                    ? (core().mToFt(newW) + " ft \u00d7 " + core().mToFt(newH) + " ft")
+                    : (newW.toFixed(2).replace(/\.?0+$/, "") + " m \u00d7 " + newH.toFixed(2).replace(/\.?0+$/, "") + " m");
+                updateFarmDragHud('Resizing "' + st.itemName + '" \u00b7 ' + dimText);
+                return;
+            }
+
             if (st.type === "rotate") {
                 let rawDeg = (Math.atan2(coords.y - st.cy, coords.x - st.cx) * 180 / Math.PI) + 90;
                 rawDeg = ((rawDeg % 360) + 360) % 360;
@@ -6589,14 +8366,27 @@
                     st.blockEl.setAttribute("transform", "rotate(" + angleDeg + " " + st.cx.toFixed(1) + " " + st.cy.toFixed(1) + ")");
                     if (st.targetKind === "structure") {
                         const sLbl = st.blockEl.querySelector("[data-farm-structure-label]");
-                        if (sLbl) sLbl.textContent = st.itemName + " (" + st.heightDisp + ", " + angleDeg + "\u00b0)";
+                        if (sLbl) {
+                            sLbl.textContent = st.itemName + " (" + st.heightDisp + ", " + angleDeg + "\u00b0)";
+                            sLbl.setAttribute("transform", "rotate(" + (-angleDeg) + " " + (sLbl.getAttribute("x") || 0) + " " + (sLbl.getAttribute("y") || 0) + ")");
+                        }
                     } else {
                         const lbl = st.blockEl.querySelector("[data-farm-block-label]");
-                        if (lbl) lbl.textContent = st.itemName + " (" + angleDeg + "\u00b0)";
+                        if (lbl) {
+                            lbl.textContent = st.itemName + " (" + angleDeg + "\u00b0)";
+                            lbl.setAttribute("transform", "rotate(" + (-angleDeg) + " " + (lbl.getAttribute("x") || 0) + " " + (lbl.getAttribute("y") || 0) + ")");
+                        }
+                        const areaLbl = st.blockEl.querySelector("[data-farm-area-label]");
+                        if (areaLbl) {
+                            areaLbl.setAttribute("transform", "rotate(" + (-angleDeg) + " " + (areaLbl.getAttribute("x") || 0) + " " + (areaLbl.getAttribute("y") || 0) + ")");
+                        }
                     }
                 }
                 if (st.targetKind === "structure") updateLiveStructureShadow(st);
-                updateFarmDragHud('Rotating "' + st.itemName + '" \u00b7 ' + angleDeg + "\u00b0" + (e.shiftKey ? " (Free)" : ""));
+                clearFarmAlignGuides(st);
+                if (!_measureActive) {
+                    updateFarmDragHud(formatFarmTransformHud(st.origXM, st.origYM, angleDeg, e.shiftKey ? "(Free)" : ""));
+                }
                 return;
             }
 
@@ -6605,28 +8395,65 @@
             const rawXM = st.origXM + deltaXM;
             const rawYM = st.origYM + deltaYM;
             const isImp = _state && _state.units === "imperial";
+            const bypassSnap = Boolean(e.altKey);
             let newXM = rawXM;
             let newYM = rawYM;
-            let hudCoords = "";
 
-            if (_farmSnapEnabled) {
+            const alignRes = (!bypassSnap && !_measureActive && st.neighborRects && st.neighborRects.length > 0)
+                ? computeMagneticAlignment(rawXM, rawYM, st.origWM, st.origHM, st.neighborRects)
+                : { snapX: null, snapY: null, guideX: null, guideY: null };
+
+            if (alignRes.snapX !== null) {
+                newXM = +alignRes.snapX.toFixed(4);
+            } else if (!bypassSnap && _farmSnapEnabled) {
                 if (isImp) {
-                    const xFt = Math.round(rawXM / 0.3048);
-                    const yFt = Math.round(rawYM / 0.3048);
-                    newXM = +(xFt * 0.3048).toFixed(4);
-                    newYM = +(yFt * 0.3048).toFixed(4);
-                    hudCoords = "X: " + xFt + " ft, Y: " + yFt + " ft";
+                    newXM = +(Math.round(rawXM / 0.3048) * 0.3048).toFixed(4);
                 } else {
                     newXM = +(Math.round(rawXM / 0.5) * 0.5).toFixed(2);
-                    newYM = +(Math.round(rawYM / 0.5) * 0.5).toFixed(2);
-                    hudCoords = "X: " + newXM.toFixed(1) + " m, Y: " + newYM.toFixed(1) + " m";
                 }
             } else {
                 newXM = +rawXM.toFixed(2);
+            }
+
+            if (alignRes.snapY !== null) {
+                newYM = +alignRes.snapY.toFixed(4);
+            } else if (!bypassSnap && _farmSnapEnabled) {
+                if (isImp) {
+                    newYM = +(Math.round(rawYM / 0.3048) * 0.3048).toFixed(4);
+                } else {
+                    newYM = +(Math.round(rawYM / 0.5) * 0.5).toFixed(2);
+                }
+            } else {
                 newYM = +rawYM.toFixed(2);
-                hudCoords = isImp
-                    ? ("X: " + (newXM / 0.3048).toFixed(1) + " ft, Y: " + (newYM / 0.3048).toFixed(1) + " ft")
-                    : ("X: " + newXM.toFixed(2) + " m, Y: " + newYM.toFixed(2) + " m");
+            }
+
+            if (st.guideXEl) {
+                if (alignRes.guideX) {
+                    const gx = st.offsetX + alignRes.guideX.xM * st.pxPerM;
+                    const gy1 = st.offsetY + (Math.min(newYM, alignRes.guideX.neighbor.y) - 0.35) * st.pxPerM;
+                    const gy2 = st.offsetY + (Math.max(newYM + st.origHM, alignRes.guideX.neighbor.y + alignRes.guideX.neighbor.h) + 0.35) * st.pxPerM;
+                    st.guideXEl.setAttribute("x1", gx.toFixed(1));
+                    st.guideXEl.setAttribute("y1", gy1.toFixed(1));
+                    st.guideXEl.setAttribute("x2", gx.toFixed(1));
+                    st.guideXEl.setAttribute("y2", gy2.toFixed(1));
+                    st.guideXEl.setAttribute("opacity", "1");
+                } else {
+                    st.guideXEl.setAttribute("opacity", "0");
+                }
+            }
+            if (st.guideYEl) {
+                if (alignRes.guideY) {
+                    const gy = st.offsetY + alignRes.guideY.yM * st.pxPerM;
+                    const gx1 = st.offsetX + (Math.min(newXM, alignRes.guideY.neighbor.x) - 0.35) * st.pxPerM;
+                    const gx2 = st.offsetX + (Math.max(newXM + st.origWM, alignRes.guideY.neighbor.x + alignRes.guideY.neighbor.w) + 0.35) * st.pxPerM;
+                    st.guideYEl.setAttribute("x1", gx1.toFixed(1));
+                    st.guideYEl.setAttribute("y1", gy.toFixed(1));
+                    st.guideYEl.setAttribute("x2", gx2.toFixed(1));
+                    st.guideYEl.setAttribute("y2", gy.toFixed(1));
+                    st.guideYEl.setAttribute("opacity", "1");
+                } else {
+                    st.guideYEl.setAttribute("opacity", "0");
+                }
             }
 
             st.curXM = newXM;
@@ -6640,7 +8467,9 @@
                 );
             }
             if (st.targetKind === "structure") updateLiveStructureShadow(st);
-            updateFarmDragHud('Moving "' + st.itemName + '" \u00b7 ' + hudCoords);
+            if (!_measureActive) {
+                updateFarmDragHud(formatFarmTransformHud(newXM, newYM, st.origAngleDeg, bypassSnap ? "(Free)" : ""));
+            }
         }
 
         function finishFarmPointer(e, isCancel) {
@@ -6649,8 +8478,29 @@
             if (e && st.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== st.pointerId) return;
             _farmDragState = null;
             releaseFarmPointerCapture(st);
+            clearFarmAlignGuides(st);
             updateFarmDragHud("");
             if (st.blockEl) st.blockEl.classList.remove("is-dragging");
+
+            if (st.type === "measure-point") {
+                if (isCancel && st.origPt && _measurePoints[st.pointIdx]) {
+                    _measurePoints[st.pointIdx] = st.origPt;
+                } else if (!isCancel && !st.didMove && st.pointIdx === 0 && !_measureClosed && _measurePoints.length >= 3) {
+                    _measureClosed = true;
+                    _measureHoverPt = null;
+                }
+                updateMeasureOverlayDom(st.svg);
+                return;
+            }
+
+            if (st.type === "pan") {
+                if (isCancel) {
+                    _mapPanX = st.origPanX;
+                    _mapPanY = st.origPanY;
+                    if (_state) updateFarmSvgLayer(root, core().getActiveSeason(_state));
+                }
+                return;
+            }
 
             if (isCancel) {
                 st.curXM = st.origXM;
@@ -6660,10 +8510,20 @@
                     st.blockEl.setAttribute("transform", "rotate(" + st.origAngleDeg + " " + st.cx.toFixed(1) + " " + st.cy.toFixed(1) + ")");
                     if (st.targetKind === "structure") {
                         const sLbl = st.blockEl.querySelector("[data-farm-structure-label]");
-                        if (sLbl) sLbl.textContent = st.itemName + " (" + st.heightDisp + ", " + st.origAngleDeg + "\u00b0)";
+                        if (sLbl) {
+                            sLbl.textContent = st.itemName + " (" + st.heightDisp + ", " + st.origAngleDeg + "\u00b0)";
+                            sLbl.setAttribute("transform", "rotate(" + (-st.origAngleDeg) + " " + (sLbl.getAttribute("x") || 0) + " " + (sLbl.getAttribute("y") || 0) + ")");
+                        }
                     } else {
                         const lbl = st.blockEl.querySelector("[data-farm-block-label]");
-                        if (lbl) lbl.textContent = st.itemName + " (" + st.origAngleDeg + "\u00b0)";
+                        if (lbl) {
+                            lbl.textContent = st.itemName + " (" + st.origAngleDeg + "\u00b0)";
+                            lbl.setAttribute("transform", "rotate(" + (-st.origAngleDeg) + " " + (lbl.getAttribute("x") || 0) + " " + (lbl.getAttribute("y") || 0) + ")");
+                        }
+                        const areaLbl = st.blockEl.querySelector("[data-farm-area-label]");
+                        if (areaLbl) {
+                            areaLbl.setAttribute("transform", "rotate(" + (-st.origAngleDeg) + " " + (areaLbl.getAttribute("x") || 0) + " " + (areaLbl.getAttribute("y") || 0) + ")");
+                        }
                     }
                 }
                 if (st.targetKind === "structure") updateLiveStructureShadow(st);
@@ -6675,8 +8535,9 @@
 
             if (!st.didMove) {
                 if (st.targetKind === "structure") {
-                    if (_selectedStructureId !== st.targetId) {
+                    if (_selectedStructureId !== st.targetId || _selectedBlockId) {
                         _selectedStructureId = st.targetId;
+                        _selectedBlockId = null;
                         renderSimulator();
                     }
                 } else {
@@ -6691,6 +8552,7 @@
 
             if (st.targetKind === "structure") {
                 _selectedStructureId = st.targetId;
+                _selectedBlockId = null;
                 if (st.type === "rotate") {
                     commitStateChange(function (stateObj) {
                         const s = core().getActiveSeason(stateObj);
@@ -6713,7 +8575,39 @@
 
             _selectedBlockId = st.targetId;
             _selectedStructureId = null;
-            if (st.type === "rotate") {
+            if (st.type === "resize") {
+                commitStateChange(function (stateObj) {
+                    const c = core();
+                    const s = c.getActiveSeason(stateObj);
+                    const blk = s && (s.blocks || []).find(function (b) { return b.id === st.targetId; });
+                    if (blk && blk.customShape && Array.isArray(blk.customShape.points)) {
+                        const sx = Math.max(0.1, Number(st.curScaleX) || 1);
+                        const sy = Math.max(0.1, Number(st.curScaleY) || 1);
+                        const geom = typeof c.computeCustomShapeGeometry === "function" ? c.computeCustomShapeGeometry(blk.customShape) : null;
+                        const minX = geom ? geom.minX : 0;
+                        const minY = geom ? geom.minY : 0;
+                        blk.customShape.points = blk.customShape.points.map(function (pt) {
+                            return {
+                                x: +((pt.x - minX) * sx).toFixed(2),
+                                y: +((pt.y - minY) * sy).toFixed(2),
+                                curve: pt.curve ? {
+                                    cx: +((pt.curve.cx - minX) * sx).toFixed(2),
+                                    cy: +((pt.curve.cy - minY) * sy).toFixed(2)
+                                } : null
+                            };
+                        });
+                        const newGeom = typeof c.computeCustomShapeGeometry === "function" ? c.computeCustomShapeGeometry(blk.customShape) : null;
+                        if (newGeom) {
+                            blk.bedLengthM = +(newGeom.widthCm / 100).toFixed(2);
+                            blk.bedWidthCm = Math.round(newGeom.heightCm);
+                            blk.areaM2 = newGeom.areaM2;
+                        }
+                        blk.x = +(st.curXM * 14).toFixed(2);
+                        blk.y = +(st.curYM * 14).toFixed(2);
+                    }
+                }, { rehydrate: false });
+                showToast('Resized "' + st.itemName + '".');
+            } else if (st.type === "rotate") {
                 commitStateChange(function (stateObj) {
                     const s = core().getActiveSeason(stateObj);
                     const blk = s && (s.blocks || []).find(function (b) { return b.id === st.targetId; });
@@ -6732,22 +8626,235 @@
             }
         }
 
+        root.addEventListener("click", function (e) {
+            if (!_solarEnabled || !global.WCPPGardenSolarOverlay || !global.WCPPGardenMapOverlay) return;
+            const svg = e.target && e.target.closest ? e.target.closest("#wcppBsFarmMapSvg") : null;
+            if (!svg) return;
+            const coords = clientToSvgCoords(svg, e.clientX, e.clientY, "0 0 820 500");
+            if (!coords) return;
+            const pxPerM = Math.max(0.05, Number(svg.getAttribute("data-px-per-m") || 15));
+            const dxM = (coords.x - 410) / pxPerM + _mapPanX;
+            const dyM = (coords.y - 250) / pxPerM + _mapPanY;
+            const mcClick = getActiveMapCoords();
+            const originLat = mcClick.lat;
+            const originLon = mcClick.lon;
+            const pt = global.WCPPGardenMapOverlay.offsetLatLonByMeters(originLat, originLon, dxM, dyM);
+            const info = global.WCPPGardenSolarOverlay.inspectPoint(pt.lat, pt.lon, _solarMonth, 21);
+            if (info) {
+                _solarInspector = info;
+                const el = document.getElementById("wcppBsSolarInspector");
+                if (el) {
+                    const pd = typeof core().computePhotoperiodAndDli === "function"
+                        ? core().computePhotoperiodAndDli(_solarMonth, 21, originLat, {
+                            dailySunHours: info.dailySunHours,
+                            annualFluxKwh: info.annualFluxKwh
+                        })
+                        : null;
+                    el.innerHTML = "<strong>" + escHtml(info.category) + "</strong>" +
+                        (info.dailySunHours !== null ? (" \u00b7 " + info.dailySunHours + " hrs/day (" + MONTHS[_solarMonth - 1] + ")") : "") +
+                        (pd ? (" \u00b7 " + pd.photoperiodHrs + "h photoperiod \u00b7 " + pd.dliMol + " mol/m\u00b2/d DLI (" + pd.lightTier + ")") : "") +
+                        (info.annualFluxKwh !== null ? (" \u00b7 " + info.annualFluxKwh + " kWh/kW/yr") : "");
+                } else {
+                    renderSimulator();
+                    setTimeout(function () { syncSatelliteOverlay(root); }, 0);
+                }
+            }
+        });
+
+        let _farmZoomHintTimer = null;
+        function showFarmZoomHint(scope) {
+            const hint = (scope && scope.querySelector ? scope.querySelector("#wcppBsFarmZoomHint") : null) ||
+                document.getElementById("wcppBsFarmZoomHint");
+            if (!hint) return;
+            hint.classList.add("is-visible");
+            if (_farmZoomHintTimer) clearTimeout(_farmZoomHintTimer);
+            _farmZoomHintTimer = setTimeout(function () {
+                hint.classList.remove("is-visible");
+                _farmZoomHintTimer = null;
+            }, 1800);
+        }
+
+        root.addEventListener("wheel", function (e) {
+            const svg = e.target && e.target.closest ? e.target.closest("#wcppBsFarmMapSvg") : null;
+            if (!svg || !_state || !_catalog) return;
+            if (!e.ctrlKey && !e.metaKey && !_isFullscreen) {
+                showFarmZoomHint(root);
+                return;
+            }
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.18 : (1 / 1.18);
+            _mapZoom = Math.max(0.4, Math.min(8, +(_mapZoom * factor).toFixed(3)));
+            const zBadge = document.getElementById("wcppBsFarmZoomBadge");
+            if (zBadge) zBadge.textContent = Math.round(_mapZoom * 100) + "%";
+            updateFarmSvgLayer(root, core().getActiveSeason(_state));
+        }, { passive: false });
+
+        root.addEventListener("pointermove", function (e) {
+            if (_measureActive && !_measureClosed && !_farmDragState && _measurePoints.length >= 1) {
+                const svgM = e.target && e.target.closest ? e.target.closest("#wcppBsFarmMapSvg") : null;
+                if (svgM) {
+                    const coordsM = clientToSvgCoords(svgM, e.clientX, e.clientY, "0 0 820 500");
+                    if (coordsM) {
+                        const pxPerM = Math.max(0.01, Number(svgM.getAttribute("data-px-per-m") || 10));
+                        const offsetX = Number(svgM.getAttribute("data-offset-x") || 0);
+                        const offsetY = Number(svgM.getAttribute("data-offset-y") || 0);
+                        const rawXM = (coordsM.x - offsetX) / pxPerM;
+                        const rawYM = (coordsM.y - offsetY) / pxPerM;
+                        const lastPt = _measurePoints[_measurePoints.length - 1];
+                        _measureHoverPt = snapMeasureWorldPoint(rawXM, rawYM, lastPt, e.shiftKey);
+                        updateMeasureOverlayDom(svgM);
+                    }
+                }
+            }
+            if (_farmActivePointers.has(e.pointerId)) {
+                _farmActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (_farmPinchState && _farmActivePointers.size === 2 && _state && _catalog) {
+                    const pts = Array.from(_farmActivePointers.values());
+                    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                    const midX = (pts[0].x + pts[1].x) / 2;
+                    const midY = (pts[0].y + pts[1].y) / 2;
+                    const scale = dist / Math.max(10, _farmPinchState.startDist);
+                    _mapZoom = Math.max(0.4, Math.min(8, +(_farmPinchState.origZoom * scale).toFixed(3)));
+                    const dxM = (midX - _farmPinchState.startMidX) / Math.max(1, _farmPinchState.cssPxPerM);
+                    const dyM = (midY - _farmPinchState.startMidY) / Math.max(1, _farmPinchState.cssPxPerM);
+                    _mapPanX = +(_farmPinchState.origPanX - dxM).toFixed(3);
+                    _mapPanY = +(_farmPinchState.origPanY - dyM).toFixed(3);
+                    const zBadge = document.getElementById("wcppBsFarmZoomBadge");
+                    if (zBadge) zBadge.textContent = Math.round(_mapZoom * 100) + "%";
+                    updateFarmSvgLayer(root, core().getActiveSeason(_state));
+                }
+            }
+        });
+
+        function clearFarmPinchPointer(e) {
+            if (_farmActivePointers.has(e.pointerId)) {
+                _farmActivePointers.delete(e.pointerId);
+            }
+            if (_farmActivePointers.size < 2) {
+                _farmPinchState = null;
+            }
+        }
+        root.addEventListener("pointerup", clearFarmPinchPointer);
+        root.addEventListener("pointercancel", clearFarmPinchPointer);
+
         root.addEventListener("pointerdown", function (e) {
             if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
             const svg = e.target.closest("#wcppBsFarmMapSvg");
             if (!svg || !_state || !_catalog) return;
+            if (e.pointerType === "touch") {
+                _farmActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (_farmActivePointers.size === 2) {
+                    _farmDragState = null;
+                    const pts = Array.from(_farmActivePointers.values());
+                    const rect = svg.getBoundingClientRect();
+                    const svgPxPerM = Math.max(0.05, Number(svg.getAttribute("data-px-per-m") || 10));
+                    const cssPxPerM = svgPxPerM * (rect && rect.width > 0 ? rect.width / 820 : 1);
+                    _farmPinchState = {
+                        startDist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+                        startMidX: (pts[0].x + pts[1].x) / 2,
+                        startMidY: (pts[0].y + pts[1].y) / 2,
+                        origZoom: _mapZoom,
+                        origPanX: _mapPanX,
+                        origPanY: _mapPanY,
+                        cssPxPerM: cssPxPerM
+                    };
+                    e.preventDefault();
+                    return;
+                }
+            }
+            const measureHandleEl = e.target.closest("[data-measure-point-idx]");
+            if (measureHandleEl) {
+                const idx = parseInt(measureHandleEl.getAttribute("data-measure-point-idx"), 10);
+                if (!Number.isNaN(idx) && _measurePoints[idx]) {
+                    const startSvgM = clientToSvgCoords(svg, e.clientX, e.clientY, "0 0 820 500");
+                    if (startSvgM) {
+                        _farmDragState = {
+                            targetKind: "measure",
+                            type: "measure-point",
+                            pointIdx: idx,
+                            origPt: { x: _measurePoints[idx].x, y: _measurePoints[idx].y },
+                            svg: svg,
+                            pointerId: e.pointerId,
+                            startClientX: e.clientX,
+                            startClientY: e.clientY,
+                            startSvgX: startSvgM.x,
+                            startSvgY: startSvgM.y,
+                            didMove: false,
+                            pxPerM: Math.max(0.01, Number(svg.getAttribute("data-px-per-m") || 10)),
+                            offsetX: Number(svg.getAttribute("data-offset-x") || 0),
+                            offsetY: Number(svg.getAttribute("data-offset-y") || 0)
+                        };
+                        e.preventDefault();
+                        try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+                        return;
+                    }
+                }
+            }
+            if (_measureActive) {
+                const clickSvg = clientToSvgCoords(svg, e.clientX, e.clientY, "0 0 820 500");
+                if (clickSvg) {
+                    const pxPerM = Math.max(0.01, Number(svg.getAttribute("data-px-per-m") || 10));
+                    const offsetX = Number(svg.getAttribute("data-offset-x") || 0);
+                    const offsetY = Number(svg.getAttribute("data-offset-y") || 0);
+                    if (_measureClosed) {
+                        _measurePoints = [];
+                        _measureClosed = false;
+                    }
+                    if (_measurePoints.length >= 3) {
+                        const firstSvgX = offsetX + _measurePoints[0].x * pxPerM;
+                        const firstSvgY = offsetY + _measurePoints[0].y * pxPerM;
+                        if (Math.hypot(clickSvg.x - firstSvgX, clickSvg.y - firstSvgY) <= 14) {
+                            _measureClosed = true;
+                            _measureHoverPt = null;
+                            updateMeasureOverlayDom(svg);
+                            e.preventDefault();
+                            return;
+                        }
+                    }
+                    const rawXM = (clickSvg.x - offsetX) / pxPerM;
+                    const rawYM = (clickSvg.y - offsetY) / pxPerM;
+                    const prevPt = _measurePoints.length > 0 ? _measurePoints[_measurePoints.length - 1] : null;
+                    const pt = snapMeasureWorldPoint(rawXM, rawYM, prevPt, e.shiftKey);
+                    _measurePoints.push(pt);
+                    _measureHoverPt = pt;
+                    updateMeasureOverlayDom(svg);
+                    e.preventDefault();
+                }
+                return;
+            }
             const rotStructEl = e.target.closest("[data-farm-rotate-structure]");
             const dragStructEl = e.target.closest("[data-farm-drag-structure]");
+            const resizeEl = e.target.closest("[data-farm-resize-block]");
             const rotEl = e.target.closest("[data-farm-rotate-block]");
             const dragEl = e.target.closest("[data-farm-drag-block]");
             const isStruct = Boolean(rotStructEl || dragStructEl);
-            if (!isStruct && !rotEl && !dragEl) return;
+            if (!isStruct && !resizeEl && !rotEl && !dragEl) {
+                const startSvgPan = clientToSvgCoords(svg, e.clientX, e.clientY, "0 0 820 500");
+                if (!startSvgPan) return;
+                _farmDragState = {
+                    targetKind: "map",
+                    type: "pan",
+                    svg: svg,
+                    pointerId: e.pointerId,
+                    startClientX: e.clientX,
+                    startClientY: e.clientY,
+                    startSvgX: startSvgPan.x,
+                    startSvgY: startSvgPan.y,
+                    didMove: false,
+                    pxPerM: Math.max(0.01, Number(svg.getAttribute("data-px-per-m") || 10)),
+                    origPanX: _mapPanX,
+                    origPanY: _mapPanY
+                };
+                e.preventDefault();
+                try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+                return;
+            }
 
             const c = core();
             const season = c.getActiveSeason(_state);
             const targetId = isStruct
                 ? (rotStructEl ? rotStructEl.getAttribute("data-farm-rotate-structure") : dragStructEl.getAttribute("data-farm-drag-structure"))
-                : (rotEl ? rotEl.getAttribute("data-farm-rotate-block") : dragEl.getAttribute("data-farm-drag-block"));
+                : (resizeEl ? resizeEl.getAttribute("data-farm-resize-block") : (rotEl ? rotEl.getAttribute("data-farm-rotate-block") : dragEl.getAttribute("data-farm-drag-block")));
 
             let targetObj = null;
             let targetEl = null;
@@ -6772,6 +8879,8 @@
             const offsetY = Number(svg.getAttribute("data-offset-y") || 0);
             const origXM = Number(targetEl.getAttribute("data-orig-x-m") || 0);
             const origYM = Number(targetEl.getAttribute("data-orig-y-m") || 0);
+            const origWM = Number(targetEl.getAttribute("data-orig-w-m") || 2);
+            const origHM = Number(targetEl.getAttribute("data-orig-h-m") || 2);
             const cx = Number(targetEl.getAttribute("data-cx") || 0);
             const cy = Number(targetEl.getAttribute("data-cy") || 0);
             const origAngleDeg = Number(targetEl.getAttribute("data-angle") || targetObj.angleDeg || 0);
@@ -6780,13 +8889,34 @@
                 ? (isImp ? (c.mToFt(targetObj.heightM || 1.8) + " ft") : (Number(targetObj.heightM || 1.8).toFixed(1).replace(/\.0$/, "") + " m"))
                 : "";
 
+            const dragType = resizeEl ? "resize" : ((rotStructEl || rotEl) ? "rotate" : "move");
+            const neighborRects = [];
+            if (dragType === "move") {
+                const candidateEls = svg.querySelectorAll(".wcpp-bs-farm-block, .wcpp-bs-farm-structure");
+                for (let ci = 0; ci < candidateEls.length; ci++) {
+                    const el = candidateEls[ci];
+                    if (el === targetEl) continue;
+                    const nx = Number(el.getAttribute("data-orig-x-m"));
+                    const ny = Number(el.getAttribute("data-orig-y-m"));
+                    const nw = Number(el.getAttribute("data-orig-w-m"));
+                    const nh = Number(el.getAttribute("data-orig-h-m"));
+                    if (Number.isFinite(nx) && Number.isFinite(ny) && Number.isFinite(nw) && Number.isFinite(nh)) {
+                        neighborRects.push({ x: nx, y: ny, w: nw, h: nh });
+                    }
+                }
+            }
+
             _farmDragState = {
                 targetKind: isStruct ? "structure" : "block",
-                type: (rotStructEl || rotEl) ? "rotate" : "move",
+                type: dragType,
+                resizeCorner: resizeEl ? (resizeEl.getAttribute("data-resize-corner") || "se") : null,
                 targetId: targetId,
                 blockId: targetId,
                 blockEl: targetEl,
                 svg: svg,
+                guideXEl: svg.querySelector("#wcppBsAlignGuideX"),
+                guideYEl: svg.querySelector("#wcppBsAlignGuideY"),
+                neighborRects: neighborRects,
                 pointerId: e.pointerId,
                 startClientX: e.clientX,
                 startClientY: e.clientY,
@@ -6798,6 +8928,12 @@
                 offsetY: offsetY,
                 origXM: origXM,
                 origYM: origYM,
+                origWM: origWM,
+                origHM: origHM,
+                curWM: origWM,
+                curHM: origHM,
+                curScaleX: 1,
+                curScaleY: 1,
                 curXM: origXM,
                 curYM: origYM,
                 cx: cx,
@@ -7354,14 +9490,65 @@
         _initialized = true;
         global._wcppBedSimUiInitialized = true;
 
+        const syncReturnFromGreenhouseBridge = function () {
+            try {
+                const raw = localStorage.getItem("wcpp_gh_bridge_return_v1");
+                if (!raw) return;
+                const payload = JSON.parse(raw);
+                if (!payload || !payload.blockId) return;
+                const s = _state && typeof c.getActiveSeason === "function" ? c.getActiveSeason(_state) : null;
+                if (!s || !Array.isArray(s.blocks)) return;
+                const blk = s.blocks.find(function (x) { return x.id === payload.blockId; });
+                if (!blk) return;
+                localStorage.removeItem("wcpp_gh_bridge_return_v1");
+                commitStateChange(function () {
+                    if (payload.lengthM && isFinite(payload.lengthM)) blk.bedLengthM = Math.max(1, +Number(payload.lengthM).toFixed(1));
+                    if (isFinite(payload.rotationDeg)) blk.angleDeg = Math.round(Number(payload.rotationDeg)) % 360;
+                    if (payload.widthM && isFinite(payload.widthM) && blk.bedCount > 0) {
+                        const pathTotal = Math.max(0, blk.bedCount - 1) * (blk.pathWidthCm || 30);
+                        const perBedCm = Math.max(30, Math.round((Number(payload.widthM) * 100 - pathTotal) / blk.bedCount));
+                        blk.bedWidthCm = perBedCm;
+                    }
+                });
+                renderSimulator();
+                showToast("Synced " + (blk.name || "Greenhouse") + " from Greenhouse Designer" + (payload.cropName ? " (" + payload.cropName + ")" : "") + ".");
+            } catch (_) {}
+        };
+
         const boot = function () {
             ensureShellDom();
             initCompatObserver();
+            syncReturnFromGreenhouseBridge();
+            window.addEventListener("focus", syncReturnFromGreenhouseBridge);
 
             document.addEventListener("keydown", function (e) {
+                const tag = e.target && e.target.tagName;
+                const isEditable = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || Boolean(e.target && e.target.isContentEditable);
+
+                if (e.key === "?" && !isEditable) {
+                    const simRoot = document.getElementById("wcppBedSimRoot");
+                    if (simRoot && !simRoot.hidden) {
+                        e.preventDefault();
+                        if (_modalMode === "quick-tool") closeModal();
+                        else openQuickToolModal("shortcuts");
+                        return;
+                    }
+                }
                 if (e.key === "Escape") {
                     if (_modalMode) {
                         closeModal();
+                        return;
+                    }
+                    if (_measureActive) {
+                        _measureActive = false;
+                        _measureHoverPt = null;
+                        renderSimulator();
+                        return;
+                    }
+                    if (_mode === "simulator" && _subTab === "farm-layout" && !isEditable && (_selectedBlockId || _selectedStructureId)) {
+                        _selectedBlockId = null;
+                        _selectedStructureId = null;
+                        renderSimulator();
                         return;
                     }
                     if (_isFullscreen) {
@@ -7369,11 +9556,116 @@
                         return;
                     }
                 }
-                if (_mode !== "simulator" || _modalMode) return;
-                const tag = e.target && e.target.tagName;
-                if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+                if (_mode !== "simulator" || _modalMode || isEditable) return;
 
-                if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "f" || e.key === "F")) {
+                if (_subTab === "farm-layout" && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "Delete" || e.key === "Backspace")) {
+                    const c = core();
+                    const season = c && _state ? c.getActiveSeason(_state) : null;
+                    if (season && _selectedStructureId) {
+                        const sid = _selectedStructureId;
+                        const target = (season.structures || []).find(function (x) { return x.id === sid; });
+                        if (target) {
+                            e.preventDefault();
+                            commitStateChange(function (stateObj) {
+                                const s = c.getActiveSeason(stateObj);
+                                if (!s) return;
+                                s.structures = (s.structures || []).filter(function (x) { return x.id !== sid; });
+                                if (_selectedStructureId === sid) _selectedStructureId = null;
+                            }, { rehydrate: false });
+                            showToast("Removed shade structure: " + (target.name || "Structure") + ".");
+                            return;
+                        }
+                    } else if (season && _selectedBlockId) {
+                        const bid = _selectedBlockId;
+                        const target = (season.blocks || []).find(function (b) { return b.id === bid; });
+                        if (target) {
+                            e.preventDefault();
+                            commitStateChange(function (stateObj) {
+                                const s = c.getActiveSeason(stateObj);
+                                if (!s) return;
+                                s.blocks = (s.blocks || []).filter(function (b) { return b.id !== bid; });
+                                s.tunnels = (s.tunnels || []).filter(function (t) { return t.blockId !== bid; });
+                                s.placedPlants = (s.placedPlants || []).filter(function (pp) { return pp && pp.blockId !== bid; });
+                                (s.plantings || []).forEach(function (p) {
+                                    if (p.blockId === bid) { p.blockId = null; p.bedStart = null; }
+                                });
+                                if (_selectedBlockId === bid) _selectedBlockId = null;
+                            });
+                            showToast("Removed bed block: " + (target.name || "Block") + ".");
+                            return;
+                        }
+                    }
+                } else if (_subTab === "farm-layout" && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+                    const c = core();
+                    const season = c && _state ? c.getActiveSeason(_state) : null;
+                    if (season && (_selectedStructureId || _selectedBlockId)) {
+                        const isImp = _state && _state.units === "imperial";
+                        const baseStepM = _farmSnapEnabled ? (isImp ? 0.3048 : 0.5) : 0.1;
+                        const stepM = e.shiftKey ? (baseStepM * 5) : baseStepM;
+                        const dxPx = (e.key === "ArrowRight" ? stepM : (e.key === "ArrowLeft" ? -stepM : 0)) * 14;
+                        const dyPx = (e.key === "ArrowDown" ? stepM : (e.key === "ArrowUp" ? -stepM : 0)) * 14;
+                        if (_selectedStructureId) {
+                            const sid = _selectedStructureId;
+                            if ((season.structures || []).some(function (x) { return x.id === sid; })) {
+                                e.preventDefault();
+                                commitStateChange(function (stateObj) {
+                                    const s = c.getActiveSeason(stateObj);
+                                    const stObj = s && (s.structures || []).find(function (x) { return x.id === sid; });
+                                    if (stObj) {
+                                        stObj.x = +((Number(stObj.x) || 0) + dxPx).toFixed(2);
+                                        stObj.y = +((Number(stObj.y) || 0) + dyPx).toFixed(2);
+                                    }
+                                }, { rehydrate: false });
+                                return;
+                            }
+                        } else if (_selectedBlockId) {
+                            const bid = _selectedBlockId;
+                            if ((season.blocks || []).some(function (b) { return b.id === bid; })) {
+                                e.preventDefault();
+                                commitStateChange(function (stateObj) {
+                                    const s = c.getActiveSeason(stateObj);
+                                    const blk = s && (s.blocks || []).find(function (b) { return b.id === bid; });
+                                    if (blk) {
+                                        blk.x = +((Number(blk.x) || 0) + dxPx).toFixed(2);
+                                        blk.y = +((Number(blk.y) || 0) + dyPx).toFixed(2);
+                                    }
+                                }, { rehydrate: false });
+                                return;
+                            }
+                        }
+                    }
+                } else if (_subTab === "farm-layout" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "d") {
+                    const c = core();
+                    const season = c && _state ? c.getActiveSeason(_state) : null;
+                    if (season && _selectedBlockId) {
+                        const src = (season.blocks || []).find(function (b) { return b.id === _selectedBlockId; });
+                        if (src) {
+                            e.preventDefault();
+                            const dup = structuredClone(src);
+                            dup.id = "blk_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+                            dup.name = (src.name || "Block") + " (Copy)";
+                            dup.x = +((Number(src.x) || 0) + 28).toFixed(2);
+                            dup.y = +((Number(src.y) || 0) + 28).toFixed(2);
+                            commitStateChange(function (stateObj) {
+                                const s = c.getActiveSeason(stateObj);
+                                if (!s) return;
+                                if (!Array.isArray(s.blocks)) s.blocks = [];
+                                s.blocks.push(dup);
+                                _selectedBlockId = dup.id;
+                                _selectedStructureId = null;
+                            }, { rehydrate: false });
+                            showToast("Duplicated " + (src.name || "block") + ".");
+                            return;
+                        }
+                    }
+                }
+
+                if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "m" || e.key === "M") && _subTab === "farm-layout") {
+                    e.preventDefault();
+                    _measureActive = !_measureActive;
+                    if (!_measureActive) _measureHoverPt = null;
+                    renderSimulator();
+                } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "f" || e.key === "F")) {
                     e.preventDefault();
                     toggleFullscreen();
                 } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
@@ -7475,11 +9767,42 @@
                 const params = new URLSearchParams(global.location.search || "");
                 const hash = String((global.location && global.location.hash) || "");
                 const viewParam = params.get("view");
+                const bedIdParam = params.get("bedId");
 
                 if (pending && Array.isArray(pending.importGuild) && pending.importGuild.length) {
                     importGuild(pending.importGuild);
                 } else if ((pending && pending.planHash) || /^#plan=/i.test(hash)) {
                     loadSharedPlanFromHash((pending && pending.planHash) || hash);
+                } else if (bedIdParam) {
+                    switchMode("simulator", { skipUrlSync: true });
+                    try {
+                        let localPlanId = bedIdParam;
+                        const cloudMapRaw = global.localStorage && global.localStorage.getItem("wcpp_bed_cloud_map_v1");
+                        if (cloudMapRaw) {
+                            const cmap = JSON.parse(cloudMapRaw);
+                            const matchedKey = Object.keys(cmap).find(function (k) { return cmap[k] === bedIdParam; });
+                            if (matchedKey) localPlanId = matchedKey;
+                        }
+                        if (typeof switchPlan === "function" && _store && _store.plans && _store.plans.some(function (pl) { return pl.id === localPlanId; })) {
+                            switchPlan(localPlanId);
+                        } else {
+                            fetch("/api/garden-beds/" + encodeURIComponent(bedIdParam), { credentials: "same-origin" })
+                                .then(function (r) { return r.ok ? r.json() : null; })
+                                .then(function (d) {
+                                    if (d && d.item && d.item.data && typeof Core.normalizePlan === "function") {
+                                        const imported = Core.normalizePlan(d.item.data);
+                                        if (_store && Array.isArray(_store.plans)) {
+                                            const idx = _store.plans.findIndex(function (pl) { return pl.id === imported.id; });
+                                            if (idx >= 0) _store.plans[idx] = imported;
+                                            else _store.plans.unshift(imported);
+                                            _store.activePlanId = imported.id;
+                                            if (typeof persistStore === "function") persistStore();
+                                            if (typeof renderSimulator === "function") renderSimulator();
+                                        }
+                                    }
+                                }).catch(function () {});
+                        }
+                    } catch (_) {}
                 } else if ((pending && pending.mode === "simulator") || viewParam === "simulator" || viewParam === "designer" || hash === "#simulator" || hash === "#designer") {
                     switchMode("simulator", { skipUrlSync: true });
                 } else if (pending && pending.mode === "compare") {

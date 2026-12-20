@@ -8,7 +8,7 @@
         --hdr-bg: #ffffff;
         --hdr-border: #e2e8f0;
         --hdr-text: #1e293b;
-        --hdr-muted: #64748b;
+        --hdr-muted: #475569;
         --hdr-primary: #166534;
         --hdr-primary-hover: #14532d;
         --hdr-secondary: #0f766e;
@@ -81,14 +81,21 @@
         width: 34px;
         height: 34px;
         border-radius: 9px;
-        background: linear-gradient(135deg, #166534 0%, #0f766e 100%);
+        background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
         color: #ffffff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 1.02rem;
-        box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+        box-shadow: 0 2px 8px rgba(27, 67, 50, 0.24);
         flex-shrink: 0;
+    }
+
+    .gh-brand-text {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.28em;
+        min-width: 0;
     }
 
     .gh-header-nav-bar {
@@ -453,48 +460,147 @@
 
     @media (max-width: 1079px) {
         .gh-header-inner {
-            height: 68px;
-            padding: 0 10px;
-            gap: 6px;
+            height: 64px;
+            padding: 0 16px;
+            gap: 10px;
             max-width: 100vw;
         }
         .gh-brand {
-            font-size: 0.92rem !important;
+            font-size: 0.98rem;
             line-height: 1.15;
             min-width: 0;
-            white-space: nowrap !important;
-            overflow: visible !important;
-            text-overflow: clip !important;
-            gap: 7px;
-            flex-shrink: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            gap: 9px;
+            flex: 0 1 auto;
         }
         .gh-brand-badge {
             width: 32px;
             height: 32px;
             border-radius: 8px;
+            flex-shrink: 0;
         }
-        .gh-brand > span:last-child {
-            overflow: visible !important;
-            text-overflow: clip !important;
-            white-space: nowrap !important;
+        .gh-actions {
+            flex-shrink: 0;
+            gap: 6px;
         }
         #headerCiteBtn,
         #headerCuratorBtn {
             display: none !important;
         }
         #mobile-toggle {
-            height: 34px;
-            padding: 0 11px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            gap: 4px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 9px;
+            font-size: 0.82rem;
+            gap: 5px;
         }
     }
 
-    @media (max-width: 375px) {
+    @media (max-width: 640px) {
+        #header-container {
+            height: 58px;
+            min-height: 58px;
+        }
+        .gh-header-inner {
+            height: 58px;
+            padding: 0 12px;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
         .gh-brand {
-            font-size: 0.84rem !important;
+            flex: 0 1 auto;
+            min-width: 0;
+            gap: 9px;
+            overflow: visible;
+            text-overflow: clip;
+        }
+        .gh-brand-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+        }
+        .gh-brand-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1px;
+            line-height: 1.06;
+            min-width: 0;
+        }
+        .gh-brand-line1 {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.015em;
+            opacity: 0.78;
+            white-space: nowrap;
+        }
+        .gh-brand-line2 {
+            font-size: 0.96rem;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            white-space: nowrap;
+        }
+        #mobile-toggle {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--hdr-text);
+            box-shadow: none;
+        }
+        #mobile-toggle:hover,
+        #mobile-toggle:active {
+            background: rgba(22, 101, 52, 0.08);
+            color: var(--hdr-primary);
+        }
+        body.dark-mode #mobile-toggle {
+            color: var(--hdr-text) !important;
+            background: transparent;
+        }
+        body.dark-mode #mobile-toggle:hover,
+        body.dark-mode #mobile-toggle:active {
+            background: rgba(74, 222, 128, 0.14);
+            color: var(--hdr-primary) !important;
+        }
+        #mobile-toggle svg {
+            width: 21px;
+            height: 21px;
+        }
+        #mobile-toggle > span {
+            display: none;
+        }
+        #wcppAuthNavSlot .wcpp-signin-link,
+        #wcppAuthNavSlot .wcpp-signin-link:visited {
+            height: 32px;
+            padding: 0 11px;
+            font-size: 0.78rem;
             gap: 5px;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .gh-header-inner {
+            padding: 0 10px;
+            gap: 6px;
+        }
+        .gh-brand {
+            gap: 7px;
+        }
+        .gh-brand-badge {
+            width: 32px;
+            height: 32px;
+        }
+        .gh-brand-line1 {
+            font-size: 0.68rem;
+        }
+        .gh-brand-line2 {
+            font-size: 0.9rem;
         }
     }
 
@@ -559,17 +665,21 @@
     }
 </style>
 
-<div class="gh-header-inner">
-    <a href="/" class="gh-brand">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="gh-header-inner" role="banner">
+    <a href="/" class="gh-brand" aria-label="West Coast Plant Project — Home">
         <span class="gh-brand-badge" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
         </span>
-        <span>West Coast Plant Project</span>
+        <span class="gh-brand-text">
+            <span class="gh-brand-line1">West Coast</span>
+            <span class="gh-brand-line2">Plant Project</span>
+        </span>
     </a>
 
     <div class="header-util-group">
         <button type="button" id="headerGardenPlanBtn" class="header-util-btn" onclick="if(window.WCPPGardenPlan) window.WCPPGardenPlan.openModal();" title="Open My Garden Plan saved plants list">
-            <span aria-hidden="true">⭐</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
             <span class="btn-label-desktop">My Garden</span>
             <span class="wcpp-garden-count" data-zero="1">0</span>
         </button>
@@ -583,11 +693,11 @@
             <span class="btn-label-desktop">Cite</span>
         </button>
         <button type="button" id="headerCuratorBtn" class="header-util-btn" style="display:none;" onclick="if(window.WCPPAdmin) WCPPAdmin.openLoginModal();" title="Curator Login &amp; Live Data Editor">
-            <span aria-hidden="true">🔒</span>
+            <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
             <span class="btn-label-desktop">Curator</span>
         </button>
         <div id="wcppAuthNavSlot" class="wcpp-auth-slot"><a class="header-util-btn wcpp-signin-link" href="/login" aria-label="Sign in to West Coast Plant Project"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Sign in</span></a></div>
-        <button type="button" id="headerThemeToggleBtn" class="header-util-btn icon-only" onclick="if(window.toggleSiteTheme) window.toggleSiteTheme();" aria-label="Toggle Dark Mode" title="Toggle Dark Mode">
+        <button type="button" id="headerThemeToggleBtn" class="header-util-btn icon-only" onclick="if(window.toggleSiteTheme) window.toggleSiteTheme();" aria-label="Toggle Dark Mode" aria-pressed="false" title="Toggle Dark Mode">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
         <button type="button" id="mobile-toggle" onclick="openDrawer()" aria-label="Open Navigation Menu">
@@ -601,108 +711,112 @@
 <div class="gh-header-nav-bar">
     <nav id="desktop-nav" aria-label="Main Navigation">
         <a href="/" class="nav-item">Home</a>
-        <a href="/articles.html" class="nav-item">News &amp; Articles</a>
 
         <div class="nav-item desktop-dd" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
-            <span>Plants &amp; Tools</span>
+            <span>Field Notes</span>
             <svg class="dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             <div class="dd-menu">
-                <a href="/nativeplants.html"><span>Native Plants (Matrix)</span><span>→</span></a>
-                <a href="/plant-planner.html"><span>Native Plant Card Explorer</span><span>→</span></a>
-                <a href="/garden.html"><span>Other Garden Plants</span><span>→</span></a>
-                <a href="/calendar.html"><span>Planting Calendar</span><span>→</span></a>
-                <a href="/this-week.html"><span>This Week in the Garden</span><span>📅</span></a>
-                <a href="/plant-quiz.html"><span>What Should I Plant? Quiz</span><span>🌱</span></a>
-                <a href="/calculators.html"><span>Calculators</span><span>→</span></a>
-                <a href="/latin.html"><span>Latin Decoder</span><span>→</span></a>
-                <a href="/bios.html"><span>Biologicals Database</span><span>→</span></a>
-                <a href="/orders.html"><span>Live Plant Orders</span><span>→</span></a>
-                <a href="/admin.html" rel="nofollow"><span>Curator Data Studio</span><span>→</span></a>
+                <a href="/updates.html"><span>What’s New</span><span>→</span></a>
+                <a href="/articles.html"><span>Articles</span><span>→</span></a>
+                <a href="/this-week.html"><span>This Week in the Garden</span><span>→</span></a>
             </div>
         </div>
 
-        <a href="/orders.html" class="nav-item">Orders</a>
-
         <div class="nav-item desktop-dd" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
-            <span>This Project</span>
+            <span>Guides &amp; Tools</span>
             <svg class="dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             <div class="dd-menu">
-                <a href="/"><span>Home</span><span>→</span></a>
-                <a href="/seed-library.html"><span>Seed &amp; Book Library</span><span>📚</span></a>
-                <a href="/articles.html"><span>News &amp; Articles</span><span>→</span></a>
-                <a href="/orders.html"><span>Live Plant Orders</span><span>→</span></a>
-                <a href="/updates.html"><span>Recent Site Updates</span><span>→</span></a>
-                <a href="/support.html"><span>Support &amp; Donations</span><span>→</span></a>
-                <a href="#install-app" onclick="event.preventDefault(); if(window.triggerWCPPInstall) window.triggerWCPPInstall();"><span>Install Web App</span><span>📲</span></a>
-                <a href="#cite" onclick="event.preventDefault(); if(window.WCPPAdmin) WCPPAdmin.openCitationModal();"><span>Cite This Resource</span><span>📖</span></a>
+                <a href="/plant-planner.html"><span>BC Native Plant Field Guide</span><span>→</span></a>
+                <a href="/garden.html?view=designer"><span>Garden Bed Designer</span><span>→</span></a>
+                <a href="/greenhouse.html"><span>Greenhouse Designer</span><span>→</span></a>
+                <a href="/garden.html?view=compare"><span>Companion &amp; Crop Planner</span><span>→</span></a>
+                <a href="/calendar.html"><span>BC Planting Calendar</span><span>→</span></a>
+                <a href="/bios.html"><span>Beneficials &amp; Biocontrol Guide</span><span>→</span></a>
+                <a href="/calculators.html"><span>Grower Calculators</span><span>→</span></a>
+                <a href="/latin.html"><span>Botanical Latin Decoder</span><span>→</span></a>
+            </div>
+        </div>
+
+        <a href="/plants.html" class="nav-item">Flora Explorer</a>
+        <a href="/orders.html" class="nav-item">Plant Shop</a>
+
+        <div class="nav-item desktop-dd" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <span>Community &amp; About</span>
+            <svg class="dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <div class="dd-menu">
+                <a href="/seed-library.html"><span>Surrey Seed &amp; Book Library</span><span>→</span></a>
+                <a href="#cite" onclick="event.preventDefault(); if(window.WCPPAdmin) WCPPAdmin.openCitationModal();"><span>Cite This Project</span><span>→</span></a>
+                <a href="#install-app" onclick="event.preventDefault(); if(window.triggerWCPPInstall) window.triggerWCPPInstall();"><span>Install App</span><span>→</span></a>
+                <a href="mailto:willismdr@gmail.com"><span>Contact Us</span><span>↗</span></a>
                 <a href="/admin.html" rel="nofollow"><span>Curator Data Studio</span><span>→</span></a>
-                <a href="#curator" id="desktopDdCuratorBtn" style="display:none;" onclick="event.preventDefault(); if(window.WCPPAdmin) WCPPAdmin.openLoginModal();"><span>Curator Login</span><span>🔒</span></a>
-                <a href="mailto:willismdr@gmail.com"><span>Email Us</span><span>↗</span></a>
+                <a href="#curator" id="desktopDdCuratorBtn" style="display:none;" onclick="event.preventDefault(); if(window.WCPPAdmin) WCPPAdmin.openLoginModal();"><span>Curator Settings</span><span>→</span></a>
             </div>
         </div>
 
         <a href="/support.html" class="cta-button" onclick="event.preventDefault(); document.getElementById('ghSupportModal').classList.add('active');">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-            <span>Support Us</span>
+            <span>Support</span>
         </a>
     </nav>
 </div>
 
 <!-- Mobile Navigation Drawer -->
-<div id="mobile-drawer" aria-label="Mobile Navigation Drawer">
+<div id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Drawer">
     <div class="m-drawer-header">
         <span style="font-weight: 800; font-size: 0.98rem; color: var(--hdr-secondary);">Plant Project Menu</span>
-        <button type="button" class="m-close-btn" onclick="closeDrawer()" aria-label="Close Menu">✕</button>
+        <button type="button" class="m-close-btn" onclick="closeDrawer()" aria-label="Close Menu"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
     </div>
 
     <div class="m-drawer-body">
         <div class="mobile-util-bar">
             <div id="wcppMobileAuthSlot" class="wcpp-mobile-auth-slot" style="grid-column: 1 / -1;"><span class="wcpp-auth-skel" aria-hidden="true"></span></div>
-            <button type="button" id="mobileInstallBtn" class="header-util-btn" style="grid-column: 1 / -1; background: var(--hdr-btn-bg); color: #ffffff; border-color: transparent;" onclick="closeDrawer(); if(window.triggerWCPPInstall) window.triggerWCPPInstall();">📲 Install App (Add to Home Screen)</button>
-            <button type="button" id="mobileGardenPlanBtn" class="header-util-btn" style="grid-column: 1 / -1;" onclick="closeDrawer(); if(window.WCPPGardenPlan) window.WCPPGardenPlan.openModal();">⭐ My Garden Plan <span class="wcpp-garden-count" data-zero="1">0</span></button>
-            <button type="button" id="mobileSearchBtn" class="header-util-btn" style="grid-column: 1 / -1;" onclick="closeDrawer(); if(window.openGlobalSearchModal) window.openGlobalSearchModal();">🔍 Quick Search Plants &amp; Orders</button>
-            <button type="button" id="mobileThemeBtn" class="header-util-btn" onclick="if(window.toggleSiteTheme) window.toggleSiteTheme();">🌙 Dark Mode</button>
-            <button type="button" id="mobileCiteBtn" class="header-util-btn" onclick="closeDrawer(); if(window.WCPPAdmin) WCPPAdmin.openCitationModal();">📖 Cite</button>
+            <button type="button" id="mobileInstallBtn" class="header-util-btn" style="grid-column: 1 / -1; background: var(--hdr-btn-bg); color: #ffffff; border-color: transparent;" onclick="closeDrawer(); if(window.triggerWCPPInstall) window.triggerWCPPInstall();"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2"/><path d="M10 14h.01"/></svg> Install App (Add to Home Screen)</button>
+            <button type="button" id="mobileGardenPlanBtn" class="header-util-btn" style="grid-column: 1 / -1;" onclick="closeDrawer(); if(window.WCPPGardenPlan) window.WCPPGardenPlan.openModal();"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h10v13l-5-3-5 3v-13Z"/></svg> My Garden Plan <span class="wcpp-garden-count" data-zero="1">0</span></button>
+            <button type="button" id="mobileSearchBtn" class="header-util-btn" style="grid-column: 1 / -1;" onclick="closeDrawer(); if(window.openGlobalSearchModal) window.openGlobalSearchModal();"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5 17 17"/></svg> Quick Search Plants &amp; Orders</button>
+            <button type="button" id="mobileThemeBtn" class="header-util-btn" aria-pressed="false" onclick="if(window.toggleSiteTheme) window.toggleSiteTheme();"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 11.5A6.5 6.5 0 1 1 8.5 3.5 5 5 0 0 0 16.5 11.5Z"/></svg> Dark Mode</button>
+            <button type="button" id="mobileCiteBtn" class="header-util-btn" onclick="closeDrawer(); if(window.WCPPAdmin) WCPPAdmin.openCitationModal();"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H16v14H6.5A2.5 2.5 0 0 0 4 18V4.5Z"/><path d="M4 15.5A2.5 2.5 0 0 1 6.5 13H16"/></svg> Cite</button>
         </div>
 
         <a href="/" class="m-link">Home</a>
-        <a href="/articles.html" class="m-link">News &amp; Articles</a>
-        <a href="/orders.html" class="m-link">Orders</a>
-        <a href="/support.html" class="m-link">Support Us</a>
+        <a href="/plants.html" class="m-link">Flora Explorer</a>
+        <a href="/orders.html" class="m-link">Plant Shop</a>
+        <a href="/support.html" class="m-link">Support</a>
+
+        <button type="button" class="m-accordion-trigger" data-panel="p0" aria-expanded="true" aria-controls="p0" onclick="toggleMpanel('p0', this)">
+            <span>Field Notes</span>
+            <svg class="m-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div id="p0" class="m-panel show">
+            <a href="/updates.html">What’s New</a>
+            <a href="/articles.html">Articles</a>
+            <a href="/this-week.html">This Week in the Garden</a>
+        </div>
 
         <button type="button" class="m-accordion-trigger" data-panel="p1" aria-expanded="true" aria-controls="p1" onclick="toggleMpanel('p1', this)">
-            <span>Plants &amp; Tools</span>
+            <span>Guides &amp; Tools</span>
             <svg class="m-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
         <div id="p1" class="m-panel show">
-            <a href="/nativeplants.html">Native Plants (Matrix)</a>
-            <a href="/plant-planner.html">Native Plant Card Explorer</a>
-            <a href="/garden.html">Other Garden Plants</a>
-            <a href="/calendar.html">Planting Calendar</a>
-            <a href="/this-week.html">This Week in the Garden</a>
-            <a href="/plant-quiz.html">What Should I Plant? Quiz</a>
-            <a href="/calculators.html">Calculators</a>
-            <a href="/latin.html">Latin Decoder</a>
-            <a href="/bios.html">Biologicals Database</a>
-            <a href="/orders.html">Live Plant Orders</a>
-            <a href="/admin.html" rel="nofollow">Curator Data Studio</a>
+            <a href="/plant-planner.html">BC Native Plant Field Guide</a>
+            <a href="/garden.html?view=designer">Garden Bed Designer</a>
+            <a href="/greenhouse.html">Greenhouse Designer</a>
+            <a href="/garden.html?view=compare">Companion &amp; Crop Planner</a>
+            <a href="/calendar.html">BC Planting Calendar</a>
+            <a href="/bios.html">Beneficials &amp; Biocontrol Guide</a>
+            <a href="/calculators.html">Grower Calculators</a>
+            <a href="/latin.html">Botanical Latin Decoder</a>
         </div>
 
         <button type="button" class="m-accordion-trigger" data-panel="p2" aria-expanded="true" aria-controls="p2" onclick="toggleMpanel('p2', this)">
-            <span>This Project</span>
+            <span>Community &amp; About</span>
             <svg class="m-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
         <div id="p2" class="m-panel show">
-            <a href="/">Home</a>
-            <a href="/seed-library.html">Seed &amp; Book Library</a>
-            <a href="/articles.html">News &amp; Articles</a>
-            <a href="/orders.html">Live Plant Orders</a>
-            <a href="/updates.html">Recent Site Updates</a>
-            <a href="/support.html">Support &amp; Donations</a>
-            <a href="#cite" onclick="event.preventDefault(); closeDrawer(); if(window.WCPPAdmin) WCPPAdmin.openCitationModal();">Cite This Resource</a>
+            <a href="/seed-library.html">Surrey Seed &amp; Book Library</a>
+            <a href="#cite" onclick="event.preventDefault(); closeDrawer(); if(window.WCPPAdmin) WCPPAdmin.openCitationModal();">Cite This Project</a>
+            <a href="mailto:willismdr@gmail.com">Contact Us</a>
             <a href="/admin.html" rel="nofollow">Curator Data Studio</a>
-            <a href="#curator" id="mobileCuratorBtn" style="display:none;" onclick="event.preventDefault(); closeDrawer(); if(window.WCPPAdmin) WCPPAdmin.openLoginModal();">Curator Login</a>
-            <a href="mailto:willismdr@gmail.com">Email Us</a>
+            <a href="#curator" id="mobileCuratorBtn" style="display:none;" onclick="event.preventDefault(); closeDrawer(); if(window.WCPPAdmin) WCPPAdmin.openLoginModal();">Curator Settings</a>
         </div>
 
         <div style="padding: 16px 8px 10px;">
@@ -717,7 +831,7 @@
 <!-- Universal Support Modal -->
 <div id="ghSupportModal" class="gh-support-modal-backdrop" onclick="if(event.target === this) this.classList.remove('active');">
     <div class="gh-support-modal">
-        <h3 style="margin: 0 0 8px 0; font-size: 1.2rem; font-weight: 800; color: var(--hdr-secondary);">Support the Seed &amp; Book Library</h3>
+        <p style="margin: 0 0 8px 0; font-size: 1.2rem; font-weight: 800; color: var(--hdr-secondary);">Support the Seed &amp; Book Library</p>
         <p style="margin: 0 0 16px 0; font-size: 0.9rem; color: var(--hdr-muted); line-height: 1.5;">
             100% of contributions help fund local seed packets, community books, and upkeep for the Surrey Royal Heights Seed &amp; Book Library.
         </p>

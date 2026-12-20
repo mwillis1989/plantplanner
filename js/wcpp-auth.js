@@ -5,7 +5,7 @@
 
   var CHANNEL_NAME = "wcpp_auth";
   var bc = typeof BroadcastChannel === "function" ? new BroadcastChannel(CHANNEL_NAME) : null;
-  var PALETTE = ["#166534", "#0f766e", "#1d4ed8", "#7c3aed", "#b45309", "#be123c"];
+  var PALETTE = ["#1b4332"];
 
   var USER_ICON_SVG =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -52,7 +52,7 @@
       ".wcpp-chevron{transition:transform .16s ease;opacity:.7;flex-shrink:0;}" +
       ".wcpp-user-name{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
       ".wcpp-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block;flex-shrink:0;border:1px solid rgba(15,118,110,.25);}" +
-      ".wcpp-avatar-fb{width:26px;height:26px;border-radius:50%;color:#fff;font-size:.72rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}" +
+      ".wcpp-avatar-fb{width:26px;height:26px;border-radius:50%;background:#1b4332;color:#ecfdf5;border:1px solid #2d6a4f;font-size:.72rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;}" +
       ".wcpp-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:248px;background:var(--card-bg,var(--hdr-bg,#fff));border:1px solid var(--border-soft,rgba(148,163,184,.35));border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:6px;z-index:2000;display:none;color:var(--text-main,var(--hdr-text,#1f2937));}" +
       ".wcpp-menu[data-open='1']{display:block;}" +
       "html.dark-mode .wcpp-menu,body.dark-mode .wcpp-menu{background:#111827;border-color:#374151;color:#f3f4f6;box-shadow:0 16px 36px rgba(0,0,0,.5);}" +
@@ -78,7 +78,18 @@
       "html.dark-mode .wcpp-mob-link.danger,body.dark-mode .wcpp-mob-link.danger{color:#fca5a5;border-color:rgba(252,165,165,.35);}" +
       "#wcppToastWrap{position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:320px;}" +
       ".wcpp-toast{padding:10px 14px;border-radius:10px;background:#166534;color:#fff;font-size:.88rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;}" +
+      ".wcpp-ref-banner{position:fixed;bottom:18px;left:18px;z-index:9998;max-width:360px;width:calc(100vw - 36px);padding:14px 16px;border-radius:14px;background:var(--card-bg,#ffffff);color:var(--text-main,#1f2937);border:1px solid rgba(22,101,52,.32);box-shadow:0 14px 34px rgba(15,23,42,.2);display:flex;flex-direction:column;gap:10px;box-sizing:border-box;}" +
+      "html.dark-mode .wcpp-ref-banner,body.dark-mode .wcpp-ref-banner{background:#111827;color:#f3f4f6;border-color:rgba(74,222,128,.35);box-shadow:0 16px 38px rgba(0,0,0,.55);}" +
+      ".wcpp-ref-banner-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}" +
+      ".wcpp-ref-banner-title{font-weight:800;font-size:.92rem;line-height:1.3;color:#166534;}" +
+      "html.dark-mode .wcpp-ref-banner-title,body.dark-mode .wcpp-ref-banner-title{color:#86efac;}" +
+      ".wcpp-ref-banner-copy{font-size:.82rem;line-height:1.45;color:var(--text-muted,#4b5563);margin-top:2px;}" +
+      ".wcpp-ref-banner-close{border:0;background:transparent;color:inherit;opacity:.65;cursor:pointer;padding:2px 6px;font-size:1.1rem;line-height:1;border-radius:6px;}" +
+      ".wcpp-ref-banner-close:hover{opacity:1;background:rgba(148,163,184,.16);}" +
+      ".wcpp-ref-banner-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,#166534 0%,#0f766e 100%);color:#ffffff!important;font-weight:800;font-size:.84rem;text-decoration:none!important;}" +
+      ".wcpp-ref-banner-cta:hover{filter:brightness(1.07);}" +
       ".wcpp-toast.info{background:#0f766e;}.wcpp-toast.error{background:#b91c1c;}.wcpp-toast.show{opacity:1;transform:translateY(0);}" +
+      "@media (max-width:640px){.wcpp-auth-slot{min-height:38px;}.wcpp-auth-skel{width:34px;height:34px;}.wcpp-user-btn{width:38px;height:38px;padding:0;border:none;background:transparent;justify-content:center;border-radius:10px;}.wcpp-user-btn:hover,.wcpp-user-btn:active{background:rgba(22,101,52,.08);border:none;}.wcpp-user-name,.wcpp-chevron{display:none!important;}.wcpp-avatar,.wcpp-avatar-fb{width:30px;height:30px;font-size:.75rem;box-shadow:0 0 0 2px rgba(27,67,50,.15);}.wcpp-signin-link,.wcpp-signin-link:visited{height:32px;padding:0 11px;font-size:.78rem;gap:5px;}.wcpp-menu{right:-42px;max-width:calc(100vw - 24px);}html.dark-mode .wcpp-user-btn:hover,body.dark-mode .wcpp-user-btn:hover{background:rgba(74,222,128,.14);}html.dark-mode .wcpp-avatar-fb,body.dark-mode .wcpp-avatar-fb{box-shadow:0 0 0 2px rgba(74,222,128,.25);}}" +
       "@media (prefers-reduced-motion:reduce){.wcpp-auth-skel{animation:none;}.wcpp-signin-link,.wcpp-user-btn,.wcpp-chevron,.wcpp-menu-item,.wcpp-toast{transition:none;}}";
     document.head.appendChild(st);
   }
@@ -181,6 +192,7 @@
       '<a class="wcpp-menu-item" role="menuitem" href="/profile">My Profile</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/settings">Settings</a>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/settings/billing">Billing</a>' +
+      '<a class="wcpp-menu-item" role="menuitem" href="/settings/billing#referrals">Refer a Friend</a>' +
       adminSection +
       '<div class="wcpp-menu-sep" role="separator"></div>' +
       '<a class="wcpp-menu-item" role="menuitem" href="/auth/google/start?callbackUrl=' + cb + '">Switch Google Account</a>' +
@@ -247,6 +259,7 @@
       '<a class="wcpp-mob-link" href="/dashboard/beds">Garden Beds</a>' +
       '<a class="wcpp-mob-link" href="/settings">Settings</a>' +
       '<a class="wcpp-mob-link" href="/settings/billing">Billing</a>' +
+      '<a class="wcpp-mob-link" href="/settings/billing#referrals">Refer a Friend</a>' +
       (isAdmin
         ? '<a class="wcpp-mob-link" href="/admin">Admin Console</a>' +
           '<a class="wcpp-mob-link" href="/admin/curator">Curator Studio</a>'
@@ -265,9 +278,85 @@
     });
   }
 
+  var REF_COOKIE = "wcpp_ref";
+  var REF_STORAGE_KEY = "wcpp_ref";
+  var REF_DISMISS_KEY = "wcpp_ref_banner_dismissed";
+  var REF_CODE_RE = /^[A-Za-z0-9_-]{4,32}$/;
+
+  function setRefCookie(code) {
+    var secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = REF_COOKIE + "=" + encodeURIComponent(code) + "; Path=/; Max-Age=2592000; SameSite=Lax" + secure;
+  }
+
+  function clearRefStorage() {
+    try { localStorage.removeItem(REF_STORAGE_KEY); } catch (_) {}
+    var secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = REF_COOKIE + "=; Path=/; Max-Age=0; SameSite=Lax" + secure;
+    var existing = document.getElementById("wcppRefInviteBanner");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+  }
+
+  function showRefInviteBanner() {
+    if (document.getElementById("wcppRefInviteBanner")) return;
+    if (/^\/(login|signup|register|auth\/)/.test(location.pathname)) return;
+    try {
+      if (sessionStorage.getItem(REF_DISMISS_KEY) === "1") return;
+    } catch (_) {}
+    var cb = encodeURIComponent(location.pathname + location.search);
+    var banner = document.createElement("aside");
+    banner.id = "wcppRefInviteBanner";
+    banner.className = "wcpp-ref-banner";
+    banner.setAttribute("role", "status");
+    banner.setAttribute("aria-label", "Friend invitation");
+    banner.innerHTML =
+      '<div class="wcpp-ref-banner-top">' +
+      '<div>' +
+      '<div class="wcpp-ref-banner-title">You\u2019ve been invited to West Coast Plant Project</div>' +
+      '<div class="wcpp-ref-banner-copy">Create your free account to explore BC native plants, plan beds, and save your invite.</div>' +
+      '</div>' +
+      '<button type="button" class="wcpp-ref-banner-close" aria-label="Dismiss invitation">&times;</button>' +
+      '</div>' +
+      '<a class="wcpp-ref-banner-cta" href="/signup?callbackUrl=' + cb + '">Create Free Account &rarr;</a>';
+    var closeBtn = banner.querySelector(".wcpp-ref-banner-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        try { sessionStorage.setItem(REF_DISMISS_KEY, "1"); } catch (_) {}
+        if (banner.parentNode) banner.parentNode.removeChild(banner);
+      });
+    }
+    if (document.body) document.body.appendChild(banner);
+  }
+
+  function syncReferralCode(user) {
+    if (user && user.id) {
+      clearRefStorage();
+      return;
+    }
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get("ref");
+      if (raw && REF_CODE_RE.test(raw.trim())) {
+        var code = raw.trim().toUpperCase();
+        try { localStorage.setItem(REF_STORAGE_KEY, code); } catch (_) {}
+        try { sessionStorage.removeItem(REF_DISMISS_KEY); } catch (_) {}
+        setRefCookie(code);
+        showRefInviteBanner();
+        return;
+      }
+      var stored = localStorage.getItem(REF_STORAGE_KEY);
+      if (stored && REF_CODE_RE.test(stored)) {
+        if (document.cookie.indexOf(REF_COOKIE + "=") === -1) {
+          setRefCookie(stored.toUpperCase());
+        }
+        showRefInviteBanner();
+      }
+    } catch (_) {}
+  }
+
   function mount() {
     injectStyles();
     var user = typeof window.__WCPP_SESSION__ === "object" ? window.__WCPP_SESSION__ : null;
+    syncReferralCode(user);
     var dSlot = document.getElementById("wcppAuthNavSlot");
     if (dSlot) {
       dSlot.setAttribute("data-wcpp-mounted", "1");

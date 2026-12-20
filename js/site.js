@@ -160,7 +160,7 @@
                         }
 
                         // B. Deduplicate concurrent & repeated same-page JSON fetches (kills bios_base.json 60ms spin-loop & duplicate plants_212/latin fetches)
-                        if (/\.json$/i.test(resolved.pathname) && !/plants_master_4590\.json/i.test(resolved.pathname)) {
+                        if (/\.json$/i.test(resolved.pathname) && !/plants_master\.json/i.test(resolved.pathname)) {
                             const jsonKey = resolved.pathname;
                             const memHit = _jsonMemMap.get(jsonKey);
                             if (memHit && (Date.now() - memHit.ts) < 60000) {
@@ -260,7 +260,7 @@
                     } catch (_) {}
                     const corePages = [
                         "index.html", "articles.html", "plant-planner.html", "nativeplants.html",
-                        "garden.html", "calendar.html", "calculators.html", "latin.html",
+                        "garden.html", "greenhouse.html", "calendar.html", "calculators.html", "latin.html",
                         "bios.html", "orders.html", "seed-library.html", "flora-index.html"
                     ];
                     let idx = 0;
@@ -280,10 +280,17 @@
             }, 2200);
         }
     }
+    const runPrefetchIdle = () => {
+        if (typeof global.requestIdleCallback === "function") {
+            global.requestIdleCallback(initNavigationPrefetcherAndAsyncImages, { timeout: 2500 });
+        } else {
+            setTimeout(initNavigationPrefetcherAndAsyncImages, 350);
+        }
+    };
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initNavigationPrefetcherAndAsyncImages);
+        document.addEventListener("DOMContentLoaded", runPrefetchIdle, { once: true });
     } else {
-        initNavigationPrefetcherAndAsyncImages();
+        runPrefetchIdle();
     }
 
     // Ensure shared CSS is loaded
@@ -297,7 +304,7 @@
     // Ensure WCPPAdmin is loaded if somehow missing
     if (!global.WCPPAdmin && !document.querySelector('script[src*="js/admin.js"]')) {
         const sc = document.createElement("script");
-        sc.src = "js/admin.js?v=20261118a";
+        sc.src = "js/admin.js?v=20261213b";
         document.head.appendChild(sc);
     }
 
@@ -312,15 +319,26 @@
             return global["ga-disable-G-SNE9BSGBZK"] === true;
         }
     }
+    function applyAnalyticsConsent(optOut) {
+        global["ga-disable-G-SNE9BSGBZK"] = optOut;
+        try {
+            if (typeof global.gtag === "function") {
+                global.gtag("consent", "update", { analytics_storage: optOut ? "denied" : "granted" });
+            } else {
+                global.dataLayer = global.dataLayer || [];
+                (function () { global.dataLayer.push(arguments); })("consent", "update", { analytics_storage: optOut ? "denied" : "granted" });
+            }
+        } catch (_) {}
+    }
     if (isAnalyticsOptedOut()) {
-        global["ga-disable-G-SNE9BSGBZK"] = true;
+        applyAnalyticsConsent(true);
     }
 
     global.WCPPAnalytics = {
         isOptedOut: isAnalyticsOptedOut,
         setOptOut: function (flag) {
             const optOut = Boolean(flag);
-            global["ga-disable-G-SNE9BSGBZK"] = optOut;
+            applyAnalyticsConsent(optOut);
             try {
                 if (optOut) localStorage.setItem(OPT_OUT_KEY, "1");
                 else localStorage.removeItem(OPT_OUT_KEY);
@@ -338,7 +356,7 @@
                 <div role="dialog" aria-modal="true" aria-labelledby="wcppPrivacyTitle" style="background:var(--card-bg,#fff);color:var(--text-color,#0f172a);border:1px solid var(--border-color,#e2e8f0);border-radius:16px;max-width:520px;width:100%;padding:24px;box-shadow:0 20px 40px rgba(15,23,42,0.25);font-family:inherit;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
                         <h3 id="wcppPrivacyTitle" style="margin:0;font-size:1.12rem;font-weight:800;color:var(--primary-color,#166534);">Privacy &amp; Non-PII Analytics</h3>
-                        <button type="button" id="wcppPrivacyCloseBtn" aria-label="Close" style="background:var(--tag-bg,#f1f5f9);border:1px solid var(--border-color,#e2e8f0);color:var(--text-color,#0f172a);border-radius:8px;width:32px;height:32px;font-weight:800;cursor:pointer;">✕</button>
+                        <button type="button" id="wcppPrivacyCloseBtn" aria-label="Close" style="background:var(--tag-bg,#f1f5f9);border:1px solid var(--border-color,#e2e8f0);color:var(--text-color,#0f172a);border-radius:8px;width:32px;height:32px;font-weight:800;cursor:pointer;"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                     </div>
                     <p style="font-size:0.88rem;line-height:1.55;margin:0 0 10px 0;color:var(--text-muted,#475569);">
                         West Coast Plant Project uses Google Analytics 4 (<code>G-SNE9BSGBZK</code>, with Google Signals) to understand which native plants, filters, calculators, and seed library tools visitors use.
@@ -417,14 +435,36 @@
 
     function syncThemeIcons(isDark) {
         const mode = isDark ? "dark" : "light";
+        const pressed = isDark ? "true" : "false";
+        document.documentElement.style.colorScheme = mode;
+        let csMeta = document.querySelector('meta[name="color-scheme"]');
+        if (!csMeta && document.head) {
+            csMeta = document.createElement("meta");
+            csMeta.name = "color-scheme";
+            document.head.appendChild(csMeta);
+        }
+        if (csMeta) csMeta.content = mode;
         const legacyBtn = document.getElementById("themeToggleBtn");
-        if (legacyBtn && legacyBtn.dataset.themeState !== mode) {
-            legacyBtn.dataset.themeState = mode;
-            legacyBtn.innerHTML = isDark ? "☀️" : "🌙";
+        if (legacyBtn) {
+            legacyBtn.setAttribute("aria-pressed", pressed);
+            if (!legacyBtn.getAttribute("type")) legacyBtn.setAttribute("type", "button");
+            if (!legacyBtn.dataset.wcppThemeBound) {
+                legacyBtn.dataset.wcppThemeBound = "1";
+                legacyBtn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    global.toggleSiteTheme();
+                });
+            }
+            if (legacyBtn.dataset.themeState !== mode) {
+                legacyBtn.dataset.themeState = mode;
+                legacyBtn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+                legacyBtn.setAttribute("aria-label", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+            }
         }
 
         const headerBtn = document.getElementById("headerThemeToggleBtn");
         if (headerBtn) {
+            headerBtn.setAttribute("aria-pressed", pressed);
             if (headerBtn.dataset.themeState !== mode) {
                 headerBtn.dataset.themeState = mode;
                 headerBtn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
@@ -437,9 +477,12 @@
         }
 
         const mobileBtn = document.getElementById("mobileThemeBtn");
-        if (mobileBtn && mobileBtn.dataset.themeState !== mode) {
-            mobileBtn.dataset.themeState = mode;
-            mobileBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+        if (mobileBtn) {
+            mobileBtn.setAttribute("aria-pressed", pressed);
+            if (mobileBtn.dataset.themeState !== mode) {
+                mobileBtn.dataset.themeState = mode;
+                mobileBtn.innerHTML = `${isDark ? SUN_SVG : MOON_SVG}<span>${isDark ? "Light Mode" : "Dark Mode"}</span>`;
+            }
         }
     }
 
@@ -449,6 +492,10 @@
         const isDark = document.body.classList.contains("dark-mode");
         localStorage.setItem("theme", isDark ? "dark" : "light");
         syncThemeIcons(isDark);
+        if (typeof global.updateChartTheme === "function") {
+            try { global.updateChartTheme(); } catch (_) {}
+        }
+        try { document.dispatchEvent(new CustomEvent("wcpp:theme-change", { detail: { isDark } })); } catch (_) {}
         if (global.WCPPAnalytics) {
             global.WCPPAnalytics.track("theme_change", {
                 theme_mode: isDark ? "dark" : "light",
@@ -503,11 +550,24 @@
     function markActiveNavLinks() {
         let currentFile = (global.location && global.location.pathname ? global.location.pathname.split("/").pop() : "") || "index.html";
         if (!currentFile || currentFile === "/") currentFile = "index.html";
+        const currentParams = new URLSearchParams((global.location && global.location.search) || "");
         document.querySelectorAll("#desktop-nav a[href], #mobile-drawer a[href]").forEach(a => {
             const href = a.getAttribute("href") || "";
             if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("http")) return;
-            const linkFile = (href.split("/").pop().split("?")[0].split("#")[0]) || "index.html";
-            if (linkFile === currentFile && !a.classList.contains("cta-button")) {
+            const [pathPart, queryPart] = href.split("#")[0].split("?");
+            const linkFile = (pathPart.split("/").pop()) || "index.html";
+            let isMatch = linkFile === currentFile && !a.classList.contains("cta-button");
+            if (isMatch && queryPart) {
+                const linkParams = new URLSearchParams(queryPart);
+                for (const [k, v] of linkParams.entries()) {
+                    const curVal = currentParams.get(k) || (currentFile === "garden.html" && k === "view" ? "compare" : "");
+                    if (curVal !== v) {
+                        isMatch = false;
+                        break;
+                    }
+                }
+            }
+            if (isMatch) {
                 a.classList.add("active");
             } else {
                 a.classList.remove("active");
@@ -726,7 +786,7 @@
     // =========================================================================
     // 1. SHARED PERSISTENT PLANT PHOTO CACHE (Wikipedia + iNaturalist)
     // =========================================================================
-    const PHOTO_CACHE_KEY = "wcpp_photo_cache_v1";
+    const PHOTO_CACHE_KEY = "wcpp_photo_cache_v2";
     let _photoCacheMem = null;
 
     function getPhotoCacheMap() {
@@ -799,6 +859,63 @@
     }
     global.generateBotanicalCardSVG = generateBotanicalSVG;
 
+    function parsePlantTaxonForPhoto(sciName, commonName) {
+        const rawSci = String(sciName || "").replace(/[‘’`]/g, "'").replace(/\s+/g, " ").trim();
+        const rawCom = String(commonName || "").replace(/[‘’`]/g, "'").replace(/\s+/g, " ").trim();
+
+        // Extract cultivar in single quotes from scientific name first, then common name
+        const cvMatch = rawSci.match(/'([^']{2,60})'/) || rawCom.match(/'([^']{2,60})'/);
+        const cultivar = cvMatch ? cvMatch[1].trim() : "";
+
+        // Strip cultivar quotes and parentheticals for infraspecific & binomial parsing
+        const sciNoCv = rawSci.replace(/'[^']*'/g, "").replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+        const infraMatch = sciNoCv.match(/\b(subsp\.|ssp\.|var\.|f\.)\s+([a-z][a-z-]{2,})\b/i);
+        const infraRank = infraMatch ? infraMatch[1].toLowerCase().replace(/^ssp\.$/, "subsp.") : "";
+        const infraEpithet = infraMatch ? infraMatch[2].toLowerCase() : "";
+        const infraFull = (infraRank && infraEpithet) ? `${infraRank} ${infraEpithet}` : "";
+
+        const baseLatin = sciNoCv
+            .replace(/\b(subsp\.|ssp\.|var\.|f\.|cv\.)\b.*$/i, "")
+            .replace(/×/g, " ")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .join(" ")
+            .replace(/[^a-zA-Z\s-]/g, "")
+            .trim();
+        const genus = (baseLatin.split(/\s+/)[0] || "").trim();
+
+        const cleanCommon = rawCom
+            .replace(/'[^']*'/g, "")
+            .replace(/\([^)]*\)/g, "")
+            .replace(/—.*$/, "")
+            .replace(/\b\d+\s*-?\s*(gal(lon)?|inch|in|cm|qt|pot|plug|bulb)\b/gi, "")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        return { cultivar, infraRank, infraEpithet, infraFull, baseLatin, genus, cleanCommon };
+    }
+
+    async function searchWikimediaCommonsPhoto(searchQ, mustContainTokens) {
+        try {
+            const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*&gsrsearch=${encodeURIComponent(searchQ)}`;
+            const res = await fetch(url);
+            if (!res.ok) return null;
+            const data = await res.json();
+            const pages = Object.values((data.query && data.query.pages) || {});
+            const reqTokens = (mustContainTokens || []).map(t => String(t || "").toLowerCase()).filter(t => t.length >= 3);
+            for (const pg of pages) {
+                const titleLow = String(pg.title || "").toLowerCase();
+                if (reqTokens.length && !reqTokens.every(t => titleLow.includes(t))) continue;
+                const ii = pg.imageinfo && pg.imageinfo[0];
+                if (ii && (ii.mime === "image/jpeg" || ii.mime === "image/png" || ii.mime === "image/webp") && (ii.thumburl || ii.url)) {
+                    return ii.thumburl || ii.url;
+                }
+            }
+        } catch (_) {}
+        return null;
+    }
+
     global.resolveSharedPlantPhoto = async function (sciName, commonName, explicitUrl, fallbackSvg) {
         if (!fallbackSvg && typeof global.generateBotanicalCardSVG === "function") {
             fallbackSvg = global.generateBotanicalCardSVG(sciName, commonName);
@@ -807,33 +924,123 @@
         if (/^https?:\/\//i.test(cleanSheetUrl) && !cleanSheetUrl.includes("unsplash.com") && !cleanSheetUrl.includes("placeholder")) {
             return { url: cleanSheetUrl, source: "Nursery Photo" };
         }
-        const cleanLatin = String(sciName || "").split("(")[0].trim().split(/\s+/).slice(0, 2).join(" ").replace(/[^a-zA-Z\s-]/g, "").trim();
-        const cleanCommon = String(commonName || "")
-            .replace(/\([^)]*\)/g, "")
-            .replace(/—.*$/, "")
-            .replace(/\b\d+\s*-?\s*(gal(lon)?|inch|in|cm|qt|pot|plug|bulb)\b/gi, "")
-            .replace(/\s+/g, " ")
-            .trim();
-        const cacheKey = cleanLatin || cleanCommon;
+
+        const tx = parsePlantTaxonForPhoto(sciName, commonName);
+        const isVariant = Boolean(tx.cultivar || tx.infraFull);
+        const cacheKey = [tx.baseLatin, tx.infraFull, tx.cultivar ? `'${tx.cultivar}'` : ""].filter(Boolean).join(" ") || tx.cleanCommon;
         const cached = cacheKey ? getPhotoCacheMap()[cacheKey] : null;
         if (cached && cached.url) return cached;
 
-        const queries = [cleanLatin, cleanCommon].filter(Boolean);
-        for (const q of queries) {
+        // 1. Cultivar-specific lookup (Wikipedia summary -> Wikimedia Commons file search)
+        if (tx.cultivar) {
+            const cvWikiQueries = [
+                tx.genus ? `${tx.genus} '${tx.cultivar}'` : "",
+                tx.baseLatin ? `${tx.baseLatin} '${tx.cultivar}'` : "",
+                tx.cleanCommon ? `${tx.cultivar} (${tx.cleanCommon.toLowerCase()})` : "",
+                tx.cleanCommon ? `${tx.cultivar} ${tx.cleanCommon}` : ""
+            ].filter(Boolean);
+            for (const q of cvWikiQueries) {
+                try {
+                    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.type !== "disambiguation" && data.thumbnail && data.thumbnail.source) {
+                            const desc = `${data.description || ""} ${data.extract || ""}`.toLowerCase();
+                            if (!tx.genus || desc.includes(tx.genus.toLowerCase()) || desc.includes("cultivar") || desc.includes("plant") || desc.includes("flower") || desc.includes("hybrid")) {
+                                const result = { url: data.thumbnail.source, source: "Wikimedia Commons" };
+                                if (cacheKey) savePhotoCacheEntry(cacheKey, result);
+                                return result;
+                            }
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            const cvTokens = tx.cultivar.split(/\s+/).filter(t => t.length >= 3);
+            const commonsTries = [
+                tx.baseLatin ? { q: `${tx.baseLatin} "${tx.cultivar}"`, req: [tx.genus, ...cvTokens] } : null,
+                tx.genus ? { q: `${tx.genus} "${tx.cultivar}"`, req: [tx.genus, ...cvTokens] } : null
+            ].filter(Boolean);
+            for (const ct of commonsTries) {
+                const src = await searchWikimediaCommonsPhoto(ct.q, ct.req);
+                if (src) {
+                    const result = { url: src, source: "Wikimedia Commons" };
+                    if (cacheKey) savePhotoCacheEntry(cacheKey, result);
+                    return result;
+                }
+            }
+        }
+
+        // 2. Subspecies / Variety-specific lookup (Wikipedia -> iNaturalist infraspecific -> Wikimedia Commons)
+        if (tx.infraFull && tx.baseLatin) {
+            const infraWiki = `${tx.baseLatin} ${tx.infraFull}`;
             try {
-                const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+                const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(infraWiki)}`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data.thumbnail && data.thumbnail.source) {
+                    if (data.type !== "disambiguation" && data.thumbnail && data.thumbnail.source) {
                         const result = { url: data.thumbnail.source, source: "Wikimedia Commons" };
                         if (cacheKey) savePhotoCacheEntry(cacheKey, result);
                         return result;
                     }
                 }
             } catch (_) {}
+
+            try {
+                const res = await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(infraWiki)}&per_page=3`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const match = (data.results || []).find(t =>
+                        t && t.default_photo && (t.default_photo.medium_url || t.default_photo.square_url) &&
+                        (String(t.name || "").toLowerCase().includes(tx.infraEpithet) || /subspecies|variety|form/i.test(String(t.rank || "")))
+                    );
+                    if (match) {
+                        const result = { url: match.default_photo.medium_url || match.default_photo.square_url, source: "iNaturalist" };
+                        if (cacheKey) savePhotoCacheEntry(cacheKey, result);
+                        return result;
+                    }
+                }
+            } catch (_) {}
+
+            const infraCommons = await searchWikimediaCommonsPhoto(`${tx.baseLatin} ${tx.infraEpithet}`, [tx.genus, tx.infraEpithet]);
+            if (infraCommons) {
+                const result = { url: infraCommons, source: "Wikimedia Commons" };
+                if (cacheKey) savePhotoCacheEntry(cacheKey, result);
+                return result;
+            }
         }
 
-        const inatQuery = cleanLatin || cleanCommon;
+        // 3. Base species lookup (reuses base species cache if already fetched)
+        const baseCacheKey = tx.baseLatin || tx.cleanCommon;
+        const baseCached = baseCacheKey ? getPhotoCacheMap()[baseCacheKey] : null;
+        if (baseCached && baseCached.url) {
+            const result = isVariant
+                ? { url: baseCached.url, source: `Base Species · ${baseCached.source.replace(/^Base Species · /, "")}`, isBaseFallback: true }
+                : baseCached;
+            if (cacheKey && cacheKey !== baseCacheKey) savePhotoCacheEntry(cacheKey, result);
+            return result;
+        }
+
+        const queries = [tx.baseLatin, tx.cleanCommon].filter(Boolean);
+        for (const q of queries) {
+            try {
+                const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.type !== "disambiguation" && data.thumbnail && data.thumbnail.source) {
+                        const baseRes = { url: data.thumbnail.source, source: "Wikimedia Commons" };
+                        if (baseCacheKey) savePhotoCacheEntry(baseCacheKey, baseRes);
+                        const result = isVariant
+                            ? { url: baseRes.url, source: "Base Species · Wikimedia Commons", isBaseFallback: true }
+                            : baseRes;
+                        if (cacheKey && cacheKey !== baseCacheKey) savePhotoCacheEntry(cacheKey, result);
+                        return result;
+                    }
+                }
+            } catch (_) {}
+        }
+
+        const inatQuery = tx.baseLatin || tx.cleanCommon;
         if (inatQuery) {
             try {
                 const res = await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(inatQuery)}&per_page=1`);
@@ -841,8 +1048,12 @@
                     const data = await res.json();
                     const photo = data.results && data.results[0] && data.results[0].default_photo;
                     if (photo && (photo.medium_url || photo.square_url)) {
-                        const result = { url: photo.medium_url || photo.square_url, source: "iNaturalist" };
-                        if (cacheKey) savePhotoCacheEntry(cacheKey, result);
+                        const baseRes = { url: photo.medium_url || photo.square_url, source: "iNaturalist" };
+                        if (baseCacheKey) savePhotoCacheEntry(baseCacheKey, baseRes);
+                        const result = isVariant
+                            ? { url: baseRes.url, source: "Base Species · iNaturalist", isBaseFallback: true }
+                            : baseRes;
+                        if (cacheKey && cacheKey !== baseCacheKey) savePhotoCacheEntry(cacheKey, result);
                         return result;
                     }
                 }
@@ -1160,7 +1371,7 @@
             ? true
             : (/^(no|false|0|off)$/i.test(allowPreRaw) ? false : isStatusPre);
         const isPreOrder = allowPreOrder;
-        const isOutOfStock = !isPreOrder && (validQty <= 0 || /sold\s*out|out\s*of\s*stock|unavailable/i.test(rawStatus));
+        const isOutOfStock = !isPreOrder && (validQty <= 0 || /sold\s*out|out\s*of\s*stock|not\s*in\s*stock|unavailable/i.test(rawStatus));
         return {
             Plant_ID: r.Plant_ID || r.Item_ID || r.ID || `LP-ROW-${idx + 1}`,
             Plant_Name: r.Plant_Name || r.Name || r.Common_Name || "Live Plant",
@@ -1181,6 +1392,66 @@
             _isOutOfStock: isOutOfStock,
             _qtyNum: validQty
         };
+    }
+
+    function hydrateStaticOrderLinks(catalog) {
+        if (!Array.isArray(catalog) || !catalog.length || typeof document === "undefined") return;
+        const links = document.querySelectorAll('a[href*="orders.html#LP-"]');
+        if (!links.length) return;
+        const byId = new Map();
+        catalog.forEach(item => {
+            if (item && item.Plant_ID) byId.set(String(item.Plant_ID).trim().toUpperCase(), item);
+        });
+        links.forEach(a => {
+            const href = a.getAttribute("href") || "";
+            const m = href.match(/#(LP-[A-Za-z0-9_-]+)/i);
+            if (!m) return;
+            const item = byId.get(m[1].toUpperCase());
+            if (!item) return;
+            const isPre = !!item._isPreOrder;
+            const isOut = !isPre && (item._isOutOfStock || item._qtyNum <= 0);
+            const price = Number(item.Price_CAD || 0).toFixed(2);
+            const isGuideBtn = a.classList.contains("gh-sp-btn");
+            const isSpeciesBtn = a.classList.contains("sp-btn");
+            a.setAttribute("data-inv-plant-id", item.Plant_ID);
+            a.classList.add("wcpp-inv-editable");
+            a.classList.remove("wcpp-order-out", "wcpp-order-pre", "wcpp-order-in");
+            if (isOut) {
+                a.classList.add("wcpp-order-out");
+                if (isGuideBtn) {
+                    a.textContent = "Out of Stock";
+                } else if (isSpeciesBtn) {
+                    a.textContent = `Out of Stock – ${item.Pot_Size_Format || "Pot"} (Surrey pickup, BC residents only)`;
+                }
+            } else if (isPre) {
+                a.classList.add("wcpp-order-pre");
+                if (isGuideBtn) {
+                    a.textContent = `Pre-Order · $${price}`;
+                } else if (isSpeciesBtn) {
+                    a.textContent = `Pre-Order – $${price} CAD ${item.Pot_Size_Format || "Pot"} (Surrey pickup, BC residents only)`;
+                }
+            } else {
+                a.classList.add("wcpp-order-in");
+                if (isGuideBtn) {
+                    a.textContent = `In Stock · $${price}`;
+                } else if (isSpeciesBtn) {
+                    a.textContent = `In Stock – $${price} CAD ${item.Pot_Size_Format || "Pot"} (Surrey pickup, BC residents only)`;
+                }
+            }
+        });
+    }
+
+    if (typeof document !== "undefined") {
+        const triggerOrderHydration = () => {
+            if (document.querySelector('a[href*="orders.html#LP-"]')) {
+                loadSharedInventory().then(hydrateStaticOrderLinks).catch(() => {});
+            }
+        };
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", triggerOrderHydration);
+        } else {
+            triggerOrderHydration();
+        }
     }
 
     const INV_SHEET_CACHE_KEY = "wcpp_inv_sheet_cache_v1";
@@ -1210,6 +1481,7 @@
                 }
                 _invCatalog = list.map(normalizeInvRecord);
                 _invLoaded = true;
+                hydrateStaticOrderLinks(_invCatalog);
                 global.dispatchEvent(new CustomEvent("wcpp:inventory-ready", { detail: { catalog: _invCatalog } }));
                 return _invCatalog;
             };
@@ -1405,7 +1677,7 @@
             const p = summary.inStock[0];
             const href = buildOrderHref(queryObj, p, false);
             const priceTxt = Number(p.Price_CAD) > 0 ? ` ($${Number(p.Price_CAD).toFixed(2)})` : "";
-            return `<a href="${href}" class="wcpp-inv-badge in-stock${compactCls}" title="In stock at Surrey Royal Heights (${p._qtyNum} available) — click to order">🌱 In Stock${opts.compact ? "" : priceTxt}</a>`;
+            return `<a href="${href}" class="wcpp-inv-badge in-stock wcpp-inv-editable${compactCls}" data-inv-plant-id="${escHtml(p.Plant_ID)}" title="In stock at Surrey Royal Heights (${p._qtyNum} available) — click to order">🌱 In Stock${opts.compact ? "" : priceTxt}</a>`;
         }
         if (summary.statusType === "pre-order") {
             const p = summary.preOrder[0];
@@ -1433,11 +1705,12 @@
             const isPre = item._isPreOrder;
             const isOut = !isPre && (item._isOutOfStock || item._qtyNum <= 0);
             const href = buildOrderHref(queryObj, item, isPre);
+            const pidAttr = ` data-inv-plant-id="${escHtml(item.Plant_ID)}"`;
             const statusPill = isPre
-                ? `<span class="wcpp-inv-badge request compact">${item._qtyNum > 0 ? `${item._qtyNum} slots open` : "Seasonal reserve"}</span>`
+                ? `<span class="wcpp-inv-badge request compact wcpp-inv-editable"${pidAttr}>${item._qtyNum > 0 ? `${item._qtyNum} slots open` : "Seasonal reserve"}</span>`
                 : (isOut
-                    ? `<span class="wcpp-inv-badge compact" style="background:rgba(100,116,139,0.14);color:var(--text-muted,#64748b);border:1px solid var(--border-color,#cbd5e1);">0 Available</span>`
-                    : `<span class="wcpp-inv-badge in-stock compact">✓ ${item._qtyNum} In Stock</span>`);
+                    ? `<span class="wcpp-inv-badge compact wcpp-inv-editable"${pidAttr} style="background:rgba(100,116,139,0.14);color:var(--text-muted,#64748b);border:1px solid var(--border-color,#cbd5e1);">0 Available</span>`
+                    : `<span class="wcpp-inv-badge in-stock compact wcpp-inv-editable"${pidAttr}>✓ ${item._qtyNum} In Stock</span>`);
             const cleanReadyWindow = isPre
                 ? (String(item.Ready_Window || "Seasonal Pickup").replace(/pre-?order\s*/ig, "").replace(/^\((.*)\)$/, "$1").trim() || "Seasonal Pickup")
                 : (isOut ? "Currently out of stock (0 available)" : `Ready for pickup in Surrey (${item._qtyNum} available)`);
@@ -1486,8 +1759,8 @@
         bd.innerHTML = `
             <div class="wcpp-modal" role="dialog" aria-modal="true" aria-label="Register for Plant Pre-Order">
                 <div class="wcpp-modal-header">
-                    <h2>📅 Register for Live Plant Pre-Order</h2>
-                    <button type="button" class="wcpp-modal-close" aria-label="Close">✕</button>
+                    <h2>Register for Live Plant Pre-Order</h2>
+                    <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                 </div>
                 <form id="wcppPreOrderForm" style="display:flex; flex-direction:column; min-height:0; overflow:hidden;">
                     <div class="wcpp-modal-body">
@@ -1546,7 +1819,7 @@
                         <a href="orders.html" class="wcpp-pill-btn">View Live Orders Page →</a>
                         <div style="display:flex; gap:8px;">
                             <button type="button" class="wcpp-pill-btn" id="poCancelBtn">Close</button>
-                            <button type="submit" class="wcpp-pill-btn primary" id="poSubmitBtn">✓ Register Pre-Order</button>
+                            <button type="submit" class="wcpp-pill-btn primary" id="poSubmitBtn">Register Pre-Order</button>
                         </div>
                     </div>
                 </form>
@@ -1565,7 +1838,7 @@
                     <div style="display:flex; align-items:center; gap:6px;">
                         <label style="font-size:0.74rem; color:var(--wcpp-muted); font-weight:700;">Qty:</label>
                         <input type="number" min="1" value="${sp.qty}" data-po-qty="${idx}" class="wcpp-input" style="width:68px; padding:4px 8px; text-align:center;" />
-                        <button type="button" data-po-rm="${idx}" class="wcpp-plan-remove-btn" aria-label="Remove">✕</button>
+                        <button type="button" data-po-rm="${idx}" class="wcpp-plan-remove-btn" aria-label="Remove"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                     </div>
                 </div>
             `).join("");
@@ -1727,6 +2000,266 @@
         });
     }
 
+    function ensureQuickInvEditorStyles() {
+        if (typeof document === "undefined" || document.getElementById("wcppInvQuickEditorStyles")) return;
+        const st = document.createElement("style");
+        st.id = "wcppInvQuickEditorStyles";
+        st.textContent = `
+            body.curator-mode .wcpp-inv-editable,
+            body.curator-unlocked .wcpp-inv-editable {
+                cursor: pointer !important;
+                position: relative;
+                transition: box-shadow 0.15s ease, transform 0.12s ease;
+            }
+            body.curator-mode .wcpp-inv-editable:hover,
+            body.curator-unlocked .wcpp-inv-editable:hover {
+                box-shadow: 0 0 0 2px #1b5e3a, 0 2px 8px rgba(27,94,58,0.22);
+                transform: translateY(-1px);
+            }
+            #wcppInvQuickModal {
+                position: fixed; inset: 0; z-index: 10050;
+                background: rgba(15, 23, 20, 0.56); backdrop-filter: blur(3px);
+                display: flex; align-items: center; justify-content: center; padding: 16px;
+            }
+            #wcppInvQuickModal .wcpp-iqe-card {
+                background: var(--card-bg, #ffffff); color: var(--text-color, #1e2923);
+                border: 1px solid var(--border-color, #d5e0d8); border-radius: 16px;
+                width: 100%; max-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,0.24);
+                overflow: hidden; font-family: inherit;
+            }
+            #wcppInvQuickModal .wcpp-iqe-head {
+                display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+                padding: 16px 18px 12px; border-bottom: 1px solid var(--border-color, #e2e8e4);
+            }
+            #wcppInvQuickModal .wcpp-iqe-title { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+            #wcppInvQuickModal .wcpp-iqe-sub { font-size: 0.78rem; color: var(--text-muted, #5c6e63); margin-top: 3px; }
+            #wcppInvQuickModal .wcpp-iqe-close {
+                background: transparent; border: 1px solid var(--border-color, #d5e0d8);
+                border-radius: 8px; width: 32px; height: 32px; display: inline-flex;
+                align-items: center; justify-content: center; cursor: pointer; color: inherit; flex-shrink: 0;
+            }
+            #wcppInvQuickModal .wcpp-iqe-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+            #wcppInvQuickModal .wcpp-iqe-label {
+                display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+                letter-spacing: 0.04em; color: var(--text-muted, #5c6e63); margin-bottom: 6px;
+            }
+            #wcppInvQuickModal .wcpp-iqe-stepper { display: flex; align-items: center; gap: 8px; }
+            #wcppInvQuickModal .wcpp-iqe-step-btn {
+                width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-color, #cbd5ce);
+                background: var(--bg-color, #f4f7f5); color: inherit; font-size: 1.15rem; font-weight: 800;
+                cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            }
+            #wcppInvQuickModal .wcpp-iqe-input, #wcppInvQuickModal .wcpp-iqe-select {
+                width: 100%; height: 38px; padding: 0 12px; border-radius: 10px;
+                border: 1px solid var(--border-color, #cbd5ce); background: var(--bg-color, #f8faf8);
+                color: inherit; font-size: 0.92rem; font-weight: 700; box-sizing: border-box;
+            }
+            #wcppInvQuickModal .wcpp-iqe-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+            #wcppInvQuickModal .wcpp-iqe-chip {
+                padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color, #cbd5ce);
+                background: var(--bg-color, #f4f7f5); color: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            }
+            #wcppInvQuickModal .wcpp-iqe-chip:hover { border-color: #1b5e3a; color: #1b5e3a; }
+            #wcppInvQuickModal .wcpp-iqe-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+            #wcppInvQuickModal .wcpp-iqe-foot {
+                display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                padding: 12px 18px 16px; border-top: 1px solid var(--border-color, #e2e8e4);
+            }
+            #wcppInvQuickModal .wcpp-iqe-btn {
+                padding: 9px 15px; border-radius: 10px; font-size: 0.86rem; font-weight: 800; cursor: pointer;
+                border: 1px solid var(--border-color, #cbd5ce); background: transparent; color: inherit;
+            }
+            #wcppInvQuickModal .wcpp-iqe-btn.primary {
+                background: #1b5e3a; border-color: #1b5e3a; color: #ffffff;
+            }
+            #wcppInvQuickModal .wcpp-iqe-btn.primary:disabled { opacity: 0.6; cursor: wait; }
+            #wcppInvQuickModal .wcpp-iqe-link {
+                font-size: 0.78rem; font-weight: 700; color: #1b5e3a; text-decoration: none;
+            }
+            #wcppInvQuickModal .wcpp-iqe-link:hover { text-decoration: underline; }
+        `;
+        document.head.appendChild(st);
+    }
+
+    async function openQuickInventoryEditor(plantId) {
+        if (!plantId) return;
+        if (!(global.WCPPAdmin && global.WCPPAdmin.isLoggedIn && global.WCPPAdmin.isLoggedIn())) return;
+        ensureQuickInvEditorStyles();
+        await loadSharedInventory();
+        const normId = String(plantId).trim().toUpperCase();
+        const item = _invCatalog.find(p => String(p.Plant_ID || "").trim().toUpperCase() === normId);
+        if (!item) {
+            if (global.WCPPAdmin.toast) global.WCPPAdmin.toast(`Inventory item ${plantId} not found.`);
+            return;
+        }
+        const existing = document.getElementById("wcppInvQuickModal");
+        if (existing) existing.remove();
+
+        const curQty = Math.max(0, parseInt(item.Available_Qty, 10) || 0);
+        const curStatus = item._isPreOrder ? "Pre-Order" : (item._isOutOfStock || curQty <= 0 ? "Out of Stock" : (item.Availability_Status || "In Stock"));
+        const curPrice = Number(item.Price_CAD || 0).toFixed(2);
+        const curWindow = item.Ready_Window || "Spring–Fall Pickup";
+
+        const modal = document.createElement("div");
+        modal.id = "wcppInvQuickModal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-label", `Edit inventory for ${item.Plant_Name}`);
+        modal.innerHTML = `
+            <div class="wcpp-iqe-card">
+                <div class="wcpp-iqe-head">
+                    <div>
+                        <h3 class="wcpp-iqe-title">${escHtml(item.Plant_Name)}</h3>
+                        <div class="wcpp-iqe-sub">${escHtml(item.Pot_Size_Format || "Pot")} &bull; <code>${escHtml(item.Plant_ID)}</code></div>
+                    </div>
+                    <button type="button" class="wcpp-iqe-close" id="wcppIqeClose" aria-label="Close">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form class="wcpp-iqe-body" id="wcppIqeForm">
+                    <div>
+                        <label class="wcpp-iqe-label" for="wcppIqeQty">Available Quantity</label>
+                        <div class="wcpp-iqe-stepper">
+                            <button type="button" class="wcpp-iqe-step-btn" id="wcppIqeDec" aria-label="Decrease quantity">−</button>
+                            <input type="number" id="wcppIqeQty" class="wcpp-iqe-input" min="0" step="1" value="${curQty}" style="text-align:center;">
+                            <button type="button" class="wcpp-iqe-step-btn" id="wcppIqeInc" aria-label="Increase quantity">+</button>
+                        </div>
+                        <div class="wcpp-iqe-chips">
+                            ${[0, 5, 10, 15, 25].map(n => `<button type="button" class="wcpp-iqe-chip" data-qty-preset="${n}">${n}</button>`).join("")}
+                        </div>
+                    </div>
+                    <div class="wcpp-iqe-row2">
+                        <div>
+                            <label class="wcpp-iqe-label" for="wcppIqeStatus">Status</label>
+                            <select id="wcppIqeStatus" class="wcpp-iqe-select">
+                                ${["In Stock", "Pre-Order", "Out of Stock", "Low Stock", "Seasonal / Coming Soon"].map(opt =>
+                                    `<option value="${escHtml(opt)}"${opt === curStatus ? " selected" : ""}>${escHtml(opt)}</option>`
+                                ).join("")}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="wcpp-iqe-label" for="wcppIqePrice">Price (CAD)</label>
+                            <input type="number" id="wcppIqePrice" class="wcpp-iqe-input" min="0" step="0.50" value="${curPrice}">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="wcpp-iqe-label" for="wcppIqeWindow">Pickup / Ready Window</label>
+                        <input type="text" id="wcppIqeWindow" class="wcpp-iqe-input" value="${escHtml(curWindow)}">
+                    </div>
+                    <div class="wcpp-iqe-foot" style="padding:12px 0 0; margin-top:2px;">
+                        <a class="wcpp-iqe-link" href="orders.html#${encodeURIComponent(item.Plant_ID)}">Open in Plant Shop ↗</a>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="wcpp-iqe-btn" id="wcppIqeCancel">Cancel</button>
+                            <button type="submit" class="wcpp-iqe-btn primary" id="wcppIqeSave">Save &amp; Publish</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        const qtyInput = modal.querySelector("#wcppIqeQty");
+        const statusSel = modal.querySelector("#wcppIqeStatus");
+        const priceInput = modal.querySelector("#wcppIqePrice");
+        const windowInput = modal.querySelector("#wcppIqeWindow");
+        const saveBtn = modal.querySelector("#wcppIqeSave");
+
+        const close = () => modal.remove();
+        modal.querySelector("#wcppIqeClose").addEventListener("click", close);
+        modal.querySelector("#wcppIqeCancel").addEventListener("click", close);
+        modal.addEventListener("click", e => { if (e.target === modal) close(); });
+        const onKey = e => {
+            if (e.key === "Escape") { close(); document.removeEventListener("keydown", onKey); }
+        };
+        document.addEventListener("keydown", onKey);
+
+        const syncStatusFromQty = (newQty) => {
+            if (statusSel.value === "Pre-Order") return;
+            if (newQty <= 0) statusSel.value = "Out of Stock";
+            else if (statusSel.value === "Out of Stock") statusSel.value = "In Stock";
+        };
+        modal.querySelector("#wcppIqeDec").addEventListener("click", () => {
+            const v = Math.max(0, (parseInt(qtyInput.value, 10) || 0) - 1);
+            qtyInput.value = String(v);
+            syncStatusFromQty(v);
+        });
+        modal.querySelector("#wcppIqeInc").addEventListener("click", () => {
+            const v = Math.max(0, (parseInt(qtyInput.value, 10) || 0) + 1);
+            qtyInput.value = String(v);
+            syncStatusFromQty(v);
+        });
+        qtyInput.addEventListener("change", () => {
+            const v = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+            qtyInput.value = String(v);
+            syncStatusFromQty(v);
+        });
+        modal.querySelectorAll("[data-qty-preset]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const v = parseInt(btn.getAttribute("data-qty-preset"), 10) || 0;
+                qtyInput.value = String(v);
+                syncStatusFromQty(v);
+            });
+        });
+
+        modal.querySelector("#wcppIqeForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving…";
+            const nextQty = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+            const nextStatus = statusSel.value;
+            const allowPre = nextStatus === "Pre-Order" ? "Yes" : "No";
+            const nextPrice = Math.max(0, parseFloat(priceInput.value) || 0).toFixed(2);
+            const nextWindow = String(windowInput.value || "").trim() || "Spring–Fall Pickup";
+            const patch = {
+                Available_Qty: String(nextQty),
+                Availability_Status: nextStatus,
+                Allow_PreOrder: allowPre,
+                Price_CAD: nextPrice,
+                Ready_Window: nextWindow
+            };
+            try {
+                await global.WCPPAdmin.savePatch("orders_catalog", item.Plant_ID, patch);
+                if (global.WCPPAdmin.isServerAdmin && global.WCPPAdmin.isServerAdmin() && global.WCPPAdmin.saveAllPendingToCloud) {
+                    const res = await global.WCPPAdmin.saveAllPendingToCloud();
+                    if (res && res.ok === false) {
+                        if (global.WCPPAdmin.toast) global.WCPPAdmin.toast("Cloud save failed — check connection and retry.");
+                    }
+                }
+                try { localStorage.removeItem(INV_SHEET_CACHE_KEY); } catch (_) {}
+                await loadSharedInventory(true);
+                hydrateStaticOrderLinks(_invCatalog);
+                global.dispatchEvent(new CustomEvent("wcpp:inventory-updated", { detail: { plantId: item.Plant_ID, patch } }));
+                if (global.WCPPAdmin.toast) {
+                    global.WCPPAdmin.toast(`✓ Updated ${item.Plant_Name}: ${nextQty} (${nextStatus})`);
+                }
+                close();
+            } catch (err) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save & Publish";
+                if (global.WCPPAdmin.toast) global.WCPPAdmin.toast("Error saving inventory: " + (err && err.message ? err.message : "unknown"));
+            }
+        });
+        setTimeout(() => { qtyInput.focus(); qtyInput.select(); }, 30);
+    }
+
+    if (typeof document !== "undefined") {
+        document.addEventListener("click", (e) => {
+            if (!(global.WCPPAdmin && global.WCPPAdmin.isLoggedIn && global.WCPPAdmin.isLoggedIn())) return;
+            const target = e.target && e.target.closest ? e.target.closest('[data-inv-plant-id], a[href*="orders.html#LP-"]') : null;
+            if (!target) return;
+            if (target.closest("#wcppInvQuickModal")) return;
+            let pid = target.getAttribute("data-inv-plant-id");
+            if (!pid) {
+                const m = (target.getAttribute("href") || "").match(/#(LP-[A-Za-z0-9_-]+)/i);
+                if (m) pid = m[1];
+            }
+            if (!pid) return;
+            e.preventDefault();
+            e.stopPropagation();
+            openQuickInventoryEditor(pid);
+        }, true);
+    }
+
     global.WCPPInventory = {
         load: loadSharedInventory,
         reload: () => loadSharedInventory(true),
@@ -1739,6 +2272,7 @@
         renderCardBox: renderInventoryCardBox,
         renderPreOrderButton,
         openPreOrderModal,
+        openQuickEditor: openQuickInventoryEditor,
         buildOrderHref
     };
 
@@ -1750,7 +2284,7 @@
     }
 
     global.addEventListener("wcpp:curator-changed", () => {
-        loadSharedInventory(true);
+        loadSharedInventory(true).then(hydrateStaticOrderLinks).catch(() => {});
     });
 
     // =========================================================================
@@ -2784,7 +3318,7 @@
                         <p class="wcpp-help-text" style="margin:0 0 14px 0;">
                             Tap <strong>☆ Save</strong> on any crop or BC native plant across the planners to build a custom shortlist synced with your Planting Calendar, Pest Watchlist, and Live Orders.
                         </p>
-                        <button type="button" class="wcpp-pill-btn primary" id="wcppLoadStarterPlanBtn">✨ Load Coastal Starter Guild (Tomato, Basil, Camas, Yarrow)</button>
+                        <button type="button" class="wcpp-pill-btn primary" id="wcppLoadStarterPlanBtn">Load Coastal Starter Guild (Tomato, Basil, Camas, Yarrow)</button>
                     </div>
                 `;
                 const loadBtn = bodyEl.querySelector("#wcppLoadStarterPlanBtn");
@@ -2793,31 +3327,38 @@
             }
 
             const rowsHtml = list.map(item => {
-                const catBadge = item.category === "native"
-                    ? `<span class="wcpp-plan-cat native">🌿 BC Native</span>`
-                    : `<span class="wcpp-plan-cat garden">🍅 Garden</span>`;
-                const sheetHref = item.category === "native"
-                    ? `nativeplants.html?p1=${encodeURIComponent(item.slug || item.commonName)}`
-                    : `garden.html?p1=${encodeURIComponent(item.commonName)}`;
+                const isNative = item.category === "native";
+                const catBadge = isNative
+                    ? `<span class="wcpp-plan-cat native">BC Native Plant</span>`
+                    : `<span class="wcpp-plan-cat garden">Garden Crop</span>`;
+                const entType = isNative ? "plant" : "crop";
+                const entId = item.slug || item.latinName || item.commonName;
                 const invBadge = _invLoaded
                     ? renderInventoryBadge({ commonName: item.commonName, latinName: item.latinName, slug: item.slug }, { compact: true, showPreorderFallback: true })
                     : "";
                 return `<div class="wcpp-garden-plan-row">
                     <div class="wcpp-garden-plan-info">
                         <div class="wcpp-garden-plan-title-row">
-                            <a href="${escHtml(sheetHref)}" class="wcpp-garden-plan-name">${escHtml(item.commonName)}</a>
+                            <button type="button" class="wcpp-token wcpp-token--${entType} wcpp-token--sm" data-wcpp-entity="${entType}" data-wcpp-id="${escHtml(entId)}">${escHtml(item.commonName)}</button>
                             ${catBadge}
                             ${invBadge}
                         </div>
                         ${item.latinName ? `<div class="wcpp-garden-plan-latin"><em>${escHtml(item.latinName)}</em></div>` : ""}
                     </div>
                     <div class="wcpp-garden-plan-actions">
-                        <a href="calendar.html?mygarden=1&q=${encodeURIComponent(item.commonName)}" class="wcpp-inv-badge request" title="Check planting dates">Calendar</a>
+                        <a href="garden.html?view=designer&amp;plant=${encodeURIComponent(item.commonName)}" class="wcpp-inv-badge request" title="Add to Garden Bed Designer">Bed</a>
+                        <a href="calendar.html?mygarden=1&amp;q=${encodeURIComponent(item.commonName)}" class="wcpp-inv-badge request" title="Check planting dates">Calendar</a>
                         <a href="bios.html?plant=${encodeURIComponent(item.commonName)}" class="wcpp-inv-badge request" title="Check pests &amp; beneficials">Bios</a>
-                        <button type="button" class="wcpp-plan-remove-btn" data-plan-rm="${escHtml(item.id)}" aria-label="Remove ${escHtml(item.commonName)}" title="Remove">✕</button>
+                        <button type="button" class="wcpp-plan-remove-btn" data-plan-rm="${escHtml(item.id)}" aria-label="Remove ${escHtml(item.commonName)}" title="Remove"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                     </div>
                 </div>`;
             }).join("");
+
+            const compareHref = list.length
+                ? `garden.html?plants=${encodeURIComponent(list.slice(0, 4).map(x => x.commonName).join(","))}`
+                : "garden.html";
+            const cmpLink = bd.querySelector("#wcppPlanCompareAllBtn");
+            if (cmpLink) cmpLink.href = compareHref;
 
             bodyEl.innerHTML = `<div class="wcpp-garden-plan-list">${rowsHtml}</div>`;
             bodyEl.querySelectorAll("[data-plan-rm]").forEach(btn => {
@@ -2831,19 +3372,20 @@
         bd.innerHTML = `
             <div class="wcpp-modal" role="dialog" aria-modal="true" aria-label="My Garden Plan">
                 <div class="wcpp-modal-header">
-                    <h2>⭐ My Garden Plan (<span id="wcppPlanModalCount">0</span>)</h2>
-                    <button type="button" class="wcpp-modal-close" aria-label="Close">✕</button>
+                    <h2>My Garden Plan (<span id="wcppPlanModalCount">0</span>)</h2>
+                    <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                 </div>
                 <div class="wcpp-modal-body">
-                    <div class="wcpp-help-text">Your saved plants travel with you across the entire site — filter your Planting Calendar, Pest &amp; Beneficial Watchlist, or 1-click Live Plant Order cart below.</div>
+                    <div class="wcpp-help-text">Your saved plants travel with you across the entire site — click any plant to inspect its profile, filter your Planting Calendar, Pest &amp; Beneficial Watchlist, or compare them in the Garden Planner.</div>
                     <div id="wcppGardenPlanBody"></div>
                 </div>
                 <div class="wcpp-modal-footer" style="justify-content:space-between; gap:8px;">
                     <button type="button" class="wcpp-pill-btn danger" id="wcppPlanClearBtn">Clear List</button>
                     <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                        <a href="calendar.html?mygarden=1" class="wcpp-pill-btn">🗓️ My Calendar</a>
-                        <a href="bios.html?mygarden=1" class="wcpp-pill-btn">🐛 Pest Watchlist</a>
-                        <a href="orders.html?mygarden=1" class="wcpp-pill-btn primary">🌱 Order Saved Plants →</a>
+                        <a href="garden.html" id="wcppPlanCompareAllBtn" class="wcpp-pill-btn">Compare in Garden Planner</a>
+                        <a href="calendar.html?mygarden=1" class="wcpp-pill-btn">My Calendar</a>
+                        <a href="bios.html?mygarden=1" class="wcpp-pill-btn">Pest Watchlist</a>
+                        <a href="orders.html?mygarden=1" class="wcpp-pill-btn primary">Order Saved Plants →</a>
                     </div>
                 </div>
             </div>
@@ -2923,10 +3465,10 @@
     function pickSeasonalBlogThumb(monthOrSeason) {
         const m = String(monthOrSeason || "").toLowerCase();
         if (/dec|jan|feb|winter/.test(m)) return "assets/blog/december-red-osier.jpg";
-        if (/mar|apr|may|spring/.test(m)) return "assets/blog/spring-pollinator-guilds.jpg";
-        if (/jun|jul|aug|summer/.test(m)) return "assets/blog/summer-woolly-sunflower.jpg";
-        if (/sep|oct|camas/.test(m)) return "assets/blog/coast-salish-camas.jpg";
-        return "assets/blog/november-nootka-rose.jpg";
+        if (/mar|apr|may|spring/.test(m)) return "assets/blog/spring-pollinator-guilds.webp";
+        if (/jun|jul|aug|summer/.test(m)) return "assets/blog/summer-woolly-sunflower.webp";
+        if (/sep|oct|camas/.test(m)) return "assets/blog/coast-salish-camas.webp";
+        return "assets/blog/november-nootka-rose.webp";
     }
 
     function normalizeBlogPost(row, idx) {
@@ -3041,8 +3583,8 @@
             bd.innerHTML = `
                 <div class="wcpp-modal" style="max-width:680px;" role="dialog" aria-modal="true" aria-label="${escHtml(p.Title)}">
                     <div class="wcpp-modal-header">
-                        <h2>📝 ${escHtml(p.Title)}</h2>
-                        <button type="button" class="wcpp-modal-close" aria-label="Close">✕</button>
+                        <h2>${escHtml(p.Title)}</h2>
+                        <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                     </div>
                     <div class="wcpp-modal-body">
                         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
@@ -3103,7 +3645,7 @@
 
         let native212 = [];
         try {
-            const pRes = await fetch("data/plants_212.json");
+            const pRes = await fetch("data/plants_bc_native.json");
             if (pRes.ok) native212 = global.unpackDatasetJson(await pRes.json());
         } catch (_) {}
 
@@ -3189,14 +3731,15 @@
     const QUICK_TOOLS_INDEX = [
         { title: "Live Plant Orders & Pre-Orders", sub: "Browse in-stock native plants, vegetable starts, and seasonal pre-orders", url: "orders.html" },
         { title: "BC Plant Visual Field Guide", sub: "Browse BC native & regional flora by light, moisture, bloom season, wildlife & Coast Salish names", url: "plant-planner.html" },
-        { title: "Compare BC Native Plants Side-by-Side", sub: "Compare up to 4 BC native plants side-by-side", url: "nativeplants.html" },
+        { title: "Compare BC Native Plants Side-by-Side", sub: "Compare up to 4 BC native plants side-by-side", url: "plant-planner.html?mode=compare" },
         { title: "Garden Bed Plant Planner", sub: "Vegetables, herbs & companion compatibility (Tomato, Basil, Carrot, Kale...)", url: "garden.html" },
+        { title: "Greenhouse Designer", sub: "Structure DLI, bench & pot capacity, lighting, A+B fertigation & IPM climate risk", url: "greenhouse.html" },
         { title: "South Coastal BC Planting Calendar", sub: "Monthly sowing, indoor starts, transplanting & frost dates by city", url: "calendar.html" },
         { title: "Horticulture & Climate Calculators", sub: "DLI, VPD, growing degree-days, fertilizer & irrigation calculators", url: "calculators.html" },
         { title: "Biologicals & Pest Control Guides", sub: "Beneficial insects, PGPR microbes, mites, aphids & biocontrol curves", url: "bios.html" },
         { title: "Botanical Latin Decoder", sub: "Translate scientific plant prefixes, suffixes & epithets", url: "latin.html" },
         { title: "Recent Site Updates Log", sub: "Chronological changelog of plant data additions, tools & bug fixes", url: "updates.html" },
-        { title: "Curator Data Studio", sub: "Bulk edit plant datasets, sync Google Sheets & publish to GitHub", url: "admin.html" }
+        { title: "Curator Data Studio", sub: "Bulk edit plant datasets, sync Google Sheets & export JSON/CSV", url: "admin.html" }
     ];
 
     const POPULAR_GARDEN_CROPS = [
@@ -3218,7 +3761,7 @@
     async function ensureNativeSearchIndex() {
         if (_nativeIndexCache) return _nativeIndexCache;
         try {
-            const res = await fetch("data/plants_212.json");
+            const res = await fetch("data/plants_bc_native.json");
             if (res.ok) {
                 const raw = await res.json();
                 _nativeIndexCache = global.unpackDatasetJson(raw);
@@ -3319,17 +3862,17 @@
         bd.id = "wcppGlobalSearchModal";
         bd.className = "wcpp-modal-backdrop";
         const quickSuggestions = [
-            { label: "🐝 Native Bees (Bombus / Osmia)", q: "bee" },
-            { label: "🦋 Host Lepidoptera (Epinotia)", q: "Epinotia" },
-            { label: "🐞 Aphid Biocontrols", q: "aphid" },
-            { label: "🌱 Garry Oak", q: "Garry Oak" },
-            { label: "🧄 Hardneck Garlic", q: "Garlic" }
+            { label: "Native Bees (Bombus / Osmia)", q: "bee" },
+            { label: "Host Lepidoptera (Epinotia)", q: "Epinotia" },
+            { label: "Aphid Biocontrols", q: "aphid" },
+            { label: "Garry Oak", q: "Garry Oak" },
+            { label: "Hardneck Garlic", q: "Garlic" }
         ];
         bd.innerHTML = `
             <div class="wcpp-modal wcpp-search-modal" role="dialog" aria-modal="true" aria-label="Quick Search">
                 <div class="wcpp-modal-header">
-                    <h2>🔍 Quick Search Plants, Critters, Crops &amp; Tools</h2>
-                    <button type="button" class="wcpp-modal-close" aria-label="Close">✕</button>
+                    <h2>Quick Search Plants, Beneficials, Crops &amp; Tools</h2>
+                    <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                 </div>
                 <div class="wcpp-modal-body">
                     <div class="wcpp-search-bar-row">
@@ -3384,12 +3927,12 @@
                 groups.push(`<div class="wcpp-search-group">
                     <h4>🌱 Live Plant Orders &amp; Pre-Orders (${invMatches.length})</h4>
                     <div class="wcpp-search-list">${invMatches.slice(0, 6).map(i => {
-                        const badgeCls = i._isPreOrder ? "pre-order" : "in-stock";
-                        const badgeTxt = i._isPreOrder ? `📅 Pre-Order ($${Number(i.Price_CAD).toFixed(2)})` : `✓ In Stock ($${Number(i.Price_CAD).toFixed(2)})`;
+                        const badgeCls = i._isPreOrder ? "pre-order" : (i._isOutOfStock ? "out-of-stock" : "in-stock");
+                        const badgeTxt = i._isPreOrder ? `Pre-Order ($${Number(i.Price_CAD).toFixed(2)})` : (i._isOutOfStock ? "Out of Stock" : `In Stock ($${Number(i.Price_CAD).toFixed(2)})`);
                         const href = buildOrderHref({ commonName: i.Plant_Name }, i, i._isPreOrder);
                         const sheetHref = i.Category === "Vegetable & Herb Start"
                             ? `garden.html?p1=${encodeURIComponent(i.Plant_Name.split("—")[0].trim())}`
-                            : `nativeplants.html?p1=${encodeURIComponent(i.Plant_Name)}`;
+                            : `plant-planner.html?mode=compare&p1=${encodeURIComponent(i.Plant_Name)}`;
                         return `<div class="wcpp-search-item">
                             <div>
                                 <div class="wcpp-search-item-title">${escHtml(i.Plant_Name)}</div>
@@ -3415,10 +3958,11 @@
                         const sub = `${b.category || "Biocontrol"}${b.targets ? " • Targets/Notes: " + extractCritterSnippet(b.targets, qTerms) : ""}`;
                         critterCards.push(`<div class="wcpp-search-item">
                             <div>
-                                <div class="wcpp-search-item-title">🐞 ${escHtml(title)}</div>
+                                <div class="wcpp-search-item-title">${escHtml(title)}</div>
                                 <div class="wcpp-search-item-sub">${escHtml(sub)}</div>
                             </div>
                             <div class="wcpp-search-item-actions">
+                                <button type="button" class="wcpp-token wcpp-token--bio wcpp-token--sm" data-wcpp-entity="bio" data-wcpp-id="${escHtml(title)}">Quick View</button>
                                 <a href="bios.html?q=${encodeURIComponent(title)}" class="wcpp-inv-badge request">Biocontrol Guide →</a>
                             </div>
                         </div>`);
@@ -3433,12 +3977,13 @@
                         const pName = p.Common_Name_Primary || p.Latin_Name;
                         critterCards.push(`<div class="wcpp-search-item">
                             <div>
-                                <div class="wcpp-search-item-title">🐝 Host Plant: ${escHtml(pName)}</div>
+                                <div class="wcpp-search-item-title">Host Plant: ${escHtml(pName)}</div>
                                 <div class="wcpp-search-item-sub">${escHtml(snippet)}</div>
                             </div>
                             <div class="wcpp-search-item-actions">
-                                <a href="plant-planner.html?q=${encodeURIComponent(pName)}" class="wcpp-inv-badge request">Cards</a>
-                                <a href="nativeplants.html?p1=${encodeURIComponent(p.URL_Slug || pName)}" class="wcpp-inv-badge request">Compare →</a>
+                                <button type="button" class="wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="${escHtml(p.URL_Slug || pName)}">Quick View</button>
+                                <a href="plant-planner.html?q=${encodeURIComponent(pName)}" class="wcpp-inv-badge request">Field Guide</a>
+                                <a href="plant-planner.html?mode=compare&p1=${encodeURIComponent(p.URL_Slug || pName)}" class="wcpp-inv-badge request">Compare →</a>
                             </div>
                         </div>`);
                     });
@@ -3452,10 +3997,11 @@
                         const snippet = extractCritterSnippet(combined, qTerms);
                         critterCards.push(`<div class="wcpp-search-item">
                             <div>
-                                <div class="wcpp-search-item-title">🪲 Crop Interaction: ${escHtml(cName)}</div>
+                                <div class="wcpp-search-item-title">Crop Interaction: ${escHtml(cName)}</div>
                                 <div class="wcpp-search-item-sub">${escHtml(snippet)}</div>
                             </div>
                             <div class="wcpp-search-item-actions">
+                                <button type="button" class="wcpp-token wcpp-token--crop wcpp-token--sm" data-wcpp-entity="crop" data-wcpp-id="${escHtml(cName)}">Quick View</button>
                                 <a href="garden.html?p1=${encodeURIComponent(cName)}" class="wcpp-inv-badge request">Garden Sheet →</a>
                             </div>
                         </div>`);
@@ -3463,7 +4009,7 @@
                 }
                 if (critterCards.length) {
                     groups.push(`<div class="wcpp-search-group">
-                        <h4>🐝 Bees, Insects, Pests &amp; Biological Controls (${critterCards.length})</h4>
+                        <h4>Bees, Insects, Pests &amp; Biological Controls (${critterCards.length})</h4>
                         <div class="wcpp-search-list">${critterCards.slice(0, 8).join("")}</div>
                     </div>`);
                 }
@@ -3493,6 +4039,7 @@
                             </div>
                             <div class="wcpp-search-item-actions">
                                 ${badge}
+                                <button type="button" class="wcpp-token wcpp-token--crop wcpp-token--sm" data-wcpp-entity="crop" data-wcpp-id="${escHtml(c.name)}">Quick View</button>
                                 <a href="calendar.html?q=${encodeURIComponent(c.name)}" class="wcpp-inv-badge request">Calendar</a>
                                 <a href="garden.html?p1=${encodeURIComponent(c.name)}" class="wcpp-inv-badge request">Garden Sheet →</a>
                             </div>
@@ -3518,8 +4065,9 @@
                                 </div>
                                 <div class="wcpp-search-item-actions">
                                     ${badge}
-                                    <a href="plant-planner.html?q=${encodeURIComponent(p.Common_Name_Primary || p.Latin_Name)}" class="wcpp-inv-badge request">Cards</a>
-                                    <a href="nativeplants.html?p1=${encodeURIComponent(p.URL_Slug || p.Common_Name_Primary)}" class="wcpp-inv-badge request">Compare →</a>
+                                    <button type="button" class="wcpp-token wcpp-token--plant wcpp-token--sm" data-wcpp-entity="plant" data-wcpp-id="${escHtml(p.URL_Slug || p.Common_Name_Primary)}">Quick View</button>
+                                    <a href="plant-planner.html?q=${encodeURIComponent(p.Common_Name_Primary || p.Latin_Name)}" class="wcpp-inv-badge request">Field Guide</a>
+                                    <a href="plant-planner.html?mode=compare&p1=${encodeURIComponent(p.URL_Slug || p.Common_Name_Primary)}" class="wcpp-inv-badge request">Compare →</a>
                                 </div>
                             </div>`;
                         }).join("")}</div>
@@ -3689,13 +4237,13 @@
         if (!document.querySelector('link[rel="manifest"]')) {
             const mLink = document.createElement("link");
             mLink.rel = "manifest";
-            mLink.href = "manifest.json?v=20261121i";
+            mLink.href = "/manifest.json?v=20261206d";
             document.head.appendChild(mLink);
         }
         if (!document.querySelector('link[rel="apple-touch-icon"]')) {
             const appleLink = document.createElement("link");
             appleLink.rel = "apple-touch-icon";
-            appleLink.href = "icon-192.png";
+            appleLink.href = "/apple-touch-icon.png";
             document.head.appendChild(appleLink);
         }
     }
@@ -3715,23 +4263,23 @@
         bd.innerHTML = `
             <div class="wcpp-modal" role="dialog" aria-modal="true" aria-label="Install Plant Project App">
                 <div class="wcpp-modal-header">
-                    <h2>📲 Install West Coast Plant Project App</h2>
-                    <button type="button" class="wcpp-modal-close" aria-label="Close">✕</button>
+                    <h2>Install West Coast Plant Project App</h2>
+                    <button type="button" class="wcpp-modal-close" aria-label="Close"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><path d='M5 5l10 10M15 5 5 15'/></svg></button>
                 </div>
                 <div class="wcpp-modal-body" style="display:flex; flex-direction:column; gap:12px; font-size:0.9rem; line-height:1.5;">
                     ${isStandalone
                         ? `<div style="padding:12px 14px; border-radius:10px; background:var(--wcpp-btn-soft-bg); border:1px solid var(--wcpp-btn-soft-border); font-weight:800; color:var(--wcpp-primary);">✓ You are already using the installed app!</div>`
                         : `<p style="margin:0; color:var(--wcpp-muted);">Add <strong>PlantProject</strong> to your home screen for full-screen access, fast launching, and offline plant/inventory sheets:</p>`}
                     <div style="padding:11px 13px; border-radius:10px; background:var(--wcpp-bg); border:1px solid var(--wcpp-border);">
-                        <strong>🤖 Android (Chrome / Edge):</strong><br>
+                        <strong>Android (Chrome / Edge):</strong><br>
                         Tap the <strong>⋮</strong> (3-dot menu) in the top-right corner of Chrome &rarr; tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.
                     </div>
                     <div style="padding:11px 13px; border-radius:10px; background:var(--wcpp-bg); border:1px solid var(--wcpp-border);">
-                        <strong>🍎 iPhone / iPad (Safari):</strong><br>
+                        <strong>iPhone / iPad (Safari):</strong><br>
                         Tap the <strong>Share (↑)</strong> icon at the bottom of Safari &rarr; scroll down and tap <strong>Add to Home Screen</strong>.
                     </div>
                     <div style="padding:11px 13px; border-radius:10px; background:var(--wcpp-bg); border:1px solid var(--wcpp-border);">
-                        <strong>💻 Desktop (Chrome / Edge):</strong><br>
+                        <strong>Desktop (Chrome / Edge):</strong><br>
                         Click the <strong>Install (⊕)</strong> icon on the right side of the browser address bar.
                     </div>
                 </div>
@@ -3778,7 +4326,7 @@
 
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (global.location.protocol === "https:" || global.location.hostname === "localhost" || global.location.hostname === "127.0.0.1")) {
         global.addEventListener("load", () => {
-            navigator.serviceWorker.register("sw.js?v=20261127e", { updateViaCache: "none" }).then(reg => {
+            navigator.serviceWorker.register("/sw.js?v=20261206d", { scope: "/", updateViaCache: "none" }).then(reg => {
                 try { reg.update(); } catch (_) {}
             }).catch(() => {});
         });
@@ -3904,7 +4452,7 @@
        Zero-Empty-Space AdSense Slot Engine + IAB Viewability Telemetry
        Configured via WCPP_AD_SLOTS; stays 0px collapsed unless filled.
        ===================================================================== */
-    const AD_FREE_PAGES = /(^|\/)((orders|seed-library|privacy|support|admin|404)\.html)$/i;
+    const AD_FREE_PAGES = /(^|\/)((orders|seed-library|privacy|support|admin|404|garden|greenhouse|species)\.html)$/i;
     const WCPPAds = {
         PUB: "ca-pub-5064411102602053",
         // Numeric AdSense unit IDs populated once created in AdSense -> Ads -> By ad unit
@@ -3914,11 +4462,14 @@
         },
         init: function () {
             try {
-                if (AD_FREE_PAGES.test(location.pathname || "")) return;
+                if (AD_FREE_PAGES.test(location.pathname || "") || global.__WCPP_SESSION__) {
+                    document.querySelectorAll(".wcpp-ad-slot").forEach((el) => el.remove());
+                    return;
+                }
                 // Auto-place a below-content multiplex slot on species profiles & articles
                 const main = document.querySelector("main.main-content");
                 if (main && !main.querySelector('.wcpp-ad-slot[data-ad-kind="multiplex"]')) {
-                    if (/\/(species-[^/]+|articles|plant-planner|nativeplants|garden|calendar|calculators|latin|bios|this-week)\.html$/i.test(location.pathname || "")) {
+                    if (/\/(articles|plant-planner|calendar|calculators|latin|bios|this-week)\.html$/i.test(location.pathname || "")) {
                         const autoWrap = document.createElement("div");
                         autoWrap.className = "wcpp-ad-slot";
                         autoWrap.setAttribute("data-ad-kind", "multiplex");
@@ -4003,8 +4554,15 @@
         }
     };
     global.WCPPAds = WCPPAds;
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => WCPPAds.init());
-    else WCPPAds.init();
+    const runAdsIdle = () => {
+        if (typeof global.requestIdleCallback === "function") {
+            global.requestIdleCallback(() => WCPPAds.init(), { timeout: 2500 });
+        } else {
+            setTimeout(() => WCPPAds.init(), 300);
+        }
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", runAdsIdle, { once: true });
+    else runAdsIdle();
 
 
     // =========================================================================
@@ -4428,25 +4986,47 @@
             "garden uses",
             "key features",
             "pollinators",
+            "common bee visitors",
             "host butterflies",
-            "lepidoptera host genera"
+            "host moths",
+            "lepidoptera host genera",
+            "recorded insect & host associations"
         ];
+        const GUIDE_PILL_MAP = {
+            "pollinator magnet": "/guide-pollinators.html",
+            "butterfly / moth host": "/guide-pollinators.html",
+            "hummingbird magnet": "/guide-pollinators.html",
+            "drought tolerant": "/guide-drought-tolerant.html",
+            "deer resistant": "/guide-deer-resistant.html",
+            "edible": "/guide-edible-natives.html",
+            "rain garden / wetland": "/guide-rain-garden.html",
+            "rain garden": "/guide-rain-garden.html",
+            "wetlands & marshes": "/guide-rain-garden.html",
+            "shade garden": "/guide-shade-plants.html",
+            "woodland / shade": "/guide-shade-plants.html"
+        };
         document.querySelectorAll(".sp-card h3").forEach(h3 => {
             const title = (h3.textContent || "").trim().toLowerCase();
             if (!pillHeadingKeywords.includes(title)) return;
             const p = h3.nextElementSibling;
             if (!p || p.tagName !== "P" || p.dataset.pillsUpgraded) return;
             const raw = (p.textContent || "").trim();
-            if (!raw || !raw.includes(";")) return;
+            if (!raw) return;
+            if (!raw.includes(";") && raw.length > 75) return;
             const items = raw.split(";").map(s => s.trim()).filter(Boolean);
-            if (items.length < 2) return;
+            if (!items.length) return;
 
             p.dataset.pillsUpgraded = "1";
             const wrap = document.createElement("div");
             wrap.className = "sp-auto-pills";
-            wrap.innerHTML = items.map(item =>
-                `<span class="sp-auto-pill">${item.replace(/</g, "&lt;")}</span>`
-            ).join("");
+            wrap.innerHTML = items.map(item => {
+                const key = item.toLowerCase();
+                const cleanQ = item.split(":")[0].replace(/\s*\([^)]*\)\s*/g, " ").trim() || item;
+                const href = GUIDE_PILL_MAP[key] || `/plants.html?q=${encodeURIComponent(cleanQ)}`;
+                const safeLabel = item.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                const safeTitle = (GUIDE_PILL_MAP[key] ? `Open curated guide: ${item}` : `Search 20,000+ plants matching ${item} in Flora Explorer`).replace(/"/g, "&quot;");
+                return `<a class="sp-auto-pill sp-auto-pill--link" href="${href}" title="${safeTitle}">${safeLabel}</a>`;
+            }).join("");
             p.replaceWith(wrap);
         });
     }
@@ -4743,10 +5323,10 @@
         const filterBar = document.querySelector(".flora-filter-bar");
         if (!filterInput || !coreList || !filterBar) return;
 
-        // 0. Unify & clarify directory copy (accurate native/introduced counts without artificial "212 Core Native" claim)
+        // 0. Unify & clarify directory copy (accurate counts matching the 4,581 taxa on this page)
         const floraHeroP = document.querySelector(".flora-hero p");
         if (floraHeroP && /Core 212/i.test(floraHeroP.textContent || "")) {
-            floraHeroP.textContent = "A unified British Columbia flora directory covering over 3,000 native species alongside introduced regional plants — starting with featured in-depth garden profiles followed by the complete A–Z index.";
+            floraHeroP.innerHTML = 'A searchable British Columbia flora directory of 4,581 taxa — starting with 212 featured in-depth species profiles followed by 4,369 A–Z records. For the full interactive database, <a href="plants.html" style="color:#fff;text-decoration:underline;font-weight:700;">visit the Flora Explorer</a>.';
         }
         const coreHeading = coreList.previousElementSibling;
         if (coreHeading && coreHeading.tagName === "H2" && /212/i.test(coreHeading.textContent || "")) {
@@ -4762,7 +5342,7 @@
                     <div>
                         <div class="wcpp-journey-title">${WCPP_SVG.sprout} 1. Discover &amp; Match</div>
                         <div class="wcpp-journey-links">
-                            <a href="plant-quiz.html">Yard Match Quiz</a>
+                            <a href="plant-planner.html?mode=matchmaker">Yard Match Quiz</a>
                             <a href="plant-planner.html">Visual Field Guide</a>
                         </div>
                     </div>
@@ -4782,7 +5362,7 @@
                         <div class="wcpp-journey-title">${WCPP_SVG.pot} 3. Local Nursery &amp; Compare</div>
                         <div class="wcpp-journey-links">
                             <a href="orders.html">Live Nursery Stock</a>
-                            <a href="nativeplants.html">Compare Plants</a>
+                            <a href="plant-planner.html?mode=compare">Compare Plants</a>
                         </div>
                     </div>
                 </div>
@@ -4799,7 +5379,7 @@
 
         const categories = [
             { icon: WCPP_SVG.leaf, label: "All BC Flora", query: "" },
-            { icon: WCPP_SVG.star, label: "Native Only", query: "Native" },
+            { icon: WCPP_SVG.star, label: "BC Native Plants Only", query: "Native" },
             { icon: WCPP_SVG.flower, label: "Rosaceae (Rose & Berry)", query: "Rosaceae" },
             { icon: WCPP_SVG.sun, label: "Asteraceae (Asters)", query: "Asteraceae" },
             { icon: WCPP_SVG.sprout, label: "Grasses & Sedges (Poaceae)", query: "Poaceae" },
@@ -4826,27 +5406,27 @@
     }
 
     function initHomepageAestheticEnhancements() {
-        // 1. Add Quick-Action Botanical Buttons + Accurate Highlights Strip inside Homepage Hero Card
+        // 1. Add Quick-Action Botanical Buttons + Accurate Highlights Strip inside Homepage Hero Card (skip when v2 hero markup is present)
         const heroCard = document.querySelector(".hero-card");
-        if (heroCard && !heroCard.querySelector(".hero-quick-ctas")) {
+        if (heroCard && !heroCard.classList.contains("hero-card-v2") && !heroCard.querySelector(".hero-quick-ctas")) {
             const btnRow = heroCard.querySelector("div[style*='display:flex']");
             if (btnRow) {
                 btnRow.className = "hero-quick-ctas";
                 const linksHtml = `
-                    <a class="hero-cta-pill" href="flora-index.html">${WCPP_SVG.leaf}<span>Explore BC Flora Directory</span></a>
-                    <a class="hero-cta-pill" href="plant-quiz.html">${WCPP_SVG.sprout}<span>Find Plants for Your Yard</span></a>
-                    <a class="hero-cta-pill ghost" href="orders.html">${WCPP_SVG.pot}<span>Local Nursery Plugs ($5)</span></a>
+                    <a class="hero-cta-pill" href="plants.html">${WCPP_SVG.leaf}<span>Visit the Flora Explorer!</span></a>
+                    <a class="hero-cta-pill" href="plant-planner.html?mode=matchmaker">${WCPP_SVG.sprout}<span>Find Plants for Your Yard</span></a>
+                    <a class="hero-cta-pill ghost" href="orders.html">${WCPP_SVG.pot}<span>Buy Plants</span></a>
                 `;
                 btnRow.insertAdjacentHTML("afterbegin", linksHtml);
             }
         }
-        if (heroCard && !heroCard.querySelector(".hero-stats-strip")) {
+        if (heroCard && !heroCard.classList.contains("hero-card-v2") && !heroCard.querySelector(".hero-stats-strip")) {
             const statsStrip = document.createElement("div");
             statsStrip.className = "hero-stats-strip";
             statsStrip.setAttribute("aria-label", "Project Highlights");
             statsStrip.innerHTML = `
-                <div class="hero-stat-item"><span class="hero-stat-num">3,083</span><span class="hero-stat-lbl">Native BC Flora Species</span></div>
-                <div class="hero-stat-item"><span class="hero-stat-num">19,450</span><span class="hero-stat-lbl">Total Plant Records</span></div>
+                <div class="hero-stat-item"><span class="hero-stat-num" data-wcpp-stat="bcNativeCount">2,777</span><span class="hero-stat-lbl">BC Native Plant Species</span></div>
+                <div class="hero-stat-item"><span class="hero-stat-num" data-wcpp-stat="totalPlantRecords">21,381</span><span class="hero-stat-lbl">Total Plant Records</span></div>
                 <div class="hero-stat-item"><span class="hero-stat-num">Coast Salish</span><span class="hero-stat-lbl">Plant Names &amp; Life</span></div>
                 <div class="hero-stat-item"><span class="hero-stat-num">Surrey, BC</span><span class="hero-stat-lbl">Free Seed Library &amp; Open Data</span></div>
             `;
@@ -4886,6 +5466,7 @@
                 desc: "Browse visual plant cards by light, moisture, bloom season, canopy layer, and pollinator support."
             },
             "garden.html": { cat: "Veggie & Bed Planner", accent: "#0f766e" },
+            "greenhouse.html": { cat: "Greenhouse Designer", accent: "#15803d" },
             "plant-quiz.html": { cat: "Yard Match Quiz", accent: "#15803d" },
             "this-week.html": { cat: "This Week in BC", accent: "#ca8a04" },
             "calendar.html": { cat: "Planting Calendar", accent: "#ca8a04" },
@@ -4940,7 +5521,7 @@
                     `<a class="wcpp-latin-chip" href="latin.html?q=${encodeURIComponent(ex.latin)}"><em>${ex.latin}</em><span>${ex.meaning} →</span></a>`
                 ).join("");
 
-                latinBanner.innerHTML = "";
+                latinBanner.replaceChildren();
                 latinBanner.appendChild(copyWrap);
                 latinBanner.appendChild(chipsWrap);
             }
@@ -5206,9 +5787,8 @@
             }
         };
 
-        // 1. Desktop Navigation Dropdowns under each category (alphabetical + zero emojis: crisp editorial arrows only)
+        // 1. Desktop Navigation Dropdowns: preserve curated visitor-journey order + crisp editorial arrows only
         document.querySelectorAll("#desktop-nav .dd-menu").forEach(menu => {
-            sortLinksInContainer(menu, ":scope > a");
             menu.querySelectorAll("a > span:last-child").forEach(sp => {
                 const t = (sp.textContent || "").trim();
                 const isExternal = (sp.parentElement && /^(mailto:|https?:)/i.test(sp.parentElement.getAttribute("href") || ""));
@@ -5218,10 +5798,7 @@
             });
         });
 
-        // 2. Mobile Navigation Drawer panels under each category
-        document.querySelectorAll("#mobile-drawer .m-panel").forEach(panel => {
-            sortLinksInContainer(panel, ":scope > a");
-        });
+        // 2. Mobile Navigation Drawer panels: preserve curated visitor-journey order
 
         // 3. Footer Columns under each category heading (Plants & Tools, Project & Research, etc.)
         document.querySelectorAll(".footer-links .footer-col").forEach(col => {
@@ -5382,8 +5959,7 @@
             if (!header || !commonEl) return;
 
             const common = (commonEl.textContent || "").trim();
-            const latinEm = latinEl ? (latinEl.querySelector("em") || latinEl) : null;
-            const latin = (latinEm ? latinEm.textContent : "").trim();
+            const latin = (latinEl ? latinEl.textContent : "").replace(/\s+/g, " ").trim();
             const plantKey = `${common}|${latin}`;
 
             // Clean up "Compare in 4-Slot Matrix →" and add Full Species Page link inside modal footer
@@ -5394,15 +5970,15 @@
                         a.textContent = "Compare Side-by-Side →";
                     }
                 });
-                const compareLink = extActions.querySelector("a[href*='nativeplants.html?p1=']");
+                const compareLink = extActions.querySelector("a[href*='mode=compare&p1='], a[href*='nativeplants.html?p1=']");
                 if (compareLink && !extActions.querySelector(".wcpp-modal-species-link")) {
                     const p1Match = (compareLink.getAttribute("href") || "").match(/p1=([^&]+)/);
                     if (p1Match && (!dsSelect || dsSelect.value === "core212")) {
                         const slug = decodeURIComponent(p1Match[1]);
                         const spLink = document.createElement("a");
                         spLink.className = "btn btn-secondary wcpp-modal-species-link";
-                        spLink.href = `species-${slug}.html`;
-                        spLink.textContent = "Full Species Page →";
+                        spLink.href = `/plants.html?plant=${encodeURIComponent(slug)}`;
+                        spLink.textContent = "Full Plant Profile →";
                         compareLink.insertAdjacentElement("afterend", spLink);
                     }
                 }
@@ -5522,7 +6098,7 @@
                     clampDiv.className = "wcpp-tbl-clamp";
                     clampDiv.title = td4.textContent.trim();
                     clampDiv.innerHTML = td4.innerHTML;
-                    td4.innerHTML = "";
+                    td4.replaceChildren();
                     td4.appendChild(clampDiv);
                 }
 
@@ -5839,9 +6415,16 @@
                 topicsWrap.appendChild(topicsBar);
                 topicsWrap.appendChild(topicsDrawer);
                 controlsPanel.appendChild(topicsWrap);
+                const legacyTagsToolbar = artHeader.querySelector(".tags-toolbar");
+                if (legacyTagsToolbar) legacyTagsToolbar.style.display = "none";
             }
 
-            artHeader.insertAdjacentElement("afterend", controlsPanel);
+            const artMain = artGrid.closest("main, .main-content");
+            if (artMain) {
+                artMain.insertAdjacentElement("afterbegin", controlsPanel);
+            } else {
+                artHeader.insertAdjacentElement("afterend", controlsPanel);
+            }
             upgradePageEmojisToSVG(controlsPanel);
 
             // Sync Popular Topics bar from active articles & #tagsContainer
@@ -5880,7 +6463,7 @@
                     if (!picks.includes(ranked[i])) picks.push(ranked[i]);
                 }
 
-                popularSlots.innerHTML = "";
+                popularSlots.replaceChildren();
                 picks.forEach(tagName => {
                     const chip = document.createElement("button");
                     chip.type = "button";
@@ -6143,7 +6726,7 @@
                 <button type="button" id="wcppAutoRandomBtn" class="wcpp-latin-btn-soft" title="Decode a random BC native species">${WCPP_SVG.dice}<span>Random BC Plant</span></button>
             </div>
             <div class="wcpp-latin-specimens-wrap" id="wcppLatinSpecimenChips">
-                <span class="wcpp-latin-spec-label">Try a BC Native:</span>
+                <span class="wcpp-latin-spec-label">Try a BC Native Plant:</span>
                 <button type="button" class="wcpp-latin-spec-chip" data-name="Acer macrophyllum"><em>Acer macrophyllum</em> <span>Bigleaf Maple</span></button>
                 <button type="button" class="wcpp-latin-spec-chip" data-name="Achillea millefolium"><em>Achillea millefolium</em> <span>Common Yarrow</span></button>
                 <button type="button" class="wcpp-latin-spec-chip" data-name="Ribes sanguineum"><em>Ribes sanguineum</em> <span>Red Currant</span></button>
@@ -6374,7 +6957,7 @@
             }).join("");
 
             const plantLinkHtml = exactPlant && exactPlant.slug
-                ? `<a href="species-${encodeURIComponent(exactPlant.slug)}.html" class="wcpp-latin-btn-soft" style="text-decoration:none;padding:5px 11px;font-size:0.76rem;">${WCPP_SVG.leaf}<span>${esc(exactPlant.common)} Profile →</span></a>`
+                ? `<a href="/plants.html?plant=${encodeURIComponent(exactPlant.slug)}" class="wcpp-latin-btn-soft" style="text-decoration:none;padding:5px 11px;font-size:0.76rem;">${WCPP_SVG.leaf}<span>${esc(exactPlant.common)} Profile →</span></a>`
                 : "";
 
             const etymNoteHtml = exactPlant && exactPlant.etymology
@@ -6430,6 +7013,7 @@
         if (autoBtn && autoInput) {
             autoBtn.addEventListener("click", () => runAutoDecode(autoInput.value));
             autoInput.addEventListener("keydown", (e) => {
+                if (e.isComposing || e.keyCode === 229) return;
                 if (e.key === "Enter") {
                     e.preventDefault();
                     runAutoDecode(autoInput.value);
@@ -6505,7 +7089,7 @@
                             ? global.generateBotanicalCardSVG(p.latin, p.common)
                             : "";
                         return `
-                            <a href="species-${encodeURIComponent(p.slug)}.html" class="wcpp-latin-plant-link" data-shelf-latin="${esc(p.latin)}" data-shelf-common="${esc(p.common)}">
+                            <a href="/plants.html?plant=${encodeURIComponent(p.slug)}" class="wcpp-latin-plant-link" data-shelf-latin="${esc(p.latin)}" data-shelf-common="${esc(p.common)}">
                                 <img class="wcpp-latin-plant-thumb" src="${esc(fallbackSvg)}" alt="${esc(p.common)}" loading="lazy">
                                 <div class="wcpp-latin-plant-meta">
                                     <div class="wcpp-latin-plant-common">${esc(p.common)}</div>
@@ -6738,7 +7322,7 @@
                         <div id="wcppFlashAns" class="wcpp-latin-flash-answer hidden">${esc(target.meaning)}</div>
                         <div class="wcpp-latin-quiz-actions">
                             <button type="button" id="wcppFlashRevealBtn" class="wcpp-latin-btn-soft">Reveal Definition</button>
-                            <button type="button" id="wcppFlashKnewBtn" class="wcpp-latin-btn-primary hidden">✓ I Knew It</button>
+                            <button type="button" id="wcppFlashKnewBtn" class="wcpp-latin-btn-primary hidden">I Knew It</button>
                             <button type="button" id="wcppFlashNextBtn" class="wcpp-latin-btn-soft hidden">Next Card →</button>
                             <button type="button" id="wcppFlashInspectBtn" class="wcpp-latin-btn-soft hidden">See BC Plants →</button>
                         </div>
@@ -6895,7 +7479,7 @@
             } catch (_) {}
 
             try {
-                const pRes = await fetch("data/plants_212.json");
+                const pRes = await fetch("data/plants_bc_native.json");
                 if (pRes.ok) {
                     const pRows = await pRes.json();
                     if (Array.isArray(pRows)) {
@@ -6938,7 +7522,7 @@
         _bedSimLoaderStarted = true;
         global._wcppBedSimLoaderStarted = true;
 
-        const ASSET_VER = "20261129d";
+        const ASSET_VER = "20261207c";
         let _bundlePromise = null;
         let _compatObserver = null;
 
@@ -7137,6 +7721,8 @@
             _bundlePromise = Promise.all([
                 loadCssAsset(`css/bed-simulator.css?v=${ASSET_VER}`),
                 loadScriptSeq(`js/extra-plants.js?v=${ASSET_VER}`, () => Boolean(global.WCPPExtraPlants)).catch(() => {}),
+                loadScriptSeq(`js/garden-map-overlay.js?v=${ASSET_VER}`, () => Boolean(global.WCPPGardenMapOverlay)).catch(() => {}),
+                loadScriptSeq(`js/garden-solar-overlay.js?v=${ASSET_VER}`, () => Boolean(global.WCPPGardenSolarOverlay)).catch(() => {}),
                 loadScriptSeq(`js/bed-simulator-core.js?v=${ASSET_VER}`, () => Boolean(global.WCPPBedSimCore))
                     .then(() => loadScriptSeq(`js/bed-simulator-ui.js?v=${ASSET_VER}`, () => Boolean(global.WCPPBedSimulatorUI)))
             ]).then(() => {
@@ -7411,6 +7997,7 @@
                     const floatingThemeBtn = document.getElementById("themeToggleBtn");
                     if (floatingThemeBtn) {
                         const isDark = document.body.classList.contains("dark-mode");
+                        floatingThemeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
                         const expectedKey = isDark ? "sun" : "moon";
                         if (floatingThemeBtn.dataset.wcppThemeIcon !== expectedKey || !floatingThemeBtn.querySelector("svg")) {
                             floatingThemeBtn.dataset.wcppThemeIcon = expectedKey;
@@ -7422,9 +8009,124 @@
         }
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initFloraAndSpeciesEnhancements);
-    } else {
-        initFloraAndSpeciesEnhancements();
+    let _siteStatsPromise = null;
+    function getSiteStats() {
+        if (!_siteStatsPromise) {
+            _siteStatsPromise = fetch("/data/site_stats.json")
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                    if (data && typeof data === "object") {
+                        window.WCPPSiteStats = data;
+                    }
+                    return data;
+                })
+                .catch(() => null);
+        }
+        return _siteStatsPromise;
     }
+    window.WCPPGetSiteStats = getSiteStats;
+
+    function formatStatTemplate(tpl, stats) {
+        return String(tpl).replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => {
+            const val = stats[key];
+            return typeof val === "number" ? val.toLocaleString() : (val != null ? String(val) : "");
+        });
+    }
+
+    function hydrateSiteStats(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        getSiteStats().then((stats) => {
+            if (!stats) return;
+            scope.querySelectorAll("[data-wcpp-stat]").forEach((el) => {
+                const key = el.getAttribute("data-wcpp-stat");
+                if (key && typeof stats[key] === "number") {
+                    el.textContent = stats[key].toLocaleString();
+                }
+            });
+            scope.querySelectorAll("[data-wcpp-stat-template]").forEach((el) => {
+                const tpl = el.getAttribute("data-wcpp-stat-template");
+                if (tpl) el.textContent = formatStatTemplate(tpl, stats);
+            });
+            scope.querySelectorAll("[data-wcpp-stat-placeholder]").forEach((el) => {
+                const tpl = el.getAttribute("data-wcpp-stat-placeholder");
+                if (tpl) el.setAttribute("placeholder", formatStatTemplate(tpl, stats));
+            });
+        });
+    }
+    window.WCPPHydrateSiteStats = hydrateSiteStats;
+
+    function ensureSharedScriptsAndSkipTarget() {
+        var mainEl = document.querySelector("main, [role='main']");
+        if (mainEl && !mainEl.id) mainEl.id = "main-content";
+        if (mainEl && !mainEl.hasAttribute("tabindex")) mainEl.setAttribute("tabindex", "-1");
+
+        document.addEventListener("click", function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest("button[aria-pressed]") : null;
+            if (!btn || btn.hasAttribute("data-wcpp-save-plant")) return;
+            setTimeout(function () {
+                if (btn.classList.contains("active") || btn.classList.contains("is-active") || btn.classList.contains("selected")) {
+                    btn.setAttribute("aria-pressed", "true");
+                } else if (btn.matches(".view-btn, .view-tab, .trait-chip, .filter-pill, .tab-btn, .mode-btn, .cat-pill, .filter-btn")) {
+                    btn.setAttribute("aria-pressed", "false");
+                }
+            }, 0);
+        });
+
+        var scripts = [
+            { test: function () { return !!global.WCPPEntities || !!document.querySelector('script[src*="wcpp-entities.js"]'); }, src: "/js/wcpp-entities.js?v=20261220l" },
+            { test: function () { return !!global.WCPPCloudSync || !!document.querySelector('script[src*="wcpp-cloud-sync.js"]'); }, src: "/js/wcpp-cloud-sync.js?v=20261205a" }
+        ];
+        scripts.forEach(function (item) {
+            if (item.test()) return;
+            var s = document.createElement("script");
+            s.src = item.src;
+            s.async = false;
+            (document.head || document.documentElement).appendChild(s);
+        });
+    }
+
+    const runDeferredEnhancements = () => {
+        if (typeof global.requestIdleCallback === "function") {
+            global.requestIdleCallback(() => initFloraAndSpeciesEnhancements(), { timeout: 1500 });
+        } else {
+            setTimeout(() => initFloraAndSpeciesEnhancements(), 150);
+        }
+    };
+    ensureSharedScriptsAndSkipTarget();
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+            ensureSharedScriptsAndSkipTarget();
+            runDeferredEnhancements();
+            hydrateSiteStats();
+            setTimeout(() => hydrateSiteStats(), 900);
+        }, { once: true });
+    } else {
+        runDeferredEnhancements();
+        hydrateSiteStats();
+        setTimeout(() => hydrateSiteStats(), 900);
+    }
+})(window);
+
+// Floating Climate Zone loader (ADMIN / Pro / Lifetime only). Mirrored in worker/src/views/layout.ts.
+(function (global) {
+    "use strict";
+    var CLIMATE_VER = "20261209i";
+    try {
+        var p = (global.location.pathname || "").toLowerCase();
+        if (global.__wcppClimateLoader || /^\/(login|signup|register)(\.html)?\/?$/.test(p) || /^\/admin(\/|$)/.test(p)) return;
+        global.__wcppClimateLoader = true;
+        var inject = function () {
+            if (document.getElementById("wcppClimateCss")) return;
+            var l = document.createElement("link"); l.id = "wcppClimateCss"; l.rel = "stylesheet"; l.href = "/css/wcpp-climate.css?v=" + CLIMATE_VER; document.head.appendChild(l);
+            var s = document.createElement("script"); s.src = "/js/wcpp-climate.js?v=" + CLIMATE_VER; s.defer = true; document.head.appendChild(s);
+        };
+        var cached = null;
+        try { cached = JSON.parse(global.sessionStorage.getItem("wcpp_climate_ok") || "null"); } catch (e) {}
+        if (cached && Date.now() - cached.t < 600000) { if (cached.ok) inject(); return; }
+        global.fetch("/api/auth/me", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            var ok = !!(d && d.user && d.climatePanel);
+            try { global.sessionStorage.setItem("wcpp_climate_ok", JSON.stringify({ ok: ok, t: Date.now() })); } catch (e) {}
+            if (ok) inject();
+        }).catch(function () {});
+    } catch (e) {}
 })(window);

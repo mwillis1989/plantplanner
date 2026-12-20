@@ -16,20 +16,20 @@
     datasets: {
       core212: {
         label: 'BC Native Garden & Ethnobotany Plants',
-        jsonUrl: './data/plants_212.json',
+        jsonUrl: './data/plants_bc_native.json',
         localCsvUrl: './data/BC_Native_Plants_212_109cols.csv',
         fallbackJsonUrl: './bc_native_plants_109.json',
         fallbackCsvUrl: './bc_native_plants_109.csv',
       },
       master4590: {
         label: 'All BC Flora (Complete Combined Catalog)',
-        jsonUrl: './data/plants_master_4590.json',
+        jsonUrl: './data/plants_master.json',
         localCsvUrl: './data/BC_Native_Plants_Master_4590_109cols.csv',
-        fallbackJsonUrl: './plants_master_4590.json',
+        fallbackJsonUrl: './plants_master.json',
         fallbackCsvUrl: './BC_Native_Plants_Master_4590_109cols.csv',
       },
     },
-    jsonUrl: './data/plants_212.json',
+    jsonUrl: './data/plants_bc_native.json',
     localCsvUrl: './data/BC_Native_Plants_212_109cols.csv',
     googleSheetUrl:
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vRRmEoZFMjr1zswChFvcC8fv0yVfbKUjgwm2WZi0Qztk_Of7GL_SkWORVdIygnzL1X3-gxh1s7Wctxt/pub?gid=78942440&single=true&output=csv',
@@ -621,10 +621,7 @@
     }
 
     function shouldIncludeExtraInPool() {
-      if (!global.WCPPExtraPlants || !state.includeExtraSpecies) return false;
-      if (state.originFilter === 'introduced') return false;
-      const hasQuery = String(state.search || '').trim().length >= 2;
-      return hasQuery || state.originFilter === 'extra' || state.includeCultivars || state.includeSubspecies;
+      return false;
     }
 
     function ensureExtraSpeciesLoaded(rerender) {
@@ -697,7 +694,8 @@
     function prepareRecords(rawList) {
       let maxH = 200;
       let maxS = 200;
-      state.plants = rawList.map((row) => {
+      const nativeOnly = rawList.filter((row) => String(row && row.Origin_BC || '').trim().toLowerCase() === 'native');
+      state.plants = nativeOnly.map((row) => {
         const hMaxNum = parseFloat(row.Height_Max_cm) || 0;
         const sMaxNum = parseFloat(row.Spread_Max_cm) || 0;
         if (hMaxNum > maxH) maxH = Math.ceil(hMaxNum / 50) * 50;
@@ -820,14 +818,7 @@
       }
       if (state.heightMaxFilter < state.heightMaxLimit && p._hMax > 0 && p._hMax > state.heightMaxFilter) return false;
       if (state.spreadMaxFilter < state.spreadMaxLimit && p._sMax > 0 && p._sMax > state.spreadMaxFilter) return false;
-      if (state.originFilter && state.originFilter !== 'all') {
-        if (state.originFilter === 'native') {
-          const allowExtraSearch = p._extra && state.includeExtraSpecies && (String(state.search || '').trim().length >= 2 || state.includeCultivars || state.includeSubspecies);
-          if (!isNativeBC(p) && !allowExtraSearch) return false;
-        }
-        if (state.originFilter === 'introduced' && (p._extra || isNativeBC(p))) return false;
-        if (state.originFilter === 'extra' && !p._extra) return false;
-      }
+      if (!isNativeBC(p)) return false;
       if (state.localStockFilter && state.localStockFilter !== 'all' && global.WCPPInventory && global.WCPPInventory.isLoaded()) {
         const sum = global.WCPPInventory.getSummary({
           commonName: p.Common_Name_Primary,
@@ -999,15 +990,15 @@
         ? getComparedPlants()
         : state.filtered.slice(0, 5);
       if (!sourceList.length) {
-        box.innerHTML = '';
+        box.replaceChildren();
         box.hidden = true;
         return;
       }
       box.hidden = false;
       const subjects = sourceList.map((p) => buildCardArticleSubject(p));
       const title = state.comparedSlugs.size
-        ? `📰 Related Articles for ${sourceList.length} Selected Species`
-        : (state.search ? `📰 Related Articles Matching "${state.search}"` : '📰 Related Articles for Current Filter Selection');
+        ? `Related Articles for ${sourceList.length} Selected Species`
+        : (state.search ? `Related Articles Matching "${state.search}"` : 'Related Articles for Current Filter Selection');
       box.innerHTML = global.WCPPArticles.renderSectionHTML(subjects, { maxCount: 3, strip: true, title });
     }
 
@@ -1116,14 +1107,8 @@
         const parts = [`${nativeCount.toLocaleString()} Native Plant`];
         if (introCount > 0) parts.push(`${introCount.toLocaleString()} Introduced in BC`);
         if (extraCount > 0) parts.push(`${extraCount.toLocaleString()} Non-Native`);
-        const totalPool = state.plants.length + (shouldIncludeExtraInPool() && global.WCPPExtraPlants && global.WCPPExtraPlants.isSpeciesLoaded()
-          ? global.WCPPExtraPlants.getLoaded({
-              includeSpecies: true,
-              includeCultivars: state.includeCultivars,
-              includeSubspecies: state.includeSubspecies,
-            }).length
-          : 0);
-        countEl.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${totalPool.toLocaleString()} plants (${parts.join(' • ')})`;
+        const totalPool = state.plants.length;
+        countEl.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${totalPool.toLocaleString()} BC Native Plants`;
       }
       const bar = document.getElementById('activeFilterChips');
       if (!bar) return;
@@ -1195,7 +1180,7 @@
         const vc = global.WCPPExtraPlants.getVariantCounts(p.Latin_Name, p.Common_Name_Primary);
         const totalVar = vc.cultivars + vc.subspecies;
         if (totalVar > 0) {
-          variantBtnHtml = `<button type="button" class="card-variants-btn open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}" data-focus-variants="1" title="View cultivars &amp; subspecies for ${escapeHTML(p.Latin_Name)}">🧬 ${totalVar} ${totalVar === 1 ? 'variant' : 'variants'}</button>`;
+          variantBtnHtml = `<button type="button" class="card-variants-btn open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}" data-focus-variants="1" title="View cultivars &amp; subspecies for ${escapeHTML(p.Latin_Name)}">${totalVar} ${totalVar === 1 ? 'variant' : 'variants'}</button>`;
         }
       }
 
@@ -1209,7 +1194,7 @@
 
       return `<article class="plant-card ${cardClass}" data-slug="${escapeHTML(p.URL_Slug)}">
         <div class="plant-card-header">
-          <div class="plant-thumb">${generateHerbariumSVG(p)}</div>
+          <div class="plant-thumb" data-photo-latin="${escapeHTML(p.Latin_Name || '')}" data-photo-common="${escapeHTML(dispCommon || '')}" data-photo-url="${escapeHTML(p.Image_URL || p.Photo_URL || '')}">${generateHerbariumSVG(p)}</div>
           <div class="plant-titles">
             <div class="card-badges-top">
               <div class="card-badges-line card-badges-type-line">
@@ -1238,10 +1223,12 @@
           </dl>
         </div>
         <div class="plant-card-footer">
-          <button type="button" class="btn btn-primary open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}">Details &amp; 5 Tabs</button>
-          <button type="button" class="btn btn-ghost compare-toggle-btn ${isCompared ? 'active' : ''}" data-compare-slug="${escapeHTML(p.URL_Slug)}">${isCompared ? '✓ Comparing' : '+ Compare'}</button>
+          <a class="btn btn-primary card-full-profile-btn" href="/plants.html?plant=${encodeURIComponent(p.URL_Slug || '')}" title="Open full species profile in Flora Explorer">Full Profile &rarr;</a>
+          <button type="button" class="btn btn-ghost compare-toggle-btn ${isCompared ? 'active' : ''}" data-compare-slug="${escapeHTML(p.URL_Slug)}">${isCompared ? ' Comparing' : '+ Compare'}</button>
+          <a class="btn btn-ghost" href="/garden.html?view=designer&p1=${encodeURIComponent(dispCommon || p.Latin_Name || '')}" title="Place this plant in the Garden Bed Designer">Bed Designer</a>
+          <a class="btn btn-ghost" href="/greenhouse.html?addCrop=${encodeURIComponent(dispCommon || p.Latin_Name || '')}" title="Open this plant in the Greenhouse Builder">Greenhouse</a>
           ${variantBtnHtml}
-          ${!p._extra && isCuratorUnlocked() ? `<button type="button" class="btn btn-ghost quick-edit-plant-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}" title="Quick edit this plant in Curator Mode">✏️ Quick Edit</button>` : ''}
+          ${!p._extra && isCuratorUnlocked() ? `<button type="button" class="btn btn-ghost quick-edit-plant-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}" title="Quick edit this plant in Curator Mode">Quick Edit</button>` : ''}
           ${invBadge}
           ${global.WCPPGardenPlan ? global.WCPPGardenPlan.renderButton({ commonName: dispCommon, latinName: p.Latin_Name, slug: p.URL_Slug, category: p._extra ? 'garden' : 'native' }, { compact: true }) : ''}
           <div class="card-ext-links">
@@ -1302,6 +1289,7 @@
 
       const slice = state.filtered.slice(0, state.visibleCount);
       grid.innerHTML = slice.map(renderCard).join('');
+      observeCardPhotos(grid);
 
       if (loadMoreWrap) {
         const remaining = Math.max(0, state.filtered.length - state.visibleCount);
@@ -1312,6 +1300,55 @@
       }
     }
 
+    let _cardPhotoObserver = null;
+    function hydrateCardThumb(el) {
+      if (!el || el.dataset.photoLoaded === '1') return;
+      el.dataset.photoLoaded = '1';
+      if (typeof global.resolveSharedPlantPhoto !== 'function') return;
+      const latin = el.getAttribute('data-photo-latin') || '';
+      const common = el.getAttribute('data-photo-common') || '';
+      const explicitUrl = el.getAttribute('data-photo-url') || '';
+      if (!latin && !common && !explicitUrl) return;
+      global.resolveSharedPlantPhoto(latin, common, explicitUrl, '').then((res) => {
+        if (!res || !res.url || !/^https?:\/\//i.test(res.url)) return;
+        const img = document.createElement('img');
+        img.className = 'card-real-photo';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = common || latin;
+        img.src = res.url;
+        img.onload = () => {
+          img.classList.add('is-loaded');
+          const badge = document.createElement('span');
+          badge.className = 'card-photo-badge';
+          badge.textContent = res.source || 'Wikimedia Commons';
+          el.appendChild(badge);
+        };
+        img.onerror = () => { img.remove(); };
+        el.appendChild(img);
+      }).catch(() => {});
+    }
+
+    function observeCardPhotos(root) {
+      if (!root) return;
+      const thumbs = root.querySelectorAll('.plant-thumb[data-photo-latin]:not([data-photo-loaded="1"])');
+      if (!thumbs.length) return;
+      if (typeof IntersectionObserver !== 'function') {
+        thumbs.forEach(hydrateCardThumb);
+        return;
+      }
+      if (!_cardPhotoObserver) {
+        _cardPhotoObserver = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            obs.unobserve(entry.target);
+            hydrateCardThumb(entry.target);
+          });
+        }, { rootMargin: '200px 0px' });
+      }
+      thumbs.forEach((el) => _cardPhotoObserver.observe(el));
+    }
+
     function renderComparisonTable(container) {
       const list = state.comparedSlugs.size
         ? getComparedPlants()
@@ -1320,10 +1357,8 @@
         container.innerHTML = '<p class="empty-note">Select species to compare or broaden filters.</p>';
         return;
       }
-      const matrixUrl = buildMatrixCompareHref(list.map((p) => p.URL_Slug));
       container.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <span style="font-size:0.86rem; font-weight:700; color:var(--text-secondary);">Showing ${list.length} species${state.comparedSlugs.size ? ' (selected for comparison)' : ' (top matches)'}</span>
-        <a href="${escapeHTML(matrixUrl)}" class="btn btn-primary">Compare Selected in 114-Col Matrix →</a>
       </div>
       <div class="table-scroll"><table class="comparison-matrix">
         <thead><tr>
@@ -1338,7 +1373,7 @@
               <button type="button" class="link-btn open-modal-btn" data-slug="${escapeHTML(p.URL_Slug)}"><strong>${escapeHTML(getDisplayCommonName(p))}</strong><br><em>${escapeHTML(p.Latin_Name)}</em>${!p._extra && p._subtaxonShort ? ` <small>${escapeHTML(p._subtaxonShort)}</small>` : ''}</button>
               <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
                 ${renderOriginPillsHtml(p)}
-                ${!p._extra && isCuratorUnlocked() ? `<button type="button" class="inline-field-edit-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}">✏️ Edit</button>` : ''}
+                ${!p._extra && isCuratorUnlocked() ? `<button type="button" class="inline-field-edit-btn" data-edit-slug="${escapeHTML(p.URL_Slug)}">Edit</button>` : ''}
               </div>
             </td>
             <td>${escapeHTML(p._layerLabel || '—')}<br><small>${escapeHTML(p.Height_Display || '—')}${p.Spread_Min_cm && p.Spread_Max_cm ? ` • Spread ${escapeHTML(p.Spread_Min_cm)}–${escapeHTML(p.Spread_Max_cm)} cm` : (p.Supplemental_Spread ? ` • Spread ${escapeHTML(p.Supplemental_Spread)}` : '')}</small></td>
@@ -1362,7 +1397,7 @@
         ? getComparedPlants()
         : state.filtered.slice(0, 14);
       if (!baseSample.length) {
-        box.innerHTML = '';
+        box.replaceChildren();
         return;
       }
 
@@ -1467,7 +1502,7 @@
     function renderFieldRow(label, val, useLinks, colKey) {
       if (!val) return '';
       const editBtn = (isCuratorUnlocked() && colKey)
-        ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="${escapeHTML(colKey)}" data-edit-cell-label="${escapeHTML(label)}" title="Quick edit ${escapeHTML(label)} in Curator Mode">✏️ Edit</button>`
+        ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="${escapeHTML(colKey)}" data-edit-cell-label="${escapeHTML(label)}" title="Quick edit ${escapeHTML(label)} in Curator Mode">Edit</button>`
         : '';
       return `<div class="detail-item">
         <h4><span>${escapeHTML(label)}</span>${editBtn}</h4>
@@ -1680,7 +1715,7 @@
       if (!baseLatin) return;
       const vc = global.WCPPExtraPlants.getVariantCounts(baseLatin, plant.Common_Name_Primary);
       if (vc.cultivars + vc.subspecies === 0 && (!plant._extra || plant._kind === 'species')) {
-        slot.innerHTML = '';
+        slot.replaceChildren();
         return;
       }
       slot.innerHTML = `<div class="detail-item"><h4>Cultivars &amp; Subspecies of <em>${escapeHTML(baseLatin)}</em></h4><p style="font-size:0.84rem;color:var(--text-muted);">Loading variants...</p></div>`;
@@ -1704,7 +1739,7 @@
         }
         const baseEntry = coreBase || extraBase;
         if (!list.length && (!baseEntry || baseEntry.URL_Slug === activeSlug)) {
-          slot.innerHTML = '';
+          slot.replaceChildren();
           return;
         }
         const maxInitial = expandAll ? list.length : 20;
@@ -1732,7 +1767,7 @@
           showAllBtn.addEventListener('click', () => loadAndRenderModalVariants(plant, true));
         }
       }).catch(() => {
-        if (state.activeModalSlug === activeSlug) slot.innerHTML = '';
+        if (state.activeModalSlug === activeSlug) slot.replaceChildren();
       });
     }
 
@@ -1767,7 +1802,10 @@
       const dispCommon = getDisplayCommonName(plant);
 
       document.getElementById('modalCommonName').textContent = dispCommon;
-      document.getElementById('modalLatinAuth').innerHTML = `<div><em>${escapeHTML(plant.Latin_Name)}</em>${!plant._extra && plant._subtaxonShort ? ` <span class="subtaxon-tag">${escapeHTML(plant._subtaxonShort)}</span>` : ''} ${escapeHTML(plant.Taxonomic_Authority || '')}</div>${plant.Family ? `<div class="modal-family-line">${escapeHTML(plant.Family)}</div>` : ''}`;
+      const modalLatinHtml = global.WCPPEntities && typeof global.WCPPEntities.renderLatinTokens === 'function'
+        ? global.WCPPEntities.renderLatinTokens(plant.Latin_Name)
+        : `<em>${escapeHTML(plant.Latin_Name)}</em>`;
+      document.getElementById('modalLatinAuth').innerHTML = `<div>${modalLatinHtml}${!plant._extra && plant._subtaxonShort ? ` <span class="subtaxon-tag">${escapeHTML(plant._subtaxonShort)}</span>` : ''} ${escapeHTML(plant.Taxonomic_Authority || '')}</div>${plant.Family ? `<div class="modal-family-line">${escapeHTML(plant.Family)}</div>` : ''}`;
       const modalCdcTip = showCdc ? getCdcTooltip(plant.BC_CDC_Status) : '';
       document.getElementById('modalSubMeta').innerHTML = [
         renderOriginPillsHtml(plant),
@@ -1779,6 +1817,10 @@
         .join(' &nbsp;|&nbsp; ');
 
       const curUnlocked = !plant._extra && isCuratorUnlocked();
+      const modalFullProfileLink = document.getElementById('modalFullProfileLink');
+      if (modalFullProfileLink) {
+        modalFullProfileLink.href = `/plants.html?plant=${encodeURIComponent(plant.URL_Slug || '')}`;
+      }
       const modalQuickEditBtn = document.getElementById('modalQuickEditBtn');
       if (modalQuickEditBtn) {
         modalQuickEditBtn.setAttribute('data-edit-slug', plant.URL_Slug);
@@ -1812,11 +1854,11 @@
       // Tab 1: Overview & Garden Design
       const companions = parseList(plant.Companion_Plants);
       const compHtml = companions.length
-        ? `<div class="detail-item"><h4><span>Compatible Companions (Click to Explore)</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Companion_Plants" data-edit-cell-label="Compatible Native Companions">✏️ Edit</button>` : ''}</h4>
+        ? `<div class="detail-item"><h4><span>Compatible Companions (Click to Explore)</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Companion_Plants" data-edit-cell-label="Compatible Native Companions">Edit</button>` : ''}</h4>
             <div class="companion-pills">${companions
               .map((c) => {
                 const match = findPlantByCompanionName(c);
-                return `<button type="button" class="companion-pill" data-companion-name="${escapeHTML(c)}" data-companion-slug="${escapeHTML(match ? match.URL_Slug : '')}">${escapeHTML(c)}${match ? ' ↗' : ' 🔍'}</button>`;
+                return `<button type="button" class="companion-pill" data-companion-name="${escapeHTML(c)}" data-companion-slug="${escapeHTML(match ? match.URL_Slug : '')}">${escapeHTML(c)}${match ? ' ↗' : ' '}</button>`;
               })
               .join('')}</div></div>`
         : '';
@@ -1857,7 +1899,8 @@
         ${renderFieldRow('Moisture & Hydrology', `${plant.Moisture_Tags || ''} — ${plant.Moisture_Notes || ''}`.replace(/^ — | — $/g, ''), false, 'Moisture_Notes')}
         ${renderFieldRow('Drought Tolerance', plant.Drought_Tolerance, false, 'Drought_Tolerance')}
         ${renderFieldRow('Canadian Hardiness Zone', plant.Canadian_Hardiness_Zone, false, 'Canadian_Hardiness_Zone')}
-        ${renderFieldRow('Soil Preferences, Drainage & Texture', [plant.Soil_Texture_Tags, plant.Supplemental_Soil_Drainage, plant.Soil_Preferences_Narrative, plant.pH_Range ? `pH ${plant.pH_Range}` : ''].filter(Boolean).join(' • '), false, 'Soil_Preferences_Narrative')}
+        ${renderFieldRow('Soil Preferences, Drainage & Texture', [plant.Soil_Texture_Tags, plant.Supplemental_Soil_Drainage, plant.Soil_Preferences_Narrative].filter(Boolean).join(' • '), false, 'Soil_Preferences_Narrative')}
+        ${plant.pH_Range && global.WCPPEntities && typeof global.WCPPEntities.renderPhScaleHtml === 'function' ? `<div class="detail-item"><h4>Soil pH</h4>${global.WCPPEntities.renderPhScaleHtml(plant.pH_Range)}</div>` : renderFieldRow('Soil pH', plant.pH_Range, false, 'pH_Range')}
         ${renderFieldRow('Tolerances & Site Adaptability', plant.Supplemental_Tolerances, false)}
         ${renderFieldRow('Mycorrhizal & Root Symbiosis', plant.Mycorrhizal_Association, false, 'Mycorrhizal_Association')}
         ${renderFieldRow('Coastal Salinity / Calcareous Tolerance', [plant.Salinity_Coastal_Tolerance, plant.CaCO3_Tolerance].filter(Boolean).join(' • '), false, 'Salinity_Coastal_Tolerance')}
@@ -1884,20 +1927,20 @@
       } else {
         document.getElementById('tab-indigenous').innerHTML = `
           <div class="salish-grid">
-            <div class="salish-box"><span>Island Hul’qumi’num${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Primary" data-edit-cell-label="Island Hul'qumi'num">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Primary || 'Not documented')}</strong></div>
-            <div class="salish-box"><span>Upriver Halq̓eméylem${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Halqemeylem_Primary" data-edit-cell-label="Upriver Halq̓eméylem">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Halqemeylem_Primary || 'Not documented')}</strong></div>
-            <div class="salish-box"><span>Downriver hən̓q̓əmin̓əm̓${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Downriver_Primary" data-edit-cell-label="Downriver hən̓q̓əmin̓əm̓">✏️</button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Downriver_Primary || 'Not documented')}</strong></div>
-            <div class="salish-box"><span>SENĆOŦEN${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="SENCOTEN_Primary" data-edit-cell-label="SENĆOŦEN">✏️</button>` : ''}</span><strong>${escapeHTML(plant.SENCOTEN_Primary || 'Not documented')}</strong></div>
+            <div class="salish-box"><span>Island Hul’qumi’num${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Primary" data-edit-cell-label="Island Hul'qumi'num"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.8' aria-hidden='true'><path d='M13.5 3.5l3 3-9.5 9.5H4v-3l9.5-9.5Z'/></svg></button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Primary || 'Not documented')}</strong></div>
+            <div class="salish-box"><span>Upriver Halq̓eméylem${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Halqemeylem_Primary" data-edit-cell-label="Upriver Halq̓eméylem"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.8' aria-hidden='true'><path d='M13.5 3.5l3 3-9.5 9.5H4v-3l9.5-9.5Z'/></svg></button>` : ''}</span><strong>${escapeHTML(plant.Halqemeylem_Primary || 'Not documented')}</strong></div>
+            <div class="salish-box"><span>Downriver hən̓q̓əmin̓əm̓${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Hulquminum_Downriver_Primary" data-edit-cell-label="Downriver hən̓q̓əmin̓əm̓"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.8' aria-hidden='true'><path d='M13.5 3.5l3 3-9.5 9.5H4v-3l9.5-9.5Z'/></svg></button>` : ''}</span><strong>${escapeHTML(plant.Hulquminum_Downriver_Primary || 'Not documented')}</strong></div>
+            <div class="salish-box"><span>SENĆOŦEN${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="SENCOTEN_Primary" data-edit-cell-label="SENĆOŦEN"><svg width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.8' aria-hidden='true'><path d='M13.5 3.5l3 3-9.5 9.5H4v-3l9.5-9.5Z'/></svg></button>` : ''}</span><strong>${escapeHTML(plant.SENCOTEN_Primary || 'Not documented')}</strong></div>
           </div>
           ${renderFieldRow('Dialect & Alternate Spellings', plant.Salishan_Alternates_Dialects, false, 'Salishan_Alternates_Dialects')}
           ${renderFieldRow('Harvested Plant Part Terms', plant.Indigenous_Part_Morphemes, false, 'Indigenous_Part_Morphemes')}
           ${renderFieldRow('Other BC & PNW First Nations Names', plant.Other_First_Nations_Names, false, 'Other_First_Nations_Names')}
           ${renderFieldRow('Linguistic Commentary', plant.Salishan_Linguistic_Notes, true, 'Salishan_Linguistic_Notes')}
           <div class="ethno-cards-grid">
-            <div class="ethno-card"><h4><span>Culinary & Food Preservation</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Culinary_Food" data-edit-cell-label="Culinary & Food Preservation">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Culinary_Food || 'No culinary records in consolidated sources.')}</p>${plant.Edible_Parts_Flavor ? `<p class="sub-note"><strong>Edibility (${escapeHTML(plant.Edibility_Status)}):</strong> ${escapeHTML(plant.Edible_Parts_Flavor)}</p>` : ''}</div>
-            <div class="ethno-card"><h4><span>Medicinal Applications</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Medicinal" data-edit-cell-label="Medicinal Applications">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Medicinal || 'No medicinal records in consolidated sources.')}</p></div>
-            <div class="ethno-card"><h4><span>Material Technology, Cordage & Woodwork</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Material_Tech" data-edit-cell-label="Material Technology & Woodwork">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Material_Tech || 'No material technology records in consolidated sources.')}</p></div>
-            <div class="ethno-card"><h4><span>Ceremonial, Spiritual & Oral Tradition</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Ceremonial_Spiritual" data-edit-cell-label="Ceremonial & Oral Tradition">✏️ Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Ceremonial_Spiritual || 'No ceremonial records in consolidated sources.')}</p></div>
+            <div class="ethno-card"><h4><span>Culinary & Food Preservation</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Culinary_Food" data-edit-cell-label="Culinary & Food Preservation">Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Culinary_Food || 'No culinary records in consolidated sources.')}</p>${plant.Edible_Parts_Flavor ? `<p class="sub-note"><strong>Edibility (${escapeHTML(plant.Edibility_Status)}):</strong> ${escapeHTML(plant.Edible_Parts_Flavor)}</p>` : ''}</div>
+            <div class="ethno-card"><h4><span>Medicinal Applications</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Medicinal" data-edit-cell-label="Medicinal Applications">Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Medicinal || 'No medicinal records in consolidated sources.')}</p></div>
+            <div class="ethno-card"><h4><span>Material Technology, Cordage & Woodwork</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Material_Tech" data-edit-cell-label="Material Technology & Woodwork">Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Material_Tech || 'No material technology records in consolidated sources.')}</p></div>
+            <div class="ethno-card"><h4><span>Ceremonial, Spiritual & Oral Tradition</span>${curUnlocked ? ` <button type="button" class="inline-field-edit-btn" data-edit-cell-col="Ethno_Ceremonial_Spiritual" data-edit-cell-label="Ceremonial & Oral Tradition">Edit</button>` : ''}</h4><p>${escapeHTML(plant.Ethno_Ceremonial_Spiritual || 'No ceremonial records in consolidated sources.')}</p></div>
           </div>
           ${renderFieldRow('Safety, Livestock & Pests / Warnings', safetyCombined, false, 'Warnings_Toxicity_Pests')}
         `;
@@ -1927,7 +1970,7 @@
 
       document.getElementById('tab-wildlife').innerHTML = `
         ${renderFieldRow('Common Bee Visitors (BC Native Apoidea)', plant.Common_Bee_Visitors || plant._beeVisitors, false, 'Common_Bee_Visitors')}
-        ${renderFieldRow('Host Bees & Insects (Genus species)', plant.Host_Bees_Insects_Damage, false, 'Host_Bees_Insects_Damage')}
+        ${plant.Host_Bees_Insects_Damage && global.WCPPEntities && typeof global.WCPPEntities.renderHostInsectsBlock === 'function' ? `<div class="detail-item"><h4>Host Bees &amp; Insects</h4>${global.WCPPEntities.renderHostInsectsBlock(plant.Host_Bees_Insects_Damage, { limit: 8 })}</div>` : renderFieldRow('Host Bees & Insects', plant.Host_Bees_Insects_Damage, false, 'Host_Bees_Insects_Damage')}
         ${renderFieldRow('Pollinators, Wildlife Attracted & Scent', [plant.Pollinators || plant.Supplemental_Attracts, plant.Scent_Profile].filter(Boolean).join(' • '), false, 'Pollinators')}
         ${renderFieldRow('Bird Interactions', plant.Birds_Interactions, false, 'Birds_Interactions')}
         ${renderFieldRow('Mammals & Browse Value', `${plant.Mammals_Browse_Wildlife || ''} (Deer Resistant: ${escapeHTML(plant.Deer_Resistant || 'Not specified')})`.replace(/^\s+/, ''), false, 'Mammals_Browse_Wildlife')}
@@ -1945,7 +1988,7 @@
       const modalRelEl = document.getElementById('modalRelatedArticles');
       if (modalRelEl) {
         modalRelEl.innerHTML = global.WCPPArticles
-          ? global.WCPPArticles.renderSectionHTML(subjectCtx, { maxCount: 3, strip: true, title: `📰 Related Articles for ${dispCommon}` })
+          ? global.WCPPArticles.renderSectionHTML(subjectCtx, { maxCount: 3, strip: true, title: `Related Articles for ${dispCommon}` })
           : '';
       }
 
@@ -2050,7 +2093,7 @@
           ? `nativeplants.html?p1=${encodeURIComponent(plant.URL_Slug)}&dataset=${encodeURIComponent(state.datasetKey)}`
           : `nativeplants.html?p1=${encodeURIComponent(plant.URL_Slug)}`;
         const btns = [
-          curUnlocked ? `<button type="button" class="btn btn-secondary quick-edit-plant-btn" data-edit-slug="${escapeHTML(plant.URL_Slug)}">✏️ Quick Edit All Attributes</button>` : '',
+          curUnlocked ? `<button type="button" class="btn btn-secondary quick-edit-plant-btn" data-edit-slug="${escapeHTML(plant.URL_Slug)}">Quick Edit All Attributes</button>` : '',
           global.WCPPGardenPlan ? global.WCPPGardenPlan.renderButton({ commonName: plant.Common_Name_Primary, latinName: plant.Latin_Name, slug: plant.URL_Slug, category: 'native' }, { compact: false }) : '',
           `<a class="btn btn-primary" href="${matrixHref}">Compare in 4-Slot Matrix →</a>`,
         ].filter(Boolean);
@@ -2084,6 +2127,16 @@
       switchModalTab(keepTab);
       modal.hidden = false;
       document.body.classList.add('modal-open');
+      if (global.WCPPEntities && typeof global.WCPPEntities.autolink === 'function') {
+        ['tab-wildlife', 'tab-overview'].forEach((tid) => {
+          const el = document.getElementById(tid);
+          if (el) {
+            el.setAttribute('data-wcpp-autolink', 'bio');
+            delete el.dataset.wcppAutolinked;
+            global.WCPPEntities.autolink(el);
+          }
+        });
+      }
     }
 
     function closePlantModal() {

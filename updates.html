@@ -13,15 +13,36 @@
   gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
   gtag('set', 'ads_data_redaction', true);
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6"></script>
-<meta name="google-adsense-account" content="ca-pub-5064411102602053">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053" crossorigin="anonymous"></script>
-
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+      if (!window.__WCPP_SESSION__) {
+        var ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053';
+        document.head.appendChild(ads);
+      }
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
 </script>
+<meta name="google-adsense-account" content="ca-pub-5064411102602053">
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -31,17 +52,17 @@
     <meta property="og:site_name" content="West Coast Plant Project" />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Recent Updates &amp; Changelog | West Coast Plant Project" />
+    <meta property="og:title" content="What’s New | West Coast Plant Project" />
     <meta property="og:description" content="Recent updates, dataset additions, and live feature changelog for the West Coast Plant Project (plantproject.ca) in Surrey &amp; South Coastal BC." />
     <meta property="og:url" content="https://www.plantproject.ca/updates.html">
-    <meta property="og:image" content="https://www.plantproject.ca/og-image.png" />
+    <meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Recent Updates &amp; Changelog | West Coast Plant Project" />
+    <meta name="twitter:title" content="What’s New | West Coast Plant Project" />
     <meta name="twitter:description" content="Recent updates, dataset additions, and live feature changelog for plantproject.ca." />
-    <meta name="twitter:image" content="https://www.plantproject.ca/og-image.png" />
-    <title>Recent Updates &amp; Changelog – West Coast Plant Project</title>
+    <meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png" />
+    <title>What’s New | West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
@@ -86,10 +107,19 @@
       ]
     }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/site.css?v=20261121i">
-    <script src="js/admin.js?v=20261121i"></script>
-    <script src="js/site.js?v=20261121i"></script>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"></noscript>
+    <link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+<style id="wcpp-critical-shell">
+  html, body { max-width: 100vw; overflow-x: clip; }
+  body { margin: 0; padding-top: 64px !important; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+  @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+  @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+</style>
+    <script src="js/admin.js?v=20261206a" defer></script>
+    <script src="js/site.js?v=20261220l" defer></script>
     <style>
         body {
             font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -227,34 +257,113 @@
         @media (max-width: 1024px) {
             .updates-layout {
                 flex-direction: column;
+                align-items: stretch;
                 padding: 16px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .updates-main {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+        }
+        @media (max-width: 720px) {
+            .updates-layout {
+                padding: 12px;
+                gap: 16px;
+            }
+            .updates-hero {
+                padding: 16px;
+            }
+            .updates-hero h1 {
+                font-size: 1.4rem;
+            }
+            .updates-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .updates-controls .wcpp-input,
+            .updates-controls .wcpp-select {
+                width: 100%;
+                max-width: 100% !important;
+                box-sizing: border-box;
+            }
+            .curator-add-card input {
+                width: 100%;
+                min-width: 0 !important;
+                box-sizing: border-box;
+            }
+            .updates-table-wrap {
+                overflow-x: visible;
+            }
+            table.updates-table,
+            table.updates-table tbody {
+                display: block;
+                width: 100%;
+            }
+            table.updates-table thead {
+                display: none;
+            }
+            table.updates-table tr {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px 10px;
+                padding: 14px 14px;
+                border-bottom: 1px solid var(--wcpp-border);
+            }
+            table.updates-table tr:last-child {
+                border-bottom: none;
+            }
+            table.updates-table td {
+                display: block;
+                padding: 0;
+                border-bottom: none;
+                min-width: 0 !important;
+            }
+            table.updates-table td.upd-pages-cell {
+                flex: 1 1 100%;
+                margin-top: 2px;
+            }
+            table.updates-table td.upd-summary-cell {
+                flex: 1 1 100%;
+                font-size: 0.875rem;
+                line-height: 1.5;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            table.updates-table td.upd-curator-actions {
+                flex: 1 1 100%;
+                margin-top: 4px;
             }
         }
     </style>
-    <link rel="alternate" type="application/rss+xml" title="West Coast Plant Project Updates &amp; Seasonal Guides" href="https://www.plantproject.ca/feed.xml" />
 </head>
 <body id="top">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+
 
 <div id="header-container"></div>
 
 <div class="updates-layout">
     <main class="updates-main">
-        <div class="updates-hero">
+        <div class="updates-hero wcpp-page-banner">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                 <div>
-                    <h1>📋 Recent Updates &amp; Development Log</h1>
+                    <h1>What’s New &amp; Site Updates</h1>
                     <p style="margin:0; color:var(--wcpp-muted); font-size:0.95rem;">
                         A live record of new plant datasets, seasonal guides, bug fixes, and site enhancements across <strong>plantproject.ca</strong>.
                     </p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <a href="admin.html" class="wcpp-pill-btn" style="text-decoration:none;" rel="nofollow">⚙ Edit in Curator Data Studio</a>
+                    <a href="admin.html" class="wcpp-pill-btn" style="text-decoration:none;" rel="nofollow">Edit in Curator Data Studio</a>
                 </div>
             </div>
 
             <div class="updates-controls">
-                <input type="search" id="updSearchInput" class="wcpp-input" style="max-width:320px;" placeholder="Filter updates by page, summary, or date..." />
-                <select id="updPageFilter" class="wcpp-select" style="max-width:230px;">
+                <input type="search" id="updSearchInput" class="wcpp-input" style="max-width:320px;" placeholder="Filter updates by page, summary, or date..." aria-label="Search site updates" />
+                <select id="updPageFilter" class="wcpp-select" style="max-width:230px;" aria-label="Filter updates by page">
                     <option value="ALL">All Pages</option>
                 </select>
                 <span id="updCountLabel" class="wcpp-help-text" style="font-weight:800;"></span>
@@ -263,7 +372,7 @@
 
         <div class="curator-add-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <strong style="color:var(--wcpp-primary);font-size:0.95rem;">➕ Curator Quick-Add Update Line</strong>
+                <strong style="color:var(--wcpp-primary);font-size:0.95rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M12 5v14M5 12h14"/></svg>Curator Quick-Add Update Line</strong>
                 <span class="wcpp-help-text">Edits save immediately to Curator local overrides and can be published via Data Studio.</span>
             </div>
             <div class="curator-add-grid">
@@ -281,7 +390,7 @@
                 </div>
             </div>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <input type="text" id="updNewSummary" class="wcpp-input" style="flex:1;min-width:240px;" placeholder="What changed (summarized)..." />
+                <input type="text" id="updNewSummary" class="wcpp-input" style="flex:1;min-width:240px;" placeholder="What changed (summarized)..." aria-label="New update summary" />
                 <button type="button" class="wcpp-pill-btn primary" id="updAddBtn">+ Add Line</button>
             </div>
         </div>
@@ -299,7 +408,20 @@
                         </tr>
                     </thead>
                     <tbody id="updatesTableBody">
-                        <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--wcpp-muted);">Loading updates...</td></tr>
+                        <!-- STATIC_UPDATES_START -->
+                        <tr><td data-label="Date">2026-12-20</td><td data-label="Time">10:10</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, plants.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-18</td><td data-label="Time">22:26</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, plants.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-16</td><td data-label="Time">23:52</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, plants.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-15</td><td data-label="Time">23:51</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, plants.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-14</td><td data-label="Time">23:47</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, plants.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-13</td><td data-label="Time">23:27</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, plants.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-12</td><td data-label="Time">21:57</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, plants.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-11</td><td data-label="Time">22:56</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, plants.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-12-10</td><td data-label="Time">23:11</td><td data-label="Page / Feature">articles.html, bios.html, calculators.html, calendar.html, garden.html, plants.html, latin.html, orders.html, plant-planner.html, updates.html, greenhouse.html, Sitewide</td><td data-label="Summary">Published updates to BC Native Plant Field Guide profiles &amp; botanical trait filters, What’s New mobile layout &amp; automatic changelog sync, Greenhouse Designer tools, Garden Bed Designer, Companion &amp; Crop Planner, Beneficials &amp; Biocontrol Guide, Planting Calendar, Plant Shop, Field Notes &amp; Research, Grower Calculators.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-11-21</td><td data-label="Time">16:50</td><td data-label="Page / Feature">plant-planner.html, plant-planner-search.js, plant-planner.css, js/admin.js, garden.html, nativeplants.html, admin.html, data/plants_master_4590.json, data/plants_212.json</td><td data-label="Summary">Corrected non-native/introduced flora records (including Agoseris heterophylla and 800+ exotic/introduced taxa) so they are marked Introduced/Non-Native without false BC CDC Yellow status or false 'native' adjectives; renamed the combined catalog to 'All BC Flora (Complete Combined Catalog)' with an Origin in BC filter; added a distinct thin green border and '🌿 BC Native' badge to native plant containers; moved Plant Family onto its own separate line without bullet points (•); standardized top card badges into a consistent 2-line layout (Plant Type on Line 1, Origin + BC CDC Status on Line 2) across all plant types; and added Curator Quick Edit buttons on the toolbar, on every plant card, and inside the 5-tab plant pop-up modal.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-11-21</td><td data-label="Time">13:35</td><td data-label="Page / Feature">calendar.html, plant-planner.html, plant-planner-search.js, plant-planner.css, garden.html, nativeplants.html, sidebar.html, orders.html, bios.html, js/site.js, data/plants_master_4590.json</td><td data-label="Summary">Fixed pill/text container overflow on Planting Calendar monthly columns and Native Plant cards; renamed dataset options to 'BC Native Garden &amp; Ethnobotany Plants' and 'All BC Native Flora (Complete Combined Catalog)' and merged all 341 enriched fields into the master catalog; combined all 185 Garden Crops &amp; Herbs with the 212 BC Native Plants into one unified 393-plant list in Garden Plant Planner without separation; updated sidebar native chips and multi-phrase search so chips like 'Stratify Shooting Star, Camas &amp; Yarrow Seed in Grit' load 3–6+ species; removed duplicate 'Pre-Order' labels and duplicate 'USDA PLANTS' modal buttons.</td><td class="curator-only"></td></tr>
+                        <tr><td data-label="Date">2026-11-20</td><td data-label="Time">22:05</td><td data-label="Page / Feature">orders.html, bios.html, plant-planner.html, nativeplants.html, garden.html, sidebar.html, admin.html, js/site.js, css/site.css</td><td data-label="Summary">Made In-Stock and Pre-Order mutually exclusive (never shown side-by-side or on disabled items) with matching page-themed button styling; removed green borders &amp; pine prefixes from native chips under Planting Now; added optional Planting Blog thumbnail photos &amp; admin preset selector; expanded navbar search across native bees, Lepidoptera hosts, biocontrols, crops, and Latin terms.</td><td class="curator-only"></td></tr>
+                        <!-- STATIC_UPDATES_END -->
                     </tbody>
                 </table>
             </div>
@@ -312,9 +434,9 @@
 <div id="footer-container"></div>
 
 <script>
-fetch("header.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
-fetch("sidebar.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; }).catch(() => {});
-fetch("footer.html?v=20261121i").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
+fetch("header.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("header-container").innerHTML = d; }).catch(() => {});
+fetch("sidebar.html?v=20261212a").then(r => r.text()).then(d => { document.getElementById("sidebar-container").innerHTML = d; }).catch(() => {});
+fetch("footer.html?v=20261206a").then(r => r.text()).then(d => { document.getElementById("footer-container").innerHTML = d; }).catch(() => {});
 
 let baseUpdates = [];
 let mergedUpdates = [];
@@ -333,13 +455,84 @@ function sortUpdatesDesc(list) {
     });
 }
 
+const PAGE_PUBLIC_LABELS = {
+    "plants.html": { label: "BC Native Plant Field Guide", href: "plants.html" },
+    "nativeplants.html": { label: "BC Native Plant Field Guide", href: "plants.html" },
+    "plant-planner.html": { label: "Companion & Crop Planner", href: "plant-planner.html" },
+    "garden.html": { label: "Garden Bed Designer", href: "garden.html" },
+    "greenhouse.html": { label: "Greenhouse Designer", href: "greenhouse.html" },
+    "calendar.html": { label: "Planting Calendar", href: "calendar.html" },
+    "bios.html": { label: "Beneficials & Biocontrol Guide", href: "bios.html" },
+    "orders.html": { label: "Plant Shop", href: "orders.html" },
+    "articles.html": { label: "Field Notes & Research", href: "articles.html" },
+    "latin.html": { label: "Botanical Latin Glossary", href: "latin.html" },
+    "calculators.html": { label: "Grower Calculators", href: "calculators.html" },
+    "updates.html": { label: "What’s New", href: "updates.html" }
+};
+
+const HIDDEN_PAGE_PATTERN = /(^admin\.html$|\.js$|\.css$|\.json$|^header\.html$|^footer\.html$|^sidebar\.html$|gtm|ga4)/i;
+
+// Rules to turn internal/technical phrasing into warm, public-safe language
+const PUBLIC_REWORD_RULES = [
+    [/^Curator data updates:\s*/i, "Updated plant profiles: "],
+    [/\bURL Slug\b/gi, "profile details"],
+    [/\bin Curator Data Studio\b/gi, "across the site"],
+    [/\bCurator Data Studio\b/gi, "our editorial tools"],
+    [/\bCurator Quick Edit buttons on the toolbar, on every plant card, and inside the 5-tab plant pop-up modal\b/gi, "faster plant profile editing and review tools"],
+    [/\bPre-Orders \(Grouped\) Curator tab with auto-grouping by user and automated availability & Interac e-Transfer notification emails\b/gi, "improved pre-order organization and availability notifications"],
+    [/\bPopulated base JSON datasets so ([^;]+?) load immediately in our editorial tools\b/gi, "Refreshed core botanical and seasonal datasets for $1"],
+    [/\benhanced Articles Overrides with[^.]+/gi, "expanded Field Notes & Research categories and tagging"],
+    [/\bcreated the Seasonal Planting Blog engine in our editorial tools and added\b/gi, "launched the Seasonal Planting Blog and added"],
+    [/\band an editable Recent Updates Log tab in our editorial tools \([^)]+\) with full add, edit, and delete support\b/gi, "to share ongoing botanical and site improvements"],
+    [/\bCross-referenced the 140,485-row beees host-plant spreadsheet against BC Native Plants \(212 & 4,581\), Garden Bed Crops \(185\), Live Plant Inventory, and Biologicals to attach matched insect Genus species and plant damage records\b/gi, "Expanded pollinator, beneficial insect, and host-plant records across BC Native Plants, Garden Crops, and the Biocontrol Guide"],
+    [/\bAdded non-PII universal tracking across plant selections, checkboxes, radio buttons, filters, and quiet BC PIPA analytics opt-out in the footer\b/gi, "Added privacy-friendly site analytics with a quiet BC PIPA opt-out in the footer"],
+    [/\bSchema\.org Rich Results, and PWA install support\b/gi, "improved search visibility, and mobile app install support"],
+    [/\bmerged all 341 enriched fields into the master catalog\b/gi, "brought enriched botanical and ethnobotany notes into the full BC flora catalog"],
+    [/\badmin preset selector\b/gi, "curated photo presets"],
+    [/\bApps Script generator\b/gi, "publishing tools"],
+    [/\bAll Pages \(GTM GA4 Sitewide\)\b/gi, "Sitewide"]
+];
+
+function formatPublicPages(rawPage) {
+    const tokens = String(rawPage || "Sitewide")
+        .split(/[,\s]+/)
+        .map(s => s.trim().replace(/^[(["']+|[\])"',;:]+$/g, ""))
+        .filter(Boolean);
+    const seen = new Set();
+    const pills = [];
+    for (const tok of tokens) {
+        if (HIDDEN_PAGE_PATTERN.test(tok)) continue;
+        const lower = tok.toLowerCase();
+        const mapped = PAGE_PUBLIC_LABELS[lower];
+        if (mapped) {
+            if (seen.has(mapped.label)) continue;
+            seen.add(mapped.label);
+            pills.push({ label: mapped.label, href: mapped.href });
+        } else if (!/\.[a-z0-9]{2,5}$/i.test(tok) && tok.toLowerCase() !== "all" && tok.toLowerCase() !== "pages") {
+            if (seen.has(tok)) continue;
+            seen.add(tok);
+            pills.push({ label: tok, href: null });
+        }
+    }
+    if (!pills.length) pills.push({ label: "Sitewide", href: null });
+    return pills;
+}
+
+function rewordPublicSummary(rawSummary) {
+    let text = String(rawSummary || "").trim();
+    for (const [pattern, replacement] of PUBLIC_REWORD_RULES) {
+        text = text.replace(pattern, replacement);
+    }
+    return text.replace(/\s{2,}/g, " ").trim();
+}
+
 function populatePageFilter(list) {
     const sel = document.getElementById("updPageFilter");
     if (!sel) return;
     const prev = sel.value || "ALL";
     const pages = new Set();
     list.forEach(item => {
-        String(item.Page || "").split(",").map(s => s.trim()).filter(Boolean).forEach(p => pages.add(p));
+        formatPublicPages(item.Page).forEach(p => pages.add(p.label));
     });
     const sorted = Array.from(pages).sort((a, b) => a.localeCompare(b));
     sel.innerHTML = `<option value="ALL">All Pages</option>` + sorted.map(p => `<option value="${esc(p)}" ${p === prev ? "selected" : ""}>${esc(p)}</option>`).join("");
@@ -352,10 +545,14 @@ function renderUpdatesTable() {
 
     let filtered = mergedUpdates;
     if (pageFilter !== "ALL") {
-        filtered = filtered.filter(u => String(u.Page || "").toLowerCase().includes(pageFilter.toLowerCase()));
+        filtered = filtered.filter(u => formatPublicPages(u.Page).some(p => p.label.toLowerCase() === pageFilter.toLowerCase()));
     }
     if (q) {
-        filtered = filtered.filter(u => `${u.Date} ${u.Time} ${u.Page} ${u.Summary}`.toLowerCase().includes(q));
+        filtered = filtered.filter(u => {
+            const pubPages = formatPublicPages(u.Page).map(p => p.label).join(" ");
+            const pubSum = rewordPublicSummary(u.Summary);
+            return `${u.Date} ${u.Time} ${pubPages} ${pubSum}`.toLowerCase().includes(q);
+        });
     }
 
     const countEl = document.getElementById("updCountLabel");
@@ -367,22 +564,23 @@ function renderUpdatesTable() {
     }
 
     tbody.innerHTML = filtered.map(item => {
-        const pageLinks = String(item.Page || "Sitewide").split(",").map(p => p.trim()).filter(Boolean).map(p => {
-            if (/\.html$/i.test(p)) {
-                return `<a href="${esc(p)}" class="upd-page-pill">${esc(p)}</a>`;
+        const pageLinks = formatPublicPages(item.Page).map(p => {
+            if (p.href) {
+                return `<a href="${esc(p.href)}" class="upd-page-pill">${esc(p.label)}</a>`;
             }
-            return `<span class="upd-page-pill">${esc(p)}</span>`;
+            return `<span class="upd-page-pill">${esc(p.label)}</span>`;
         }).join(" ");
 
         const safeId = esc(item.id || "").replace(/'/g, "\\'");
+        const publicSummary = rewordPublicSummary(item.Summary);
         return `<tr>
-            <td><span class="upd-date-badge">${esc(item.Date)}</span></td>
-            <td><span class="upd-time-text">${esc(item.Time)}</span></td>
-            <td style="min-width:170px;">${pageLinks}</td>
-            <td>${esc(item.Summary)}</td>
+            <td class="upd-date-cell"><span class="upd-date-badge">${esc(item.Date)}</span></td>
+            <td class="upd-time-cell"><span class="upd-time-text">${esc(item.Time)}</span></td>
+            <td class="upd-pages-cell" style="min-width:170px;">${pageLinks}</td>
+            <td class="upd-summary-cell">${esc(publicSummary)}</td>
             <td class="upd-curator-actions">
-                <button type="button" class="curator-btn" onclick="editUpdateRow('${safeId}')">✎</button>
-                <button type="button" class="curator-btn curator-btn-danger" onclick="deleteUpdateRow('${safeId}')">✕</button>
+                <button type="button" class="curator-btn" onclick="editUpdateRow('${safeId}')" aria-label="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+                <button type="button" class="curator-btn curator-btn-danger" onclick="deleteUpdateRow('${safeId}')" aria-label="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </td>
         </tr>`;
     }).join("");
@@ -420,6 +618,12 @@ window.editUpdateRow = function (id) {
 
 window.deleteUpdateRow = async function (id) {
     if (!confirm("Delete this update entry?") || !window.WCPPAdmin) return;
+    if (String(id).startsWith("curator-")) {
+        try {
+            await fetch(`/api/updates/${encodeURIComponent(id)}`, { method: "DELETE" });
+        } catch (_) {}
+        baseUpdates = baseUpdates.filter(u => String(u.id || "") !== String(id));
+    }
     await WCPPAdmin.deleteRecord("site_updates", id);
     rebuildUpdates();
 };
@@ -434,13 +638,30 @@ async function initUpdatesPage() {
     if (window.WCPPAdmin && WCPPAdmin.ready) {
         await WCPPAdmin.ready.catch(() => {});
     }
+    const mergedById = new Map();
     try {
-        const res = await fetch("data/site_updates.json");
+        const res = await fetch("data/site_updates.json", { cache: "no-store" });
         if (res.ok) {
             const data = await res.json();
-            baseUpdates = Array.isArray(data) ? data : [];
+            if (Array.isArray(data)) {
+                data.forEach(item => {
+                    if (item && item.id) mergedById.set(String(item.id), item);
+                });
+            }
         }
     } catch (_) {}
+    try {
+        const apiRes = await fetch("/api/updates", { cache: "no-store" });
+        if (apiRes.ok) {
+            const apiData = await apiRes.json();
+            if (apiData && Array.isArray(apiData.updates)) {
+                apiData.updates.forEach(item => {
+                    if (item && item.id) mergedById.set(String(item.id), item);
+                });
+            }
+        }
+    } catch (_) {}
+    baseUpdates = Array.from(mergedById.values());
     rebuildUpdates();
 }
 

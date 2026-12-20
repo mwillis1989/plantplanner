@@ -13,36 +13,57 @@
   gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', functionality_storage: 'granted', security_storage: 'granted'});
   gtag('set', 'ads_data_redaction', true);
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6"></script>
-<meta name="google-adsense-account" content="ca-pub-5064411102602053">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053" crossorigin="anonymous"></script>
-
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(){
+    var loaded = false;
+    function loadThirdParty() {
+      if (loaded) return;
+      loaded = true;
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NRCV68K6';
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      document.head.appendChild(gtm);
+      if (!window.__WCPP_SESSION__) {
+        var ads = document.createElement('script');
+        ads.async = true;
+        ads.crossOrigin = 'anonymous';
+        ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5064411102602053';
+        document.head.appendChild(ads);
+      }
+    }
+    ['pointerdown','keydown','scroll'].forEach(function(ev){
+      window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+    });
+    window.addEventListener('load', function(){
+      if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2500 });
+      else setTimeout(loadThirdParty, 2000);
+    }, { once: true });
+  })();
 </script>
+<meta name="google-adsense-account" content="ca-pub-5064411102602053">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="description" content="Interactive horticulture and greenhouse calculators for VPD, dew point, growing degree days (GDD), germination rates, seeding density, fertilizer mixing, and frost risk.">
+<meta name="description" content="Interactive calculators for VPD, dew point, growing degree days, germination rates, seeding density, fertilizer mixing, and frost risk.">
 <link rel="canonical" href="https://www.plantproject.ca/calculators.html">
 <meta name="theme-color" content="#166534">
 <meta property="og:site_name" content="West Coast Plant Project">
 <meta property="og:locale" content="en_CA">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Horticulture &amp; Climate Calculators | West Coast Plant Project">
-<meta property="og:description" content="Interactive horticulture and greenhouse calculators for VPD, dew point, growing degree days (GDD), germination rates, seeding density, fertilizer mixing, and frost risk.">
+<meta property="og:title" content="Grower Calculators | West Coast Plant Project">
+<meta property="og:description" content="Interactive calculators for VPD, dew point, growing degree days, germination rates, seeding density, fertilizer mixing, and frost risk.">
 <meta property="og:url" content="https://www.plantproject.ca/calculators.html">
-<meta property="og:image" content="https://www.plantproject.ca/og-image.png">
+<meta property="og:image" content="https://www.plantproject.ca/og-image-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Horticulture &amp; Greenhouse Climate Calculators — West Coast Plant Project">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Horticulture &amp; Climate Calculators | West Coast Plant Project">
+<meta name="twitter:title" content="Grower Calculators | West Coast Plant Project">
 <meta name="twitter:description" content="Greenhouse and field calculators for VPD, GDD, germination, seeding rate, and fertilizer dilution.">
-<meta name="twitter:image" content="https://www.plantproject.ca/og-image.png">
-<title>Horticulture &amp; Climate Calculators | West Coast Plant Project</title>
+<meta name="twitter:image" content="https://www.plantproject.ca/og-image-v2.png">
+<title>Grower Calculators | West Coast Plant Project</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="48x48">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
@@ -52,7 +73,8 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json?v=20261121i">
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"></noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -61,7 +83,7 @@
       "@type": "WebApplication",
       "@id": "https://www.plantproject.ca/calculators.html#app",
       "name": "Horticulture & Climate Calculators",
-      "description": "Interactive horticulture and greenhouse calculators for VPD, dew point, growing degree days (GDD), germination rates, seeding density, fertilizer mixing, and frost risk.",
+      "description": "Interactive calculators for VPD, dew point, growing degree days, germination rates, seeding density, fertilizer mixing, and frost risk.",
       "url": "https://www.plantproject.ca/calculators.html",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
@@ -146,7 +168,7 @@
 :root {
     --bg-color: #f8fafc;
     --text-color: #0f172a;
-    --text-muted: #64748b;
+    --text-muted: #475569;
     --card-bg: #ffffff;
     --border-color: #e2e8f0;
     --primary-color: #166534;
@@ -154,7 +176,7 @@
     --tag-bg: #f1f5f9;
     --tag-hover: #e2e8f0;
     --toggle-bg: #eff6ff;
-    --toggle-text: #1d4ed8;
+    --toggle-text: #166534;
     --res-bg: #f0fdf4;
     --res-border: #166534;
     --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
@@ -456,13 +478,23 @@ canvas { width: 100%; height: auto; border: 1px solid var(--border-color); borde
 }
 body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important; }
 </style>
-<link rel="stylesheet" href="css/site.css?v=20261121i">
-<script src="js/admin.js?v=20261121i" defer></script>
-<script src="js/site.js?v=20261121i" defer></script>
+<link rel="preload" as="style" href="css/site.css?v=20261220i" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="css/site.css?v=20261220i"></noscript>
+<style id="wcpp-critical-shell">
+  html, body { max-width: 100vw; overflow-x: clip; }
+  body { margin: 0; padding-top: 64px !important; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+  @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+  @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+</style>
+<script src="js/admin.js?v=20261206a" defer></script>
+<script src="js/site.js?v=20261220l" defer></script>
 </head>
 <body id="top">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NRCV68K6" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
-<button id="themeToggleBtn" aria-label="Toggle Dark Mode">🌙</button>
+
+<button id="themeToggleBtn" type="button" aria-label="Toggle Dark Mode" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 11.5A6.5 6.5 0 1 1 8.5 3.5 5 5 0 0 0 16.5 11.5Z"/></svg></button>
 
 <!-- 1. Global Header Container -->
 <div id="header-container"></div>
@@ -471,38 +503,81 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 <div class="page-wrapper">
     <main class="main-content">
 
-        <div class="calc-hero">
-            <h1>Horticulture &amp; Climate Calculators</h1>
+        <div class="calc-hero wcpp-studio-header">
+            <h1>Grower Calculators</h1>
             <p class="intro">Comprehensive tools for greenhouse lighting, irrigation, fertilizer planning, and environmental control. <strong>Values calculate instantly as you type.</strong> Progress is automatically saved.</p>
             <div style="display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap;">
-                <input id="calculatorSearch" style="flex:1; min-width:240px;" placeholder="🔍 Search all 31 calculators (e.g. 'VPD', 'Dilution', 'Heat', 'DLI')...">
-                <button type="button" id="shareCalcStateBtn" class="btn-copy" style="margin-top:0; align-self:auto; padding:10px 16px; font-size:0.85rem;">🔗 Share Active Calculation</button>
+                <input id="calculatorSearch" style="flex:1; min-width:240px;" placeholder="🔍 Search all 31 calculators (e.g. 'VPD', 'Dilution', 'Heat', 'DLI')..." aria-label="Search grower calculators">
+                <button type="button" id="shareCalcStateBtn" class="btn-copy" style="margin-top:0; align-self:auto; padding:10px 16px; font-size:0.85rem;"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H7"/></svg> Share Active Calculation</button>
             </div>
             <div id="calcLiveWeatherBar" style="margin-top:12px; padding:10px 14px; border-radius:12px; background:var(--tag-bg); border:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.86rem;">
-                <span id="calcLiveWeatherStatus" style="color:var(--text-color); font-weight:700;">🌦️ Live South Coastal BC Weather: Click button to pre-fill VPD, GDD &amp; Heat calculators</span>
-                <button type="button" id="applyLiveWeatherCalcBtn" class="btn-copy" style="margin:0; padding:8px 14px; background:var(--primary-color); color:#fff; border-color:var(--primary-color); font-size:0.82rem;">🌦️ Use Live Weather (VPD, GDD &amp; Heat)</button>
+                <span id="calcLiveWeatherStatus" style="color:var(--text-color); font-weight:700;">Live South Coastal BC Weather: Click button to pre-fill VPD, GDD &amp; Heat calculators</span>
+                <button type="button" id="applyLiveWeatherCalcBtn" class="btn-copy" style="margin:0; min-height:44px; padding:8px 14px; background:var(--primary-color); color:#fff; border-color:var(--primary-color); font-size:0.82rem;">Use Live Weather (VPD, GDD &amp; Heat)</button>
+            </div>
+            <div style="margin-top:10px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+                <a class="wcpp-token wcpp-token--crop wcpp-token--sm" href="/greenhouse.html">Greenhouse Designer (DLI &amp; VPD Studio) →</a>
+                <a class="wcpp-token wcpp-token--plant wcpp-token--sm" href="/garden.html?view=designer">Garden Bed Designer →</a>
+                <a class="wcpp-token wcpp-token--bio wcpp-token--sm" href="/bios.html">Beneficials &amp; Biocontrol Thresholds →</a>
             </div>
         </div>
 
-        <div class="calcNav">
-            <a href="#climate">☀️ Climate</a>
-            <a href="#light-conv">💡 Light Sync</a>
-            <a href="#garden">🌱 Garden &amp; Fert</a>
-            <a href="#pest">🐛 Pest &amp; Survey</a>
-            <a href="#conversions">🔄 Quick Convert</a>
-            <a href="#heating">🌡️ Heating &amp; Vent</a>
-            <a href="#water">💧 Water &amp; H₂O₂</a>
+        <style>
+            .calc-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; padding:6px; background:var(--card-bg, #fff); border:1px solid var(--border-color, #d4e3d6); border-radius:12px; }
+            .calc-tab-btn { min-height:44px; padding:0 14px; border-radius:999px; border:1px solid transparent; background:transparent; color:var(--text-color, #163020); font-weight:700; font-size:0.8125rem; cursor:pointer; transition:background 0.15s, color 0.15s; }
+            .calc-tab-btn:hover { background:#eef5ee; }
+            .calc-tab-btn[aria-selected="true"] { background:#166534; color:#fff; border-color:#166534; }
+            body.dark-mode .calc-tabs, html.dark-mode .calc-tabs { background:#132018; border-color:#274232; }
+            body.dark-mode .calc-tab-btn:hover, html.dark-mode .calc-tab-btn:hover { background:#1b3324; }
+            .calc-section-hidden { display:none !important; }
+        </style>
+        <div class="calc-tabs" role="tablist" aria-label="Calculator categories" id="calcCategoryTabs">
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="true" data-calc-cat="all">All (31)</button>
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="false" data-calc-cat="climate">Climate</button>
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="false" data-calc-cat="light-conv">Light &amp; DLI</button>
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="false" data-calc-cat="garden">Garden &amp; Fert</button>
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="false" data-calc-cat="pest">Pest &amp; IPM</button>
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="false" data-calc-cat="conversions">Conversions</button>
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="false" data-calc-cat="heating">Heating &amp; Vent</button>
+            <button type="button" class="calc-tab-btn" role="tab" aria-selected="false" data-calc-cat="water">Water &amp; H₂O₂</button>
         </div>
+        <script>
+        (function(){
+            const tabsEl = document.getElementById('calcCategoryTabs');
+            if (!tabsEl) return;
+            const ids = ['climate','light-conv','garden','pest','conversions','heating','water'];
+            function applyCat(cat) {
+                tabsEl.querySelectorAll('.calc-tab-btn').forEach(b => {
+                    b.setAttribute('aria-selected', b.getAttribute('data-calc-cat') === cat ? 'true' : 'false');
+                });
+                ids.forEach(id => {
+                    const h2 = document.getElementById(id);
+                    if (!h2) return;
+                    const grid = h2.nextElementSibling;
+                    const hide = (cat !== 'all' && cat !== id);
+                    h2.classList.toggle('calc-section-hidden', hide);
+                    if (grid && grid.classList.contains('calcGrid')) grid.classList.toggle('calc-section-hidden', hide);
+                });
+            }
+            tabsEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('.calc-tab-btn');
+                if (!btn) return;
+                applyCat(btn.getAttribute('data-calc-cat'));
+            });
+            const searchEl = document.getElementById('calculatorSearch');
+            if (searchEl) searchEl.addEventListener('input', () => { if (searchEl.value.trim()) applyCat('all'); });
+            if (window.innerWidth <= 768) applyCat('climate');
+        })();
+        </script>
 
         <h2 id="climate">Climate Calculators</h2>
         <div class="calcGrid">
             
             <details>
                 <summary>Crop DLI ↔ PPFD Sync</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Select a crop to load optimal targets, or type manually to sync DLI and PPFD bidirectionally.</p>
-                <label>Load Optimal Crop Target:</label>
-                <select id="cropSelect" onchange="cropOnSelect()">
+                <label for="cropSelect">Load Optimal Crop Target:</label>
+                <select id="cropSelect" onchange="cropOnSelect()" aria-label="Select crop preset">
                     <option value="">-- Manual Entry --</option>
                     <optgroup label="Greenhouse">
                         <option value="ghVeg">Leafy Greens / Herbs (Veg)</option>
@@ -533,12 +608,12 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                         <option value="alstroemeria">Alstroemeria (cut)</option>
                     </optgroup>
                 </select>
-                <label>Photoperiod (hrs):</label>
-                <input type="number" id="sync_hours" placeholder="e.g., 16" min="0" oninput="syncDLI('hrs')">
+                <label for="sync_hours">Photoperiod (hrs):</label>
+                <input type="number" id="sync_hours" placeholder="e.g., 16" min="0" oninput="syncDLI('hrs')" aria-label="Photoperiod hours per day">
                 <div class="input-row">
-                    <div><label>PPFD (µmol/m²/s):</label><input type="number" id="sync_ppfd" min="0" step="0.01" oninput="syncDLI('ppfd')" placeholder="Type to calc DLI"></div>
+                    <div><label for="sync_ppfd">PPFD (µmol/m²/s):</label><input type="number" id="sync_ppfd" min="0" step="0.01" oninput="syncDLI('ppfd')" placeholder="Type to calc DLI" aria-label="Light intensity PPFD"></div>
                     <div class="sync-icon">↔</div>
-                    <div><label>DLI (mol/m²/day):</label><input type="number" id="sync_dli" min="0" step="0.01" oninput="syncDLI('dli')" placeholder="Type to calc PPFD"></div>
+                    <div><label for="sync_dli">DLI (mol/m²/day):</label><input type="number" id="sync_dli" min="0" step="0.01" oninput="syncDLI('dli')" placeholder="Type to calc PPFD" aria-label="Daily Light Integral DLI"></div>
                 </div>
                 <div id="notesOutput" class="notes" style="display:none;"></div>
                 <div id="box-sync-dli" class="result-box" style="display:none; margin-top:10px;"></div>
@@ -546,7 +621,7 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details oninput="calcVPD()" onchange="calcVPD()">
                 <summary>Vapor Pressure Deficit (VPD)</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Instantly calculates VPD based on air temp, optional leaf temp, and humidity.</p>
                 <div class="input-row">
                     <div>
@@ -554,39 +629,39 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                         <div class="radio-group"><label><input type="radio" name="vpdTempUnit" value="c" checked> °C</label><label><input type="radio" name="vpdTempUnit" value="f"> °F</label></div>
                     </div>
                     <div>
-                        <label>Press Units:</label>
+                        <label for="vpdPressUnit">Press Units:</label>
                         <select id="vpdPressUnit"><option value="kPa">kPa</option><option value="Pa">Pa</option><option value="atm">atm</option><option value="mbar">mbar</option><option value="bar">bar</option></select>
                     </div>
                 </div>
                 <div class="input-row">
-                    <div><label>Air Temp:</label><input type="number" id="airTempVPD" placeholder="25" step="any"></div>
-                    <div><label>Humidity (%):</label><input type="number" id="rhVPD" placeholder="60" min="0"></div>
+                    <div><label for="airTempVPD">Air Temp:</label><input type="number" id="airTempVPD" placeholder="25" step="any"></div>
+                    <div><label for="rhVPD">Humidity (%):</label><input type="number" id="rhVPD" placeholder="60" min="0"></div>
                 </div>
-                <label>Leaf Temp (optional):</label>
+                <label for="leafTempVPD">Leaf Temp (optional):</label>
                 <input type="number" id="leafTempVPD" placeholder="Leave blank for air-only" step="any">
                 <div class="result-box" id="box-vpd">
                     <div class="result-line"><span class="result-label">Calculated VPD</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcElectricDLI()">
                 <summary>DLI for Electric Light</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Compute the Daily Light Integral generated strictly from an artificial light's intensity.</p>
                 <div class="input-row">
-                    <div><label>Intensity (µmol/m²/s):</label><input type="number" id="elec_light" placeholder="200" min="0"></div>
-                    <div><label>Photoperiod (hrs):</label><input type="number" id="elec_hrs" placeholder="16" min="0"></div>
+                    <div><label for="elec_light">Intensity (µmol/m²/s):</label><input type="number" id="elec_light" placeholder="200" min="0"></div>
+                    <div><label for="elec_hrs">Photoperiod (hrs):</label><input type="number" id="elec_hrs" placeholder="16" min="0"></div>
                 </div>
                 <div class="result-box" id="box-elecDli">
                     <div class="result-line"><span class="result-label">Generated DLI</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcSunlightDLI()" onchange="calcSunlightDLI()">
                 <summary>Estimate DLI from Sunlight</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Estimate total daily DLI based on peak sunlight measurements taken at solar noon.</p>
                 <label>Light Units:</label>
                 <div class="radio-group">
@@ -595,23 +670,23 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                     <label><input type="radio" name="sunlightUnit" value="lux"> Lux</label>
                     <label><input type="radio" name="sunlightUnit" value="footcandles"> FC</label>
                 </div>
-                <label>Peak sunlight level:</label>
+                <label for="sunPeakValue">Peak sunlight level:</label>
                 <input type="number" id="sunPeakValue" placeholder="2000" min="0">
                 <div class="input-row">
-                    <div><label>Sunrise (HHMM):</label><input type="text" id="sunriseTime" placeholder="0600"></div>
-                    <div><label>Sunset (HHMM):</label><input type="text" id="sunsetTime" placeholder="1800"></div>
+                    <div><label for="sunriseTime">Sunrise (HHMM):</label><input type="text" id="sunriseTime" placeholder="0600"></div>
+                    <div><label for="sunsetTime">Sunset (HHMM):</label><input type="text" id="sunsetTime" placeholder="1800"></div>
                 </div>
                 <div class="result-box" id="box-sunDli">
                     <div class="result-line"><span class="result-label">Est. Peak DLI</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="drawGraph()">
                 <summary>Graph: DLI vs Photoperiod</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Visualize how Daily Light Integral scales with time. Hover over the graph for exact values.</p>
-                <label>PPFD Target (µmol/m²/s):</label>
+                <label for="graphPPFD">PPFD Target (µmol/m²/s):</label>
                 <input type="number" id="graphPPFD" placeholder="e.g., 300" value="300" min="0">
                 <div class="graph-container">
                     <div id="dliTooltip" class="graphTooltip"></div>
@@ -625,13 +700,13 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
             
             <details>
                 <summary>3-Way Light Sync</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Type in any box below to instantly auto-convert to the other two measurements.</p>
-                <label>Illuminance (Lux):</label>
+                <label for="sync_lux">Illuminance (Lux):</label>
                 <input type="number" id="sync_lux" placeholder="Enter Lux" oninput="syncLight('lux')" min="0">
-                <label>Illuminance (Foot-Candles):</label>
+                <label for="sync_fc">Illuminance (Foot-Candles):</label>
                 <input type="number" id="sync_fc" placeholder="Enter FC" oninput="syncLight('fc')" min="0">
-                <label>PAR (PPFD µmol/m²/s):</label>
+                <label for="sync_ppfd2">PAR (PPFD µmol/m²/s):</label>
                 <input type="number" id="sync_ppfd2" placeholder="Enter PPFD" oninput="syncLight('ppfd')" min="0">
                 <div class="notes" style="text-align: center;">Assumes ≈ 54 Lux per 1 µmol/m²/s</div>
                 <div id="box-sync-light" class="result-box" style="display:none; margin-top:10px;"></div>
@@ -639,68 +714,68 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details>
                 <summary>Joules ↔ DLI Sync</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Instantly convert daily accumulated radiation back and forth.</p>
-                <label>Accumulated Radiation (J/cm²):</label>
+                <label for="sync_joules">Accumulated Radiation (J/cm²):</label>
                 <input type="number" id="sync_joules" placeholder="Type Joules" oninput="syncEnergy('j')" min="0">
                 <div class="sync-icon" style="padding: 4px;">↕</div>
-                <label>Daily Light Integral (mol/m²/day):</label>
+                <label for="sync_edli">Daily Light Integral (mol/m²/day):</label>
                 <input type="number" id="sync_edli" placeholder="Type DLI" oninput="syncEnergy('d')" min="0">
                 <div id="box-sync-energy" class="result-box" style="display:none; margin-top:10px;"></div>
             </details>
 
             <details>
                 <summary>Micromoles ↔ Moles Sync</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Instantly convert µmol to mol.</p>
-                <label>Micromoles (µmol):</label>
+                <label for="sync_umol">Micromoles (µmol):</label>
                 <input type="number" id="sync_umol" placeholder="Type µmol" oninput="syncMoles('u')" min="0">
                 <div class="sync-icon" style="padding: 4px;">↕</div>
-                <label>Moles (mol):</label>
+                <label for="sync_mol">Moles (mol):</label>
                 <input type="number" id="sync_mol" placeholder="Type mol" oninput="syncMoles('m')" min="0">
                 <div id="box-sync-moles" class="result-box" style="display:none; margin-top:10px;"></div>
             </details>
 
             <details oninput="calcLumensToPPF()" onchange="calcLumensToPPF()">
                 <summary>Lumens to PPF Converter</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Convert lumens to PPF (µmol/s) based on the exact spectrum of the light source.</p>
-                <label>Lumens:</label>
+                <label for="lumensX">Lumens:</label>
                 <input type="number" id="lumensX" placeholder="5000" min="0">
-                <label>Light Source Spectrum:</label>
+                <label for="spdSelect">Light Source Spectrum:</label>
                 <select id="spdSelect"></select>
                 <div class="result-box" id="box-lumen">
                     <div class="result-line"><span class="result-label">Estimated PPF</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcTransmission()" onchange="calcTransmission()">
                 <summary>Intensity to PAR (Transmission)</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Convert external solar radiation (W/m²) to inside PAR factoring in greenhouse glazing.</p>
                 <div class="input-row">
-                    <div><label>Outside Rad. (W/m²):</label><input type="number" id="radW" placeholder="200" min="0"></div>
-                    <div><label>Transmission (%):</label><input type="number" id="transW" placeholder="50" min="0"></div>
+                    <div><label for="radW">Outside Rad. (W/m²):</label><input type="number" id="radW" placeholder="200" min="0"></div>
+                    <div><label for="transW">Transmission (%):</label><input type="number" id="transW" placeholder="50" min="0"></div>
                 </div>
                 <div class="result-box" id="box-parW">
                     <div class="result-line"><span class="result-label">Inside PAR</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcSumDli()" onchange="calcSumDli()">
                 <summary>SUM/DLI Converter (Transmission)</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Convert outside radiation (J/cm²) to inside PAR (mol/m²/day) factoring in glazing.</p>
                 <div class="input-row">
-                    <div><label>Radiation (J/cm²):</label><input type="number" id="radJ" placeholder="50" min="0"></div>
-                    <div><label>Transmission (%):</label><input type="number" id="transJ" placeholder="50" min="0"></div>
+                    <div><label for="radJ">Radiation (J/cm²):</label><input type="number" id="radJ" placeholder="50" min="0"></div>
+                    <div><label for="transJ">Transmission (%):</label><input type="number" id="transJ" placeholder="50" min="0"></div>
                 </div>
                 <div class="result-box" id="box-parJ">
                     <div class="result-line"><span class="result-label">Inside PAR DLI</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
         </div>
@@ -710,13 +785,13 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details oninput="calcStdBedMulti()">
                 <summary>Standard Bed Metrics</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate the surface area and soil volume of a garden bed across multiple units simultaneously.</p>
                 <div class="input-row" style="margin-bottom: 10px;">
-                    <div><label>Inches</label><input type="number" id="bIn_L" placeholder="L" min="0"><input type="number" id="bIn_W" placeholder="W" min="0"><input type="number" id="bIn_D" placeholder="D" min="0"></div>
-                    <div><label>Feet</label><input type="number" id="bFt_L" placeholder="L" min="0"><input type="number" id="bFt_W" placeholder="W" min="0"><input type="number" id="bFt_D" placeholder="D" min="0"></div>
-                    <div><label>Meters</label><input type="number" id="bM_L" placeholder="L" min="0"><input type="number" id="bM_W" placeholder="W" min="0"><input type="number" id="bM_D" placeholder="D" min="0"></div>
-                    <div><label>CM</label><input type="number" id="bCm_L" placeholder="L" min="0"><input type="number" id="bCm_W" placeholder="W" min="0"><input type="number" id="bCm_D" placeholder="D" min="0"></div>
+                    <div><label for="bIn_L">Inches</label><input type="number" id="bIn_L" placeholder="L" min="0"><input type="number" id="bIn_W" placeholder="W" min="0" aria-label="Bed width in inches"><input type="number" id="bIn_D" placeholder="D" min="0" aria-label="Bed depth in inches"></div>
+                    <div><label for="bFt_L">Feet</label><input type="number" id="bFt_L" placeholder="L" min="0"><input type="number" id="bFt_W" placeholder="W" min="0" aria-label="Bed width in feet"><input type="number" id="bFt_D" placeholder="D" min="0" aria-label="Bed depth in feet"></div>
+                    <div><label for="bM_L">Meters</label><input type="number" id="bM_L" placeholder="L" min="0"><input type="number" id="bM_W" placeholder="W" min="0" aria-label="Bed width in meters"><input type="number" id="bM_D" placeholder="D" min="0" aria-label="Bed depth in meters"></div>
+                    <div><label for="bCm_L">CM</label><input type="number" id="bCm_L" placeholder="L" min="0"><input type="number" id="bCm_W" placeholder="W" min="0" aria-label="Bed width in centimeters"><input type="number" id="bCm_D" placeholder="D" min="0" aria-label="Bed depth in centimeters"></div>
                 </div>
                 <div class="result-box" id="box-bedMulti">
                     <div class="result-line"><span class="result-label">Enter dimensions above</span><span class="result-value">--</span></div>
@@ -725,237 +800,237 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details oninput="calcBedAdj()" onchange="calcBedAdj()">
                 <summary>Bed Dimension Scale Up</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Scale up existing garden bed dimensions by a specific percentage.</p>
-                <label>Unit System:</label>
+                <label for="bedUnit">Unit System:</label>
                 <select id="bedUnit"><option value="m">Meters</option><option value="ft">Feet</option><option value="in">Inches</option><option value="cm">Centimeters</option></select>
                 <div class="input-row">
-                    <div><label>Length:</label><input type="number" id="bed_L" placeholder="2.2" min="0"></div>
-                    <div><label>Width:</label><input type="number" id="bed_W" placeholder="1.3" min="0"></div>
-                    <div><label>Depth:</label><input type="number" id="bed_D" placeholder="0.1" min="0"></div>
+                    <div><label for="bed_L">Length:</label><input type="number" id="bed_L" placeholder="2.2" min="0"></div>
+                    <div><label for="bed_W">Width:</label><input type="number" id="bed_W" placeholder="1.3" min="0"></div>
+                    <div><label for="bed_D">Depth:</label><input type="number" id="bed_D" placeholder="0.1" min="0"></div>
                 </div>
-                <label>Scale Increase By (%):</label>
+                <label for="bed_Inc">Scale Increase By (%):</label>
                 <input type="number" id="bed_Inc" placeholder="10" min="0">
                 <div class="result-box" id="box-bedAdj">
                     <div class="result-line"><span class="result-label">New Dimensions</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcCostRate()" onchange="calcCostRate()">
                 <summary>Cost of Nutrient App. Rate</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Determine the true cost of fertilizer based on bag price, area, and app rate.</p>
                 <div class="input-row">
-                    <div><label>Price / Bag ($):</label><input type="number" id="c_price" placeholder="49" min="0"></div>
-                    <div><label>Bag Size:</label><input type="number" id="c_bag" placeholder="23" min="0"></div>
-                    <div><label>Unit:</label><select id="c_bagU"><option value="kg">kg</option><option value="lb">lb</option></select></div>
+                    <div><label for="c_price">Price / Bag ($):</label><input type="number" id="c_price" placeholder="49" min="0"></div>
+                    <div><label for="c_bag">Bag Size:</label><input type="number" id="c_bag" placeholder="23" min="0"></div>
+                    <div><label for="c_bagU">Unit:</label><select id="c_bagU"><option value="kg">kg</option><option value="lb">lb</option></select></div>
                 </div>
-                <label>Target Nutrient Proportion (%):</label>
+                <label for="c_prop">Target Nutrient Proportion (%):</label>
                 <input type="number" id="c_prop" placeholder="30" min="0">
                 <div class="input-row">
-                    <div><label>Target Area:</label><input type="number" id="c_area" placeholder="575" min="0"></div>
-                    <div><label>Area Unit:</label><select id="c_areaU"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option></select></div>
+                    <div><label for="c_area">Target Area:</label><input type="number" id="c_area" placeholder="575" min="0"></div>
+                    <div><label for="c_areaU">Area Unit:</label><select id="c_areaU"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option></select></div>
                 </div>
                 <div class="input-row">
-                    <div><label>App Rate:</label><input type="number" id="c_rate" placeholder="2" min="0"></div>
-                    <div><label>Rate Unit:</label><select id="c_rateU"><option value="kg/100m2">kg/100m²</option><option value="g/100m2">g/100m²</option><option value="lb/100ft2">lb/100ft²</option></select></div>
+                    <div><label for="c_rate">App Rate:</label><input type="number" id="c_rate" placeholder="2" min="0"></div>
+                    <div><label for="c_rateU">Rate Unit:</label><select id="c_rateU"><option value="kg/100m2">kg/100m²</option><option value="g/100m2">g/100m²</option><option value="lb/100ft2">lb/100ft²</option></select></div>
                 </div>
                 <div class="result-box" id="box-costRate">
                     <div class="result-line"><span class="result-label">Fertilizer Required</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcAppRates()" onchange="calcAppRates()">
                 <summary>Fertilizer Application Rates</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate total fertilizer weight needed from your desired rate and area.</p>
-                <label>Nutrient Proportion (%):</label>
+                <label for="a_prop">Nutrient Proportion (%):</label>
                 <input type="number" id="a_prop" placeholder="30" min="0">
                 <div class="input-row">
-                    <div><label>Desired Rate:</label><input type="number" id="a_rate" placeholder="1.5" min="0"></div>
-                    <div><label>Rate Unit:</label><select id="a_rateU"><option value="kg/100m2">kg/100m²</option><option value="g/100m2">g/100m²</option><option value="lb/100ft2">lb/100ft²</option></select></div>
+                    <div><label for="a_rate">Desired Rate:</label><input type="number" id="a_rate" placeholder="1.5" min="0"></div>
+                    <div><label for="a_rateU">Rate Unit:</label><select id="a_rateU"><option value="kg/100m2">kg/100m²</option><option value="g/100m2">g/100m²</option><option value="lb/100ft2">lb/100ft²</option></select></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Area:</label><input type="number" id="a_area" placeholder="300" min="0"></div>
-                    <div><label>Area Unit:</label><select id="a_areaU"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option><option value="ha">ha</option></select></div>
+                    <div><label for="a_area">Area:</label><input type="number" id="a_area" placeholder="300" min="0"></div>
+                    <div><label for="a_areaU">Area Unit:</label><select id="a_areaU"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option><option value="ha">ha</option></select></div>
                 </div>
                 <div class="result-box" id="box-appRates">
                     <div class="result-line"><span class="result-label">Total Fertilizer</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details>
                 <summary>PPM ↔ lb Nutrient Sync</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Instantly convert parts per million (PPM) to pounds of nutrient (lb = ppm / 1200).</p>
-                <label>Parts Per Million (PPM):</label>
+                <label for="sync_ppm">Parts Per Million (PPM):</label>
                 <input type="number" id="sync_ppm" placeholder="Type PPM" oninput="syncPPM('p')" min="0">
                 <div class="sync-icon" style="padding: 4px;">↕</div>
-                <label>Pounds (lb):</label>
+                <label for="sync_lbs">Pounds (lb):</label>
                 <input type="number" id="sync_lbs" placeholder="Type lb" oninput="syncPPM('l')" min="0">
                 <div id="box-sync-ppm" class="result-box" style="display:none; margin-top:10px;"></div>
             </details>
 
             <details oninput="calcFertMix()" onchange="calcFertMix()">
                 <summary>Fertilizer Mixture / Pure N</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Compute the amount of pure nutrient based on total weight and blend percentage.</p>
                 <div class="input-row">
-                    <div><label>Blend %:</label><input type="number" id="m_perc" placeholder="15" min="0"></div>
-                    <div><label>Total Wgt:</label><input type="number" id="m_wgt" placeholder="3.75" min="0"></div>
-                    <div><label>Unit:</label><select id="m_unit"><option value="lb">lb</option><option value="kg">kg</option><option value="g">g</option><option value="oz">oz</option></select></div>
+                    <div><label for="m_perc">Blend %:</label><input type="number" id="m_perc" placeholder="15" min="0"></div>
+                    <div><label for="m_wgt">Total Wgt:</label><input type="number" id="m_wgt" placeholder="3.75" min="0"></div>
+                    <div><label for="m_unit">Unit:</label><select id="m_unit"><option value="lb">lb</option><option value="kg">kg</option><option value="g">g</option><option value="oz">oz</option></select></div>
                 </div>
                 <div class="result-box" id="box-mMix">
                     <div class="result-line"><span class="result-label">Pure Target Nutrient</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
             
             <details oninput="calcTotalWeights()" onchange="calcTotalWeights()">
                 <summary>Fertilizer Total Weights</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Find the exact weight of a pure nutrient inside a fertilizer bag, and its application rate per area.</p>
-                <label>Nutrient Proportion (%):</label>
+                <label for="tw_prop">Nutrient Proportion (%):</label>
                 <input type="number" id="tw_prop" placeholder="7" min="0">
                 <div class="input-row">
-                    <div><label>Fertilizer Weight:</label><input type="number" id="tw_wgt" placeholder="5" min="0"></div>
-                    <div><label>Unit:</label><select id="tw_unit"><option value="kg">kg</option><option value="lb">lb</option></select></div>
+                    <div><label for="tw_wgt">Fertilizer Weight:</label><input type="number" id="tw_wgt" placeholder="5" min="0"></div>
+                    <div><label for="tw_unit">Unit:</label><select id="tw_unit"><option value="kg">kg</option><option value="lb">lb</option></select></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Target Area:</label><input type="number" id="tw_area" placeholder="100" min="0"></div>
-                    <div><label>Area Unit:</label><select id="tw_areaU"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option></select></div>
+                    <div><label for="tw_area">Target Area:</label><input type="number" id="tw_area" placeholder="100" min="0"></div>
+                    <div><label for="tw_areaU">Area Unit:</label><select id="tw_areaU"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option></select></div>
                 </div>
                 <div class="result-box" id="box-tw">
                     <div class="result-line"><span class="result-label">Total Nutrient</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcFertVal()" onchange="calcFertVal()">
                 <summary>Fertilizer Value Base Calc</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate total fertilizer value (lb/area) from US Tons of Dry Matter.</p>
                 <div class="input-row">
-                    <div><label>Tons Dry Matter:</label><input type="number" id="v_tons" placeholder="5" min="0"></div>
-                    <div><label>Fertilizer %:</label><input type="number" id="v_perc" placeholder="4" min="0"></div>
+                    <div><label for="v_tons">Tons Dry Matter:</label><input type="number" id="v_tons" placeholder="5" min="0"></div>
+                    <div><label for="v_perc">Fertilizer %:</label><input type="number" id="v_perc" placeholder="4" min="0"></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Area:</label><input type="number" id="v_area" placeholder="1" min="0"></div>
-                    <div><label>Area Unit:</label><select id="v_areaU"><option value="acre">Acres</option><option value="ha">Hectares</option><option value="ft2">ft²</option><option value="m2">m²</option></select></div>
+                    <div><label for="v_area">Area:</label><input type="number" id="v_area" placeholder="1" min="0"></div>
+                    <div><label for="v_areaU">Area Unit:</label><select id="v_areaU"><option value="acre">Acres</option><option value="ha">Hectares</option><option value="ft2">ft²</option><option value="m2">m²</option></select></div>
                 </div>
                 <div class="result-box" id="box-vVal">
                     <div class="result-line"><span class="result-label">Base Value per Area</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcFertAdj()" onchange="calcFertAdj()">
                 <summary>Fertilizer Value Adjustment</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Increase a base fertilizer percentage by a specific % to recalculate the area value.</p>
                 <div class="input-row">
-                    <div><label>Base Tons:</label><input type="number" id="va_tons" placeholder="5" min="0"></div>
-                    <div><label>Base %:</label><input type="number" id="va_perc" placeholder="4" min="0"></div>
+                    <div><label for="va_tons">Base Tons:</label><input type="number" id="va_tons" placeholder="5" min="0"></div>
+                    <div><label for="va_perc">Base %:</label><input type="number" id="va_perc" placeholder="4" min="0"></div>
                 </div>
-                <label>Increase By (%):</label>
+                <label for="va_inc">Increase By (%):</label>
                 <input type="number" id="va_inc" placeholder="20" min="0">
                 <div class="input-row">
-                    <div><label>Area:</label><input type="number" id="va_area" placeholder="1" min="0"></div>
-                    <div><label>Area Unit:</label><select id="va_areaU"><option value="acre">Acres</option><option value="ha">Hectares</option><option value="ft2">ft²</option><option value="m2">m²</option></select></div>
+                    <div><label for="va_area">Area:</label><input type="number" id="va_area" placeholder="1" min="0"></div>
+                    <div><label for="va_areaU">Area Unit:</label><select id="va_areaU"><option value="acre">Acres</option><option value="ha">Hectares</option><option value="ft2">ft²</option><option value="m2">m²</option></select></div>
                 </div>
                 <div class="result-box" id="box-vAdj">
                     <div class="result-line"><span class="result-label">Adjusted Value</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcLbVol()" onchange="calcLbVol()">
                 <summary>lb Nutrient per Volume</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Multiply nutrient amount by liquid volume to obtain total nutrient mass.</p>
                 <div class="input-row">
-                    <div><label>Amount:</label><input type="number" id="l_amt" placeholder="0.125" min="0"></div>
-                    <div><label>Unit:</label><select id="l_u1"><option value="lb">lb</option><option value="kg">kg</option><option value="g">g</option><option value="oz">oz</option></select></div>
+                    <div><label for="l_amt">Amount:</label><input type="number" id="l_amt" placeholder="0.125" min="0"></div>
+                    <div><label for="l_u1">Unit:</label><select id="l_u1"><option value="lb">lb</option><option value="kg">kg</option><option value="g">g</option><option value="oz">oz</option></select></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Volume:</label><input type="number" id="l_vol" placeholder="30" min="0"></div>
-                    <div><label>Vol Unit:</label><select id="l_u2"><option value="gallon">Gallons</option><option value="liter">Litres</option><option value="m3">m³</option></select></div>
+                    <div><label for="l_vol">Volume:</label><input type="number" id="l_vol" placeholder="30" min="0"></div>
+                    <div><label for="l_u2">Vol Unit:</label><select id="l_u2"><option value="gallon">Gallons</option><option value="liter">Litres</option><option value="m3">m³</option></select></div>
                 </div>
                 <div class="result-box" id="box-lMass">
                     <div class="result-line"><span class="result-label">Total Mass</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcNutWgt('nw_prop', 'nw_bag', 'nw_unit', 'box-nwVal')" onchange="calcNutWgt('nw_prop', 'nw_bag', 'nw_unit', 'box-nwVal')">
                 <summary>Nutrient Weights (Base Weight)</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Compute pure nutrient weight from a given base fertilizer weight and %.</p>
-                <label>Nutrient Proportion (%):</label>
+                <label for="nw_prop">Nutrient Proportion (%):</label>
                 <input type="number" id="nw_prop" placeholder="20" min="0">
                 <div class="input-row">
-                    <div><label>Base Weight:</label><input type="number" id="nw_bag" placeholder="8" min="0"></div>
-                    <div><label>Unit:</label><select id="nw_unit"><option value="kg">kg</option><option value="lb">lb</option><option value="g">g</option><option value="oz">oz</option></select></div>
+                    <div><label for="nw_bag">Base Weight:</label><input type="number" id="nw_bag" placeholder="8" min="0"></div>
+                    <div><label for="nw_unit">Unit:</label><select id="nw_unit"><option value="kg">kg</option><option value="lb">lb</option><option value="g">g</option><option value="oz">oz</option></select></div>
                 </div>
                 <div class="result-box" id="box-nwVal">
                     <div class="result-line"><span class="result-label">Pure Nutrient Output</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
             
             <details oninput="calcNutWgt('nb_prop', 'nb_bag', 'nb_unit', 'box-nbVal')" onchange="calcNutWgt('nb_prop', 'nb_bag', 'nb_unit', 'box-nbVal')">
                 <summary>Nutrient Weights by Bag Size</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Compute pure nutrient weight specifically from a standard bag size.</p>
-                <label>Nutrient Proportion (%):</label>
+                <label for="nb_prop">Nutrient Proportion (%):</label>
                 <input type="number" id="nb_prop" placeholder="10" min="0">
                 <div class="input-row">
-                    <div><label>Bag Size:</label><input type="number" id="nb_bag" placeholder="25" min="0"></div>
-                    <div><label>Unit:</label><select id="nb_unit"><option value="kg">kg</option><option value="lb">lb</option><option value="g">g</option><option value="oz">oz</option></select></div>
+                    <div><label for="nb_bag">Bag Size:</label><input type="number" id="nb_bag" placeholder="25" min="0"></div>
+                    <div><label for="nb_unit">Unit:</label><select id="nb_unit"><option value="kg">kg</option><option value="lb">lb</option><option value="g">g</option><option value="oz">oz</option></select></div>
                 </div>
                 <div class="result-box" id="box-nbVal">
                     <div class="result-line"><span class="result-label">Pure Nutrient Output</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcFertCostKg()" onchange="calcFertCostKg()">
                 <summary>Fertilizer Cost Per KG</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Compute actual cost per unit of pure nutrient inside a bag.</p>
                 <div class="input-row">
-                    <div><label>Cost / Bag ($):</label><input type="number" id="fc_cost" placeholder="20" min="0"></div>
-                    <div><label>Nutrient (%):</label><input type="number" id="fc_prop" placeholder="20" min="0"></div>
+                    <div><label for="fc_cost">Cost / Bag ($):</label><input type="number" id="fc_cost" placeholder="20" min="0"></div>
+                    <div><label for="fc_prop">Nutrient (%):</label><input type="number" id="fc_prop" placeholder="20" min="0"></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Bag Size:</label><input type="number" id="fc_bag" placeholder="10" min="0"></div>
-                    <div><label>Unit:</label><select id="fc_unit"><option value="kg">kg</option><option value="lb">lb</option><option value="g">g</option><option value="oz">oz</option></select></div>
+                    <div><label for="fc_bag">Bag Size:</label><input type="number" id="fc_bag" placeholder="10" min="0"></div>
+                    <div><label for="fc_unit">Unit:</label><select id="fc_unit"><option value="kg">kg</option><option value="lb">lb</option><option value="g">g</option><option value="oz">oz</option></select></div>
                 </div>
                 <div class="result-box" id="box-fcCost">
                     <div class="result-line"><span class="result-label">Cost per kg Pure</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcPlantNum()" onchange="calcPlantNum()">
                 <summary>Plant Population</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate total plant count based on field area and planting density.</p>
                 <div class="input-row">
-                    <div><label>Area:</label><input type="number" id="p_area" placeholder="25" min="0"></div>
-                    <div><label>Unit:</label><select id="p_areaU"><option value="acre">Acres</option><option value="ha">Hectares</option><option value="ft2">ft²</option><option value="m2">m²</option></select></div>
+                    <div><label for="p_area">Area:</label><input type="number" id="p_area" placeholder="25" min="0"></div>
+                    <div><label for="p_areaU">Unit:</label><select id="p_areaU"><option value="acre">Acres</option><option value="ha">Hectares</option><option value="ft2">ft²</option><option value="m2">m²</option></select></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Density:</label><input type="number" id="p_den" placeholder="8500" min="0"></div>
-                    <div><label>Unit:</label><select id="p_denU"><option value="plants/ha">plants/ha</option><option value="plants/acre">plants/acre</option></select></div>
+                    <div><label for="p_den">Density:</label><input type="number" id="p_den" placeholder="8500" min="0"></div>
+                    <div><label for="p_denU">Unit:</label><select id="p_denU"><option value="plants/ha">plants/ha</option><option value="plants/acre">plants/acre</option></select></div>
                 </div>
                 <div class="result-box" id="box-pNum">
                     <div class="result-line"><span class="result-label">Total Population</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
         </div>
@@ -965,32 +1040,32 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details oninput="calcGDD()" onchange="calcGDD()">
                 <summary>Degree-Days (GDD)</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Select a specific mathematical model to calculate thermal heat units for pest/plant development.</p>
-                <label>Calculation Model:</label>
+                <label for="gdd_method">Calculation Model:</label>
                 <select id="gdd_method" style="margin-bottom: 12px;">
                     <option value="avg" selected>Average Method</option>
                     <option value="mod">Modified Average Method (Substitutes Base Temp)</option>
                     <option value="sine">Modified Sine Wave Method (Standard integration)</option>
                 </select>
                 <div class="input-row">
-                    <div><label>Daily Max Temp:</label><input type="number" id="gdd_max" placeholder="e.g., 65" step="any"></div>
-                    <div><label>Daily Min Temp:</label><input type="number" id="gdd_min" placeholder="e.g., 45" step="any"></div>
+                    <div><label for="gdd_max">Daily Max Temp:</label><input type="number" id="gdd_max" placeholder="e.g., 65" step="any"></div>
+                    <div><label for="gdd_min">Daily Min Temp:</label><input type="number" id="gdd_min" placeholder="e.g., 45" step="any"></div>
                 </div>
-                <label>Species Base Temp (Lower Threshold):</label>
+                <label for="gdd_base">Species Base Temp (Lower Threshold):</label>
                 <input type="number" id="gdd_base" placeholder="e.g., 50" step="any">
                 <div class="result-box" id="box-gdd">
                     <div class="result-line"><span class="result-label">Degree-Days</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcGainEIL()" onchange="calcGainEIL()">
                 <summary>EIL &amp; Threshold Graph</summary>
-                <button class="btn-clear" onclick="clearCard(this); resetEilView();">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this); resetEilView();">Clear</button>
                 <p class="desc">Calculate the Gain Threshold and Economic Injury Level (EIL break-even point). Customize units and threshold lines (GED/ET) below.</p>
                 <div class="input-row">
-                    <div><label>Area Unit:</label>
+                    <div><label for="eil_areaU">Area Unit:</label>
                         <select id="eil_areaU">
                             <option value="acre">Acre</option>
                             <option value="ha">Hectare</option>
@@ -998,21 +1073,21 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                             <option value="m²">m²</option>
                         </select>
                     </div>
-                    <div><label>Commodity Injured (%):</label><input type="number" id="eil_i" placeholder="10" min="0" step="any"></div>
+                    <div><label for="eil_i">Commodity Injured (%):</label><input type="number" id="eil_i" placeholder="10" min="0" step="any"></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Control Cost ($/Area):</label><input type="number" id="eil_c" placeholder="10" min="0" step="any"></div>
-                    <div><label>Crop Val ($/Area):</label><input type="number" id="eil_v" placeholder="500" min="0" step="any"></div>
+                    <div><label for="eil_c">Control Cost ($/Area):</label><input type="number" id="eil_c" placeholder="10" min="0" step="any"></div>
+                    <div><label for="eil_v">Crop Val ($/Area):</label><input type="number" id="eil_v" placeholder="500" min="0" step="any"></div>
                 </div>
                 <div class="input-row">
-                    <div><label>Market Val ($/Unit):</label><input type="number" id="eil_mv" placeholder="2" min="0" step="any"></div>
-                    <div><label>Current Pests/Area (N):</label><input type="number" id="eil_n" placeholder="800" min="0" step="any"></div>
+                    <div><label for="eil_mv">Market Val ($/Unit):</label><input type="number" id="eil_mv" placeholder="2" min="0" step="any"></div>
+                    <div><label for="eil_n">Current Pests/Area (N):</label><input type="number" id="eil_n" placeholder="800" min="0" step="any"></div>
                 </div>
                 <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 12px 0;">
                 <p class="desc" style="margin-bottom: 4px; border:none; padding:0;"><strong>Custom Chart Thresholds (Visual Only):</strong></p>
                 <div class="input-row">
-                    <div><label>Eq. Density (GED):</label><input type="number" id="eil_ged" placeholder="e.g., 100" min="0" step="any"></div>
-                    <div><label>Eco. Threshold (ET):</label><input type="number" id="eil_et" placeholder="e.g., 250" min="0" step="any"></div>
+                    <div><label for="eil_ged">Eq. Density (GED):</label><input type="number" id="eil_ged" placeholder="e.g., 100" min="0" step="any"></div>
+                    <div><label for="eil_et">Eco. Threshold (ET):</label><input type="number" id="eil_et" placeholder="e.g., 250" min="0" step="any"></div>
                 </div>
                 <div class="result-box" id="box-eil">
                     <div class="result-line"><span class="result-label">Gain Threshold</span><span class="result-value">--</span></div>
@@ -1026,37 +1101,37 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                     <div id="eilTooltip" class="graphTooltip"></div>
                     <canvas id="eilGraph" width="600" height="350"></canvas>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcDiseaseDensity()" onchange="calcDiseaseDensity()">
                 <summary>Disease Incidence &amp; Density</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate root disease incidence (%) and standard pest/unit density.</p>
                 <div class="input-row">
-                    <div><label>Infected/Target Units:</label><input type="number" id="dd_inf" placeholder="15" min="0" step="any"></div>
-                    <div><label>Total Examined Units:</label><input type="number" id="dd_tot" placeholder="150" min="0" step="any"></div>
+                    <div><label for="dd_inf">Infected/Target Units:</label><input type="number" id="dd_inf" placeholder="15" min="0" step="any"></div>
+                    <div><label for="dd_tot">Total Examined Units:</label><input type="number" id="dd_tot" placeholder="150" min="0" step="any"></div>
                 </div>
-                <label>Survey Area (optional for density):</label>
+                <label for="dd_area">Survey Area (optional for density):</label>
                 <input type="number" id="dd_area" placeholder="e.g., 10" min="0" step="any">
                 <div class="result-box" id="box-dis">
                     <div class="result-line"><span class="result-label">Incidence Rate</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcNDVI()" onchange="calcNDVI()">
                 <summary>NDVI (Vegetation Index)</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Determine vegetation health using near-infrared (NIR) and visible (Vis) reflectance (0.0 to 1.0).</p>
                 <div class="input-row">
-                    <div><label>NIR Reflectance:</label><input type="number" id="ndvi_nir" placeholder="0.50" step="0.01" min="0" max="1"></div>
-                    <div><label>Vis Reflectance:</label><input type="number" id="ndvi_vis" placeholder="0.08" step="0.01" min="0" max="1"></div>
+                    <div><label for="ndvi_nir">NIR Reflectance:</label><input type="number" id="ndvi_nir" placeholder="0.50" step="0.01" min="0" max="1"></div>
+                    <div><label for="ndvi_vis">Vis Reflectance:</label><input type="number" id="ndvi_vis" placeholder="0.08" step="0.01" min="0" max="1"></div>
                 </div>
                 <div class="result-box" id="box-ndvi">
                     <div class="result-line"><span class="result-label">NDVI Ratio</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
         </div>
@@ -1066,89 +1141,89 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details>
                 <summary>Interactive Converter Table</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Type a number into any box to instantly convert between Imperial and Metric.</p>
                 <table>
                     <tbody>
                         <tr data-factor="0.404686">
-                            <td><div class="input-with-unit"><input type="number" id="ct_ac" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Acres</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_ac" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Acres"><span>Acres</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_ha" class="metric" oninput="updateBidirectional(this)" min="0"><span>Hectares</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_ha" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Hectares"><span>Hectares</span></div></td>
                         </tr>
                         <tr data-factor="0.0283168">
-                            <td><div class="input-with-unit"><input type="number" id="ct_cf" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Cubic ft</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_cf" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Cubic feet"><span>Cubic ft</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_cm" class="metric" oninput="updateBidirectional(this)" min="0"><span>Cubic m</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_cm" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Cubic meters"><span>Cubic m</span></div></td>
                         </tr>
                         <tr data-factor="0.764555">
-                            <td><div class="input-with-unit"><input type="number" id="ct_cy" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Cubic yd</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_cy" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Cubic yards"><span>Cubic yd</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_cm2" class="metric" oninput="updateBidirectional(this)" min="0"><span>Cubic m</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_cm2" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Cubic meters (from cubic yards)"><span>Cubic m</span></div></td>
                         </tr>
                         <tr data-type="temperature">
-                            <td><div class="input-with-unit"><input type="number" id="ct_f" class="imperial" oninput="updateTemperature(this)"><span>°F</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_f" class="imperial" oninput="updateTemperature(this)" aria-label="Degrees Fahrenheit"><span>°F</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_c" class="metric" oninput="updateTemperature(this)"><span>°C</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_c" class="metric" oninput="updateTemperature(this)" aria-label="Degrees Celsius"><span>°C</span></div></td>
                         </tr>
                         <tr data-factor="0.3048">
-                            <td><div class="input-with-unit"><input type="number" id="ct_ft" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Feet</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_ft" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Feet"><span>Feet</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_m" class="metric" oninput="updateBidirectional(this)" min="0"><span>Metres</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_m" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Meters"><span>Metres</span></div></td>
                         </tr>
                         <tr data-factor="4.54609">
-                            <td><div class="input-with-unit"><input type="number" id="ct_ig" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Imp Gal</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_ig" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Imperial gallons"><span>Imp Gal</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_l" class="metric" oninput="updateBidirectional(this)" min="0"><span>Litres</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_l" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Liters (from imperial gallons)"><span>Litres</span></div></td>
                         </tr>
                         <tr data-factor="3.78541">
-                            <td><div class="input-with-unit"><input type="number" id="ct_ug" class="imperial" oninput="updateBidirectional(this)" min="0"><span>US Gal</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_ug" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="US gallons"><span>US Gal</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_l2" class="metric" oninput="updateBidirectional(this)" min="0"><span>Litres</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_l2" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Liters (from US gallons)"><span>Litres</span></div></td>
                         </tr>
                         <tr data-factor="0.946353">
-                            <td><div class="input-with-unit"><input type="number" id="ct_qt" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Quarts</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_qt" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Quarts"><span>Quarts</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_l3" class="metric" oninput="updateBidirectional(this)" min="0"><span>Litres</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_l3" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Liters (from quarts)"><span>Litres</span></div></td>
                         </tr>
                         <tr data-factor="0.473176">
-                            <td><div class="input-with-unit"><input type="number" id="ct_pt" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Pints</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_pt" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Pints"><span>Pints</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_l4" class="metric" oninput="updateBidirectional(this)" min="0"><span>Litres</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_l4" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Liters (from pints)"><span>Litres</span></div></td>
                         </tr>
                         <tr data-factor="28.4131">
-                            <td><div class="input-with-unit"><input type="number" id="ct_fo" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Fl. oz</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_fo" aria-label="Fluid ounces" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Fl. oz</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_ml" class="metric" oninput="updateBidirectional(this)" min="0"><span>mL</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_ml" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Milliliters"><span>mL</span></div></td>
                         </tr>
                         <tr data-factor="2.54">
-                            <td><div class="input-with-unit"><input type="number" id="ct_in" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Inches</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_in" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Inches"><span>Inches</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_cm3" class="metric" oninput="updateBidirectional(this)" min="0"><span>cm</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_cm3" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Centimeters"><span>cm</span></div></td>
                         </tr>
                         <tr data-factor="28.3495">
-                            <td><div class="input-with-unit"><input type="number" id="ct_oz" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Ounces</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_oz" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Ounces"><span>Ounces</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_gr" class="metric" oninput="updateBidirectional(this)" min="0"><span>Grams</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_gr" aria-label="Grams" class="metric" oninput="updateBidirectional(this)" min="0"><span>Grams</span></div></td>
                         </tr>
                         <tr data-factor="0.453592">
-                            <td><div class="input-with-unit"><input type="number" id="ct_lb" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Pounds</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_lb" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Pounds"><span>Pounds</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_kg" class="metric" oninput="updateBidirectional(this)" min="0"><span>kg</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_kg" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Kilograms"><span>kg</span></div></td>
                         </tr>
                         <tr data-factor="0.907185">
-                            <td><div class="input-with-unit"><input type="number" id="ct_st" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Short Tons</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_st" aria-label="Short tons" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Short Tons</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_mt" class="metric" oninput="updateBidirectional(this)" min="0"><span>Metric Tons</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_mt" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Metric tonnes"><span>Metric Tons</span></div></td>
                         </tr>
                         <tr data-factor="0.092903">
-                            <td><div class="input-with-unit"><input type="number" id="ct_sf" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Sq. Feet</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_sf" class="imperial" oninput="updateBidirectional(this)" min="0" aria-label="Square feet"><span>Sq. Feet</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_sm" class="metric" oninput="updateBidirectional(this)" min="0"><span>Sq. m</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_sm" class="metric" oninput="updateBidirectional(this)" min="0" aria-label="Square meters"><span>Sq. m</span></div></td>
                         </tr>
                         <tr data-factor="0.9144">
-                            <td><div class="input-with-unit"><input type="number" id="ct_yd" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Yards</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_yd" aria-label="Yards" class="imperial" oninput="updateBidirectional(this)" min="0"><span>Yards</span></div></td>
                             <td class="td-icon">↔</td>
-                            <td><div class="input-with-unit"><input type="number" id="ct_m2" class="metric" oninput="updateBidirectional(this)" min="0"><span>Metres</span></div></td>
+                            <td><div class="input-with-unit"><input type="number" id="ct_m2" aria-label="Meters (from yards)" class="metric" oninput="updateBidirectional(this)" min="0"><span>Metres</span></div></td>
                         </tr>
                     </tbody>
                 </table>
@@ -1184,20 +1259,20 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details oninput="calcApplicationRate()" onchange="calcApplicationRate()">
                 <summary>Application Rate Converter</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Convert fertilizer, pesticide, or seed application rates between any imperial and metric units.</p>
                 <label>Given Rate:</label>
                 <div class="input-row" style="margin-bottom: 10px;">
-                    <div style="flex: 0.5"><input type="number" id="rate_val" placeholder="Value (e.g. 1.5)" min="0"></div>
+                    <div style="flex: 0.5"><input type="number" id="rate_val" aria-label="Application rate value" placeholder="Value (e.g. 1.5)" min="0"></div>
                     <div>
-                        <select id="rate_n1">
+                        <select id="rate_n1" aria-label="Source numerator unit">
                             <optgroup label="Mass"><option value="mg">mg</option><option value="g">grams</option><option value="kg">kg</option><option value="oz">oz</option><option value="lb" selected>lb</option><option value="ton">Tons</option></optgroup>
                             <optgroup label="Volume"><option value="ml">mL</option><option value="L">Liters</option><option value="pt">pt</option><option value="qt">qt</option><option value="gal">gal</option></optgroup>
                         </select>
                     </div>
                     <div style="flex: 0.2; text-align: center; font-weight: bold; margin-bottom: 12px;">/</div>
                     <div>
-                        <select id="rate_d1">
+                        <select id="rate_d1" aria-label="Source denominator unit">
                             <option value="ft2">sq ft</option><option value="yd2">sq yd</option><option value="acre" selected>acre</option><option value="m2">m²</option><option value="ha">hectare</option>
                         </select>
                     </div>
@@ -1205,14 +1280,14 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                 <label>Convert To:</label>
                 <div class="input-row">
                     <div>
-                        <select id="rate_n2">
+                        <select id="rate_n2" aria-label="Target numerator unit">
                             <optgroup label="Mass"><option value="mg">mg</option><option value="g">grams</option><option value="kg" selected>kg</option><option value="oz">oz</option><option value="lb">lb</option><option value="ton">Tons</option></optgroup>
                             <optgroup label="Volume"><option value="ml">mL</option><option value="L">Liters</option><option value="pt">pt</option><option value="qt">qt</option><option value="gal">gal</option></optgroup>
                         </select>
                     </div>
                     <div style="flex: 0.2; text-align: center; font-weight: bold; margin-bottom: 12px;">/</div>
                     <div>
-                        <select id="rate_d2">
+                        <select id="rate_d2" aria-label="Target denominator unit">
                             <option value="ft2">sq ft</option><option value="yd2">sq yd</option><option value="acre">acre</option><option value="m2">m²</option><option value="ha" selected>hectare</option>
                         </select>
                     </div>
@@ -1220,7 +1295,7 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                 <div class="result-box" id="box-appRate">
                     <div class="result-line"><span class="result-label">Converted Rate</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
         </div>
@@ -1230,66 +1305,66 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details oninput="calcGlazing()" onchange="calcGlazing()">
                 <summary>Glazing Material Heat Loss</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate the hourly heat loss (BTUH) escaping specifically through glazing materials.</p>
                 <div class="input-row">
-                    <div><label>Area:</label><input type="number" id="gz_a" placeholder="2112" min="0"></div>
-                    <div><label>Unit:</label><select id="gz_u"><option value="ft2">ft²</option><option value="m2">m²</option><option value="yd2">yd²</option></select></div>
+                    <div><label for="gz_a">Area:</label><input type="number" id="gz_a" placeholder="2112" min="0"></div>
+                    <div><label for="gz_u">Unit:</label><select id="gz_u"><option value="ft2">ft²</option><option value="m2">m²</option><option value="yd2">yd²</option></select></div>
                 </div>
-                <label>Glazing U-Value:</label><input type="number" id="gz_uv" placeholder="0.7" min="0" step="any">
+                <label for="gz_uv">Glazing U-Value:</label><input type="number" id="gz_uv" placeholder="0.7" min="0" step="any">
                 <div class="input-row">
-                    <div><label>Inside (°F/°C):</label><input type="number" id="gz_it" placeholder="70" step="any"></div>
-                    <div><label>Outside (°F/°C):</label><input type="number" id="gz_ot" placeholder="40" step="any"></div>
+                    <div><label for="gz_it">Inside (°F/°C):</label><input type="number" id="gz_it" placeholder="70" step="any"></div>
+                    <div><label for="gz_ot">Outside (°F/°C):</label><input type="number" id="gz_ot" placeholder="40" step="any"></div>
                 </div>
-                <label>Temp Unit:</label>
+                <label for="gz_tu">Temp Unit:</label>
                 <select id="gz_tu"><option value="F">°F</option><option value="C">°C</option></select>
                 <div class="result-box" id="box-gzLoss">
                     <div class="result-line"><span class="result-label">Hourly Glazing Loss</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcGreenhouseHeat()" onchange="calcGreenhouseHeat()">
                 <summary>Total Greenhouse Heat Needs</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Determine the required heater size (BTU) based on greenhouse dimensions and temp targets.</p>
                 <div class="input-row">
-                    <div><label>Width:</label><input type="number" id="gh_w" placeholder="30" min="0"></div>
-                    <div><label>Length:</label><input type="number" id="gh_l" placeholder="120" min="0"></div>
+                    <div><label for="gh_w">Width:</label><input type="number" id="gh_w" placeholder="30" min="0"></div>
+                    <div><label for="gh_l">Length:</label><input type="number" id="gh_l" placeholder="120" min="0"></div>
                 </div>
-                <label>Dim Unit:</label>
+                <label for="gh_du">Dim Unit:</label>
                 <select id="gh_du"><option value="ft">ft</option><option value="m">m</option><option value="yd">yd</option></select>
                 <div class="input-row">
-                    <div><label>Inside Temp:</label><input type="number" id="gh_it" placeholder="70" step="any"></div>
-                    <div><label>Outside Temp:</label><input type="number" id="gh_ot" placeholder="9" step="any"></div>
+                    <div><label for="gh_it">Inside Temp:</label><input type="number" id="gh_it" placeholder="70" step="any"></div>
+                    <div><label for="gh_ot">Outside Temp:</label><input type="number" id="gh_ot" placeholder="9" step="any"></div>
                 </div>
-                <label>Temp Unit:</label>
+                <label for="gh_tu">Temp Unit:</label>
                 <select id="gh_tu"><option value="F">°F</option><option value="C">°C</option></select>
-                <label>Avg. Structure U-Value:</label><input type="number" id="gh_uv" placeholder="1.2" min="0" step="any">
+                <label for="gh_uv">Avg. Structure U-Value:</label><input type="number" id="gh_uv" placeholder="1.2" min="0" step="any">
                 <div class="result-box" id="box-ghBtu">
                     <div class="result-line"><span class="result-label">Heater Size Required</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcVent()" onchange="calcVent()">
                 <summary>Greenhouse Vent Needs</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate the fan ventilation requirement (cfm) based on floor area.</p>
                 <div class="input-row">
-                    <div><label>Length:</label><input type="number" id="gv_l" placeholder="100" min="0"></div>
-                    <div><label>Width:</label><input type="number" id="gv_w" placeholder="30" min="0"></div>
+                    <div><label for="gv_l">Length:</label><input type="number" id="gv_l" placeholder="100" min="0"></div>
+                    <div><label for="gv_w">Width:</label><input type="number" id="gv_w" placeholder="30" min="0"></div>
                 </div>
-                <label>Dim Unit:</label>
+                <label for="gv_du">Dim Unit:</label>
                 <select id="gv_du"><option value="ft">ft</option><option value="m">m</option><option value="yd">yd</option></select>
                 <div class="input-row">
-                    <div><label>CFM per Unit:</label><input type="number" id="gv_cfm" placeholder="8" min="0"></div>
-                    <div><label>Area Unit:</label><select id="gv_cu"><option value="cfm/ft2">cfm/ft²</option><option value="cfm/m2">cfm/m²</option><option value="cfm/yd2">cfm/yd²</option></select></div>
+                    <div><label for="gv_cfm">CFM per Unit:</label><input type="number" id="gv_cfm" placeholder="8" min="0"></div>
+                    <div><label for="gv_cu">Area Unit:</label><select id="gv_cu"><option value="cfm/ft2">cfm/ft²</option><option value="cfm/m2">cfm/m²</option><option value="cfm/yd2">cfm/yd²</option></select></div>
                 </div>
                 <div class="result-box" id="box-gvCfm">
                     <div class="result-line"><span class="result-label">Min Ventilation Needed</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
         </div>
@@ -1299,17 +1374,17 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
             <details oninput="calcH2O2()" onchange="calcH2O2()">
                 <summary>H₂O₂ Dilution Calculator</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Enter water volume, H₂O₂ strength, and use case to generate precise application amounts.</p>
                 <div class="input-row">
-                    <div><label>Water Vol:</label><input type="number" id="hp_v" placeholder="10" min="0"></div>
-                    <div><label>Unit:</label><select id="hp_u"><option value="liters">Liters</option><option value="gallons">Gallons</option></select></div>
+                    <div><label for="hp_v">Water Vol:</label><input type="number" id="hp_v" placeholder="10" min="0"></div>
+                    <div><label for="hp_u">Unit:</label><select id="hp_u"><option value="liters">Liters</option><option value="gallons">Gallons</option></select></div>
                 </div>
-                <label>H₂O₂ Strength (%):</label>
+                <label for="hp_s">H₂O₂ Strength (%):</label>
                 <select id="hp_s">
                     <option value="3">3% (Pharmacy)</option><option value="6">6%</option><option value="12">12%</option><option value="35">35% (Food Grade)</option>
                 </select>
-                <label>Target Use Case:</label>
+                <label for="hp_use">Target Use Case:</label>
                 <select id="hp_use" onchange="toggleCropHP()">
                     <option value="disinfection" selected>Disinfection (General Water Treatment)</option>
                     <option value="algae">Algae Control in Ponds</option>
@@ -1325,29 +1400,29 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                     <option value="sterilization">Tool Sterilization</option>
                 </select>
                 <div id="cropSelectionHP" style="display: none;">
-                    <label>Select Crop Target:</label><select id="hp_crop"></select>
+                    <label for="hp_crop">Select Crop Target:</label><select id="hp_crop"></select>
                 </div>
                 <div class="result-box" id="box-hpRes">
                     <div class="result-line"><span class="result-label">H₂O₂ Required</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcStorage()" onchange="calcStorage()">
                 <summary>Annual Water Storage</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate how many days your reservoir will last based on total capacity and daily usage.</p>
                 <div class="input-row">
-                    <div><label>Total Capacity:</label><input type="number" id="st_cap" placeholder="70000" min="0"></div>
-                    <div><label>Capacity Unit:</label>
+                    <div><label for="st_cap">Total Capacity:</label><input type="number" id="st_cap" placeholder="70000" min="0"></div>
+                    <div><label for="st_cap_u">Capacity Unit:</label>
                          <select id="st_cap_u">
                              <option value="m3">m³</option><option value="L">Liters</option><option value="gal">US Gallons</option>
                          </select>
                     </div>
                 </div>
                 <div class="input-row">
-                    <div><label>Daily Usage Rate:</label><input type="number" id="st_use" placeholder="360" min="0"></div>
-                    <div><label>Usage Unit:</label>
+                    <div><label for="st_use">Daily Usage Rate:</label><input type="number" id="st_use" placeholder="360" min="0"></div>
+                    <div><label for="st_use_u">Usage Unit:</label>
                          <select id="st_use_u">
                              <option value="m3">m³/day</option><option value="L">Liters/day</option><option value="gal">Gallons/day</option>
                          </select>
@@ -1356,23 +1431,23 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
                 <div class="result-box" id="box-stDays">
                     <div class="result-line"><span class="result-label">Estimated Capacity</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
             <details oninput="calcIrrig()" onchange="calcIrrig()">
                 <summary>Irrigation Water Requirement</summary>
-                <button class="btn-clear" onclick="clearCard(this)">Clear</button>
+                <button type="button" class="btn-clear" onclick="clearCard(this)">Clear</button>
                 <p class="desc">Calculate total daily water usage based on field area and water volume per square meter.</p>
                 <div class="input-row">
-                    <div><label>Field Area:</label><input type="number" id="ir_a" placeholder="18" min="0"></div>
-                    <div><label>Unit:</label><select id="ir_u"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option></select></div>
+                    <div><label for="ir_a">Field Area:</label><input type="number" id="ir_a" placeholder="18" min="0"></div>
+                    <div><label for="ir_u">Unit:</label><select id="ir_u"><option value="m2">m²</option><option value="ft2">ft²</option><option value="acre">acre</option></select></div>
                 </div>
-                <label>Target Water Volume per m² (L):</label>
+                <label for="ir_v">Target Water Volume per m² (L):</label>
                 <input type="number" id="ir_v" placeholder="20" min="0">
                 <div class="result-box" id="box-irVol">
                     <div class="result-line"><span class="result-label">Daily Water Target</span><span class="result-value">--</span></div>
                 </div>
-                <button class="btn-copy" onclick="copyResult(this)">Copy</button>
+                <button type="button" class="btn-copy" onclick="copyResult(this)">Copy</button>
             </details>
 
         </div>
@@ -1387,21 +1462,7 @@ body { font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Apple Col
 
 <script>
 // === THEME TOGGLE ===
-const themeToggleBtn = document.getElementById('themeToggleBtn');
-if (localStorage.getItem('theme') === 'dark') {
-    document.body.classList.add('dark-mode');
-    themeToggleBtn.innerHTML = '☀️';
-}
-themeToggleBtn.addEventListener('click', () => {
-    if (typeof window.toggleSiteTheme === 'function') {
-        window.toggleSiteTheme();
-        return;
-    }
-    document.body.classList.toggle('dark-mode');
-    const isDark = document.body.classList.contains('dark-mode');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    themeToggleBtn.innerHTML = isDark ? '☀️' : '🌙';
-});
+if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
 
 // === GLOBAL UTILITIES (Save/Load, Copy, Clear) ===
 function saveInputs() {
@@ -1457,9 +1518,9 @@ document.body.addEventListener('change', saveInputs);
 
 // === FETCH HEADER, SIDEBAR & FOOTER + INITIALIZE ===
 document.addEventListener("DOMContentLoaded", function(){
-    fetch("header.html?v=20261121i").then(r => r.text()).then(data => { document.getElementById("header-container").innerHTML = data; });
-    fetch("sidebar.html?v=20261121i").then(r => r.text()).then(data => { document.getElementById("sidebar-container").innerHTML = data; });
-    fetch("footer.html?v=20261121i").then(r => r.text()).then(data => { document.getElementById("footer-container").innerHTML = data; });
+    fetch("header.html?v=20261206a").then(r => r.text()).then(data => { document.getElementById("header-container").innerHTML = data; });
+    fetch("sidebar.html?v=20261212a").then(r => r.text()).then(data => { document.getElementById("sidebar-container").innerHTML = data; });
+    fetch("footer.html?v=20261206a").then(r => r.text()).then(data => { document.getElementById("footer-container").innerHTML = data; });
 
     const search = document.getElementById("calculatorSearch");
     search.addEventListener("input", function(){
@@ -2110,7 +2171,7 @@ function drawEilGraph(c, v, n, i, eilVal, areaU) {
     ctx.beginPath(); ctx.moveTo(padding, padding); ctx.lineTo(padding, canvas.height - padding); ctx.lineTo(canvas.width - padding, canvas.height - padding); ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
     ctx.font = "bold 16px Nunito Sans, sans-serif"; ctx.fillStyle = "#334155"; ctx.textAlign = "center";
     ctx.fillText(`Pest Density (N/${areaU})`, canvas.width/2, canvas.height - 10);
-    ctx.font = "14px Nunito Sans, sans-serif"; ctx.fillStyle = "#64748b"; 
+    ctx.font = "14px Nunito Sans, sans-serif"; ctx.fillStyle = "#475569"; 
     ctx.fillText("0", padding, canvas.height - 35);
     ctx.fillText(maxX.toFixed(0), canvas.width - padding, canvas.height - 35);
     ctx.textAlign = "right";
@@ -2435,7 +2496,7 @@ document.addEventListener("DOMContentLoaded", function() {
             <div style="font-size:0.85rem; color:#15803d;">Recommended baseline: ${preset.nutrientPct}% Nutrient | Target Rate: ${preset.desiredRate} | Default Area: ${preset.area} m²</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" id="applyCropPresetBtn" style="background:#166534; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:800; cursor:pointer;">⚡ Auto-Fill Fertilizer Inputs</button>
+            <button type="button" id="applyCropPresetBtn" style="background:#166534; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:800; cursor:pointer;">Auto-Fill Fertilizer Inputs</button>
             <a href="bios.html?plant=${encodeURIComponent(cropParam)}" style="background:#fff; color:#166534; border:1px solid #166534; padding:8px 14px; border-radius:8px; font-weight:800; text-decoration:none;">⬅ Back to ${cropParam} Profile</a>
         </div>
     `;

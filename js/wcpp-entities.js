@@ -288,7 +288,7 @@
 
   function loadInsectProfiles() {
     if (CACHE.insectProfiles) return CACHE.insectProfiles;
-    CACHE.insectProfiles = fetchJsonOnce("insectProfilesRaw", "/data/insect_profiles.json?v=20261220l").then(function (data) {
+    CACHE.insectProfiles = fetchJsonOnce("insectProfilesRaw", "/data/insect_profiles.json?v=20261220m").then(function (data) {
       return (data && typeof data === "object") ? data : {};
     }).catch(function () { return {}; });
     return CACHE.insectProfiles;

@@ -1414,6 +1414,11 @@
             String(a.name || a.latin || '').localeCompare(String(b.name || b.latin || '')),
           )
         : [];
+      const associatedLinks = Array.isArray(details['Associated Plant Links'])
+        ? [...details['Associated Plant Links']].sort((a, b) =>
+            String(a.name || a.latin || '').localeCompare(String(b.name || b.latin || '')),
+          )
+        : [];
       const visitedTotal = Number(details['Visited Plants Total']) || visitedLinks.length;
 
       // Build plant-style extensive categorized trait sections for fauna
@@ -1833,7 +1838,7 @@
                   </section>`,
                 )
                 .join('')}`
-            : morphChips.length || habChips.length || hostLinks.length
+            : morphChips.length || habChips.length || hostLinks.length || associatedLinks.length
               ? `<div class="fe-taxa-modal-tags">
                   ${
                     morphChips.length
@@ -1855,18 +1860,30 @@
                           .join('')}</div></div>`
                       : ''
                   }
-                  ${
-                    hostLinks.length
-                      ? `<div class="fe-taxa-tag-row"><span class="fe-taxa-tag-label">Host Plants:</span><div class="fe-taxa-tag-list">${hostLinks
-                          .map((hp) => {
-                            const href = hp.slug
-                              ? `/plants.html?plant=${encodeURIComponent(hp.slug)}`
-                              : `/plants.html?q=${encodeURIComponent(hp.latin || hp.name)}`;
-                            return `<a href="${href}" class="fe-taxa-chip fe-taxa-chip-btn" style="text-decoration:none;">${esc(hp.name)}${hp.latin && hp.latin !== hp.name ? ` <em>(${esc(hp.latin)})</em>` : ''}</a>`;
-                          })
-                          .join('')}</div></div>`
-                      : ''
-                  }
+                  ${[
+                    hostLinks.length ? { label: 'Host Plants', list: hostLinks } : null,
+                    associatedLinks.length ? { label: 'Associated Plants', list: associatedLinks } : null,
+                  ]
+                    .filter(Boolean)
+                    .map(({ label, list }) => {
+                      const CAP = 24;
+                      const pillsHtml = list
+                        .map((hp, idx) => {
+                          const href = hp.slug
+                            ? `/plants.html?plant=${encodeURIComponent(hp.slug)}`
+                            : `/plants.html?q=${encodeURIComponent(hp.latin || hp.name)}`;
+                          const cleanName = capChip(hp.name);
+                          const extraAttr = idx >= CAP ? ' data-extra-plant="1" hidden' : '';
+                          return `<a href="${href}" class="fe-token-pill"${extraAttr} style="text-decoration:none;" title="Open ${esc(cleanName)} plant profile">${esc(cleanName)}${hp.latin && hp.latin !== hp.name ? ` <em style="opacity:0.78;font-weight:500;">(${esc(hp.latin)})</em>` : ''}</a>`;
+                        })
+                        .join('');
+                      const toggleBtn =
+                        list.length > CAP
+                          ? `<button type="button" class="fe-token-pill" data-toggle-plants data-count="${list.length}" aria-expanded="false" style="font-weight:700;">Show all ${list.length} plants</button>`
+                          : '';
+                      return `<div class="fe-taxa-tag-row"><span class="fe-taxa-tag-label">${esc(label)}:</span><div class="fe-pill-list">${pillsHtml}${toggleBtn}</div></div>`;
+                    })
+                    .join('')}
                 </div>`
               : ''
         }

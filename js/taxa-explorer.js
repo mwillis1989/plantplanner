@@ -2443,9 +2443,9 @@
         if (/^\d+$/.test(urlTaxon)) {
           openTaxonModal(urlTaxon);
         } else {
-          const cleanSlug = urlTaxon.replace(/^fauna:/i, '').trim();
+          const cleanSlug = urlTaxon.replace(/^(?:fauna|fungi|algae|bryophytes|slime_molds):/i, '').trim();
           const searchQ = cleanSlug.replace(/-/g, ' ');
-          fetch('/api/taxa?group=fauna&q=' + encodeURIComponent(searchQ) + '&limit=10')
+          fetch('/api/taxa?group=' + encodeURIComponent(urlGroup) + '&q=' + encodeURIComponent(searchQ) + '&limit=10')
             .then(r => r.ok ? r.json() : null)
             .then(data => {
               const items = (data && data.items) || [];

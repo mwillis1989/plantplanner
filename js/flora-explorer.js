@@ -243,15 +243,18 @@
   let _p212MapCache = null;
   let _cropMapCache = null;
   let _insectCommonMap = {};
+  let _plantFungiLinksMap = {};
 
   async function ensureDetailDatasets(plant) {
     if (!_detailDatasetsPromise) {
       _detailDatasetsPromise = Promise.all([
         fetchJson('./data/plants_bc_native.json?v=' + DATA_VER).catch(() => []),
         fetchJson('./data/garden_crops.json?v=' + DATA_VER).catch(() => ({ columns: [], rows: [] })),
-        fetchJson('./data/insect_common_names.json?v=' + DATA_VER).catch(() => ({}))
-      ]).then(([plants212, cropsData, insectNames]) => {
+        fetchJson('./data/insect_common_names.json?v=' + DATA_VER).catch(() => ({})),
+        fetchJson('./data/plant_fungi_links.json?v=' + DATA_VER).catch(() => ({}))
+      ]).then(([plants212, cropsData, insectNames, fungiLinks]) => {
         _insectCommonMap = (insectNames && typeof insectNames === 'object') ? insectNames : {};
+        _plantFungiLinksMap = (fungiLinks && typeof fungiLinks === 'object') ? fungiLinks : {};
         cropColumns = Array.isArray(cropsData.columns) ? cropsData.columns : [];
         _p212MapCache = new Map();
         const p212Arr = Array.isArray(plants212) ? plants212 : Object.values(plants212 || {});
@@ -3078,6 +3081,26 @@
     const parsedBees = isPopulated(n.Common_Bee_Visitors) ? parseBeeVisitors(n.Common_Bee_Visitors) : null;
     const hostInsectsRaw = pickFirst(n.Host_Bees_Insects_Damage, c['Host Bees & Insects (Genus species & Damage)']);
     const parsedHostInsects = isPopulated(hostInsectsRaw) ? parseHostInsects(hostInsectsRaw) : null;
+    const fungiLinks = (_plantFungiLinksMap && plant && plant.slug && Array.isArray(_plantFungiLinksMap[plant.slug]))
+      ? _plantFungiLinksMap[plant.slug]
+      : [];
+    const renderFungiLinksHtml = (list) => {
+      if (!list.length) return '';
+      const CAP = 24;
+      const pills = list.map((item, idx) => {
+        const grp = item.group === 'algae' ? 'algae' : 'fungi';
+        const href = '/plants.html?group=' + encodeURIComponent(grp) + '&taxon=' + encodeURIComponent(item.slug);
+        const label = item.name
+          ? esc(item.name) + ' (<em>' + esc(item.sci) + '</em>)'
+          : '<em>' + esc(item.sci) + '</em>';
+        const extra = idx >= CAP ? ' hidden data-extra-fungi="1"' : '';
+        return '<a class="fe-token-pill" href="' + esc(href) + '"' + extra + '>' + label + '</a>';
+      }).join('');
+      const toggle = list.length > CAP
+        ? '<button type="button" class="fe-token-pill fe-more-toggle" data-toggle-fungi-links aria-expanded="false">Show all ' + list.length + ' species</button>'
+        : '';
+      return '<div class="fe-pill-list">' + pills + toggle + '</div>';
+    };
     const wildlifeRows = [
       { label: 'Pollinators Attracted', val: joinUnique([n.Pollinators, x.Supplemental_Attracts, x.Pollinators, c['Pollinators Attracted']], '; '), tokens: true, filterKey: 'tag' },
       { label: 'Common Bee Families', val: parsedBees && parsedBees.families.length ? parsedBees.families.map(f => f.label).join('; ') : '', html: parsedBees ? renderBeeFamiliesHtml(parsedBees) : '' },
@@ -3090,7 +3113,8 @@
       { label: 'Mammals & Wildlife Browse', val: n.Mammals_Browse_Wildlife, html: isPopulated(n.Mammals_Browse_Wildlife) ? renderWildlifeBrowseHtml(n.Mammals_Browse_Wildlife) : '' },
       { label: 'Natural Predators Attracted', val: c['Natural Predators Attracted'], tokens: true, filterKey: 'tag' },
       { label: 'Host Insect Families', val: parsedHostInsects && parsedHostInsects.families.length ? parsedHostInsects.families.join('; ') : '', html: parsedHostInsects ? renderHostInsectFamiliesHtml(parsedHostInsects) : '' },
-      { label: 'Host Bees & Insects', val: hostInsectsRaw, html: parsedHostInsects ? renderHostInsectsList(parsedHostInsects) : '' }
+      { label: 'Host Bees & Insects', val: hostInsectsRaw, html: parsedHostInsects ? renderHostInsectsList(parsedHostInsects) : '' },
+      { label: 'Associated BC Fungi & Algae', val: fungiLinks.length ? fungiLinks.map(e => e.name || e.sci).join('; ') : '', html: fungiLinks.length ? renderFungiLinksHtml(fungiLinks) : '' }
     ].filter(r => isPopulated(r.val) || isPopulated(r.html));
 
     // Section 5: Companion Planting & Garden IPM
@@ -3936,6 +3960,18 @@
 
     els.profileView.querySelectorAll('button[data-jump]').forEach(btn => {
       btn.addEventListener('click', () => openProfileBySlug(btn.getAttribute('data-jump'), true));
+    });
+
+    els.profileView.querySelectorAll('[data-toggle-fungi-links]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const listEl = btn.closest('.fe-pill-list');
+        if (!listEl) return;
+        const extras = listEl.querySelectorAll('[data-extra-fungi="1"]');
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        extras.forEach(el => { el.hidden = expanded; });
+        btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        btn.textContent = expanded ? ('Show all ' + (24 + extras.length) + ' species') : 'Show fewer';
+      });
     });
 
     // Admin / Curator full-profile editor

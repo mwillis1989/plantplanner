@@ -175,6 +175,41 @@
       position: relative;
       flex: 1 1 320px;
     }
+    .fe-search-wrap .fe-search-input { padding-right: 40px; }
+    .fe-search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 30px;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: #475569;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .fe-search-clear:hover,
+    .fe-search-clear:focus-visible {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    body.dark-mode .fe-search-clear { color: #cbd5e1; }
+    body.dark-mode .fe-search-clear:hover { background: #334155; color: #f8fafc; }
+    .fe-more-filters-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color, #e2e8f0);
+    }
+    .fe-more-filters-panel[hidden] { display: none !important; }
     .fe-search-icon {
       position: absolute;
       left: 14px;
@@ -3319,6 +3354,7 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <input type="search" id="feSearchInput" class="fe-search-input" placeholder="Search by common name, Latin name, or family (e.g. Salal, Tomato, Acer)…" autocomplete="off" aria-label="Search plants" />
+            <button type="button" id="feSearchClear" class="fe-search-clear" aria-label="Clear plant search" hidden>&times;</button>
           </div>
           <div class="fe-scope-group" role="group" aria-label="Plant collection scope">
             <button type="button" class="fe-scope-btn" id="feScopeAll" aria-pressed="true">
@@ -3338,16 +3374,17 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <input type="search" id="feTaxaSearchInput" class="fe-search-input" placeholder="Search BC taxa…" autocomplete="off" aria-label="Search BC taxa" />
+            <button type="button" id="feTaxaSearchClear" class="fe-search-clear" aria-label="Clear BC taxa search" hidden>&times;</button>
           </div>
         </div>
       </section>
 
       <div id="fePlantsBody">
       <div class="fe-filters-bar">
-        <select id="feCultivarSelect" class="fe-select" aria-label="Filter cultivars">
-          <option value="">All (Species &amp; Cultivars)</option>
-          <option value="hide">Hide Cultivars</option>
-          <option value="only">Only Cultivars</option>
+        <select id="feOriginSelect" class="fe-select" aria-label="Filter by origin and native range">
+          <option value="">All Origins</option>
+          <option value="native">Native to BC</option>
+          <option value="introduced">Introduced in BC</option>
         </select>
 
         <select id="feTypeSelect" class="fe-select" aria-label="Filter by plant type">
@@ -3378,72 +3415,6 @@
           <option value="Wet">Wet / Bog</option>
         </select>
 
-        <select id="feSoilSelect" class="fe-select" aria-label="Filter by soil texture">
-          <option value="">All Soil Textures</option>
-          <option value="Clay">Clay</option>
-          <option value="Loam">Loam</option>
-          <option value="Sand">Sand</option>
-          <option value="Chalk">Chalk</option>
-        </select>
-
-        <select id="feMaintSelect" class="fe-select" aria-label="Filter by maintenance level">
-          <option value="">All Maintenance</option>
-          <option value="Low">Low Maintenance</option>
-          <option value="Medium">Medium Maintenance</option>
-          <option value="High">High Maintenance</option>
-        </select>
-
-        <select id="feFoliageSelect" class="fe-select" aria-label="Filter by foliage persistence">
-          <option value="">All Foliage</option>
-          <option value="Evergreen">Evergreen</option>
-          <option value="Semi-Evergreen">Semi-Evergreen</option>
-          <option value="Deciduous">Deciduous</option>
-        </select>
-
-        <select id="feFeatureSelect" class="fe-select" aria-label="Filter by special features">
-          <option value="">All Features</option>
-          <option value="Deer Resistant">Deer Resistant</option>
-          <option value="Drought Tolerant">Drought Tolerant</option>
-          <option value="Pollinator">Pollinator Friendly</option>
-          <option value="Fragrant">Fragrant</option>
-          <option value="Showy">Showy</option>
-        </select>
-
-        <select id="feZoneSelect" class="fe-select" aria-label="Filter by Canadian hardiness zone">
-          <option value="">All Hardiness Zones</option>
-          <option value="1">Zone 1</option>
-          <option value="2">Zone 2</option>
-          <option value="3">Zone 3</option>
-          <option value="4">Zone 4</option>
-          <option value="5">Zone 5</option>
-          <option value="6">Zone 6</option>
-          <option value="7">Zone 7</option>
-          <option value="8">Zone 8</option>
-          <option value="9">Zone 9</option>
-        </select>
-
-        <select id="feOriginSelect" class="fe-select" aria-label="Filter by origin and native range">
-          <option value="">All Origins</option>
-          <option value="native">Native to BC</option>
-          <option value="introduced">Introduced in BC</option>
-        </select>
-
-        <select id="feCdcSelect" class="fe-select" aria-label="Filter by BC Conservation Status">
-          <option value="">All BC Conservation Status</option>
-          <option value="yellow">Yellow — Secure</option>
-          <option value="blue">Blue — Special Concern</option>
-          <option value="red">Red — Endangered / Threatened</option>
-          <option value="exotic">Exotic</option>
-        </select>
-
-        <select id="feHeightSelect" class="fe-select" aria-label="Filter by mature height">
-          <option value="">All Heights</option>
-          <option value="groundcover">Groundcover (&lt; 30 cm)</option>
-          <option value="low">Low (30–90 cm)</option>
-          <option value="medium">Medium (90–180 cm)</option>
-          <option value="tall">Tall (&gt; 180 cm)</option>
-        </select>
-
         <select id="feSortSelect" class="fe-select" aria-label="Sort results">
           <option value="relevance">Sort: Featured &amp; Relevance</option>
           <option value="common">Sort: Common Name (A–Z)</option>
@@ -3457,7 +3428,77 @@
           <span>Favourites</span>
         </button>
 
+        <button type="button" class="fe-btn-secondary" id="feMoreFiltersBtn" aria-expanded="false" aria-controls="feMoreFiltersPanel" style="padding: 7px 14px; font-size: 0.85rem;">More Filters</button>
+
         <button type="button" class="fe-btn-secondary" id="feResetBtn" style="padding: 7px 14px; font-size: 0.85rem;">Reset</button>
+
+        <div id="feMoreFiltersPanel" class="fe-more-filters-panel" hidden>
+          <select id="feCultivarSelect" class="fe-select" aria-label="Filter cultivars">
+            <option value="">All (Species &amp; Cultivars)</option>
+            <option value="hide">Hide Cultivars</option>
+            <option value="only">Only Cultivars</option>
+          </select>
+
+          <select id="feSoilSelect" class="fe-select" aria-label="Filter by soil texture">
+            <option value="">All Soil Textures</option>
+            <option value="Clay">Clay</option>
+            <option value="Loam">Loam</option>
+            <option value="Sand">Sand</option>
+            <option value="Chalk">Chalk</option>
+          </select>
+
+          <select id="feMaintSelect" class="fe-select" aria-label="Filter by maintenance level">
+            <option value="">All Maintenance</option>
+            <option value="Low">Low Maintenance</option>
+            <option value="Medium">Medium Maintenance</option>
+            <option value="High">High Maintenance</option>
+          </select>
+
+          <select id="feFoliageSelect" class="fe-select" aria-label="Filter by foliage persistence">
+            <option value="">All Foliage</option>
+            <option value="Evergreen">Evergreen</option>
+            <option value="Semi-Evergreen">Semi-Evergreen</option>
+            <option value="Deciduous">Deciduous</option>
+          </select>
+
+          <select id="feFeatureSelect" class="fe-select" aria-label="Filter by special features">
+            <option value="">All Features</option>
+            <option value="Deer Resistant">Deer Resistant</option>
+            <option value="Drought Tolerant">Drought Tolerant</option>
+            <option value="Pollinator">Pollinator Friendly</option>
+            <option value="Fragrant">Fragrant</option>
+            <option value="Showy">Showy</option>
+          </select>
+
+          <select id="feZoneSelect" class="fe-select" aria-label="Filter by Canadian hardiness zone">
+            <option value="">All Hardiness Zones</option>
+            <option value="1">Zone 1</option>
+            <option value="2">Zone 2</option>
+            <option value="3">Zone 3</option>
+            <option value="4">Zone 4</option>
+            <option value="5">Zone 5</option>
+            <option value="6">Zone 6</option>
+            <option value="7">Zone 7</option>
+            <option value="8">Zone 8</option>
+            <option value="9">Zone 9</option>
+          </select>
+
+          <select id="feCdcSelect" class="fe-select" aria-label="Filter by BC Conservation Status">
+            <option value="">All BC Conservation Status</option>
+            <option value="yellow">Yellow — Secure</option>
+            <option value="blue">Blue — Special Concern</option>
+            <option value="red">Red — Endangered / Threatened</option>
+            <option value="exotic">Exotic</option>
+          </select>
+
+          <select id="feHeightSelect" class="fe-select" aria-label="Filter by mature height">
+            <option value="">All Heights</option>
+            <option value="groundcover">Groundcover (&lt; 30 cm)</option>
+            <option value="low">Low (30–90 cm)</option>
+            <option value="medium">Medium (90–180 cm)</option>
+            <option value="tall">Tall (&gt; 180 cm)</option>
+          </select>
+        </div>
       </div>
 
       <div class="fe-bloom-row" id="feBloomBar" role="group" aria-label="Filter by bloom months (select multiple)">
@@ -3546,7 +3587,7 @@
       if (el) el.innerHTML = d;
     }).catch(() => {});
   </script>
-  <script src="./js/flora-explorer.js?v=20261220q" defer></script>
-  <script src="./js/taxa-explorer.js?v=20261220r" defer></script>
+  <script src="./js/flora-explorer.js?v=20261220u" defer></script>
+  <script src="./js/taxa-explorer.js?v=20261220u" defer></script>
 </body>
 </html>

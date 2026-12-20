@@ -538,14 +538,70 @@
     "predatory mites": "phytoseiulus-persimilis",
     "nematode": "steinernema-feltiae",
     "nematodes": "steinernema-feltiae",
-    "hoverfly": "episyrphus-balteatus",
-    "hoverflies": "episyrphus-balteatus",
-    "syrphid fly": "episyrphus-balteatus",
+    "hoverfly": "eupeodes-americanus",
+    "hoverflies": "eupeodes-americanus",
+    "syrphid fly": "eupeodes-americanus",
+    "syrphid flies": "eupeodes-americanus",
+    "parasitoid wasp": "aphidius-colemani",
+    "parasitoid wasps": "aphidius-colemani",
+    "damsel bug": "nabis-americoferus",
+    "damsel bugs": "nabis-americoferus",
+    "brown lacewing": "micromus-variegatus",
+    "brown lacewings": "micromus-variegatus",
+    "lady beetle": "hippodamia-convergens",
+    "lady beetles": "hippodamia-convergens",
     "pirate bug": "orius-insidiosus",
     "minute pirate bug": "orius-insidiosus",
     "rove beetle": "dalotia-coriaria",
     "tachinid fly": "tachinidae-overview",
     "tachinid flies": "tachinidae-overview"
+  };
+
+  var INSECT_COMMON_ALIASES = {
+    "mason bee": "osmia lignaria",
+    "mason bees": "osmia lignaria",
+    "orchard mason bee": "osmia lignaria",
+    "blue orchard bee": "osmia lignaria",
+    "leafcutter bee": "megachile",
+    "leafcutter bees": "megachile",
+    "sweat bee": "halictus",
+    "sweat bees": "halictus",
+    "mining bee": "andrena",
+    "mining bees": "andrena",
+    "native solitary bees": "osmia lignaria",
+    "solitary bee": "osmia lignaria",
+    "solitary bees": "osmia lignaria",
+    "native bee": "andrena",
+    "native bees": "andrena",
+    "western tiger swallowtail": "papilio rutulus",
+    "tiger swallowtail": "papilio rutulus",
+    "swallowtail": "papilio rutulus",
+    "swallowtails": "papilio rutulus",
+    "anise swallowtail": "papilio zelicaon",
+    "pale swallowtail": "papilio eurymedon",
+    "monarch butterfly": "danaus plexippus",
+    "monarch": "danaus plexippus",
+    "monarchs": "danaus plexippus",
+    "painted lady": "vanessa cardui",
+    "red admiral": "vanessa atalanta",
+    "mourning cloak": "nymphalis antiopa",
+    "lorquin's admiral": "limenitis lorquini",
+    "cabbage white": "pieris rapae",
+    "echo azure": "celastrina echo",
+    "spring azure": "celastrina echo",
+    "silvery blue": "glaucopsyche lygdamus",
+    "checkerspot": "euphydryas",
+    "checkerspots": "euphydryas",
+    "fritillary": "speyeria",
+    "fritillaries": "speyeria",
+    "polyphemus moth": "antheraea polyphemus",
+    "white-lined sphinx": "hyles lineata",
+    "sphinx moth": "hyles lineata",
+    "western tent caterpillar": "malacosoma californica",
+    "tent caterpillar": "malacosoma californica",
+    "linden looper": "erannis tiliaria",
+    "butterflies": "papilio rutulus",
+    "butterfly": "papilio rutulus"
   };
 
   function resolveBio(idx, query) {
@@ -1570,11 +1626,13 @@
   function buildAutolinkTerms(wantBio, wantPlant) {
     var tasks = [
       wantBio ? loadBios() : Promise.resolve(null),
-      wantPlant ? loadPlants212() : Promise.resolve(null)
+      wantPlant ? loadPlants212() : Promise.resolve(null),
+      wantBio ? loadInsectNames() : Promise.resolve(null)
     ];
     return Promise.all(tasks).then(function (res) {
       var map = Object.create(null);
       var phrases = [];
+      var insectNames = res[2] || null;
       function addTerm(label, type, id, variant) {
         var clean = String(label || "").trim();
         var lo = clean.toLowerCase();
@@ -1603,6 +1661,15 @@
         });
       }
 
+      if (insectNames) {
+        Object.keys(INSECT_COMMON_ALIASES).forEach(function (k) {
+          var target = INSECT_COMMON_ALIASES[k];
+          if (insectNames[target]) {
+            addTerm(k, "insect", target, "bio");
+          }
+        });
+      }
+
       if (res[1] && res[1].list) {
         res[1].list.forEach(function (p) {
           var slug = p.URL_Slug || slugify(p.Latin_Name || p.Common_Name_Primary);
@@ -1615,10 +1682,13 @@
         });
       }
 
-      if (!phrases.length) return null;
+      if (!phrases.length && !insectNames) return null;
       phrases.sort(function (a, b) { return b.length - a.length; });
       var escaped = phrases.map(function (p) { return p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
-      return { regex: new RegExp("\\b(" + escaped.join("|") + ")\\b", "gi"), map: map };
+      var parts = [];
+      if (escaped.length) parts.push(escaped.join("|"));
+      if (insectNames) parts.push("[A-Z][a-z]{2,}\\s+[a-z]{3,}");
+      return { regex: new RegExp("\\b(" + parts.join("|") + ")\\b", "gi"), map: map, insectNames: insectNames };
     });
   }
 
@@ -1658,9 +1728,13 @@
         var lastIdx = 0;
         var frag = null;
         while ((m = matcher.regex.exec(text)) !== null) {
-          var hit = matcher.map[m[1].toLowerCase()];
+          var loKey = m[1].toLowerCase().replace(/\s+/g, " ");
+          var hit = matcher.map[loKey];
+          if (!hit && matcher.insectNames && matcher.insectNames[loKey]) {
+            hit = { type: "insect", id: m[1].replace(/\s+/g, " "), variant: "bio" };
+          }
           if (!hit) continue;
-          var dedupKey = hit.type + ":" + hit.id;
+          var dedupKey = hit.type + ":" + String(hit.id).toLowerCase();
           if (seenInContainer[dedupKey]) continue;
           seenInContainer[dedupKey] = true;
 
@@ -1669,11 +1743,11 @@
 
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "wcpp-token wcpp-token--" + hit.variant + " wcpp-token--inline";
+          btn.className = "wcpp-inline-link wcpp-inline-link--" + hit.variant;
           btn.setAttribute("data-wcpp-entity", hit.type);
           btn.setAttribute("data-wcpp-id", hit.id);
-          btn.setAttribute("title", "Inspect " + m[1]);
-          btn.innerHTML = (ICONS[hit.variant] || "") + "<span>" + esc(m[1]) + "</span>";
+          btn.setAttribute("title", "Open " + m[1] + " profile");
+          btn.textContent = m[1];
           frag.appendChild(btn);
 
           lastIdx = m.index + m[0].length;

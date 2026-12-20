@@ -8330,7 +8330,7 @@
         });
 
         var scripts = [
-            { test: function () { return !!global.WCPPEntities || !!document.querySelector('script[src*="wcpp-entities.js"]'); }, src: "/js/wcpp-entities.js?v=20261220m" },
+            { test: function () { return !!global.WCPPEntities || !!document.querySelector('script[src*="wcpp-entities.js"]'); }, src: "/js/wcpp-entities.js?v=20261220n" },
             { test: function () { return !!global.WCPPCloudSync || !!document.querySelector('script[src*="wcpp-cloud-sync.js"]'); }, src: "/js/wcpp-cloud-sync.js?v=20261205a" }
         ];
         scripts.forEach(function (item) {

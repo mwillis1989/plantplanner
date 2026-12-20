@@ -271,6 +271,7 @@
   let photoActive = 0;
   let photoObserver = null;
   let searchTimer = null;
+  let taxaFetchCtrl = null;
 
   function $(id) {
     return document.getElementById(id);
@@ -1148,7 +1149,12 @@
     renderCuratorBar();
 
     try {
-      const res = await fetch('/api/taxa?' + params.toString());
+      if (taxaFetchCtrl) {
+        try { taxaFetchCtrl.abort(); } catch {}
+      }
+      const ctrl = new AbortController();
+      taxaFetchCtrl = ctrl;
+      const res = await fetch('/api/taxa?' + params.toString(), { signal: ctrl.signal });
       if (seq !== state.reqSeq) return;
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
@@ -1195,7 +1201,8 @@
       if (scrollTop && metaEl) {
         metaEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    } catch {
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
       if (seq !== state.reqSeq) return;
       if (metaEl) metaEl.textContent = 'Could not load records right now. Please try again.';
       if (pagEl) pagEl.hidden = true;
@@ -2108,14 +2115,30 @@
     }
 
     const searchInput = $('feTaxaSearchInput');
+    const searchClear = $('feTaxaSearchClear');
+    const syncTaxaClear = () => {
+      if (searchClear && searchInput) searchClear.hidden = !searchInput.value.trim();
+    };
     if (searchInput) {
       searchInput.addEventListener('input', () => {
+        syncTaxaClear();
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
           state.query = searchInput.value.trim();
           syncUrl();
           fetchTaxa(false);
         }, 220);
+      });
+    }
+    if (searchClear && searchInput) {
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        state.query = '';
+        state.page = 1;
+        syncTaxaClear();
+        syncUrl();
+        fetchTaxa(false);
+        searchInput.focus();
       });
     }
 

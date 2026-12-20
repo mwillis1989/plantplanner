@@ -1576,4 +1576,57 @@ body.curator-mode #toolbarAddPlantBtn {
   .btn-ghost {
     min-height: 44px;
   }
+  summary.facet-summary {
+    min-height: 44px;
+  }
+}
+
+summary.facet-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  padding: 4px 0;
+}
+summary.facet-summary::-webkit-details-marker {
+  display: none;
+}
+summary.facet-summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-secondary);
+  border-bottom: 2px solid var(--text-secondary);
+  transform: rotate(-45deg);
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+details.facet-block[open] > summary.facet-summary::after {
+  transform: rotate(45deg);
+}
+details.facet-block[open] > summary.facet-summary {
+  margin-bottom: 6px;
+}
+.facet-sel-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #14532d;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-left: auto;
+}
+.facet-sel-badge[hidden] {
+  display: none !important;
 }

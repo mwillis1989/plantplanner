@@ -742,9 +742,17 @@
     <section id="appToolsSection" aria-labelledby="appToolsHeading">
       <div class="sec-head">
         <h2 id="appToolsHeading">Explore the Toolkit</h2>
-        <span>8 BC Grower Tools</span>
+        <span>9 BC Grower Tools</span>
       </div>
       <div class="tool-grid">
+        <a class="tool-tile" href="/plants.html">
+          <span class="tile-icon forest" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7c-2.5 2-4 4.5-4 7a4 4 0 0 0 8 0c0-2.5-1.5-5-4-7Z"/></svg>
+          </span>
+          <div class="tile-title">BC Flora &amp; Fauna Explorer</div>
+          <div class="tile-desc">40,090+ BC plants, insects, fungi &amp; host-plant links</div>
+        </a>
+
         <a class="tool-tile" href="/plant-planner.html">
           <span class="tile-icon forest" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
@@ -1059,7 +1067,7 @@
       // 7. Register Service Worker cleanly at root scope
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/sw.js?v=20261220j", { scope: "/", updateViaCache: "none" }).catch(function () {});
+          navigator.serviceWorker.register("/sw.js?v=20261220p", { scope: "/", updateViaCache: "none" }).catch(function () {});
         });
       }
     })();

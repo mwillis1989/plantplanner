@@ -693,6 +693,21 @@
             drawerElInit.inert = true;
             drawerElInit.setAttribute("inert", "");
         }
+        // Hide external donation/Support links inside Android TWA (Google Play Payments Policy)
+        let isTwaCtx = false;
+        try {
+            const p = new URLSearchParams(global.location.search);
+            if (p.get("source") === "twa") { sessionStorage.setItem("wcpp_twa", "1"); isTwaCtx = true; }
+            else if (sessionStorage.getItem("wcpp_twa") === "1") isTwaCtx = true;
+            else if (document.referrer && document.referrer.startsWith("android-app://")) { sessionStorage.setItem("wcpp_twa", "1"); isTwaCtx = true; }
+        } catch (_) {}
+        if (isTwaCtx) {
+            document.documentElement.classList.add("is-twa");
+            document.querySelectorAll('#desktop-nav a.cta-button[href="/support.html"], #mobile-drawer a[href="/support.html"]').forEach(el => {
+                el.style.display = "none";
+                el.setAttribute("aria-hidden", "true");
+            });
+        }
         if (!global._wcppDrawerKeyBound) {
             global._wcppDrawerKeyBound = true;
             document.addEventListener("keydown", (e) => {

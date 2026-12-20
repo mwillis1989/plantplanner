@@ -9,11 +9,12 @@
 ## 2. Store Listing Copy
 - **App Name (≤30 chars):** `West Coast Plant Project`
 - **Short Description (≤80 chars):**
-  `BC native plant guide, garden bed designer, greenhouse studio & calculators.`
+  `BC native plants, flora & fauna explorer, bed designer, greenhouse & VPD tools.`
 - **Category:** `House & Home` (or `Education`)
 - **Full Description:**
   Plan, grow, and restore with British Columbia's practical botanical guide and interactive garden toolkit.
 
+  - **BC Flora & Fauna Explorer (40,090+ Records):** Browse 21,372 plants and 18,718 BC fauna, fungi, algae, bryophytes, and slime molds with clickable traits, bloom calendars, Coast Salish names, and bidirectional host-plant & pollinator links.
   - **BC Native Plant Field Guide & Matchmaker:** Search and compare BC native plants by sun, moisture, soil, deer resistance, wildlife value, and coastal hardiness.
   - **Garden Bed Designer & Companion Planner:** Lay out raised beds, check companion compatibility, spacing, and succession planting.
   - **Greenhouse Studio:** Model greenhouse layouts, lighting (PPFD/DLI), climate (VPD), and airflow.
@@ -80,3 +81,20 @@ npx @bubblewrap/cli build
   - App activity / Diagnostics: Analytics via Google Analytics 4 / GTM
 - **Ads:** Yes (if Google AdSense is enabled on the site; declare "Contains ads" accurately in Play Console).
 - **Target Audience:** 13+ (or 18+ if keeping compliance simplest; do not target children under 13).
+
+## 8. Pre-Verified Readiness & Day-1 D-U-N-S Unlock Runbook
+### Already Verified (Ready Now)
+- **Live Policy & TWA URLs:** All 9 return HTTP `200` (`/.well-known/assetlinks.json`, `/manifest.json`, `/app.html?source=twa`, `/privacy`, `/terms`, `/delete-account`, `/contact`, `/icon-512.png`, `/icon-512-maskable.png`).
+- **Signed Bundle:** `play-store/build/extracted/West Coast Plant Project.aab` (2.2 MB) bundles **Google Play Billing Library `8.3.0`** for `ca.plantproject.app`.
+- **Cloudflare Worker Secrets:** `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` and `GOOGLE_PLAY_WEBHOOK_SECRET` are already configured; `js/wcpp-play-billing.js`, `worker/src/views/pricing.ts`, and `worker/src/views/billing.ts` route digital subscriptions to Google Play inside TWA.
+- **TWA Payments Policy Guard:** `js/site.js` hides external donation/`Support` links (`#desktop-nav a.cta-button[href="/support.html"]`, `#mobile-drawer a[href="/support.html"]`) when running inside Android TWA (`?source=twa` or `android-app://` referrer). Physical live plant orders (`/orders.html`) remain accessible as physical goods.
+- **Store Assets:** `play-store-icon-512.png` (512×512), `feature-graphic-1024x500.png` (1024×500), and 6 fresh `1080×1920` screenshots in `play-store/screenshots/store/`.
+
+### Day-1 Runbook (Once D-U-N-S Verification Clears)
+1. **Create App in Play Console:** Package ID `ca.plantproject.app`, App Name `West Coast Plant Project`, Free, default language `en-CA` (or `en-US`).
+2. **Upload `.aab` to Internal Testing:** Upload `play-store/build/extracted/West Coast Plant Project.aab` (keep `signing.keystore` backed up safely off-repo).
+3. **Confirm Digital Asset Links SHA-256:** In Play Console → **Test and release → Setup → App signing**, compare the **App signing key certificate SHA-256** with `.well-known/assetlinks.json` (`DE:0C:C7:5E:DF:11:0C:23:95:1B:3B:D3:65:D3:06:D6:41:59:01:2C:59:79:23:05:E4:F1:BA:36:70:C3:A1:A2`). Update & run `npm run deploy` if it differs.
+4. **Create Subscriptions:** In **Monetize → Products → Subscriptions**, create `pro_monthly` (`$6.00 CAD`) and `pro_yearly` (`$49.00 CAD`).
+5. **Link RTDN Pub/Sub Topic:** Under **Monetize → Monetization setup → Real-time developer notifications**, attach the `play-billing-rtdn` topic pointing to `/api/webhooks/google-play`.
+6. **Complete Store Listing & Forms:** Upload icon, feature graphic, and the 6 PNGs from `play-store/screenshots/store/`, paste Section 2 copy, Section 3 URLs, and Section 7 Data Safety answers.
+7. **Release:** Test subscription flow on an Android device via Internal Testing, then promote to Production (organization accounts bypass the 14-day/12-tester personal-account closed testing gate).

@@ -66,11 +66,7 @@
     { "from": "scripts/asset-lineage.json", "to": "worker/src/data/asset-map.generated.json", "kind": "generated", "evidence": "code", "via": "scripts/generate-asset-map.mjs" }
   ],
   "flags": [
-    { "asset": "js:/", "kind": "stale", "severity": "high", "note": "Folder literally named 'js:' with old copies of bed-simulator-core.js, bed-simulator-ui.js, bed-simulator.css and sw.js (Nov 28). Publicly served, about 770 KB of duplicate code." },
     { "asset": "migrations/0006_*", "kind": "duplicate", "severity": "medium", "note": "Two migrations share prefix 0006_ (content_locks + greenhouse_projects). Leave the applied ones alone; just never reuse a number again." },
-    { "asset": "git working tree", "kind": "stale", "severity": "high", "note": "Last commit 2026-12-03. About 80 modified, 213 deleted, 106 untracked files are not committed, so git has no backup of recent work." },
-    { "asset": "data/plants_search_index.json, data/site_stats.json, data/insect_profiles.json, data/insect_common_names.json, data/plant_slug_aliases.json, data/site_pages_base.json", "kind": "untracked", "severity": "high", "note": "Live data files never committed to git." },
-    { "asset": "scripts/*", "kind": "untracked", "severity": "medium", "note": "Only 2 of 12 scripts are committed; merge/generate scripts exist only on this machine." },
     { "asset": "og-image.png", "kind": "duplicate", "severity": "low", "note": "Superseded by og-image-v2.png if nothing still references it." },
     { "asset": "apply_all_site_fixes.py", "kind": "stale", "severity": "low", "note": "One-off fixer in repo root (not served: *.py ignored). Move to scripts/archive or delete." },
     { "asset": "dist/", "kind": "stale", "severity": "low", "note": "wrangler --dry-run build output; gitignored and assetsignored. Safe to delete anytime." },

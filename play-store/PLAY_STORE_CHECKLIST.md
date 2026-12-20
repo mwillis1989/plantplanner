@@ -88,7 +88,7 @@ npx @bubblewrap/cli build
 - **Signed Bundle:** `play-store/build/extracted/West Coast Plant Project.aab` (2.2 MB) bundles **Google Play Billing Library `8.3.0`** for `ca.plantproject.app`.
 - **Cloudflare Worker Secrets:** `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` and `GOOGLE_PLAY_WEBHOOK_SECRET` are already configured; `js/wcpp-play-billing.js`, `worker/src/views/pricing.ts`, and `worker/src/views/billing.ts` route digital subscriptions to Google Play inside TWA.
 - **TWA Payments Policy Guard:** `js/site.js` hides external donation/`Support` links (`#desktop-nav a.cta-button[href="/support.html"]`, `#mobile-drawer a[href="/support.html"]`) when running inside Android TWA (`?source=twa` or `android-app://` referrer). Physical live plant orders (`/orders.html`) remain accessible as physical goods.
-- **Store Assets:** `play-store-icon-512.png` (512×512), `feature-graphic-1024x500.png` (1024×500), and 6 fresh `1080×1920` screenshots in `play-store/screenshots/store/`.
+- **Store Assets:** `play-store-icon-512.png` (512×512), `feature-graphic-1024x500.png` (1024×500), 6 fresh `1080×1920` phone screenshots in `play-store/screenshots/store/`, 4 `1200×1920` 7-inch tablet screenshots in `play-store/screenshots/tablet-7/`, and 4 `2560×1600` 10-inch tablet screenshots in `play-store/screenshots/tablet-10/`.
 
 ### Day-1 Runbook (Once D-U-N-S Verification Clears)
 1. **Create App in Play Console:** Package ID `ca.plantproject.app`, App Name `West Coast Plant Project`, Free, default language `en-CA` (or `en-US`).

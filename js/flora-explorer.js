@@ -2,7 +2,7 @@
   'use strict';
 
   const PAGE_SIZE = 48;
-  const DATA_VER = '20261222b';
+  const DATA_VER = '20261222c';
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const FAV_KEY = 'botanicalFavorites';
   const CURATOR_DATASET = 'flora_plants';

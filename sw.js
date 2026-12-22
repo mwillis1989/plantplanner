@@ -7,7 +7,7 @@
    - Instant (<2ms) Stale-While-Revalidate for HTML partials, site.css & data JSONs
    - Zero DOM/iframe rewriting — 100% of sidebar widgets & data remain untouched
    ========================================================================= */
-const CACHE_NAME = "wcpp-cache-v20261222d";
+const CACHE_NAME = "wcpp-cache-v20261222e";
 const PRECACHE_URLS = [
     "./offline.html",
     "./header.html",

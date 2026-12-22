@@ -72,9 +72,10 @@
   <link rel="preload" href="./data/plants_search_index.json?v=20261216d" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap"></noscript>
   <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="./css/site.css?v=20261220i" />
+  <link rel="stylesheet" href="./css/site.css?v=20261220i">
   <script src="./js/admin.js?v=20261211z" defer></script>
   <script src="./js/site.js?v=20261220t" defer></script>
   <style id="wcpp-critical-shell">
@@ -1137,6 +1138,102 @@
       font-size: var(--fe-text-xs);
       color: #475569;
       line-height: 1.1;
+    }
+    .fe-soil-media-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid rgba(27, 67, 50, 0.14);
+      background: #f8faf8;
+    }
+    .fe-soil-media-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: var(--fe-text-base);
+      color: var(--wcpp-forest, #1b4332);
+    }
+    .fe-media-tier-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: var(--fe-text-xs);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .fe-media-tier-pill--t1 {
+      background: #e6f4ea;
+      color: #1b4332;
+      border-color: rgba(27, 67, 50, 0.25);
+    }
+    .fe-media-tier-pill--t2 {
+      background: #eef3ef;
+      color: #2f523f;
+      border-color: rgba(47, 82, 63, 0.22);
+    }
+    .fe-media-tier-pill--t3 {
+      background: #f6f1e6;
+      color: #6b4e23;
+      border-color: rgba(107, 78, 35, 0.22);
+    }
+    .fe-texture-bar {
+      display: flex;
+      height: 10px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e5e9e5;
+    }
+    .fe-texture-seg--sand { background: #c58f4b; }
+    .fe-texture-seg--silt { background: #6b8f71; }
+    .fe-texture-seg--clay { background: #2d4a3e; }
+    .fe-texture-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: var(--fe-text-xs);
+      color: #3f4f45;
+    }
+    .fe-texture-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .fe-texture-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .fe-soil-media-mix {
+      font-size: var(--fe-text-base);
+      color: #233029;
+      line-height: 1.45;
+    }
+    .fe-soil-media-quote {
+      font-size: var(--fe-text-sm);
+      color: #4b5c52;
+      font-style: italic;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .fe-soil-media-cites {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.9rem;
+      font-size: var(--fe-text-xs);
+    }
+    .fe-soil-media-cites a {
+      color: var(--wcpp-forest, #1b4332);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 600;
     }
     .fe-spec-token-muted {
       background: #f1f5f9;
@@ -2449,6 +2546,7 @@
     .fe-taxa-badge--forest { background: #166534; color: #fff; }
     .fe-taxa-badge--sage { background: #ecfdf5; color: #166534; border-color: #a7f3d0; }
     .fe-taxa-badge--subspecies { background: #f5f3eb; color: #5c4b2c; border-color: #d6c9a8; }
+    .fe-taxa-badge--group { background: #eef3ee; color: #2f4d36; border-color: #b8cfb9; }
     .fe-taxa-badge--safe { background: #dcfce7; color: #14532d; border-color: #86efac; }
     .fe-taxa-badge--amber { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .fe-taxa-badge--warn { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
@@ -2700,6 +2798,294 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       padding: 20px 26px 28px;
+    }
+    .fe-taxa-modal-body .fe-profile-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 8px;
+    }
+    .fe-taxa-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(45, 106, 79, 0.22);
+      background: #ffffff;
+      color: #1b4332;
+      font-family: inherit;
+      font-size: var(--fe-text-sm, 0.8125rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .fe-taxa-action-btn:hover {
+      background: #f0f7f2;
+      border-color: #2d6a4f;
+    }
+    .fe-taxa-modal-body .fe-jump-nav {
+      position: static;
+      top: auto;
+      margin: 8px 0 14px;
+    }
+    .fe-taxa-modal-body .fe-specs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 18px;
+    }
+    .fe-taxa-modal-body .fe-spec-item {
+      background: #fbfdfb;
+      border: 1px solid rgba(45, 106, 79, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .fe-taxa-modal-body .fe-spec-item:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .fe-taxa-modal-body .fe-spec-head svg {
+      color: #2d6a4f;
+      flex-shrink: 0;
+    }
+    .fe-taxa-modal-body .fe-dl-row {
+      background: #ffffff;
+      border: 1px solid rgba(45, 106, 79, 0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .fe-taxa-modal-body .fe-dl {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .fe-preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .fe-preset-label {
+      font-size: var(--fe-text-xs, 0.75rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4a6355;
+      margin-right: 4px;
+    }
+    .fe-preset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(45, 106, 79, 0.22);
+      background: #ffffff;
+      color: #1b4332;
+      font-family: inherit;
+      font-size: var(--fe-text-sm, 0.8125rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .fe-preset-pill:hover {
+      background: #edf5ef;
+      border-color: #2d6a4f;
+    }
+    .fe-preset-pill[aria-pressed="true"] {
+      background: #1b4332;
+      color: #ffffff;
+      border-color: #1b4332;
+    }
+    .fe-compare-tray {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 14px;
+      margin: 0 0 12px;
+      border-radius: 12px;
+      background: #eef6f0;
+      border: 1px solid rgba(45, 106, 79, 0.3);
+      font-size: var(--fe-text-sm, 0.8125rem);
+      color: #1b4332;
+    }
+    .fe-taxa-cal-card {
+      background: #fbfdfb;
+      border: 1px solid rgba(45, 106, 79, 0.16);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0 0 14px;
+    }
+    .fe-taxa-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: var(--fe-text-xs, 0.75rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #2d6a4f;
+    }
+    .fe-taxa-cal-strip {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .fe-taxa-cal-cell {
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 7px;
+      font-size: var(--fe-text-xs, 0.75rem);
+      font-weight: 700;
+      background: #eef2ef;
+      color: #718378;
+    }
+    .fe-taxa-cal-cell.is-active {
+      background: #2d6a4f;
+      color: #ffffff;
+    }
+    .fe-taxa-cal-cell.is-active--warm {
+      background: #b45309;
+      color: #ffffff;
+    }
+    .fe-taxa-rel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .fe-taxa-rel-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(45, 106, 79, 0.16);
+      background: #fbfdfb;
+    }
+    .fe-taxa-rel-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fe-taxa-rel-title {
+      font-weight: 700;
+      font-size: var(--fe-text-base, 0.875rem);
+      color: #1b4332;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .fe-taxa-rel-title:hover {
+      text-decoration: underline;
+    }
+    .fe-taxa-rel-sub {
+      font-size: var(--fe-text-xs, 0.75rem);
+      color: #4a6355;
+      font-style: italic;
+    }
+    .fe-taxa-rel-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .fe-compare-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .fe-compare-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fe-compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid rgba(45, 106, 79, 0.16);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: var(--fe-text-base, 0.875rem);
+    }
+    .fe-compare-table th,
+    .fe-compare-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(45, 106, 79, 0.1);
+      vertical-align: top;
+      text-align: left;
+    }
+    .fe-compare-table thead th {
+      background: #f0f6f2;
+      color: #1b4332;
+      font-weight: 800;
+    }
+    .fe-compare-table tbody th {
+      width: 24%;
+      background: #fbfdfb;
+      color: #365042;
+      font-size: var(--fe-text-xs, 0.75rem);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .fe-compare-table tr.is-diff td {
+      background: #fffbeb;
+    }
+    .fe-compare-table tr:last-child th,
+    .fe-compare-table tr:last-child td {
+      border-bottom: none;
+    }
+    @media (max-width: 640px) {
+      .fe-taxa-rel-grid {
+        grid-template-columns: 1fr;
+      }
+      .fe-compare-table,
+      .fe-compare-table thead,
+      .fe-compare-table tbody,
+      .fe-compare-table tr,
+      .fe-compare-table th,
+      .fe-compare-table td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .fe-compare-table thead {
+        display: none;
+      }
+      .fe-compare-table tr {
+        border-bottom: 2px solid rgba(45, 106, 79, 0.16);
+      }
+      .fe-compare-table td::before {
+        content: attr(data-species) ": ";
+        font-weight: 700;
+        color: #1b4332;
+      }
+    }
+    @media (max-width: 560px) {
+      .fe-taxa-modal-body .fe-specs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .fe-taxa-modal-body .fe-spec-item {
+        padding: 10px 11px;
+      }
+      .fe-taxa-modal-body .fe-dl-row {
+        padding: 12px 13px;
+      }
     }
     .fe-taxa-modal-close:hover {
       background: #ecfdf5;
@@ -3557,6 +3943,9 @@
           <button type="button" class="fe-btn-secondary" id="feTaxaResetBtn" style="padding: 7px 14px; font-size: var(--fe-text-base);">Reset</button>
         </div>
 
+        <div class="fe-preset-bar" id="feTaxaPresetBar" role="group" aria-label="Quick discovery filters" hidden></div>
+        <div class="fe-compare-tray" id="feTaxaCompareTray" hidden></div>
+
         <div class="fe-alpha-row">
           <div class="fe-alpha-bar" id="feTaxaAlphaBar" role="group" aria-label="Jump to letter"></div>
         </div>
@@ -3587,7 +3976,7 @@
       if (el) el.innerHTML = d;
     }).catch(() => {});
   </script>
-  <script src="./js/flora-explorer.js?v=20261220u" defer></script>
-  <script src="./js/taxa-explorer.js?v=20261220u" defer></script>
+  <script src="./js/flora-explorer.js?v=20261222b" defer></script>
+  <script src="./js/taxa-explorer.js?v=20261221q" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
   'use strict';
 
   const PAGE_SIZE = 48;
-  const DATA_VER = '20261216d';
+  const DATA_VER = '20261222b';
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const FAV_KEY = 'botanicalFavorites';
   const CURATOR_DATASET = 'flora_plants';
@@ -2422,6 +2422,52 @@
       { label: 'Drought Tolerance', val: pickFirst(n.Drought_Tolerance, x.Drought_Tolerance, c['Drought Tolerance']), tokens: true, filterKey: 'drought' },
       { label: 'Soil Texture & Preferences', val: joinUnique([soilQuick, n.Soil_Preferences_Narrative], '; '), leadTokens: soilQuick, noteVal: n.Soil_Preferences_Narrative, tokens: !isPopulated(n.Soil_Preferences_Narrative), filterKey: 'soil' },
       { label: 'Soil Drainage', val: pickFirst(x.Supplemental_Soil_Drainage, c['Drainage']), tokens: true, filterKey: 'drainage' },
+      ...(isPopulated(n.USDA_Texture_Class) ? [{
+        label: 'Soil & Container Media',
+        val: joinUnique([
+          n.USDA_Texture_Class + ' (' + n.Ideal_Sand_Pct + '% Sand / ' + n.Ideal_Silt_Pct + '% Silt / ' + n.Ideal_Clay_Pct + '% Clay)',
+          n.Container_Media_Mix
+        ], ' · '),
+        html: (() => {
+          const sand = Math.max(0, Number(n.Ideal_Sand_Pct) || 0);
+          const silt = Math.max(0, Number(n.Ideal_Silt_Pct) || 0);
+          const clay = Math.max(0, Number(n.Ideal_Clay_Pct) || 0);
+          const tier = String(n.Soil_Media_Evidence_Tier || '');
+          const isT1 = /^Tier 1/i.test(tier);
+          const isT2 = /^Tier 2/i.test(tier);
+          const tierCls = isT1 ? 'fe-media-tier-pill--t1' : (isT2 ? 'fe-media-tier-pill--t2' : 'fe-media-tier-pill--t3');
+          const tierLabel = isT1 ? 'Published Ratio' : (isT2 ? 'Published Protocol' : 'Guild Standard');
+          const srcLabel = String(n.Soil_Media_Protocol_Source || 'Primary Source');
+          const srcUrl = String(n.Soil_Media_Protocol_URL || '').trim();
+          const mixText = isT1 && isPopulated(n.Published_Media_Ratio_Pct)
+            ? '<strong>Published mix (' + esc(n.Published_Media_Ratio_Pct) + '):</strong> ' + esc(n.Container_Guild || 'Container mix') + ' — standard guild: ' + esc(n.Container_Media_Mix || '')
+            : '<strong>Container guild (' + esc(n.Container_Guild || 'Standard PNW Mix') + '):</strong> ' + esc(n.Container_Media_Mix || '');
+          const quoteHtml = isPopulated(n.Soil_Media_Protocol_Quote)
+            ? '<p class="fe-soil-media-quote">"' + esc(String(n.Soil_Media_Protocol_Quote).slice(0, 260)) + (String(n.Soil_Media_Protocol_Quote).length > 260 ? '…' : '') + '"</p>'
+            : '';
+          const citeLinks = [];
+          if (/^https?:\/\//i.test(srcUrl)) {
+            citeLinks.push('<a href="' + esc(srcUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(srcLabel) + '</a>');
+          }
+          citeLinks.push('<a href="https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-texture-calculator" target="_blank" rel="noopener noreferrer">USDA NRCS Soil Texture Triangle</a>');
+          return '<div class="fe-soil-media-card">' +
+            '<div class="fe-soil-media-head"><strong>In-ground target: ' + esc(n.USDA_Texture_Class) + '</strong><span class="fe-media-tier-pill ' + tierCls + '">' + esc(tierLabel) + '</span></div>' +
+            '<div class="fe-texture-bar" role="img" aria-label="In-ground soil texture: ' + sand + '% sand, ' + silt + '% silt, ' + clay + '% clay">' +
+              '<div class="fe-texture-seg--sand" style="width:' + sand + '%"></div>' +
+              '<div class="fe-texture-seg--silt" style="width:' + silt + '%"></div>' +
+              '<div class="fe-texture-seg--clay" style="width:' + clay + '%"></div>' +
+            '</div>' +
+            '<div class="fe-texture-legend">' +
+              '<span><i class="fe-texture-swatch fe-texture-seg--sand" aria-hidden="true"></i>Sand ' + sand + '%</span>' +
+              '<span><i class="fe-texture-swatch fe-texture-seg--silt" aria-hidden="true"></i>Silt ' + silt + '%</span>' +
+              '<span><i class="fe-texture-swatch fe-texture-seg--clay" aria-hidden="true"></i>Clay ' + clay + '%</span>' +
+            '</div>' +
+            '<div class="fe-soil-media-mix">' + mixText + '</div>' +
+            quoteHtml +
+            '<div class="fe-soil-media-cites">' + citeLinks.join('') + '</div>' +
+          '</div>';
+        })()
+      }] : []),
       { label: 'Soil pH & CaCO₃', val: joinUnique([phFormatted, n.CaCO3_Tolerance ? 'CaCO₃: ' + n.CaCO3_Tolerance : '', c['CaCO3 Tolerance'] ? 'CaCO₃: ' + c['CaCO3 Tolerance'] : ''], ' · '), smartTokens: true },
       { label: 'Coastal / Salinity Tolerance', val: pickFirst(n.Salinity_Coastal_Tolerance, x.Salinity_Coastal_Tolerance), tokens: true, filterKey: 'salinity' },
       { label: 'Mycorrhizal Association', val: n.Mycorrhizal_Association },

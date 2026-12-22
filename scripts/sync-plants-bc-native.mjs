@@ -15,10 +15,19 @@ const root = path.resolve(__dirname, "..");
 
 const masterPath = path.join(root, "data", "plants_master.json");
 const slugsPath = path.join(root, "data", "plants_bc_native_slugs.json");
+const soilMediaPath = path.join(root, "data", "bc_native_soil_media.json");
 const outPath = path.join(root, "data", "plants_bc_native.json");
 
 const master = JSON.parse(fs.readFileSync(masterPath, "utf8"));
 const slugs = JSON.parse(fs.readFileSync(slugsPath, "utf8"));
+const soilBySlug = new Map();
+if (fs.existsSync(soilMediaPath)) {
+  const soilRows = JSON.parse(fs.readFileSync(soilMediaPath, "utf8"));
+  for (const r of soilRows) {
+    const k = String(r.slug ?? "").trim().toLowerCase();
+    if (k) soilBySlug.set(k, r);
+  }
+}
 
 const cols = master.columns;
 const rows = master.rows;
@@ -46,6 +55,21 @@ for (const slug of slugs) {
   for (let i = 0; i < cols.length; i++) {
     obj[cols[i]] = row[i] ?? "";
   }
+  const soil = soilBySlug.get(String(slug).trim().toLowerCase());
+  if (soil) {
+    obj.USDA_Texture_Class = soil.usda_texture_class ?? "";
+    obj.Ideal_Sand_Pct = soil.sand_pct ?? "";
+    obj.Ideal_Silt_Pct = soil.silt_pct ?? "";
+    obj.Ideal_Clay_Pct = soil.clay_pct ?? "";
+    obj.Container_Guild = soil.container_guild ?? "";
+    obj.Container_Media_Mix = soil.container_guild_mix ?? "";
+    obj.Published_Media_Ratio_Pct = soil.published_ratio_pct ?? "";
+    obj.Soil_Media_Evidence_Tier = soil.evidence_tier ?? "";
+    obj.Soil_Media_Protocol_Source = soil.protocol_source ?? "";
+    obj.Soil_Media_Protocol_URL = soil.protocol_url ?? "";
+    obj.Soil_Media_Protocol_Citation = soil.protocol_citation ?? "";
+    obj.Soil_Media_Protocol_Quote = soil.protocol_quote ?? "";
+  }
   out.push(obj);
 }
 
@@ -55,4 +79,5 @@ if (missing.length > 0) {
 }
 
 fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n", "utf8");
-console.log(`sync-plants-bc-native: wrote ${out.length} BC native plants to data/plants_bc_native.json from plants_master.json`);
+const soilMerged = out.filter((r) => r.USDA_Texture_Class).length;
+console.log(`sync-plants-bc-native: wrote ${out.length} BC native plants (${soilMerged} with soil media) to data/plants_bc_native.json`);

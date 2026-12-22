@@ -2,7 +2,7 @@
   'use strict';
 
   const PAGE_SIZE = 48;
-  const DATA_VER = '20261222c';
+  const DATA_VER = '20261222d';
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const FAV_KEY = 'botanicalFavorites';
   const CURATOR_DATASET = 'flora_plants';
@@ -2440,7 +2440,7 @@
           const srcLabel = String(n.Soil_Media_Protocol_Source || 'Primary Source');
           const srcUrl = String(n.Soil_Media_Protocol_URL || '').trim();
           const mixText = isT1 && isPopulated(n.Published_Media_Ratio_Pct)
-            ? '<strong>Published mix (' + esc(n.Published_Media_Ratio_Pct) + '):</strong> ' + esc(n.Container_Guild || 'Container mix') + ' — standard guild: ' + esc(n.Container_Media_Mix || '')
+            ? '<strong>Published ratio:</strong> ' + esc(n.Published_Media_Ratio_Pct) + (isPopulated(n.Container_Guild) ? ' <span style="color:#4b5c52;">(' + esc(n.Container_Guild) + ')</span>' : '')
             : '<strong>Container guild (' + esc(n.Container_Guild || 'Standard PNW Mix') + '):</strong> ' + esc(n.Container_Media_Mix || '');
           const quoteHtml = isPopulated(n.Soil_Media_Protocol_Quote)
             ? '<p class="fe-soil-media-quote">"' + esc(String(n.Soil_Media_Protocol_Quote).slice(0, 260)) + (String(n.Soil_Media_Protocol_Quote).length > 260 ? '…' : '') + '"</p>'

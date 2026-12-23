@@ -806,13 +806,23 @@
 
         const headerHost = document.getElementById("header-container");
         if (headerHost) {
-            const obs = new MutationObserver(() => bindHeaderUtilities(false));
+            const obs = new MutationObserver(() => {
+                bindHeaderUtilities(false);
+                if (headerHost.children.length > 0 && headerHost.querySelector("header, nav, .site-header")) {
+                    obs.disconnect();
+                }
+            });
             obs.observe(headerHost, { childList: true });
         }
         const sidebarHost = document.getElementById("sidebar-container");
         if (sidebarHost) {
             ensureSidebarWidgetsReady(sidebarHost);
-            const sbObs = new MutationObserver(() => ensureSidebarWidgetsReady(sidebarHost));
+            const sbObs = new MutationObserver(() => {
+                ensureSidebarWidgetsReady(sidebarHost);
+                if (sidebarHost.children.length > 0) {
+                    sbObs.disconnect();
+                }
+            });
             sbObs.observe(sidebarHost, { childList: true });
         }
         const footerHost = document.getElementById("footer-container");
@@ -827,6 +837,9 @@
                 if (fCur && !fCur._bound) {
                     fCur._bound = true;
                     fCur.onclick = () => { if (global.WCPPAdmin) global.WCPPAdmin.openLoginModal(); };
+                }
+                if (footerHost.children.length > 0 && (fCite || fCur)) {
+                    fObs.disconnect();
                 }
             });
             fObs.observe(footerHost, { childList: true });
@@ -1537,6 +1550,21 @@
             if (global.WCPPAdmin && global.WCPPAdmin.ready) {
                 await global.WCPPAdmin.ready.catch(() => {});
             }
+            // Live shop stock now lives in Cloudflare D1 (single source of truth)
+            try {
+                const liveRes = await fetch("/api/shop/inventory", { credentials: "same-origin", cache: force ? "no-store" : "default" });
+                if (liveRes.ok) {
+                    const live = await liveRes.json();
+                    if (live && Array.isArray(live.items) && live.items.length) {
+                        _invCatalog = live.items.map(normalizeInvRecord);
+                        _invLoaded = true;
+                        hydrateStaticOrderLinks(_invCatalog);
+                        global.dispatchEvent(new CustomEvent("wcpp:inventory-ready", { detail: { catalog: _invCatalog } }));
+                        return _invCatalog;
+                    }
+                }
+            } catch (_) {}
+
             let base = [];
             try {
                 const res = await fetch("data/orders_inventory.json?v=20261121i");
@@ -2290,8 +2318,18 @@
                 Ready_Window: nextWindow
             };
             try {
-                await global.WCPPAdmin.savePatch("orders_catalog", item.Plant_ID, patch);
-                if (global.WCPPAdmin.isServerAdmin && global.WCPPAdmin.isServerAdmin() && global.WCPPAdmin.saveAllPendingToCloud) {
+                const apiRes = await fetch("/api/admin/shop/inventory/" + encodeURIComponent(item.Plant_ID), {
+                    method: "PUT",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(patch)
+                }).catch(() => null);
+                if (!apiRes || !apiRes.ok) {
+                    await global.WCPPAdmin.savePatch("orders_catalog", item.Plant_ID, patch);
+                }
+                if (apiRes && apiRes.ok) {
+                    // saved directly to live shop stock
+                } else if (global.WCPPAdmin.isServerAdmin && global.WCPPAdmin.isServerAdmin() && global.WCPPAdmin.saveAllPendingToCloud) {
                     const res = await global.WCPPAdmin.saveAllPendingToCloud();
                     if (res && res.ok === false) {
                         if (global.WCPPAdmin.toast) global.WCPPAdmin.toast("Cloud save failed — check connection and retry.");
@@ -7779,7 +7817,7 @@
         _bedSimLoaderStarted = true;
         global._wcppBedSimLoaderStarted = true;
 
-        const ASSET_VER = "20261207c";
+        const ASSET_VER = "20261220d";
         let _bundlePromise = null;
         let _compatObserver = null;
 
@@ -8330,7 +8368,7 @@
         });
 
         var scripts = [
-            { test: function () { return !!global.WCPPEntities || !!document.querySelector('script[src*="wcpp-entities.js"]'); }, src: "/js/wcpp-entities.js?v=20261220n" },
+            { test: function () { return !!global.WCPPEntities || !!document.querySelector('script[src*="wcpp-entities.js"]'); }, src: "/js/wcpp-entities.js?v=20261223a" },
             { test: function () { return !!global.WCPPCloudSync || !!document.querySelector('script[src*="wcpp-cloud-sync.js"]'); }, src: "/js/wcpp-cloud-sync.js?v=20261205a" }
         ];
         scripts.forEach(function (item) {

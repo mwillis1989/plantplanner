@@ -189,6 +189,8 @@ export async function getUserEntitlements(
       canDuplicateGardenBeds: Boolean(f.canDuplicateGardenBeds),
       canExportGardenPlan: Boolean(f.canExportGardenPlan),
       canUseSolarShadeMap: Boolean(f.canUseSolarShadeMap),
+      dailyIdentifyLimit: base.entitlements.dailyIdentifyLimit,
+      canSaveIdentifyHistory: base.entitlements.canSaveIdentifyHistory,
     },
   };
 }

@@ -14,6 +14,7 @@
 ## Data JSON & Flora Explorer Cache-Busting (`plants_search_index.json`)
 - Whenever updating `data/plants_master.json`, `data/garden_crops.json`, or any dataset that regenerates `data/plants_search_index.json`, always bump `DATA_VER` in `js/flora-explorer.js`, bump `js/flora-explorer.js?v=` in `plants.html`, and bump `CACHE_NAME` in `sw.js` before `npm run deploy`.
 - Keep `data/plants_search_index.json` and `data/site_stats.json` in `NETWORK_FIRST_RE` in `sw.js`, exclude `plants_search_index.json` (>8 MB) from SW `CacheStorage` in `shouldCacheResponse`, and fetch `plants_search_index.json` with `{ cache: 'no-cache' }` so Flora Explorer totals (`All Plants`, `BC Native Plants`) never drift behind homepage `site_stats.json`.
+- Keep every active explorer/modal JS bundle (including `js/flora-explorer.js` and `js/taxa-explorer.js`) in `NETWORK_FIRST_RE` in `sw.js` alongside `?v=` and `CACHE_NAME` bumps so mobile Chrome and Android TWA sessions never serve stale interactive UI scripts via Stale-While-Revalidate.
 - When importing `.xlsx` plant spreadsheets, always check for Excel date-mangled Hardiness Zones (`datetime` with `m-d` format, e.g. `2026-03-09` = `Zone 3-9`), decode `Zone {month}-{day}`, and assert `0` date strings remain before writing CSV/JSON.
 
 ## Never Override `hidden` with Inline `display:flex`

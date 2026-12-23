@@ -899,6 +899,8 @@ ${analyticsBody}
               <a href="/calendar.html"><span>BC Planting Calendar</span><span aria-hidden="true">&rarr;</span></a>
               <a href="/bios.html"><span>Beneficials &amp; Biocontrol Guide</span><span aria-hidden="true">&rarr;</span></a>
               <a href="/calculators.html"><span>Grower Calculators</span><span aria-hidden="true">&rarr;</span></a>
+              <a href="/insect-id.html"><span>Insect &amp; Plant Identifier</span><span aria-hidden="true">&rarr;</span></a>
+              <a href="/my-plants.html"><span>My Plants &amp; Care Schedule</span><span aria-hidden="true">&rarr;</span></a>
               <a href="/latin.html"><span>Botanical Latin Decoder</span><span aria-hidden="true">&rarr;</span></a>
             </div>
           </div>

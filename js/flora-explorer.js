@@ -3727,6 +3727,13 @@
             '</section>'
           ).join('') +
 
+          '<section class="fe-profile-section" id="fe-sec-npn-protocols" hidden data-npn-slug="' + esc(plant.slug) + '">' +
+            '<div class="fe-sec-head">' +
+              '<h2>Native Plant Network (NPN) Propagation Protocols</h2>' +
+            '</div>' +
+            '<div id="feNpnProtocolsBody"></div>' +
+          '</section>' +
+
           '<section class="fe-profile-section" id="fe-sec-notes">' +
             '<h2>Personal Field Notes</h2>' +
             '<div class="fe-notes-box">' +
@@ -3755,6 +3762,60 @@
     if (backBtn) backBtn.addEventListener('click', closeProfile);
     const crumbHome = $('feCrumbHome');
     if (crumbHome) crumbHome.addEventListener('click', closeProfile);
+
+    // Load linked Native Plant Network (NPN) propagation protocols from D1
+    (function loadNpnProtocols(slug) {
+      if (!slug) return;
+      fetch('/api/propagation/by-plant/' + encodeURIComponent(slug))
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.items) || !data.items.length) return;
+          const sec = $('fe-sec-npn-protocols');
+          const body = $('feNpnProtocolsBody');
+          if (!sec || !body || sec.getAttribute('data-npn-slug') !== slug) return;
+
+          const skipKeys = new Set([
+            'Family Scientific Name', 'Family Common Name',
+            'Scientific Name', 'Common Name', 'Propagation Method',
+            'ProductType', 'Product Type', 'Stock Type'
+          ]);
+
+          const html = '<p class="fe-notes-status" style="margin-bottom:12px;">Showing ' +
+            data.items.length + ' nursery propagation protocol' + (data.items.length === 1 ? '' : 's') +
+            ' from the USDA Native Plant Network (PNW protocols listed first).</p>' +
+            data.items.map(function (item, idx) {
+              const titleParts = [
+                item.propagation_method || 'Protocol',
+                item.product_type,
+                item.state_province,
+                item.year
+              ].filter(Boolean);
+              const fields = item.fields && typeof item.fields === 'object' ? item.fields : {};
+              const rowsHtml = Object.keys(fields)
+                .filter(function (k) { return !skipKeys.has(k) && fields[k]; })
+                .map(function (k) {
+                  return '<div class="fe-dl-row"><dt>' + esc(k) + '</dt><dd>' + esc(fields[k]) + '</dd></div>';
+                }).join('');
+
+              return '<details class="fe-npn-card"' + (idx === 0 && data.items.length === 1 ? ' open' : '') +
+                ' style="border:1px solid var(--border-color,#d5ddd5);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--surface-subtle,rgba(255,255,255,0.5));">' +
+                '<summary style="cursor:pointer;font-weight:700;font-size:0.9375rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+                  '<span>' + esc(titleParts.join(' · ')) + '</span>' +
+                  (item.stock_type ? '<span class="fe-token-pill" style="font-weight:500;">' + esc(item.stock_type) + '</span>' : '') +
+                '</summary>' +
+                '<div style="margin-top:10px;">' +
+                  (rowsHtml ? '<dl class="fe-dl">' + rowsHtml + '</dl>' : '') +
+                  (item.citation ? '<p style="font-size:0.8125rem;opacity:0.85;margin-top:10px;"><strong>Citation:</strong> ' + esc(item.citation) + '</p>' : '') +
+                  (item.source_url ? '<p style="font-size:0.8125rem;margin-top:6px;"><a href="' + esc(item.source_url) + '" target="_blank" rel="noopener noreferrer" class="wcpp-inline-link">View original NPN protocol ↗</a></p>' : '') +
+                '</div>' +
+              '</details>';
+            }).join('');
+
+          body.innerHTML = html;
+          sec.hidden = false;
+        })
+        .catch(function () {});
+    })(plant.slug);
 
     // Collapsible sections (especially tidy on mobile) + Expand/Collapse All + Jump-pill auto-open
     const allCollapsibleSecs = Array.from(els.profileView.querySelectorAll('.fe-profile-section:has(.fe-sec-toggle)'));

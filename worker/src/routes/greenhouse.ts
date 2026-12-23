@@ -303,7 +303,7 @@ async function pruneOldTelemetry(db: D1Database, userId: string, historyDays?: n
 greenhouseRoutes.get("/api/greenhouse/sensors/config", async (c) => {
   c.header("Cache-Control", "no-store");
   const user = c.get("user");
-  if (!user) return c.json({ error: "Authentication required" }, 401);
+  if (!user) return c.json({ ok: false, authenticated: false }, 200);
 
   const cfg = await ensureSensorConfig(c.env.DB, user.id);
   const readings = await listRecentTelemetry(c.env.DB, user.id, 25);

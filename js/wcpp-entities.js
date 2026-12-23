@@ -426,11 +426,18 @@
   function loadInventory() {
     if (CACHE.invIdx) return CACHE.invIdx;
     var readyP = (window.WCPPAdmin && window.WCPPAdmin.ready) ? window.WCPPAdmin.ready.catch(function () {}) : Promise.resolve();
+    var fromLive = false;
     CACHE.invIdx = readyP.then(function () {
-      return fetchJsonOnce("invRaw", "/data/orders_inventory.json");
+      return fetch("/api/shop/inventory", { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (live) {
+          if (live && Array.isArray(live.items) && live.items.length) { fromLive = true; return live.items; }
+          return fetchJsonOnce("invRaw", "/data/orders_inventory.json");
+        });
     }).then(function (list) {
       var arr = Array.isArray(list) ? list.slice() : [];
-      if (window.WCPPAdmin && typeof window.WCPPAdmin.applyOverrides === "function") {
+      if (!fromLive && window.WCPPAdmin && typeof window.WCPPAdmin.applyOverrides === "function") {
         arr = window.WCPPAdmin.applyOverrides("orders_catalog", arr, "Plant_ID");
       }
       var byKey = Object.create(null);

@@ -341,7 +341,7 @@
             ddBtn.dataset.curatorState = stateKey;
             ddBtn.innerHTML = active
                 ? `<span>● Curator ON (Settings)</span><span>⚙</span>`
-                : `<span>Curator Login</span><span>🔒</span>`;
+                : `<span>Curator Login</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
         }
         renderFloatingDock();
     }
@@ -884,7 +884,7 @@
                     _lockoutUntil = 0;
                     setLoggedIn(true, stay);
                     closeModal();
-                    showAdminToast("🛠️ Curator Mode unlocked!");
+                    showAdminToast("Curator Mode unlocked!");
                     if (typeof onUnlockCallback === "function") {
                         setTimeout(() => onUnlockCallback(), 60);
                     }
@@ -1159,9 +1159,9 @@
         }).join("");
 
         const modal = createModalShell(
-            title || (isNew ? "➕ Add New Record" : "✏️ Edit Record"),
+            title || (isNew ? "Add New Record" : "Edit Record"),
             `
-            ${fieldList.length > 8 ? `<input type="text" id="recFieldFilterInput" class="wcpp-input" placeholder="🔍 Filter attribute fields (e.g. latin, bloom, ph, salish, seed)..." style="position:sticky; top:0; z-index:2;" />` : ""}
+            ${fieldList.length > 8 ? `<input type="text" id="recFieldFilterInput" class="wcpp-input" placeholder="Filter attribute fields (e.g. latin, bloom, ph, salish, seed)..." style="position:sticky; top:0; z-index:2;" />` : ""}
             <div id="recFieldsContainer" style="display:flex; flex-direction:column; gap:12px;">${fieldsHtml}</div>
             `,
             `
@@ -1192,7 +1192,7 @@
                 await deleteRecord(datasetKey, recId);
                 closeModal();
                 onDelete(recId);
-                showAdminToast("🗑️ Entry removed.");
+                showAdminToast("Entry removed.");
             };
         }
 
@@ -1213,7 +1213,7 @@
             }
             closeModal();
             if (typeof onSave === "function") onSave(updated, isNew);
-            showAdminToast(isNew ? "➕ Added new record!" : "💾 Record updated!");
+            showAdminToast(isNew ? "Added new record!" : "Record updated!");
         };
     }
 
@@ -1223,7 +1223,7 @@
     function openAddColumnModal({ datasetKey, onAdd }) {
         if (!isLoggedIn()) { openLoginModal(); return; }
         const modal = createModalShell(
-            "➕ Add Custom Attribute Column",
+            "Add Custom Attribute Column",
             `
             <p class="wcpp-help-text" style="margin:0;">Add a new attribute row/column to this comparison matrix so you can track additional botanical, soil, or research fields.</p>
             <div class="wcpp-field-group">

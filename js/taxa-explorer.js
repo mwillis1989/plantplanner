@@ -491,14 +491,27 @@
     }
   }
 
+  function isSpeciesComplex(sci) {
+    return /\s+(?:group|complex)$/i.test(String(sci || '').trim());
+  }
+
+  function formatTaxonDisplayName(sci) {
+    return String(sci || '').trim().replace(/\s+group$/i, '');
+  }
+
   function isTrinomialSubspecies(sci) {
-    return /^[A-Z][a-z]+\s+[a-z][a-z-]+\s+[a-z][a-z-]+$/.test(String(sci || '').trim());
+    const clean = String(sci || '').trim();
+    if (isSpeciesComplex(clean)) return false;
+    return /^[A-Z][a-z]+\s+[a-z][a-z-]+\s+[a-z][a-z-]+$/.test(clean);
   }
 
   function formatSummary(raw) {
-    let s = String(raw || '').replace(/([.!?])n([A-Z])/g, '$1 $2');
-    // Strip E-Fauna scraping prefix artifacts
+    let s = String(raw || '').replace(/([.!?]["'”’]?)\s*n([A-Z])/g, '$1 $2');
+    // Strip E-Fauna & MatchMaker/E-Flora scraping prefix artifacts
     s = s.replace(/^(?:and\s+)?Subspecies\s+Information\s*[:\-–—]?\s*/i, '');
+    s = s.replace(/\[See\s+[^\]]+\]\s*/gi, '');
+    s = s.replace(/^\s*Not\s+available\.?\s*/i, '');
+    s = s.replace(/^\s*Section\s+[A-Z][A-Za-z-]+(?:\s+[A-Za-z-]+)?\s*[.:;–—-]?\s*/, '');
     // Fix minor auto-generated e-fauna summary grammar quirks
     s = s.replace(/\bis a exotic\b/gi, 'is an exotic');
     s = s.replace(/\bis a introduced\b/gi, 'is an introduced');
@@ -576,10 +589,21 @@
 
   function splitCleanChips(raw) {
     return String(raw || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s && !s.startsWith('#'))
-      .map(titleCaseText);
+      .split(/,(?![^()]*\))/)
+      .map((s) => s.replace(/^[\s"'“”]+|[\s"'“”;]+$/g, '').trim())
+      .filter((s) => {
+        if (!s || s.startsWith('#') || s.length > 48) return false;
+        if (/\.\s|\b(?:19|20)\d\d\b/.test(s)) return false;
+        if (/^(?:and|or|but|although|however|particularly|including|tending)\s+/i.test(s)) return false;
+        return true;
+      })
+      .map((s) => {
+        let out = titleCaseText(s).replace(/([A-Za-z])'S\b/g, "$1's");
+        const opens = (out.match(/\(/g) || []).length;
+        const closes = (out.match(/\)/g) || []).length;
+        if (opens > closes) out += ')'.repeat(opens - closes);
+        return out;
+      });
   }
 
   function extractShortMeasure(text, maxLen) {
@@ -907,19 +931,291 @@
     const isFungi = group === 'fungi';
     renderOrderBar(group, isFauna ? facets.speciesGroups || [] : []);
     if (spGroupSel) {
-      spGroupSel.hidden = true;
+      const spGroups = !isFauna ? facets.speciesGroups || [] : [];
+      const spLabels = {
+        fungi: 'All Fungal Forms',
+        algae: 'All Algal Groups',
+        bryophytes: 'All Bryophyte Forms',
+        slime_molds: 'All Slime Mold Forms',
+      };
+      spGroupSel.hidden = isFauna || !spGroups.length;
+      if (!isFauna && spGroups.length) {
+        populateSelect(spGroupSel, spLabels[group] || 'All Forms', spGroups);
+      }
     }
     if (edibSel) {
       edibSel.hidden = !isFungi || !(facets.edibilityTags || []).length;
       if (isFungi) populateSelect(edibSel, 'All Edibility / Toxicity', facets.edibilityTags || []);
     }
     if (morphSel) {
-      morphSel.hidden = !isFungi || !(facets.morphologyTags || []).length;
-      if (isFungi) populateSelect(morphSel, 'All Morphology Traits', facets.morphologyTags || [], formatTagLabel);
+      const mTags = facets.morphologyTags || [];
+      morphSel.hidden = !mTags.length;
+      if (mTags.length) populateSelect(morphSel, 'All Morphology & Traits', mTags, formatTagLabel);
     }
     if (habSel) {
-      habSel.hidden = !isFungi || !(facets.habitatTags || []).length;
-      if (isFungi) populateSelect(habSel, 'All Habitat & Host', facets.habitatTags || [], formatTagLabel);
+      const hTags = facets.habitatTags || [];
+      habSel.hidden = !hTags.length;
+      if (hTags.length) populateSelect(habSel, 'All Habitat & Ecology', hTags, formatTagLabel);
+    }
+    renderPresetBar(group);
+  }
+
+  const DISCOVERY_PRESETS = {
+    fungi: [
+      { label: 'Edible', key: 'edibility', val: 'Edible' },
+      { label: 'Poisonous', key: 'edibility', val: 'Poisonous' },
+      { label: 'Gilled Mushrooms', key: 'speciesGroup', val: 'Gilled Mushroom' },
+      { label: 'Polypores & Brackets', key: 'speciesGroup', val: 'Polypore / Bracket' },
+      { label: 'Crust & Resupinate', key: 'speciesGroup', val: 'Crust / Resupinate' },
+      { label: 'Cup & Disc', key: 'speciesGroup', val: 'Cup / Disc' },
+      { label: 'Bruises Yellow', key: 'morphology', val: 'Bruises Yellow' },
+      { label: 'Bruises Blue', key: 'morphology', val: 'Bruises Blue' },
+      { label: 'KOH Yellow', key: 'morphology', val: 'KOH Yellow' },
+      { label: 'Mycorrhizal', key: 'habitat', val: 'Mycorrhizal' },
+      { label: 'Wood Decomposers', key: 'habitat', val: 'Primary Wood Decomposer' },
+      { label: 'Fall Fruiting', key: 'habitat', val: 'Fall' },
+    ],
+    algae: [
+      { label: 'Red Algae', key: 'speciesGroup', val: 'Red Algae (Rhodophyta)' },
+      { label: 'Brown Algae & Kelp', key: 'speciesGroup', val: 'Brown Algae & Kelp' },
+      { label: 'Green Algae', key: 'speciesGroup', val: 'Green Algae (Chlorophyta)' },
+      { label: 'Coralline Algae', key: 'speciesGroup', val: 'Coralline Algae' },
+      { label: 'Edible Seaweed', key: 'morphology', val: 'Edible Seaweed' },
+      { label: 'Intertidal', key: 'habitat', val: 'Intertidal' },
+      { label: 'Subtidal', key: 'habitat', val: 'Subtidal' },
+      { label: 'Tidepool', key: 'habitat', val: 'Tidepool' },
+    ],
+    bryophytes: [
+      { label: 'Leafy Liverworts', key: 'speciesGroup', val: 'Leafy Liverwort' },
+      { label: 'Thallose Liverworts', key: 'speciesGroup', val: 'Thallose Liverwort' },
+      { label: 'Hornworts', key: 'speciesGroup', val: 'Hornwort' },
+      { label: 'Rock & Cliff', key: 'habitat', val: 'Rock / Cliff' },
+      { label: 'Rotting Wood', key: 'habitat', val: 'Rotting Wood / Logs' },
+      { label: 'Bog & Peatland', key: 'habitat', val: 'Bog / Peatland' },
+    ],
+    slime_molds: [
+      { label: 'Calcareous (Physarid)', key: 'speciesGroup', val: 'Calcareous Slime Mold (Physarid)' },
+      { label: 'Bright-Spored (Trichioid)', key: 'speciesGroup', val: 'Bright-Spored Slime Mold (Trichioid)' },
+      { label: 'Stalked Dark-Spored', key: 'speciesGroup', val: 'Stalked Dark-Spored (Stemonitid)' },
+      { label: 'Cushion & Net', key: 'speciesGroup', val: 'Cushion & Net Slime Mold (Liceid)' },
+      { label: 'Coral Slime Molds', key: 'speciesGroup', val: 'Coral Slime Mold (Ceratiomyxid)' },
+    ],
+    fauna: [
+      { label: 'Native Pollinators', key: 'habitat', val: 'Native Pollinator' },
+      { label: 'Beneficial Predators', key: 'habitat', val: 'Beneficial Garden Predator' },
+      { label: 'Parasitoid Biocontrol', key: 'habitat', val: 'Parasitoid Biocontrol' },
+      { label: 'Freshwater Bioindicators', key: 'habitat', val: 'Freshwater Bioindicator (EPT)' },
+      { label: 'Soil Decomposers', key: 'habitat', val: 'Nutrient Recycler / Decomposer' },
+      { label: 'BC Red List', key: 'bcList', val: 'Red' },
+      { label: 'BC Blue List', key: 'bcList', val: 'Blue' },
+    ],
+  };
+
+  function renderPresetBar(group) {
+    const bar = $('feTaxaPresetBar');
+    if (!bar) return;
+    const key = isFaunaGroup(group) ? 'fauna' : group;
+    const presets = DISCOVERY_PRESETS[key] || [];
+    if (!presets.length) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML =
+      '<span class="fe-preset-label">Quick Filters:</span>' +
+      presets
+        .map((p, idx) => {
+          const active = String(state[p.key] || '').toLowerCase() === p.val.toLowerCase();
+          return `<button type="button" class="fe-preset-pill" data-preset-idx="${idx}" aria-pressed="${active ? 'true' : 'false'}">${esc(p.label)}</button>`;
+        })
+        .join('');
+    bar.querySelectorAll('.fe-preset-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-preset-idx'));
+        const preset = presets[idx];
+        if (!preset) return;
+        const isAlreadyActive = String(state[preset.key] || '').toLowerCase() === preset.val.toLowerCase();
+        const nextVal = isAlreadyActive ? '' : preset.val;
+        state[preset.key] = nextVal;
+        const selectMap = {
+          edibility: 'feTaxaEdibilitySelect',
+          speciesGroup: 'feTaxaSpeciesGroupSelect',
+          morphology: 'feTaxaMorphologySelect',
+          habitat: 'feTaxaHabitatSelect',
+          bcList: 'feTaxaBcListSelect',
+        };
+        const sel = $(selectMap[preset.key]);
+        if (sel) sel.value = nextVal;
+        renderPresetBar(state.activeGroup);
+        fetchTaxa(false);
+      });
+    });
+  }
+
+  function renderCompareTray() {
+    const tray = $('feTaxaCompareTray');
+    if (!tray) return;
+    if (!state.compareBase) {
+      tray.hidden = true;
+      tray.innerHTML = '';
+      return;
+    }
+    tray.hidden = false;
+    tray.innerHTML = `
+      <span><strong>Compare Mode:</strong> <em>${esc(state.compareBase.title)}</em> pinned — open any other species and click <strong>Compare</strong> to view differences side-by-side.</span>
+      <button type="button" class="fe-taxa-action-btn" id="feCompareClearBtn">Clear Compare</button>
+    `;
+    const clr = $('feCompareClearBtn');
+    if (clr) {
+      clr.addEventListener('click', () => {
+        state.compareBase = null;
+        renderCompareTray();
+      });
+    }
+  }
+
+  function renderMonthCalendarHtml(title, months, warm) {
+    if (!Array.isArray(months) || !months.length) return '';
+    const activeSet = new Set(months.map((m) => Number(m)));
+    const LABELS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const FULL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const activeNames = FULL.filter((_, i) => activeSet.has(i + 1));
+    const rangeLabel = activeNames.length === 12 ? 'Year-Round' : activeNames.join(' · ');
+    return `
+      <div class="fe-taxa-cal-card" aria-label="${esc(title)}: ${esc(rangeLabel)}">
+        <div class="fe-taxa-cal-head">
+          <span>${esc(title)}</span>
+          <span style="font-weight:600;text-transform:none;letter-spacing:0;color:#4a6355;">${esc(rangeLabel)}</span>
+        </div>
+        <div class="fe-taxa-cal-strip">
+          ${LABELS.map((lbl, idx) => {
+            const on = activeSet.has(idx + 1);
+            const cls = on ? (warm ? 'fe-taxa-cal-cell is-active is-active--warm' : 'fe-taxa-cal-cell is-active') : 'fe-taxa-cal-cell';
+            return `<span class="${cls}" title="${FULL[idx]}${on ? ' (Active)' : ''}">${lbl}</span>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  async function openCompareModal(idA, idB) {
+    const modal = ensureModal();
+    const body = $('feTaxaModalBody');
+    const barLabel = $('feTaxaModalBarLabel');
+    if (barLabel) barLabel.textContent = 'Side-by-Side Comparison';
+    body.innerHTML = '<div class="fe-taxa-modal-loading">Loading side-by-side comparison…</div>';
+    modal.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    try {
+      const [rA, rB] = await Promise.all([
+        fetch('/api/taxa/' + encodeURIComponent(idA)),
+        fetch('/api/taxa/' + encodeURIComponent(idB)),
+      ]);
+      if (!rA.ok || !rB.ok) throw new Error('Could not fetch both taxa');
+      const [a, b] = await Promise.all([rA.json(), rB.json()]);
+      const dA = a.details || {};
+      const dB = b.details || {};
+      const tgA = dA['Trait Groups'] || {};
+      const tgB = dB['Trait Groups'] || {};
+      const nameA = titleCaseText(a.common_name) || formatTaxonDisplayName(a.scientific_name);
+      const nameB = titleCaseText(b.common_name) || formatTaxonDisplayName(b.scientific_name);
+      const fmtList = (arr) => (Array.isArray(arr) && arr.length ? arr.join(', ') : '—');
+      const pick = (t, d, tg, key) => {
+        if (key === 'Form & Group') return t.species_group || '—';
+        if (key === 'Family') return t.family || '—';
+        if (key === 'Edibility / Status') return [t.edibility_tag && t.edibility_tag !== 'Unknown' ? t.edibility_tag : '', t.bc_list && t.bc_list !== 'Unlisted' ? 'BC ' + t.bc_list : '', t.origin_status && t.origin_status !== 'Unlisted' ? formatOriginLabel(t.origin_status) : ''].filter(Boolean).join(' · ') || '—';
+        if (key === 'ID Confidence') return d['ID Confidence'] || '—';
+        if (key === 'Size / Dimensions') return fmtList(tg['Fruiting Size'] || tg['Size & Measurements']);
+        if (key === 'Spore Print & Size') return [fmtList(tg['Spore Print']), d['Spore Size'] || ''].filter((x) => x && x !== '—').join(' · ') || '—';
+        if (key === 'Colour & Surface') return fmtList([...(tg['Colour & Pigmentation'] || tg['Colour & Markings'] || []), ...(tg['Fruitbody & Surface'] || [])]);
+        if (key === 'Cap / Thallus / Form') return fmtList(tg.Cap || tg['Thallus & Form'] || tg['Growth Form'] || tg['Fruiting Structure'] || tg['Anatomy & Appendages']);
+        if (key === 'Gills / Underside') return fmtList(tg['Gills & Underside'] || tg['Pores, Tubes & Spines']);
+        if (key === 'Stem & Veil') return fmtList(tg['Stem & Veil']);
+        if (key === 'Flesh & Bruising') return fmtList(tg['Flesh & Bruising']);
+        if (key === 'Odor, Taste & Chemistry') return fmtList([...(tg['Odor & Taste'] || []), ...(tg['Chemical Reactions'] || [])]);
+        if (key === 'Ecological Guild & Substrate') return fmtList([...(tg['Ecological Guild'] || []), ...(tg['Trophic Role'] || []), ...(tg.Substrate || tg['Substrate & Ecology'] || tg['Habitat & Microhabitat'] || [])]);
+        if (key === 'Season & Habit') return fmtList([...(tg['Fruiting Season'] || tg['Active Season & Flight'] || tg.Seasonality || []), ...(tg['Growth Habit'] || [])]);
+        if (key === 'Microscopic') return fmtList(tg.Microscopic);
+        if (key === 'BC Ecozones & Range') return fmtList([...(tg['BC Ecozones'] || []), ...(tg['Distribution Regions'] || [])]);
+        return '—';
+      };
+
+      const ROWS = [
+        'Form & Group',
+        'Family',
+        'Edibility / Status',
+        'ID Confidence',
+        'Size / Dimensions',
+        'Spore Print & Size',
+        'Colour & Surface',
+        'Cap / Thallus / Form',
+        'Gills / Underside',
+        'Stem & Veil',
+        'Flesh & Bruising',
+        'Odor, Taste & Chemistry',
+        'Ecological Guild & Substrate',
+        'Season & Habit',
+        'Microscopic',
+        'BC Ecozones & Range',
+      ];
+      const renderedRows = ROWS.map((lbl) => {
+        const vA = pick(a, dA, tgA, lbl);
+        const vB = pick(b, dB, tgB, lbl);
+        if (vA === '—' && vB === '—') return null;
+        return { lbl, vA, vB, isDiff: vA.toLowerCase() !== vB.toLowerCase() };
+      }).filter(Boolean);
+
+      body.innerHTML = `
+        <div class="fe-compare-wrap">
+          <div class="fe-compare-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="fe-taxa-action-btn" id="feCompareBackA">← ${esc(nameA)}</button>
+              <button type="button" class="fe-taxa-action-btn" id="feCompareOpenB">Open ${esc(nameB)}</button>
+            </div>
+            <button type="button" class="fe-preset-pill" id="feCompareDiffToggle" aria-pressed="false">Show Differences Only</button>
+          </div>
+          <table class="fe-compare-table">
+            <thead>
+              <tr>
+                <th>Trait</th>
+                <th>${esc(nameA)}<div style="font-weight:500;font-style:italic;font-size:0.75rem;color:#4a6355;">${esc(a.scientific_name)}</div></th>
+                <th>${esc(nameB)}<div style="font-weight:500;font-style:italic;font-size:0.75rem;color:#4a6355;">${esc(b.scientific_name)}</div></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${renderedRows
+                .map(
+                  (r) => `
+                  <tr class="${r.isDiff ? 'is-diff' : 'is-same'}">
+                    <th>${esc(r.lbl)}</th>
+                    <td data-species="${esc(nameA)}">${esc(r.vA)}</td>
+                    <td data-species="${esc(nameB)}">${esc(r.vB)}</td>
+                  </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      body.scrollTop = 0;
+      const backA = body.querySelector('#feCompareBackA');
+      if (backA) backA.addEventListener('click', () => openTaxonModal(a.id));
+      const openB = body.querySelector('#feCompareOpenB');
+      if (openB) openB.addEventListener('click', () => openTaxonModal(b.id));
+      const diffBtn = body.querySelector('#feCompareDiffToggle');
+      if (diffBtn) {
+        diffBtn.addEventListener('click', () => {
+          const next = diffBtn.getAttribute('aria-pressed') !== 'true';
+          diffBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+          body.querySelectorAll('.fe-compare-table tbody tr.is-same').forEach((tr) => {
+            tr.hidden = next;
+          });
+        });
+      }
+    } catch {
+      body.innerHTML = '<div class="fe-taxa-modal-loading">Could not load comparison. Please close and try again.</div>';
     }
   }
 
@@ -955,8 +1251,9 @@
 
   function renderCard(item) {
     const commonClean = titleCaseText(item.common_name);
-    const primary = commonClean || item.scientific_name;
-    const secondary = commonClean ? item.scientific_name : '';
+    const displaySci = formatTaxonDisplayName(item.scientific_name);
+    const primary = commonClean || displaySci;
+    const secondary = commonClean ? displaySci : '';
     const iconSvg = GROUP_ICONS[item.taxon_group] || GROUP_ICONS.fungi;
     const curatorOn = isCuratorMode();
     const isHidden = Number(item.is_hidden) === 1;
@@ -969,7 +1266,11 @@
     if (item.species_group) {
       badges.push(`<span class="fe-taxa-badge fe-taxa-badge--sage">${esc(item.species_group)}</span>`);
     }
-    if (isTrinomialSubspecies(item.scientific_name)) {
+    if (isSpeciesComplex(item.scientific_name)) {
+      badges.push(
+        '<span class="fe-taxa-badge fe-taxa-badge--group" title="Species complex: a group of closely related species that are difficult to separate in the field without DNA or microscopy">Species Group</span>',
+      );
+    } else if (isTrinomialSubspecies(item.scientific_name)) {
       badges.push('<span class="fe-taxa-badge fe-taxa-badge--subspecies">Subspecies</span>');
     }
     if (item.edibility_tag && item.edibility_tag.toLowerCase() !== 'unknown') {
@@ -1253,6 +1554,7 @@
     document.addEventListener('keydown', (e) => {
       if (modal.hidden) return;
       if (e.key === 'Escape') {
+        if (document.querySelector('.wcpp-ctag-pop')) return;
         e.preventDefault();
         closeModal();
         return;
@@ -1281,6 +1583,11 @@
   function closeModal() {
     const modal = $('feTaxaModal');
     if (!modal || modal.hidden) return;
+    const body = $('feTaxaModalBody');
+    if (body && typeof body._wcppCtagCleanup === 'function') {
+      body._wcppCtagCleanup();
+      body._wcppCtagCleanup = null;
+    }
     modal.hidden = true;
     document.documentElement.style.overflow = '';
     document.body.style.overflow = '';
@@ -1290,7 +1597,7 @@
     }
   }
 
-  async function openTaxonModal(id) {
+  async function openTaxonModal(id, opts) {
     const modal = ensureModal();
     const body = $('feTaxaModalBody');
     const barLabel = $('feTaxaModalBarLabel');
@@ -1298,27 +1605,43 @@
     if (barLabel) {
       barLabel.textContent = (GROUP_META[state.activeGroup] && GROUP_META[state.activeGroup].label) || 'Species Profile';
     }
-    body.innerHTML = '<div class="fe-taxa-modal-loading">Loading profile…</div>';
-    body.scrollTop = 0;
+    if (!(opts && opts.fresh)) {
+      body.innerHTML = '<div class="fe-taxa-modal-loading">Loading profile…</div>';
+      body.scrollTop = 0;
+    }
     modal.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     const closeBtn = $('feTaxaModalClose');
-    if (closeBtn) closeBtn.focus();
+    if (closeBtn && !(opts && opts.fresh)) closeBtn.focus();
 
     try {
-      const res = await fetch('/api/taxa/' + encodeURIComponent(id));
+      const fetchUrl =
+        opts && opts.fresh
+          ? '/api/taxa/' + encodeURIComponent(id) + '?_t=' + Date.now()
+          : '/api/taxa/' + encodeURIComponent(id);
+      const res = await fetch(fetchUrl, opts && opts.fresh ? { cache: 'no-store' } : undefined);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const t = await res.json();
       const commonClean = titleCaseText(t.common_name);
-      const title = commonClean || t.scientific_name;
-      const gMeta = GROUP_META[t.taxon_group] || { label: t.taxon_group };
-      if (barLabel) barLabel.textContent = gMeta.label;
+      const displaySci = formatTaxonDisplayName(t.scientific_name);
+      const title = commonClean || displaySci;
+      const gMeta =
+        GROUP_META[t.taxon_group] ||
+        (t.taxon_group === 'fauna' && GROUP_META[state.activeGroup]) || {
+          label: t.taxon_group === 'fauna' ? (t.species_group || 'BC Fauna') : titleCaseText(t.taxon_group),
+        };
+      if (barLabel) barLabel.textContent = (t.taxon_group === 'fauna' && t.species_group) ? t.species_group : gMeta.label;
       const iconSvg = GROUP_ICONS[t.taxon_group] || GROUP_ICONS.fungi;
 
       const pills = [];
       pills.push(`<span class="fe-taxa-badge fe-taxa-badge--forest">${esc(gMeta.label)}</span>`);
       if (t.species_group) pills.push(`<span class="fe-taxa-badge fe-taxa-badge--sage">${esc(t.species_group)}</span>`);
+      if (isSpeciesComplex(t.scientific_name)) {
+        pills.push(
+          '<span class="fe-taxa-badge fe-taxa-badge--neutral" title="Species complex: a group of closely related species that are difficult to separate in the field without DNA or microscopy">Species Complex</span>',
+        );
+      }
       if (t.family) pills.push(`<span class="fe-taxa-badge fe-taxa-badge--neutral">Family: ${esc(t.family)}</span>`);
       if (t.edibility_tag && t.edibility_tag.toLowerCase() !== 'unknown') {
         pills.push(
@@ -1343,6 +1666,9 @@
         pills.push(`<span class="fe-taxa-badge fe-taxa-badge--danger">COSEWIC: ${esc(t.cosewic)}</span>`);
       }
       const details = t.details || {};
+      if (details['Taxonomic Section']) {
+        pills.push(`<span class="fe-taxa-badge fe-taxa-badge--neutral">Section: ${esc(details['Taxonomic Section'])}</span>`);
+      }
       if (details['CFIA Status']) {
         pills.push(`<span class="fe-taxa-badge fe-taxa-badge--danger">CFIA: ${esc(details['CFIA Status'])}</span>`);
       }
@@ -1377,14 +1703,27 @@
         'GBIF ID',
         'CFIA Status',
         'PNW Observations',
+        'Taxonomic Section',
+        'Taxonomic Rank',
+        'Trait Groups',
+        'Sub Traits',
+        'Diagnostic Features',
+        'Active Months',
+        'Fruiting Months',
+        'Key Features',
+        'ID Confidence',
+        'Spore Size',
+        'Lookalike Species',
+        'BC Ecozones',
       ]);
       for (const [k, v] of Object.entries(details)) {
-        if (!renderedKeys.has(k) && v && !INTERNAL_DETAIL_KEYS.has(k)) {
+        if (!renderedKeys.has(k) && typeof v === 'string' && v.trim() && !INTERNAL_DETAIL_KEYS.has(k)) {
           sections.push({ key: k, val: v });
         }
       }
 
       const isFauna = t.taxon_group === 'fauna';
+      const isFungi = t.taxon_group === 'fungi';
       const capChip = (s) => {
         const clean = String(s || '').trim().replace(/(['’])S\b/g, '$1s');
         if (!clean) return '';
@@ -1431,33 +1770,68 @@
       const COLLAPSED_KEYS = new Set(['Microscopic']);
       const morphChips = uniqSorted(splitCleanChips(t.morphology_tags));
       const habChips = uniqSorted(splitCleanChips(t.habitat_tags));
-      const quickSpecs = isFauna ? [] : buildQuickSpecs(t, details);
+      const quickSpecs = isFauna || isFungi ? [] : buildQuickSpecs(t, details);
 
-      const hostLinks = Array.isArray(details['Host Plant Links'])
-        ? [...details['Host Plant Links']].sort((a, b) =>
-            String(a.name || a.latin || '').localeCompare(String(b.name || b.latin || '')),
-          )
-        : [];
-      const visitedLinks = Array.isArray(details['Visited Plant Links'])
-        ? [...details['Visited Plant Links']].sort((a, b) =>
-            String(a.name || a.latin || '').localeCompare(String(b.name || b.latin || '')),
-          )
-        : [];
-      const associatedLinks = Array.isArray(details['Associated Plant Links'])
-        ? [...details['Associated Plant Links']].sort((a, b) =>
-            String(a.name || a.latin || '').localeCompare(String(b.name || b.latin || '')),
-          )
-        : [];
+      const dedupeLinks = (raw) => {
+        if (!Array.isArray(raw)) return [];
+        const byKey = new Map();
+        for (const item of raw) {
+          if (!item) continue;
+          const key = String(item.latin || item.name || '').trim().toLowerCase();
+          if (!key) continue;
+          const prev = byKey.get(key);
+          if (!prev || (!prev.slug && item.slug)) {
+            byKey.set(key, item);
+          }
+        }
+        return Array.from(byKey.values()).sort((a, b) =>
+          String(a.name || a.latin || '').localeCompare(String(b.name || b.latin || '')),
+        );
+      };
+      const hostLinks = dedupeLinks(details['Host Plant Links']);
+      const visitedLinks = dedupeLinks(details['Visited Plant Links']);
+      const associatedLinks = dedupeLinks(details['Associated Plant Links']);
       const visitedTotal = Number(details['Visited Plants Total']) || visitedLinks.length;
 
-      // Build plant-style extensive categorized trait sections for fauna
+      // Build plant-style extensive categorized trait sections + 2-column visual quick-spec tiles
       let faunaCategoryGroups = [];
+      const summarySpecCards = [];
       const narrativeSections = [];
       const collapsedSections = [];
 
+      const SPEC_ICONS = {
+        form: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+        size: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+        shield: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        spore: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>',
+        layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+        calendar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>',
+        flask: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 19A2 2 0 0 0 6.2 22h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>',
+        water: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+        star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      };
+
+      const renderSpecTokens = (items, kind, muted) => {
+        if (!items || !items.length) return '';
+        return `<div class="fe-spec-tokens">${items
+          .map((item) => {
+            const label = typeof item === 'string' ? capChip(item) : item.label;
+            const val = typeof item === 'string' ? item : item.val;
+            const k = typeof item === 'string' ? kind : item.kind;
+            const cls = muted || (typeof item === 'object' && item.muted) ? 'fe-spec-token fe-spec-token-muted' : 'fe-spec-token';
+            if (!k || k === 'static') {
+              return `<span class="${cls}" style="cursor:default;">${esc(label)}</span>`;
+            }
+            return `<button type="button" class="${cls}" data-filter-kind="${esc(k)}" data-filter-val="${esc(val)}" title="Filter ${esc(gMeta.label)} by ${esc(label)}">${esc(label)}</button>`;
+          })
+          .join('')}</div>`;
+      };
+      const renderSpecSubrow = (subLabel, innerHtml) =>
+        innerHtml ? `<div class="fe-spec-subrow"><span class="fe-spec-sublabel">${esc(subLabel)}</span>${innerHtml}</div>` : '';
+
       if (isFauna) {
-        const rawSummary = String(details['Field Summary'] || '').trim();
-        const rawDesc = String(details.Description || '').trim();
+        const rawSummary = String(details['Field Summary'] || '').trim().replace(/([A-Za-z])'S\b/g, "$1's");
+        const rawDesc = String(details.Description || '').trim().replace(/([A-Za-z])'S\b/g, "$1's");
         const rawBio = String(details['Biology / Ecology'] || '').trim();
         const allProse = [rawSummary, rawDesc, rawBio].filter(Boolean).join(' ');
 
@@ -1512,17 +1886,22 @@
         ]));
         const seasonTags = uniqSorted([
           ...(flight ? [flight] : []),
+          ...( /\bspring\b/i.test(allProse) || /\b(?:March|April|May)\b/.test(allProse) ? ['Spring'] : [] ),
+          ...( /\bsummer\b/i.test(allProse) || /\b(?:June|July|August)\b/.test(allProse) ? ['Summer'] : [] ),
+          ...( /\bautumn\b|\bfall\s+(?:migration|flight|season)\b/i.test(allProse) || /\b(?:September|October)\b/.test(allProse) ? ['Autumn'] : [] ),
           ...extractMatches(allProse, [
-            ['Spring', /\bspring\b|\bapril\b|\bmay\b/i],
-            ['Summer', /\bsummer\b|\bjune\b|\bjuly\b|\baugust\b/i],
-            ['Autumn', /\bautumn\b|\bfall\b|\bseptember\b|\boctober\b/i],
             ['Diurnal', /\bdiurnal\b|\bday-flying\b|\bdaytime\b/i],
             ['Nocturnal', /\bnocturnal\b|\bat night\b/i],
             ['Crepuscular', /\bcrepuscular\b|\bdusk\b|\bdawn\b/i],
           ]),
         ]);
+        const isVertebrateFauna = /^(Birds|Mammals|Bats|Pinnipeds|Amphibians|Reptiles|Fish)$/i.test(t.species_group || '');
+        const cleanFaunaLabel = (s) => {
+          const c = capChip(s);
+          if (isVertebrateFauna && /^stridulating\s*\/\s*singing$/i.test(c)) return 'Vocal / Singing';
+          return c;
+        };
         const habitatTags = dedupeNearHabitat([
-          ...splitCleanChips(details.Habitat),
           ...habChips,
           ...extractMatches(allProse, [
             ['Alpine / Subalpine', /\balpine\b|\bsubalpine\b/i],
@@ -1541,7 +1920,6 @@
           ]),
         ]);
         const dietTags = uniqSorted([
-          ...splitCleanChips(details.Diet || details['Diet / Food']),
           ...extractMatches(allProse, [
             ['Aquatic Hunter', /\baquatic\b.*\bhunt|\blarvae.*hunt/i],
             ['Detritivore', /\bdetrit|\bdecompos/i],
@@ -1556,7 +1934,6 @@
           ]),
         ]);
         const behaviourTags = uniqSorted([
-          ...splitCleanChips(details.Behaviour),
           ...extractMatches(allProse, [
             ['Attracted to Light', /\battracted to light\b|\blight trap/i],
             ['Camouflage', /\bcamouflag|\bcryptic\b/i],
@@ -1574,7 +1951,7 @@
 
         // Helper to build a clickable pill descriptor { label, kind, val }
         const makePill = (label, kind, val) => ({
-          label: capChip(label),
+          label: cleanFaunaLabel(label),
           kind: kind || 'query',
           val: val != null ? String(val) : capChip(label),
         });
@@ -1607,24 +1984,88 @@
         if (mouthChips.length) anatomySubRows.push({ key: 'Mouthparts', pills: makePills(mouthChips, 'query') });
         if (wingChips.length) anatomySubRows.push({ key: 'Wings', pills: makePills(wingChips, 'query') });
 
-        const usedInId = new Set(
-          [...colourTags, ...antChips, ...mouthChips, ...wingChips, details.Metamorphosis || ''].map((x) => x.toLowerCase()),
-        );
-        const extraMorphChips = morphChips.filter((c) => !usedInId.has(c.toLowerCase()));
+        const faunaTg = details['Trait Groups'] && typeof details['Trait Groups'] === 'object' ? details['Trait Groups'] : {};
+        const faunaSub = details['Sub Traits'] && typeof details['Sub Traits'] === 'object' ? details['Sub Traits'] : {};
+        const FAUNA_STD_TG = new Set([
+          'Colour & Markings',
+          'Size & Measurements',
+          'Anatomy & Appendages',
+          'Active Season & Flight',
+          'Habitat & Microhabitat',
+          'Ecological Guild',
+          'BC Ecozones',
+          'Diet & Trophic Role',
+          'Behaviour & Ecology',
+          'Distribution Regions',
+        ]);
+        const mergedColourTags =
+          Array.isArray(faunaTg['Colour & Markings']) && faunaTg['Colour & Markings'].length
+            ? uniqSorted(faunaTg['Colour & Markings'])
+            : colourTags;
+        const mergedHabitatTags =
+          Array.isArray(faunaTg['Habitat & Microhabitat']) && faunaTg['Habitat & Microhabitat'].length
+            ? dedupeNearHabitat(faunaTg['Habitat & Microhabitat'])
+            : habitatTags;
+        const mergedDietTags =
+          Array.isArray(faunaTg['Diet & Trophic Role']) && faunaTg['Diet & Trophic Role'].length
+            ? uniqSorted(faunaTg['Diet & Trophic Role'])
+            : dietTags;
+        const mergedBehavTags =
+          Array.isArray(faunaTg['Behaviour & Ecology']) && faunaTg['Behaviour & Ecology'].length
+            ? uniqSorted(faunaTg['Behaviour & Ecology'])
+            : behaviourTags;
+
+        const faunaSubCardToRows = (cardObj, defaultKind, ctagMap) => {
+          if (!cardObj || typeof cardObj !== 'object') return [];
+          const out = [];
+          for (const [sk, arr] of Object.entries(cardObj)) {
+            if (!Array.isArray(arr) || !arr.length) continue;
+            const ctagGroup = (ctagMap && ctagMap[sk]) || sk;
+            const isStatic = /dimensions|ecozones|active season/i.test(sk);
+            const pills = uniqSorted(arr).map((v) =>
+              isStatic ? { label: v, static: true } : makePill(v, defaultKind, v),
+            );
+            if (pills.length) out.push({ key: sk, ctagGroup, pills });
+          }
+          return out;
+        };
+
+        const customFaunaSubRows = [];
+        for (const [ck, cv] of Object.entries(faunaTg)) {
+          if (FAUNA_STD_TG.has(ck) || !Array.isArray(cv) || !cv.length) continue;
+          const cleanVals = uniqSorted(cv);
+          if (cleanVals.length) customFaunaSubRows.push({ key: ck, ctagGroup: ck, pills: makePills(cleanVals, 'morphology') });
+        }
+
+        const appSubRows = faunaSubCardToRows(faunaSub['Appearance & Body'], 'morphology', {
+          Colour: 'Colour & Markings',
+          'Markings & Pattern': 'Colour & Markings',
+          'Body Form & Covering': 'Anatomy & Appendages',
+          Dimensions: 'Size & Measurements',
+        });
+        const anatSubRows = faunaSubCardToRows(faunaSub['Anatomy & Appendages'], 'morphology', {
+          'Wings & Flight': 'Anatomy & Appendages',
+          'Mouthparts & Feeding': 'Anatomy & Appendages',
+          'Antennae & Sensory': 'Anatomy & Appendages',
+          'Legs, Fins & Structures': 'Anatomy & Appendages',
+        });
 
         const idRows = [
-          taxSubRows.length ? { label: 'Taxonomy', subRows: taxSubRows } : null,
-          sizeSubRows.length ? { label: 'Size & Measurements', subRows: sizeSubRows } : null,
-          colourTags.length ? { label: 'Colour & Markings', pills: makePills(colourTags, 'query') } : null,
-          anatomySubRows.length ? { label: 'Anatomy & Appendages', subRows: anatomySubRows } : null,
-          extraMorphChips.length ? { label: 'Morphology Traits', pills: makePills(extraMorphChips, 'morphology') } : null,
+          appSubRows.length
+            ? { label: 'Appearance & Body', subRows: appSubRows }
+            : (sizeSubRows.length ? { label: 'Size & Measurements', subRows: sizeSubRows } : null),
+          !appSubRows.length && mergedColourTags.length ? { label: 'Colour & Markings', pills: makePills(mergedColourTags, 'morphology') } : null,
+          anatSubRows.length
+            ? { label: 'Anatomy & Appendages', subRows: anatSubRows }
+            : (anatomySubRows.length ? { label: 'Anatomy & Appendages', subRows: anatomySubRows } : null),
+          customFaunaSubRows.length ? { label: 'Curator Trait Sections', subRows: customFaunaSubRows } : null,
         ].filter(Boolean);
 
-        const seasonOnly = uniqSorted(extractMatches(allProse, [
-          ['Spring', /\bspring\b|\bapril\b|\bmay\b/i],
-          ['Summer', /\bsummer\b|\bjune\b|\bjuly\b|\baugust\b/i],
-          ['Autumn', /\bautumn\b|\bfall\b|\bseptember\b|\boctober\b/i],
-        ]));
+        const seasonOnly = uniqSorted([
+          ...( /\bspring\b/i.test(allProse) || /\b(?:March|April|May)\b/.test(allProse) ? ['Spring'] : [] ),
+          ...( /\bsummer\b/i.test(allProse) || /\b(?:June|July|August)\b/.test(allProse) ? ['Summer'] : [] ),
+          ...( /\bautumn\b|\bfall\s+(?:migration|flight|season)\b/i.test(allProse) || /\b(?:September|October)\b/.test(allProse) ? ['Autumn'] : [] ),
+        ]);
         const activityOnly = uniqSorted(extractMatches(allProse, [
           ['Diurnal', /\bdiurnal\b|\bday-flying\b|\bdaytime\b/i],
           ['Nocturnal', /\bnocturnal\b|\bat night\b/i],
@@ -1644,22 +2085,65 @@
           });
         }
 
-        const lifeRows = [
-          details.Metamorphosis ? { label: 'Metamorphosis', pills: [makePill(details.Metamorphosis, 'morphology', capChip(details.Metamorphosis))] } : null,
-          details['Larval Stage'] ? { label: 'Larval Stage', pills: makePills(uniqSorted(splitCleanChips(details['Larval Stage'])), 'query') } : null,
-          flightSubRows.length ? { label: 'Flight Period & Activity', subRows: flightSubRows } : null,
-          voltOverSubRows.length ? { label: 'Voltinism & Overwintering', subRows: voltOverSubRows } : null,
-        ].filter(Boolean);
+        const lifeSubRows = faunaSubCardToRows(faunaSub['Life Cycle & Activity'], 'morphology', {
+          Metamorphosis: 'Anatomy & Appendages',
+          'Larval / Immature Stage': 'Anatomy & Appendages',
+          'Active Season & Flight': 'Active Season & Flight',
+          'Activity Window': 'Active Season & Flight',
+          'Voltinism & Overwintering': 'Active Season & Flight',
+          Reproduction: 'Behaviour & Ecology',
+        });
+        const reproProseRaw = String(details['Reproduction / Breeding'] || '').trim();
+        const reproProseCard = reproProseRaw && reproProseRaw.length <= 420 ? reproProseRaw : '';
+        if (reproProseRaw && reproProseRaw.length > 420) {
+          collapsedSections.push({ key: 'Reference Notes (Reproduction / Breeding)', val: reproProseRaw });
+        }
+
+        const lifeRows = lifeSubRows.length || reproProseCard
+          ? [{ label: 'Life Cycle & Reproduction', prose: reproProseCard, subRows: lifeSubRows.length ? lifeSubRows : undefined }]
+          : [
+              details.Metamorphosis ? { label: 'Metamorphosis', pills: [makePill(details.Metamorphosis, 'morphology', capChip(details.Metamorphosis))] } : null,
+              details['Larval Stage'] ? { label: 'Larval Stage', pills: makePills(uniqSorted(splitCleanChips(details['Larval Stage'])), 'query') } : null,
+              flightSubRows.length ? { label: 'Flight Period & Activity', subRows: flightSubRows } : null,
+              voltOverSubRows.length ? { label: 'Voltinism & Overwintering', subRows: voltOverSubRows } : null,
+            ].filter(Boolean);
 
         const habFacetSet = new Set(habChips.map((x) => x.toLowerCase()));
-        const habitatPills = habitatTags.map((tag) =>
+        const habitatPills = mergedHabitatTags.map((tag) =>
           makePill(tag, habFacetSet.has(tag.toLowerCase()) ? 'habitat' : 'query', tag),
         );
+        const habSubRows = faunaSubCardToRows(faunaSub['Habitat & Microhabitat'], 'habitat', {
+          'Ecosystem & Biome': 'Habitat & Microhabitat',
+          'Microhabitat & Substrate': 'Habitat & Microhabitat',
+          'Marine & Elevation Zone': 'Habitat & Microhabitat',
+          'Ecological Guild': 'Ecological Guild',
+          'BC Ecozones': 'BC Ecozones',
+        });
+        const habProseRaw = String(details.Habitat || '').trim();
+        const habProseCard = habProseRaw && habProseRaw.length <= 420 ? habProseRaw : '';
+        if (habProseRaw && habProseRaw.length > 420) {
+          collapsedSections.push({ key: 'Reference Notes (Habitat)', val: habProseRaw });
+        }
+
+        const dbSubRows = faunaSubCardToRows(faunaSub['Diet & Behaviour'], 'habitat', {
+          'Diet & Food Sources': 'Diet & Trophic Role',
+          'Behaviour & Ecology': 'Behaviour & Ecology',
+        });
+        const dietBehavRaw = [details.Diet || details['Diet / Food'], details.Behaviour].filter(Boolean).join('\n').trim();
+        const dietBehavProse = dietBehavRaw && dietBehavRaw.length <= 420 ? dietBehavRaw : '';
+        if (dietBehavRaw && dietBehavRaw.length > 420) {
+          collapsedSections.push({ key: 'Reference Notes (Diet & Behaviour)', val: dietBehavRaw });
+        }
 
         const ecoRows = [
-          habitatPills.length ? { label: 'Habitat & Microhabitat', pills: habitatPills } : null,
-          dietTags.length ? { label: 'Diet & Trophic Role', pills: makePills(dietTags, 'query') } : null,
-          behaviourTags.length ? { label: 'Behaviour & Ecology', pills: makePills(behaviourTags, 'query') } : null,
+          habSubRows.length || habProseCard
+            ? { label: 'Habitat & Microhabitat', prose: habProseCard, subRows: habSubRows.length ? habSubRows : undefined }
+            : (habitatPills.length ? { label: 'Habitat & Microhabitat', pills: habitatPills } : null),
+          dbSubRows.length || dietBehavProse
+            ? { label: 'Diet, Foraging & Behaviour', prose: dietBehavProse, subRows: dbSubRows.length ? dbSubRows : undefined }
+            : null,
+          !dbSubRows.length && !dietBehavProse && mergedDietTags.length ? { label: 'Diet & Trophic Role', pills: makePills(mergedDietTags, 'habitat') } : null,
+          !dbSubRows.length && !dietBehavProse && mergedBehavTags.length ? { label: 'Behaviour & Ecology', pills: makePills(mergedBehavTags, 'habitat') } : null,
           hostLinks.length ? { label: 'Host Plants', plantLinks: hostLinks, totalCount: hostLinks.length } : null,
           visitedLinks.length
             ? {
@@ -1672,10 +2156,51 @@
         ].filter(Boolean);
 
         const statusSubRows = [];
-        if (t.native_status) statusSubRows.push({ key: 'Origin Status', pills: [makePill(t.native_status, 'origin', t.native_status)] });
-        if (t.bc_list) statusSubRows.push({ key: 'BC Conservation List', pills: [makePill(t.bc_list, 'bcList', t.bc_list)] });
-        if (details['IUCN Status']) statusSubRows.push({ key: 'IUCN Red List', pills: [makePill(details['IUCN Status'], 'query', details['IUCN Status'])] });
-        const statusRows = statusSubRows.length ? [{ label: 'Conservation & Origin', subRows: statusSubRows }] : [];
+        if (t.origin_status && t.origin_status.toLowerCase() !== 'unlisted') {
+          statusSubRows.push({ key: 'Origin Status', pills: [makePill(formatOriginLabel(t.origin_status), 'origin', t.origin_status)] });
+        }
+        if (t.bc_list && t.bc_list.toLowerCase() !== 'unlisted') {
+          statusSubRows.push({ key: 'BC Conservation List', pills: [makePill(t.bc_list, 'bcList', t.bc_list)] });
+        }
+        if (details['IUCN Status']) statusSubRows.push({ key: 'IUCN Red List', pills: [{ label: details['IUCN Status'], static: true }] });
+        if (details['CFIA Status']) statusSubRows.push({ key: 'CFIA Status', pills: [{ label: details['CFIA Status'], static: true }] });
+        const consProse = String(details['Conservation / Threats'] || '').trim();
+        const consProseCard = consProse && consProse.length <= 420 ? consProse : '';
+        if (consProse && consProse.length > 420) {
+          collapsedSections.push({ key: 'Reference Notes (Conservation / Threats)', val: consProse });
+        }
+        const statusRows = [];
+        if (statusSubRows.length || consProseCard) {
+          statusRows.push({ label: 'Conservation & Origin', prose: consProseCard, subRows: statusSubRows.length ? statusSubRows : undefined });
+        }
+        if (details['Similar Species']) {
+          const simStr = String(details['Similar Species']).trim();
+          const simBinomials = uniqSorted(
+            (simStr.match(/\b[A-Z][a-z]{2,}\s+[a-z]{3,}\b/g) || []).filter(
+              (b) => b.toLowerCase() !== String(t.scientific_name || '').toLowerCase(),
+            ),
+          ).slice(0, 8);
+          const simSub = simBinomials.length
+            ? [{ key: 'Compare With', ctagGroup: 'Lookalikes', pills: simBinomials.map((v) => ({ label: v, kind: 'taxonLookup', val: v })) }]
+            : undefined;
+          if (simStr.length <= 420 || simSub) {
+            statusRows.push({ label: 'Lookalikes & Similar Species', prose: simStr.length <= 420 ? simStr : '', subRows: simSub });
+          }
+          if (simStr.length > 420) collapsedSections.push({ key: 'Reference Notes (Similar Species)', val: simStr });
+        }
+        const distProseRaw = String(details['Distribution / Range'] || '').trim();
+        const distProseCard = distProseRaw && distProseRaw.length <= 420 ? distProseRaw : '';
+        if (distProseRaw && distProseRaw.length > 420) {
+          collapsedSections.push({ key: 'Reference Notes (Distribution / Range)', val: distProseRaw });
+        }
+        const distRegs = Array.isArray(faunaTg['Distribution Regions']) ? uniqSorted(faunaTg['Distribution Regions']) : [];
+        if (distProseCard || distRegs.length) {
+          statusRows.push({
+            label: 'Distribution & Range',
+            prose: distProseCard,
+            subRows: distRegs.length ? [{ key: 'Documented Range', ctagGroup: 'Distribution Regions', pills: distRegs.map((v) => ({ label: v, static: true })) }] : undefined,
+          });
+        }
 
         const ecoShortTitle = hostLinks.length && visitedLinks.length
           ? 'Ecology & Plants'
@@ -1691,8 +2216,84 @@
           statusRows.length ? { id: 'feFaunaSecStatus', shortTitle: 'Status', title: 'Status & Distribution', rows: statusRows } : null,
         ].filter(Boolean);
 
+        // Build Plant-Profile 2-column quick-spec summary tiles for Fauna
+        if (t.species_group || t.family) {
+          const items = [];
+          if (t.species_group) items.push({ label: titleCaseText(t.species_group), kind: 'speciesGroup', val: t.species_group });
+          if (t.family) items.push({ label: titleCaseText(t.family), kind: 'family', val: t.family, muted: true });
+          summarySpecCards.push({ label: 'Group & Family', icon: SPEC_ICONS.form, html: renderSpecTokens(items) });
+        }
+        if (details.Wingspan || bodyLen || details['Forewing Length']) {
+          const rows = [];
+          if (details.Wingspan) rows.push(renderSpecSubrow('Wingspan', `<span class="fe-spec-val">${esc(details.Wingspan)}</span>`));
+          if (bodyLen) rows.push(renderSpecSubrow('Body Length', `<span class="fe-spec-val">${esc(bodyLen)}</span>`));
+          if (details['Forewing Length']) rows.push(renderSpecSubrow('Forewing', `<span class="fe-spec-val">${esc(details['Forewing Length'])}</span>`));
+          summarySpecCards.push({ label: 'Size & Measurements', icon: SPEC_ICONS.size, html: rows.join('') });
+        }
+        if (details.Metamorphosis || details.Voltinism || details['Overwintering Stage']) {
+          const rows = [];
+          if (details.Metamorphosis) rows.push(renderSpecTokens([details.Metamorphosis], 'morphology'));
+          if (details.Voltinism) rows.push(renderSpecSubrow('Voltinism', renderSpecTokens([details.Voltinism], 'query', true)));
+          if (details['Overwintering Stage']) rows.push(renderSpecSubrow('Overwintering', renderSpecTokens(splitCleanChips(details['Overwintering Stage']).slice(0, 2), 'query', true)));
+          summarySpecCards.push({ label: 'Life Cycle', icon: SPEC_ICONS.spore, html: rows.join('') });
+        }
+        if (flight || seasonOnly.length || activityOnly.length) {
+          const rows = [];
+          if (flight) rows.push(renderSpecSubrow('Flight Period', `<span class="fe-spec-val">${esc(flight)}</span>`));
+          if (seasonOnly.length) rows.push(renderSpecSubrow('Active Seasons', renderSpecTokens(seasonOnly, 'query')));
+          if (activityOnly.length) rows.push(renderSpecSubrow('Activity', renderSpecTokens(activityOnly, 'query', true)));
+          summarySpecCards.push({ label: 'Season & Activity', icon: SPEC_ICONS.calendar, html: rows.join('') });
+        }
+        if (mergedHabitatTags.length) {
+          summarySpecCards.push({
+            label: 'Habitat & Microhabitat',
+            icon: SPEC_ICONS.layers,
+            html: renderSpecTokens(mergedHabitatTags.slice(0, 5), 'habitat'),
+          });
+        }
+        if (mergedDietTags.length || mergedBehavTags.length) {
+          const rows = [];
+          if (mergedDietTags.length) rows.push(renderSpecSubrow('Diet', renderSpecTokens(mergedDietTags.slice(0, 4).map((x) => ({ label: cleanFaunaLabel(x), kind: 'habitat', val: x })) )));
+          if (mergedBehavTags.length) rows.push(renderSpecSubrow('Behaviour', renderSpecTokens(mergedBehavTags.slice(0, 3).map((x) => ({ label: cleanFaunaLabel(x), kind: 'habitat', val: x, muted: true })) )));
+          summarySpecCards.push({ label: 'Diet & Behaviour', icon: SPEC_ICONS.star, html: rows.join('') });
+        }
+        if (Array.isArray(faunaTg['Ecological Guild']) && faunaTg['Ecological Guild'].length) {
+          summarySpecCards.push({
+            label: 'Ecological Guild',
+            icon: SPEC_ICONS.layers,
+            html: renderSpecTokens(faunaTg['Ecological Guild'].slice(0, 4), 'habitat'),
+          });
+        }
+        if (Array.isArray(details['Key Features']) && details['Key Features'].length) {
+          summarySpecCards.push({
+            label: 'Key Features',
+            icon: SPEC_ICONS.star,
+            html: renderSpecTokens(details['Key Features'], 'habitat'),
+          });
+        }
+        if (t.origin_status || t.bc_list || details['IUCN Status']) {
+          const items = [];
+          if (t.origin_status && t.origin_status.toLowerCase() !== 'unlisted') items.push({ label: formatOriginLabel(t.origin_status), kind: 'origin', val: t.origin_status });
+          if (t.bc_list && t.bc_list.toLowerCase() !== 'unlisted') items.push({ label: t.bc_list, kind: 'bcList', val: t.bc_list, muted: true });
+          if (details['IUCN Status']) items.push({ label: details['IUCN Status'], kind: 'static', val: details['IUCN Status'], muted: true });
+          if (items.length) summarySpecCards.push({ label: 'Status & Origin', icon: SPEC_ICONS.shield, html: renderSpecTokens(items) });
+        }
+
+        const FAUNA_CONSUMED_KEYS = new Set([
+          'Field Summary',
+          'Description',
+          'Habitat',
+          'Diet',
+          'Diet / Food',
+          'Behaviour',
+          'Reproduction / Breeding',
+          'Conservation / Threats',
+          'Similar Species',
+          'Distribution / Range',
+          'CFIA Status',
+        ]);
         for (const s of sections) {
-          if (s.key === 'Field Summary' || s.key === 'Description' || CHIP_KEYS.has(s.key)) continue;
+          if (FAUNA_CONSUMED_KEYS.has(s.key) || CHIP_KEYS.has(s.key)) continue;
           const valStr = String(s.val || '');
           const isGiantEfauna =
             s.key === 'Biology / Ecology' &&
@@ -1706,19 +2307,628 @@
             narrativeSections.push(s);
           }
         }
-      } else {
-        if (details['Field Summary']) {
-          narrativeSections.push({ key: 'Field Summary', val: details['Field Summary'] });
+      } else if (isFungi) {
+        const rawSummary = String(details.Summary || t.summary || '').trim();
+        if (rawSummary) {
+          narrativeSections.push({ key: 'Overview & Field Description', val: rawSummary });
         }
-        for (const s of sections) {
-          if (s.key === 'Field Summary' || CHIP_KEYS.has(s.key)) continue;
-          if (COLLAPSED_KEYS.has(s.key)) {
-            collapsedSections.push({ key: s.key, val: s.val });
-          } else {
-            narrativeSections.push(s);
+
+        const tg = details['Trait Groups'] && typeof details['Trait Groups'] === 'object' ? details['Trait Groups'] : {};
+        const sub = details['Sub Traits'] && typeof details['Sub Traits'] === 'object' ? details['Sub Traits'] : {};
+
+        const renderedSubTags = new Set();
+        const subCardToRows = (cardObj, defaultKind, ctagMap) => {
+          if (!cardObj || typeof cardObj !== 'object') return [];
+          const out = [];
+          for (const [subKey, arr] of Object.entries(cardObj)) {
+            if (!Array.isArray(arr) || !arr.length) continue;
+            const isStatic = /size|dimensions|spore size/i.test(subKey);
+            const ctagGroup = (ctagMap && ctagMap[subKey]) || subKey;
+            const pills = uniqSorted(arr).map((v) => {
+              renderedSubTags.add(v.toLowerCase());
+              return isStatic
+                ? { label: v, static: true }
+                : { label: capChip(v), kind: defaultKind, val: v };
+            });
+            if (pills.length) out.push({ key: subKey, ctagGroup, pills });
+          }
+          return out;
+        };
+
+        // 1. Build Plant-Profile 2-column Visual Summary Spec Cards (matching Plant Profile screenshots!)
+        const formVals = Array.isArray(tg['Fruiting Form']) ? tg['Fruiting Form'] : t.species_group ? [t.species_group] : [];
+        if (formVals.length) {
+          const items = formVals.map((v) => ({ label: capChip(v), kind: 'speciesGroup', val: v }));
+          if (isSpeciesComplex(t.scientific_name)) {
+            items.push({ label: /\bcomplex$/i.test(t.scientific_name) ? 'Species Complex' : 'Species Group', kind: 'static', val: 'Species Group', muted: true });
+          }
+          if (details['ID Confidence']) {
+            items.push({ label: details['ID Confidence'], kind: 'static', val: details['ID Confidence'], muted: true });
+          }
+          summarySpecCards.push({ label: 'Fruiting Form & ID', icon: SPEC_ICONS.form, html: renderSpecTokens(items) });
+        }
+
+        const edibSummaryItems = [];
+        if (t.edibility_tag && t.edibility_tag.toLowerCase() !== 'unknown') {
+          edibSummaryItems.push({ label: t.edibility_tag, kind: 'static', val: t.edibility_tag });
+        }
+        if (Array.isArray(tg['Edibility Notes'])) {
+          for (const note of uniqSorted(tg['Edibility Notes']).slice(0, 3)) {
+            if (!edibSummaryItems.some((p) => p.label.toLowerCase() === note.toLowerCase())) {
+              edibSummaryItems.push({ label: capChip(note), kind: 'static', val: note, muted: true });
+            }
           }
         }
+        if (edibSummaryItems.length) {
+          summarySpecCards.push({ label: 'Edibility & Safety', icon: SPEC_ICONS.shield, html: renderSpecTokens(edibSummaryItems) });
+        }
+
+        const sporePrintVals = Array.isArray(tg['Spore Print']) ? uniqSorted(tg['Spore Print']) : [];
+        const sporeSizeStr = String(details['Spore Size'] || '').trim();
+        if (sporePrintVals.length || sporeSizeStr) {
+          const parts = [];
+          if (sporePrintVals.length) parts.push(renderSpecTokens(sporePrintVals, 'morphology'));
+          if (sporeSizeStr) parts.push(renderSpecSubrow('Spores', `<span class="fe-spec-val">${esc(sporeSizeStr)}</span>`));
+          summarySpecCards.push({ label: 'Spore Print & Size', icon: SPEC_ICONS.spore, html: parts.join('') });
+        }
+
+        const sizeVals = Array.isArray(tg['Fruiting Size']) ? tg['Fruiting Size'] : [];
+        if (sizeVals.length) {
+          const capDim = sizeVals.find((x) => /^Cap:/i.test(x));
+          const stemDim = sizeVals.find((x) => /^Stem:/i.test(x));
+          const tier = sizeVals.find((x) => /^(Minute|Small|Medium|Large)/i.test(x));
+          const parts = [];
+          if (capDim) parts.push(renderSpecSubrow('Cap', `<span class="fe-spec-val">${esc(capDim.replace(/^Cap:\s*/i, ''))}</span>`));
+          if (stemDim) parts.push(renderSpecSubrow('Stem', `<span class="fe-spec-val">${esc(stemDim.replace(/^Stem:\s*/i, ''))}</span>`));
+          if (tier) parts.push(renderSpecTokens([tier], 'static', true));
+          if (parts.length) summarySpecCards.push({ label: 'Fruiting Size', icon: SPEC_ICONS.size, html: parts.join('') });
+        }
+
+        const trophicVals = Array.isArray(tg['Trophic Role']) ? uniqSorted(tg['Trophic Role']) : [];
+        const substrateVals = Array.isArray(tg['Substrate']) ? uniqSorted(tg['Substrate']) : [];
+        const hostTreeVals = Array.isArray(tg['Host Trees']) ? uniqSorted(tg['Host Trees']) : [];
+        const seasonVals = Array.isArray(tg['Fruiting Season']) ? uniqSorted(tg['Fruiting Season']) : [];
+        const habitVals = Array.isArray(tg['Growth Habit']) ? uniqSorted(tg['Growth Habit']) : [];
+        const rangeVals = Array.isArray(tg['Distribution Regions']) ? uniqSorted(tg['Distribution Regions']) : [];
+        const seasonSet = new Set(seasonVals.map((s) => s.toLowerCase()));
+        const habitSet = new Set(habitVals.map((s) => s.toLowerCase()));
+        const substrateChips = substrateVals.length
+          ? substrateVals
+          : dedupeNearHabitat(habChips.filter((h) => !seasonSet.has(h.toLowerCase()) && !habitSet.has(h.toLowerCase())));
+
+        if (trophicVals.length || substrateChips.length) {
+          const parts = [];
+          if (trophicVals.length) parts.push(renderSpecSubrow('Trophic Role', renderSpecTokens(trophicVals.slice(0, 3), 'habitat')));
+          if (substrateChips.length) parts.push(renderSpecSubrow('Substrate', renderSpecTokens(substrateChips.slice(0, 4), 'habitat', true)));
+          summarySpecCards.push({ label: 'Ecology & Substrate', icon: SPEC_ICONS.layers, html: parts.join('') });
+        }
+
+        if (seasonVals.length || habitVals.length) {
+          const parts = [];
+          if (seasonVals.length) parts.push(renderSpecSubrow('Season', renderSpecTokens(seasonVals, 'habitat')));
+          if (habitVals.length) parts.push(renderSpecSubrow('Growth Habit', renderSpecTokens(habitVals.slice(0, 3), 'static', true)));
+          summarySpecCards.push({ label: 'Season & Habit', icon: SPEC_ICONS.calendar, html: parts.join('') });
+        }
+
+        const chemVals = Array.isArray(tg['Chemical Reactions']) ? uniqSorted(tg['Chemical Reactions']) : [];
+        const otVals = Array.isArray(tg['Odor & Taste']) ? uniqSorted(tg['Odor & Taste']).filter((x) => !/^Mild/i.test(x)) : [];
+        if (chemVals.length || otVals.length) {
+          const parts = [];
+          if (otVals.length) parts.push(renderSpecSubrow('Odor & Taste', renderSpecTokens(otVals.slice(0, 3), 'morphology')));
+          if (chemVals.length) parts.push(renderSpecSubrow('Reactions', renderSpecTokens(chemVals.slice(0, 3), 'morphology', true)));
+          summarySpecCards.push({ label: 'Sensory & Chemistry', icon: SPEC_ICONS.flask, html: parts.join('') });
+        }
+
+        const kfVals = Array.isArray(details['Key Features']) ? uniqSorted(details['Key Features']) : [];
+        if (kfVals.length) {
+          summarySpecCards.push({
+            label: 'Key Features',
+            icon: SPEC_ICONS.star,
+            html: renderSpecTokens(kfVals, 'morphology'),
+          });
+        }
+
+        // 2. Build Plant-Profile Anatomy Cards (Prose + Nested Sub-Tag Rows inside each card!)
+        const idRows = [];
+        const capSubRows = subCardToRows(sub.Cap, 'morphology', {
+          Shape: 'Cap',
+          Surface: 'Cap',
+          Margin: 'Cap',
+          Colour: 'Colour & Pigmentation',
+          Size: 'Fruiting Size',
+        });
+        const hymProse = [details.Gills, details.Pores].filter(Boolean).join('\n');
+        const hymSubRows = subCardToRows(sub.Hymenium, 'morphology', {
+          'Underside Type': 'Gills & Underside',
+          Attachment: 'Gills & Underside',
+          'Spacing / Pore Size': 'Gills & Underside',
+          'Edge & Structure': 'Gills & Underside',
+          'Underside Colour': 'Gills & Underside',
+        });
+        const stemProse = [details.Stem, details.Veil ? 'Veil: ' + details.Veil : ''].filter(Boolean).join('\n');
+        const stemSubRows = subCardToRows(sub['Stem & Veil'], 'morphology', {
+          Position: 'Stem & Veil',
+          'Shape & Base': 'Stem & Veil',
+          Interior: 'Stem & Veil',
+          Surface: 'Stem & Veil',
+          'Stem Colour': 'Stem & Veil',
+          'Veil & Ring': 'Stem & Veil',
+          Dimensions: 'Fruiting Size',
+        });
+        const fleshSubRows = subCardToRows(sub.Flesh, 'morphology', {
+          Texture: 'Flesh & Bruising',
+          'Flesh Colour': 'Flesh & Bruising',
+          'Bruising & Latex': 'Flesh & Bruising',
+        });
+        const sensProse = [
+          details.Odor ? 'Odor: ' + details.Odor : '',
+          details.Taste ? 'Taste: ' + details.Taste : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const sensSubRows = subCardToRows(sub['Sensory & Chem'], 'morphology', {
+          Odor: 'Odor & Taste',
+          Taste: 'Odor & Taste',
+          'Chemical Reagents': 'Chemical Reactions',
+        });
+        const microProseParts = [];
+        if (details['Spore Deposit']) microProseParts.push('Spore Deposit: ' + details['Spore Deposit']);
+        if (details.Microscopic && details.Microscopic.length <= 380) microProseParts.push(details.Microscopic);
+        const microSubRows = subCardToRows(sub.Microscopic, 'morphology', {
+          'Spore Print': 'Spore Print',
+          'Spore Size': 'Fruiting Size',
+          'Spore Shape': 'Microscopic',
+          'Spore Surface & Wall': 'Microscopic',
+          "Amyloidity (Melzer's)": 'Chemical Reactions',
+          'Basidia & Asci': 'Microscopic',
+          Cystidia: 'Microscopic',
+          'Hyphae & Cuticle': 'Microscopic',
+        });
+
+        // Dedupe & route any genuinely extra standard Trait Group tags (legacy or curator-added)
+        // directly into their parent anatomy card, keeping Curator Trait Sections exclusively for custom sections!
+        const SUB_TAG_STOP = new Set([
+          'stem', 'flesh', 'spore', 'spores', 'odor', 'taste', 'base', 'margin', 'pore', 'pores',
+          'gill', 'gills', 'edge', 'shaped', 'like', 'pale', 'dark', 'light', 'with', 'and', 'the',
+          'for', 'from', 'very', 'more', 'less', 'ring', 'veil', 'tube', 'tubes', 'color', 'colour', 'colored',
+        ]);
+        const coreSubTokens = (s) => {
+          const out = [];
+          const words = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/);
+          for (const w of words) {
+            if (!w || SUB_TAG_STOP.has(w)) continue;
+            if (w.length >= 4 || w === 'red' || w === 'tan' || w === 'dry' || w === 'wet' || w === 'koh' || w === 'nh4' || w === 'fe') {
+              out.push(w);
+              if (w.length >= 6) out.push(w.slice(0, 5));
+            }
+          }
+          return out;
+        };
+        const normSubTag = (s) =>
+          String(s || '')
+            .toLowerCase()
+            .replace(/\b(?:stem|flesh|spores?|odor|taste|base|margin|pores?|gills?|edge|shaped|like)\b/g, '')
+            .replace(/[^a-z0-9]+/g, '');
+        const renderedSubNorm = new Set(Array.from(renderedSubTags).map(normSubTag));
+        const renderedCoreTokens = new Set();
+        for (const rt of renderedSubTags) {
+          for (const tok of coreSubTokens(rt)) renderedCoreTokens.add(tok);
+        }
+        const isCoveredByRendered = (v) => {
+          const lv = String(v || '').toLowerCase();
+          if (renderedSubTags.has(lv)) return true;
+          const nv = normSubTag(v);
+          if (nv && renderedSubNorm.has(nv)) return true;
+          const vtoks = coreSubTokens(v);
+          if (vtoks.some((tok) => renderedCoreTokens.has(tok))) return true;
+          if (lv.includes('red / orange') && (renderedCoreTokens.has('pink') || renderedCoreTokens.has('red') || renderedCoreTokens.has('orang') || renderedCoreTokens.has('reddi'))) {
+            return true;
+          }
+          return false;
+        };
+        const routeExtraStdGroup = (targetArr, tgKey, subRowLabel) => {
+          const raw = tg[tgKey];
+          if (!Array.isArray(raw) || !raw.length) return;
+          const extras = uniqSorted(raw).filter((v) => !isCoveredByRendered(v));
+          if (!extras.length) return;
+          extras.forEach((v) => {
+            renderedSubTags.add(v.toLowerCase());
+            for (const tok of coreSubTokens(v)) renderedCoreTokens.add(tok);
+          });
+          targetArr.push({
+            key: subRowLabel,
+            ctagGroup: tgKey,
+            pills: extras.map((v) => ({ label: capChip(v), kind: 'morphology', val: v })),
+          });
+        };
+
+        routeExtraStdGroup(capSubRows, 'Cap', 'Additional Cap Traits');
+        routeExtraStdGroup(hymSubRows, 'Gills & Underside', 'Additional Underside');
+        routeExtraStdGroup(hymSubRows, 'Pores, Tubes & Spines', 'Pores, Tubes & Spines');
+        routeExtraStdGroup(stemSubRows, 'Stem & Veil', 'Additional Stem & Veil');
+        routeExtraStdGroup(fleshSubRows, 'Flesh & Bruising', 'Additional Flesh');
+        routeExtraStdGroup(sensSubRows, 'Odor & Taste', 'Additional Sensory');
+        routeExtraStdGroup(sensSubRows, 'Chemical Reactions', 'Additional Chemistry');
+        routeExtraStdGroup(microSubRows, 'Spore Print', 'Spore Print');
+        routeExtraStdGroup(microSubRows, 'Microscopic', 'Additional Microscopic');
+
+        if (details.Cap || capSubRows.length) {
+          idRows.push({ label: 'Cap & Fruitbody', prose: details.Cap || '', subRows: capSubRows.length ? capSubRows : undefined });
+        }
+        if (hymProse || hymSubRows.length) {
+          idRows.push({ label: 'Gills, Pores & Underside', prose: hymProse, subRows: hymSubRows.length ? hymSubRows : undefined });
+        }
+        if (stemProse || stemSubRows.length) {
+          idRows.push({ label: 'Stem & Veil', prose: stemProse, subRows: stemSubRows.length ? stemSubRows : undefined });
+        }
+        if (details.Flesh || fleshSubRows.length) {
+          idRows.push({ label: 'Flesh, Latex & Bruising', prose: details.Flesh || '', subRows: fleshSubRows.length ? fleshSubRows : undefined });
+        }
+        if (sensProse || sensSubRows.length) {
+          idRows.push({ label: 'Odor, Taste & Chemistry', prose: sensProse, subRows: sensSubRows.length ? sensSubRows : undefined });
+        }
+        if (microProseParts.length || microSubRows.length) {
+          idRows.push({
+            label: 'Spores & Microscopic Anatomy',
+            prose: microProseParts.join('\n'),
+            subRows: microSubRows.length ? microSubRows : undefined,
+          });
+        }
+
+        // Render ALL custom Curator/Admin sections (e.g. "Fruit Bodies") under their own heading!
+        const FUNGI_STD_TG = new Set([
+          'Fruiting Form',
+          'Fruiting Size',
+          'Colour & Pigmentation',
+          'Fruitbody & Surface',
+          'Cap',
+          'Gills & Underside',
+          'Pores, Tubes & Spines',
+          'Stem & Veil',
+          'Flesh & Bruising',
+          'Chemical Reactions',
+          'Odor & Taste',
+          'Spore Print',
+          'Microscopic',
+          'Trophic Role',
+          'Ecological Guild',
+          'BC Ecozones',
+          'Substrate',
+          'Substrate & Ecology',
+          'Habitat & Substrate',
+          'Host Trees',
+          'Growth Habit',
+          'Fruiting Season',
+          'Distribution Regions',
+          'Edibility Notes',
+        ]);
+        const customSubRows = [];
+        for (const [customKey, customVals] of Object.entries(tg)) {
+          if (!Array.isArray(customVals) || FUNGI_STD_TG.has(customKey)) continue;
+          const vals = uniqSorted(customVals);
+          if (!vals.length) continue;
+          customSubRows.push({
+            key: customKey,
+            ctagGroup: customKey,
+            pills: vals.map((v) => ({ label: capChip(v), kind: 'morphology', val: v })),
+          });
+        }
+        // Fallback if Sub Traits absent for any reason
+        if (!idRows.length) {
+          const fallbackRows = [];
+          for (const gKey of ['Fruiting Form', 'Colour & Pigmentation', 'Cap', 'Gills & Underside', 'Stem & Veil', 'Flesh & Bruising', 'Chemical Reactions', 'Odor & Taste', 'Spore Print', 'Microscopic']) {
+            const vals = Array.isArray(tg[gKey]) ? uniqSorted(tg[gKey]) : [];
+            if (vals.length) {
+              fallbackRows.push({
+                key: gKey,
+                ctagGroup: gKey,
+                pills: vals.map((v) => ({ label: capChip(v), kind: gKey === 'Fruiting Form' ? 'speciesGroup' : 'morphology', val: v })),
+              });
+            }
+          }
+          if (fallbackRows.length) idRows.push({ label: 'Field Traits', subRows: fallbackRows });
+        }
+        if (customSubRows.length) {
+          idRows.push({ label: 'Curator Trait Sections', subRows: customSubRows });
+        }
+
+        // 3. Ecology, Substrate & Season Section (Prose + Sub-Tag Rows!)
+        const ecoRows = [];
+        const ecoSubRows = [];
+        if (trophicVals.length) ecoSubRows.push({ key: 'Trophic Role', ctagGroup: 'Trophic Role', pills: trophicVals.map((v) => ({ label: capChip(v), kind: 'habitat', val: v })) });
+        const guildVals = Array.isArray(tg['Ecological Guild']) ? uniqSorted(tg['Ecological Guild']) : [];
+        if (guildVals.length) ecoSubRows.push({ key: 'Ecological Guild', ctagGroup: 'Ecological Guild', pills: guildVals.map((v) => ({ label: capChip(v), kind: 'habitat', val: v })) });
+        if (substrateChips.length) ecoSubRows.push({ key: 'Substrate', ctagGroup: 'Substrate', pills: substrateChips.map((v) => ({ label: capChip(v), kind: 'habitat', val: v })) });
+        const elevVals = sub['Ecology Zone'] && Array.isArray(sub['Ecology Zone']['Elevation & Habitat Zone']) ? sub['Ecology Zone']['Elevation & Habitat Zone'] : [];
+        if (elevVals.length) ecoSubRows.push({ key: 'Elevation & Zone', ctagGroup: 'Substrate', pills: elevVals.map((v) => ({ label: capChip(v), kind: 'habitat', val: v })) });
+        const ecozoneVals = Array.isArray(tg['BC Ecozones']) ? uniqSorted(tg['BC Ecozones']) : [];
+        if (ecozoneVals.length) ecoSubRows.push({ key: 'BC Ecozones', ctagGroup: 'BC Ecozones', pills: ecozoneVals.map((v) => ({ label: capChip(v), static: true })) });
+        if (hostTreeVals.length) ecoSubRows.push({ key: 'Host & Associate Trees', ctagGroup: 'Host Trees', pills: hostTreeVals.map((v) => ({ label: capChip(v), kind: 'query', val: v })) });
+        if (seasonVals.length) ecoSubRows.push({ key: 'Fruiting Season', ctagGroup: 'Fruiting Season', pills: seasonVals.map((v) => ({ label: capChip(v), kind: 'habitat', val: v })) });
+        if (habitVals.length) ecoSubRows.push({ key: 'Growth Habit', ctagGroup: 'Growth Habit', pills: habitVals.map((v) => ({ label: capChip(v), static: true })) });
+
+        if (details['Habitat / Range'] || ecoSubRows.length) {
+          ecoRows.push({
+            label: 'Habitat, Substrate & Season',
+            prose: details['Habitat / Range'] || '',
+            subRows: ecoSubRows.length ? ecoSubRows : undefined,
+          });
+        }
+        const BC_HOST_TREE_SLUGS = {
+          'douglas-fir': { name: 'Douglas-Fir', latin: 'Pseudotsuga menziesii', slug: 'pseudotsuga-menziesii' },
+          'western hemlock': { name: 'Western Hemlock', latin: 'Tsuga heterophylla', slug: 'tsuga-heterophylla' },
+          'western redcedar': { name: 'Western Redcedar', latin: 'Thuja plicata', slug: 'thuja-plicata' },
+          'sitka spruce': { name: 'Sitka Spruce', latin: 'Picea sitchensis', slug: 'picea-sitchensis' },
+          'red alder': { name: 'Red Alder', latin: 'Alnus rubra', slug: 'alnus-rubra' },
+          alder: { name: 'Red Alder', latin: 'Alnus rubra', slug: 'alnus-rubra' },
+          'bigleaf maple': { name: 'Bigleaf Maple', latin: 'Acer macrophyllum', slug: 'acer-macrophyllum' },
+          'garry oak': { name: 'Garry Oak', latin: 'Quercus garryana', slug: 'quercus-garryana' },
+          oak: { name: 'Garry Oak', latin: 'Quercus garryana', slug: 'quercus-garryana' },
+          arbutus: { name: 'Arbutus', latin: 'Arbutus menziesii', slug: 'arbutus-menziesii' },
+          'shore pine': { name: 'Shore Pine', latin: 'Pinus contorta', slug: 'pinus-contorta' },
+          'lodgepole pine': { name: 'Lodgepole Pine', latin: 'Pinus contorta', slug: 'pinus-contorta' },
+          'ponderosa pine': { name: 'Ponderosa Pine', latin: 'Pinus ponderosa', slug: 'pinus-ponderosa' },
+          'grand fir': { name: 'Grand Fir', latin: 'Abies grandis', slug: 'abies-grandis' },
+          'subalpine fir': { name: 'Subalpine Fir', latin: 'Abies lasiocarpa', slug: 'abies-lasiocarpa' },
+          'paper birch': { name: 'Paper Birch', latin: 'Betula papyrifera', slug: 'betula-papyrifera' },
+          birch: { name: 'Paper Birch', latin: 'Betula papyrifera', slug: 'betula-papyrifera' },
+          'trembling aspen': { name: 'Trembling Aspen', latin: 'Populus tremuloides', slug: 'populus-tremuloides' },
+          'cottonwood & poplar': { name: 'Black Cottonwood', latin: 'Populus trichocarpa', slug: 'populus-trichocarpa' },
+        };
+        const mergedAssocLinks = dedupeLinks([
+          ...associatedLinks,
+          ...hostTreeVals.map((ht) => BC_HOST_TREE_SLUGS[String(ht || '').toLowerCase()]).filter(Boolean),
+        ]);
+        if (mergedAssocLinks.length) {
+          ecoRows.push({
+            label: 'Associated Plants & Host Trees',
+            plantLinks: mergedAssocLinks,
+            totalCount: mergedAssocLinks.length,
+          });
+        }
+
+        // 4. Edibility, Lookalikes & Taxonomy Section
+        const statusRows = [];
+        if (details.Edibility || edibSummaryItems.length) {
+          statusRows.push({
+            label: 'Edibility & Safety',
+            prose: details.Edibility || '',
+            pills: edibSummaryItems.length ? edibSummaryItems.map((x) => ({ label: x.label, static: true })) : undefined,
+          });
+        }
+        const lookalikes = Array.isArray(details['Lookalike Species']) ? uniqSorted(details['Lookalike Species']) : [];
+        if (details['Similar Species'] || lookalikes.length) {
+          statusRows.push({
+            label: 'Lookalikes & Similar Species',
+            prose: details['Similar Species'] || '',
+            subRows: lookalikes.length
+              ? [{ key: 'Compare With', ctagGroup: 'Lookalikes', pills: lookalikes.map((v) => ({ label: v, kind: 'taxonLookup', val: v })) }]
+              : undefined,
+          });
+        }
+        const taxSubRows = [];
+        if (t.family) taxSubRows.push({ key: 'Family', pills: [{ label: t.family, kind: 'family', val: t.family }] });
+        if (isSpeciesComplex(t.scientific_name)) {
+          taxSubRows.push({ key: 'Taxonomic Rank', pills: [{ label: /\bcomplex$/i.test(t.scientific_name) ? 'Species Complex' : 'Species Group', static: true }] });
+        }
+        if (t.origin_status && t.origin_status.toLowerCase() !== 'unlisted') {
+          taxSubRows.push({ key: 'Origin', pills: [{ label: formatOriginLabel(t.origin_status), kind: 'origin', val: t.origin_status }] });
+        }
+        if (rangeVals.length) {
+          taxSubRows.push({ key: 'Documented Range', ctagGroup: 'Distribution Regions', pills: rangeVals.map((v) => ({ label: v, static: true })) });
+        }
+        if (taxSubRows.length) {
+          statusRows.push({ label: 'Taxonomy & Distribution', subRows: taxSubRows });
+        }
+
+        faunaCategoryGroups = [
+          idRows.length ? { id: 'feFungiSecId', shortTitle: 'Identification', title: 'Identification & Morphology', rows: idRows } : null,
+          ecoRows.length ? { id: 'feFungiSecEco', shortTitle: 'Ecology & Season', title: 'Ecology, Substrate & Season', rows: ecoRows } : null,
+          statusRows.length ? { id: 'feFungiSecStatus', shortTitle: 'Safety & Lookalikes', title: 'Edibility, Lookalikes & Taxonomy', rows: statusRows } : null,
+        ].filter(Boolean);
+
+        // Only collapse long Microscopic (> 380 chars) and Taxonomic Section — everything else is already cleanly displayed inside its anatomy card!
+        if (details.Microscopic && details.Microscopic.length > 380) {
+          collapsedSections.push({ key: 'Full Microscopic Notes', val: details.Microscopic });
+        }
+        if (details['Taxonomic Section']) {
+          collapsedSections.push({ key: 'Taxonomic Section', val: details['Taxonomic Section'] });
+        }
+      } else {
+        // Plant-Profile Parity for Algae, Bryophytes, and Slime Molds (2-column Spec Cards + Prose & Nested Sub-Tag Cards!)
+        const leadText = String(
+          details['Species Description'] ||
+            details.Introduction ||
+            details['Field Summary'] ||
+            details['Family Description'] ||
+            t.summary ||
+            '',
+        ).trim();
+        if (leadText) {
+          narrativeSections.push({ key: 'Overview & Field Description', val: leadText });
+        }
+
+        const tg = details['Trait Groups'] && typeof details['Trait Groups'] === 'object' ? details['Trait Groups'] : {};
+        const sub = details['Sub Traits'] && typeof details['Sub Traits'] === 'object' ? details['Sub Traits'] : {};
+
+        // 1. Top 2-column Visual Summary Spec Cards
+        const formKey = t.taxon_group === 'algae' ? 'Algal Group' : t.taxon_group === 'bryophytes' ? 'Bryophyte Form' : 'Slime Mold Group';
+        const formVals = Array.isArray(tg[formKey]) ? tg[formKey] : t.species_group ? [t.species_group] : [];
+        if (formVals.length) {
+          summarySpecCards.push({ label: formKey, icon: SPEC_ICONS.form, html: renderSpecTokens(formVals, 'speciesGroup') });
+        }
+        const structKey = t.taxon_group === 'algae' ? 'Thallus & Form' : t.taxon_group === 'bryophytes' ? 'Growth Form' : 'Fruiting Structure';
+        if (Array.isArray(tg[structKey]) && tg[structKey].length) {
+          summarySpecCards.push({ label: structKey, icon: SPEC_ICONS.size, html: renderSpecTokens(tg[structKey].slice(0, 5), 'morphology') });
+        }
+        if (Array.isArray(tg['Tidal Zone & Depth']) && tg['Tidal Zone & Depth'].length) {
+          summarySpecCards.push({ label: 'Tidal Zone & Depth', icon: SPEC_ICONS.water, html: renderSpecTokens(tg['Tidal Zone & Depth'].slice(0, 5), 'habitat') });
+        }
+        if (Array.isArray(tg['Leaf & Shoot Traits']) && tg['Leaf & Shoot Traits'].length) {
+          summarySpecCards.push({ label: 'Leaf & Shoot Traits', icon: SPEC_ICONS.spore, html: renderSpecTokens(tg['Leaf & Shoot Traits'].slice(0, 5), 'morphology') });
+        }
+        const subEcoKey = tg['Substrate & Ecology'] ? 'Substrate & Ecology' : 'Substrate & Microhabitat';
+        if (Array.isArray(tg[subEcoKey]) && tg[subEcoKey].length) {
+          summarySpecCards.push({ label: subEcoKey, icon: SPEC_ICONS.layers, html: renderSpecTokens(tg[subEcoKey].slice(0, 5), 'habitat') });
+        }
+        if (Array.isArray(tg['Colour & Pigmentation']) && tg['Colour & Pigmentation'].length) {
+          const parts = [renderSpecTokens(tg['Colour & Pigmentation'].slice(0, 4), 'morphology')];
+          if (Array.isArray(tg.Seasonality) && tg.Seasonality.length) {
+            parts.push(renderSpecSubrow('Seasonality', renderSpecTokens(tg.Seasonality.slice(0, 3), 'habitat', true)));
+          }
+          summarySpecCards.push({ label: 'Colour & Cycle', icon: SPEC_ICONS.calendar, html: parts.join('') });
+        }
+        const kfVals = Array.isArray(details['Key Features']) ? uniqSorted(details['Key Features']) : [];
+        if (kfVals.length) {
+          summarySpecCards.push({ label: 'Key Features', icon: SPEC_ICONS.star, html: renderSpecTokens(kfVals, 'morphology') });
+        }
+
+        // 2. Anatomy & Sub-Tag Cards
+        const subObjToRows = (obj, kind, ctagGroupDefault) => {
+          if (!obj || typeof obj !== 'object') return [];
+          const out = [];
+          for (const [k, v] of Object.entries(obj)) {
+            if (!Array.isArray(v) || !v.length) continue;
+            const isStatic = /size|depth range/i.test(k);
+            out.push({
+              key: k,
+              ctagGroup: ctagGroupDefault || k,
+              pills: uniqSorted(v).map((x) => (isStatic ? { label: x, static: true } : { label: capChip(x), kind, val: x })),
+            });
+          }
+          return out;
+        };
+
+        const idRows = [];
+        if (t.taxon_group === 'algae') {
+          const thRows = subObjToRows(sub.Thallus, 'morphology', 'Thallus & Form');
+          if (thRows.length || details['Family Description']) {
+            idRows.push({
+              label: 'Thallus & Structure',
+              prose: details['Species Description'] && details['Family Description'] && details['Family Description'] !== leadText ? details['Family Description'] : '',
+              subRows: thRows.length ? thRows : undefined,
+            });
+          }
+          const reproRows = subObjToRows(sub['Reproduction & Anatomy'], 'morphology', 'Reproduction');
+          if (reproRows.length || details.Reproduction) {
+            idRows.push({
+              label: 'Reproduction & Cellular Anatomy',
+              prose: details.Reproduction || '',
+              subRows: reproRows.length ? reproRows : undefined,
+            });
+          }
+          const useRows = subObjToRows(sub['Human Use'], 'morphology', 'Human Use');
+          if (useRows.length) idRows.push({ label: 'Human Use & Harvest', subRows: useRows });
+        } else if (t.taxon_group === 'bryophytes') {
+          const gamRows = subObjToRows(sub.Gametophyte, 'morphology', 'Growth Form');
+          if (gamRows.length || details.Habit) {
+            idRows.push({ label: 'Gametophyte & Shoots', prose: details.Habit || '', subRows: gamRows.length ? gamRows : undefined });
+          }
+          const lfRows = subObjToRows(sub['Leaves & Cells'], 'morphology', 'Leaf & Shoot Traits');
+          if (lfRows.length || details.Reproduction || details['Distinguishing Characteristics']) {
+            idRows.push({
+              label: 'Leaves, Cells & Reproduction',
+              prose: [details['Distinguishing Characteristics'], details.Reproduction].filter(Boolean).join('\n'),
+              subRows: lfRows.length ? lfRows : undefined,
+            });
+          }
+        } else {
+          const smRows = subObjToRows(sub.Structure, 'morphology', 'Fruiting Structure');
+          if (smRows.length) idRows.push({ label: 'Fruiting Structure', subRows: smRows });
+        }
+
+        // Custom Curator sections for Algae/Bryophytes/Slime Molds
+        const OTHER_STD_TG = new Set([
+          'Algal Group', 'Bryophyte Form', 'Slime Mold Group', 'Thallus & Form', 'Reproduction', 'Growth Form',
+          'Fruiting Structure', 'Leaf & Shoot Traits', 'Colour & Pigmentation', 'Human Use',
+          'Tidal Zone & Depth', 'Substrate & Ecology', 'Substrate & Microhabitat', 'Seasonality', 'Distribution Regions',
+        ]);
+        const customOtherRows = [];
+        for (const [ck, cv] of Object.entries(tg)) {
+          if (OTHER_STD_TG.has(ck) || !Array.isArray(cv) || !cv.length) continue;
+          customOtherRows.push({ key: ck, ctagGroup: ck, pills: uniqSorted(cv).map((v) => ({ label: capChip(v), kind: 'morphology', val: v })) });
+        }
+        if (customOtherRows.length) idRows.push({ label: 'Curator Trait Sections', subRows: customOtherRows });
+
+        const ecoRows = [];
+        const ecoSubRows =
+          t.taxon_group === 'algae'
+            ? subObjToRows(sub['Marine Ecology'], 'habitat', 'Substrate & Ecology')
+            : t.taxon_group === 'bryophytes'
+              ? subObjToRows(sub.Microhabitat, 'habitat', 'Substrate & Microhabitat')
+              : subObjToRows(sub.Ecology, 'habitat', 'Substrate & Ecology');
+        const ecoProse = [details['Habitat / Range'] || details.Habitat || '', details.Bathymetry ? 'Bathymetry: ' + details.Bathymetry : ''].filter(Boolean).join('\n');
+        if (ecoProse || ecoSubRows.length) {
+          ecoRows.push({ label: 'Habitat, Zone & Substrate', prose: ecoProse, subRows: ecoSubRows.length ? ecoSubRows : undefined });
+        }
+        if (associatedLinks.length) {
+          ecoRows.push({ label: 'Associated Plants', plantLinks: associatedLinks, totalCount: associatedLinks.length });
+        }
+
+        const statusRows = [];
+        if (details['Similar Species']) {
+          const simStr = String(details['Similar Species']).trim();
+          const simBinomials = uniqSorted(
+            (simStr.match(/\b[A-Z][a-z]{2,}\s+[a-z]{3,}\b/g) || []).filter(
+              (b) => b.toLowerCase() !== String(t.scientific_name || '').toLowerCase(),
+            ),
+          ).slice(0, 8);
+          statusRows.push({
+            label: 'Similar Species',
+            prose: simStr,
+            subRows: simBinomials.length
+              ? [{ key: 'Compare With', ctagGroup: 'Lookalikes', pills: simBinomials.map((v) => ({ label: v, kind: 'taxonLookup', val: v })) }]
+              : undefined,
+          });
+        }
+        const taxSub = [];
+        if (t.family) taxSub.push({ key: 'Family', pills: [{ label: t.family, kind: 'family', val: t.family }] });
+        if (t.origin_status && t.origin_status.toLowerCase() !== 'unlisted') {
+          taxSub.push({ key: 'Origin', pills: [{ label: formatOriginLabel(t.origin_status), kind: 'origin', val: t.origin_status }] });
+        }
+        if (t.bc_list && t.bc_list.toLowerCase() !== 'unlisted') {
+          taxSub.push({ key: 'BC Conservation List', pills: [{ label: t.bc_list, kind: 'bcList', val: t.bc_list }] });
+        }
+        const distVals = Array.isArray(tg['Distribution Regions']) ? uniqSorted(tg['Distribution Regions']) : [];
+        if (distVals.length) {
+          taxSub.push({ key: 'Documented Range', ctagGroup: 'Distribution Regions', pills: distVals.map((v) => ({ label: v, static: true })) });
+        }
+        if (taxSub.length || details['World Distribution']) {
+          statusRows.push({
+            label: 'Taxonomy & Distribution',
+            prose: details['World Distribution'] || '',
+            subRows: taxSub.length ? taxSub : undefined,
+          });
+        }
+
+        faunaCategoryGroups = [
+          idRows.length ? { id: 'feTaxaSecId', shortTitle: 'Identification', title: 'Identification & Morphology', rows: idRows } : null,
+          ecoRows.length ? { id: 'feTaxaSecEco', shortTitle: 'Ecology & Habitat', title: 'Ecology & Habitat', rows: ecoRows } : null,
+          statusRows.length ? { id: 'feTaxaSecStatus', shortTitle: 'Taxonomy & Range', title: 'Taxonomy & Distribution', rows: statusRows } : null,
+        ].filter(Boolean);
+
+        if (details.Subtaxa) collapsedSections.push({ key: 'Subtaxa', val: details.Subtaxa });
+        if (details['Atlas URL']) collapsedSections.push({ key: 'E-Flora BC Atlas', val: details['Atlas URL'] });
       }
+
+      const modalCalendarHtml = isFungi
+        ? renderMonthCalendarHtml('Fruiting Calendar', details['Fruiting Months'], true)
+        : isFauna
+          ? renderMonthCalendarHtml('Flight & Activity Calendar', details['Active Months'], false)
+          : (() => {
+              const sArr = (details['Trait Groups'] && details['Trait Groups'].Seasonality) || [];
+              const mMap = { Spring: [3, 4, 5], Summer: [6, 7, 8], Fall: [9, 10, 11], Winter: [12, 1, 2], Perennial: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+              const ms = [];
+              for (const s of sArr) if (mMap[s]) ms.push(...mMap[s]);
+              return ms.length ? renderMonthCalendarHtml('Seasonal Presence', ms, false) : '';
+            })();
+
+      const isComparePinned = state.compareBase && state.compareBase.id === t.id;
+      const compareBtnLabel = state.compareBase
+        ? isComparePinned
+          ? 'Pinned for Compare ✓'
+          : `Compare vs ${state.compareBase.title.slice(0, 22)}`
+        : 'Compare';
 
       body.innerHTML = `
         <div class="fe-taxa-modal-hero">
@@ -1729,6 +2939,11 @@
             <h2 id="feTaxaModalTitle" class="fe-taxa-modal-title">${esc(title)}</h2>
             ${commonClean ? `<p class="fe-taxa-modal-latin">${esc(t.scientific_name)}</p>` : ''}
             <div class="fe-taxa-badges" style="margin-top:10px;">${pills.join('')}</div>
+            ${
+              isSpeciesComplex(t.scientific_name)
+                ? `<p class="fe-taxa-modal-syn" style="opacity:0.82;font-size:var(--fe-text-xs,0.75rem);"><em>Species Group:</em> bundles closely related lookalike species that typically require DNA or microscopy to separate.</p>`
+                : ''
+            }
             ${
               details.parent_scientific_name
                 ? `<p class="fe-taxa-modal-syn"><strong>Parent species:</strong> ${esc(
@@ -1761,35 +2976,68 @@
             </div>
           </div>
         </div>
-        ${
-          quickSpecs.length
-            ? `<div class="fe-taxa-spec-grid" aria-label="Quick field traits">
-                ${quickSpecs
-                  .map((sp) =>
-                    sp.chips
-                      ? `<div class="fe-taxa-spec-item"><span class="fe-taxa-spec-label">${esc(sp.label)}</span><div class="fe-taxa-spec-chips">${sp.chips
-                          .map((c) => `<span class="fe-taxa-chip">${esc(c)}</span>`)
-                          .join('')}</div></div>`
-                      : `<div class="fe-taxa-spec-item"><span class="fe-taxa-spec-label">${esc(sp.label)}</span><span class="fe-taxa-spec-val">${esc(sp.value)}</span></div>`,
-                  )
-                  .join('')}
-              </div>`
-            : ''
-        }
+        <div class="fe-profile-actions-bar">
+          <button type="button" class="fe-taxa-action-btn" id="feTaxaPrintBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print</span>
+          </button>
+          <button type="button" class="fe-taxa-action-btn" id="feTaxaCopyLinkBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Copy Link</span>
+          </button>
+          <button type="button" class="fe-taxa-action-btn" id="feTaxaCompareBtn" aria-pressed="${isComparePinned ? 'true' : 'false'}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span>${esc(compareBtnLabel)}</span>
+          </button>
+        </div>
         ${
           faunaCategoryGroups.length
-            ? `<nav class="fe-pill-list" aria-label="Jump to section" style="margin:14px 0 4px;">
-                ${narrativeSections.length ? `<a href="#feFaunaSecOverview" class="fe-token-pill" style="text-decoration:none;">Overview</a>` : ''}
+            ? `<nav class="fe-jump-nav" aria-label="Jump to profile sections">
+                <span class="fe-jump-label">Jump to:</span>
+                ${narrativeSections.length ? `<a href="#feFaunaSecOverview" class="fe-jump-pill">Overview</a>` : ''}
                 ${faunaCategoryGroups
                   .map(
                     (grp) =>
-                      `<a href="#${esc(grp.id)}" class="fe-token-pill" style="text-decoration:none;">${esc(grp.shortTitle)}</a>`,
+                      `<a href="#${esc(grp.id)}" class="fe-jump-pill">${esc(grp.shortTitle)}</a>`,
                   )
                   .join('')}
-                ${collapsedSections.length ? `<a href="#feFaunaSecNotes" class="fe-token-pill" style="text-decoration:none;">Reference Notes</a>` : ''}
-                ${t.citation ? `<a href="#feFaunaSecSources" class="fe-token-pill" style="text-decoration:none;">Sources</a>` : ''}
-              </nav>
-              ${
+                <a href="#feTaxaRelatedSec" class="fe-jump-pill">Related</a>
+                ${collapsedSections.length ? `<a href="#feFaunaSecNotes" class="fe-jump-pill">Reference Notes</a>` : ''}
+                ${t.citation ? `<a href="#feFaunaSecSources" class="fe-jump-pill">Sources</a>` : ''}
+              </nav>`
+            : ''
+        }
+        ${
+          summarySpecCards.length
+            ? `<section class="fe-specs-grid" aria-label="Quick field summary">
+                ${summarySpecCards
+                  .map(
+                    (sc) => `
+                    <div class="fe-spec-item">
+                      <span class="fe-spec-head">${sc.icon}<span>${esc(sc.label)}</span></span>
+                      ${sc.html}
+                    </div>`,
+                  )
+                  .join('')}
+              </section>`
+            : quickSpecs.length
+              ? `<div class="fe-taxa-spec-grid" aria-label="Quick field traits">
+                  ${quickSpecs
+                    .map((sp) =>
+                      sp.chips
+                        ? `<div class="fe-taxa-spec-item"><span class="fe-taxa-spec-label">${esc(sp.label)}</span><div class="fe-taxa-spec-chips">${sp.chips
+                            .map((c) => `<span class="fe-taxa-chip">${esc(c)}</span>`)
+                            .join('')}</div></div>`
+                        : `<div class="fe-taxa-spec-item"><span class="fe-taxa-spec-label">${esc(sp.label)}</span><span class="fe-taxa-spec-val">${esc(sp.value)}</span></div>`,
+                    )
+                    .join('')}
+                </div>`
+              : ''
+        }
+        ${modalCalendarHtml}
+        ${
+          faunaCategoryGroups.length
+            ? `${
                 narrativeSections.length
                   ? `<div id="feFaunaSecOverview">
                       ${narrativeSections
@@ -1797,11 +3045,23 @@
                           (s) => `
                           <section class="fe-profile-section">
                             <div class="fe-sec-head"><h3>${esc(s.key)}</h3></div>
-                            <p style="margin:8px 0 0;line-height:1.65;">${linkifyUrls(formatSummary(s.val)).replace(/\n+/g, '<br>')}</p>
+                            <p data-wcpp-autolink="all" style="margin:8px 0 0;line-height:1.65;">${linkifyUrls(formatSummary(s.val)).replace(/\n+/g, '<br>')}</p>
                           </section>`,
                         )
                         .join('')}
                     </div>`
+                  : ''
+              }
+              ${
+                isFungi && Array.isArray(details['Diagnostic Features']) && details['Diagnostic Features'].length
+                  ? `<section class="fe-profile-section">
+                      <div class="fe-sec-head"><h3>Diagnostic Features</h3></div>
+                      <ul style="margin:8px 0 0;padding-left:20px;line-height:1.6;">
+                        ${details['Diagnostic Features']
+                          .map((feat) => `<li style="margin-bottom:4px;">${esc(feat)}</li>`)
+                          .join('')}
+                      </ul>
+                    </section>`
                   : ''
               }
               ${faunaCategoryGroups
@@ -1812,7 +3072,10 @@
                     <dl class="fe-dl">
                       ${grp.rows
                         .map((row) => {
-                          let ddInner = '';
+                          const proseHtml = row.prose
+                            ? `<p class="fe-structured-prose" data-wcpp-autolink="all">${linkifyUrls(formatSummary(row.prose)).replace(/\n+/g, '<br>')}</p>`
+                            : '';
+                          let extraHtml = '';
                           if (row.plantLinks) {
                             const CAP = 24;
                             const linksHtml = row.plantLinks
@@ -1836,30 +3099,35 @@
                             const noteHtml = row.note
                               ? `<p style="margin:6px 0 0;font-size:var(--fe-text-xs,0.75rem);opacity:0.75;">${esc(row.note)}</p>`
                               : '';
-                            ddInner = `<div class="fe-pill-list">${linksHtml}${toggleBtn}${browseAllLink}</div>${noteHtml}`;
+                            extraHtml = `<div class="fe-pill-list">${linksHtml}${toggleBtn}${browseAllLink}</div>${noteHtml}`;
                           } else if (row.subRows) {
-                            ddInner = `<div class="fe-morph-grid fe-morph-grid-bare">${row.subRows
+                            extraHtml = `<div class="fe-morph-grid${proseHtml ? '' : ' fe-morph-grid-bare'}">${row.subRows
                               .map(
                                 (sr) => `
-                                  <div class="fe-morph-row">
+                                  <div class="fe-morph-row" data-ctag-group="${esc(sr.ctagGroup || sr.key)}">
                                     <span class="fe-morph-key">${esc(sr.key)}</span>
                                     <div class="fe-morph-pills">${sr.pills
-                                      .map(
-                                        (p) =>
-                                          `<button type="button" class="fe-token-pill" data-filter-kind="${esc(p.kind)}" data-filter-val="${esc(p.val)}" title="Filter BC Fauna by ${esc(p.label)}">${esc(p.label)}</button>`,
+                                      .map((p) =>
+                                        p.static
+                                          ? `<span class="fe-token-pill fe-token-pill--static" style="cursor:default;pointer-events:none;">${esc(p.label)}</span>`
+                                          : `<button type="button" class="fe-token-pill" data-filter-kind="${esc(p.kind)}" data-filter-val="${esc(p.val)}" title="Filter ${esc(gMeta.label)} by ${esc(p.label)}">${esc(p.label)}</button>`,
                                       )
                                       .join('')}</div>
                                   </div>`,
                               )
                               .join('')}</div>`;
                           } else if (row.pills) {
-                            ddInner = `<div class="fe-pill-list">${row.pills
-                              .map(
-                                (p) =>
-                                  `<button type="button" class="fe-token-pill" data-filter-kind="${esc(p.kind)}" data-filter-val="${esc(p.val)}" title="Filter BC Fauna by ${esc(p.label)}">${esc(p.label)}</button>`,
+                            extraHtml = `<div class="fe-pill-list"${proseHtml ? ' style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(45,106,79,0.16);"' : ''}>${row.pills
+                              .map((p) =>
+                                p.static
+                                  ? `<span class="fe-token-pill fe-token-pill--static" style="cursor:default;pointer-events:none;">${esc(p.label)}</span>`
+                                  : `<button type="button" class="fe-token-pill" data-filter-kind="${esc(p.kind)}" data-filter-val="${esc(p.val)}" title="Filter ${esc(gMeta.label)} by ${esc(p.label)}">${esc(p.label)}</button>`,
                               )
                               .join('')}</div>`;
                           }
+                          const ddInner = proseHtml
+                            ? `<div class="fe-structured-block">${proseHtml}${extraHtml}</div>`
+                            : extraHtml;
                           return `<div class="fe-dl-row"><dt>${esc(row.label)}</dt><dd><div class="fe-dl-val-wrap">${ddInner}</div></dd></div>`;
                         })
                         .join('')}
@@ -1957,14 +3225,125 @@
                 </section>`
               : ''
           }
+          <section id="feTaxaRelatedSec" class="fe-profile-section" hidden>
+            <div class="fe-sec-head"><h3>Related &amp; Lookalike Species</h3></div>
+            <div class="fe-taxa-rel-grid" id="feTaxaRelatedGrid"></div>
+          </section>
         </div>
       `;
 
+      const compareBtn = body.querySelector('#feTaxaCompareBtn');
+      if (compareBtn) {
+        compareBtn.addEventListener('click', () => {
+          if (state.compareBase && state.compareBase.id !== t.id) {
+            const baseId = state.compareBase.id;
+            state.compareBase = null;
+            renderCompareTray();
+            openCompareModal(baseId, t.id);
+          } else if (state.compareBase && state.compareBase.id === t.id) {
+            state.compareBase = null;
+            renderCompareTray();
+            compareBtn.setAttribute('aria-pressed', 'false');
+            const sp = compareBtn.querySelector('span');
+            if (sp) sp.textContent = 'Compare';
+          } else {
+            state.compareBase = { id: t.id, title, group: t.taxon_group };
+            renderCompareTray();
+            compareBtn.setAttribute('aria-pressed', 'true');
+            const sp = compareBtn.querySelector('span');
+            if (sp) sp.textContent = 'Pinned for Compare ✓';
+          }
+        });
+      }
+
+      // Async load Related & Lookalike Species cards (with 1-click open + Compare button!)
+      fetch('/api/taxa/' + encodeURIComponent(t.id) + '/related')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((relData) => {
+          const sec = body.querySelector('#feTaxaRelatedSec');
+          const grid = body.querySelector('#feTaxaRelatedGrid');
+          if (!sec || !grid || !sec.isConnected || !relData || !Array.isArray(relData.items) || !relData.items.length) return;
+          sec.hidden = false;
+          grid.innerHTML = relData.items
+            .map((item) => {
+              const rCommon = titleCaseText(item.common_name);
+              const rTitle = rCommon || formatTaxonDisplayName(item.scientific_name);
+              return `
+                <div class="fe-taxa-rel-card">
+                  <div class="fe-taxa-rel-top">
+                    <div>
+                      <button type="button" class="fe-taxa-rel-title" data-rel-open="${item.id}">${esc(rTitle)}</button>
+                      ${rCommon ? `<div class="fe-taxa-rel-sub">${esc(item.scientific_name)}</div>` : ''}
+                    </div>
+                    <span class="fe-taxa-badge fe-taxa-badge--sage">${esc(item.relation)}</span>
+                  </div>
+                  <div class="fe-taxa-rel-actions">
+                    <span style="font-size:0.75rem;color:#4a6355;">${esc(item.species_group || item.family || '')}</span>
+                    <button type="button" class="fe-preset-pill" data-rel-compare="${item.id}" style="padding:3px 9px;font-size:0.75rem;">Compare</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+          grid.querySelectorAll('[data-rel-open]').forEach((b) => {
+            b.addEventListener('click', () => openTaxonModal(Number(b.getAttribute('data-rel-open'))));
+          });
+          grid.querySelectorAll('[data-rel-compare]').forEach((b) => {
+            b.addEventListener('click', () => openCompareModal(t.id, Number(b.getAttribute('data-rel-compare'))));
+          });
+        })
+        .catch(() => {});
+
+      const printBtn = body.querySelector('#feTaxaPrintBtn');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => window.print());
+      }
+      const copyLinkBtn = body.querySelector('#feTaxaCopyLinkBtn');
+      if (copyLinkBtn) {
+        copyLinkBtn.addEventListener('click', async () => {
+          const shareUrl = `${window.location.origin}/plants.html?group=${encodeURIComponent(state.activeGroup || t.taxon_group)}&taxon=${encodeURIComponent(t.id)}`;
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            const sp = copyLinkBtn.querySelector('span');
+            if (sp) {
+              sp.textContent = 'Copied ✓';
+              setTimeout(() => {
+                sp.textContent = 'Copy Link';
+              }, 2000);
+            }
+          } catch {
+            window.prompt('Copy link:', shareUrl);
+          }
+        });
+      }
+
+      if (window.WCPPEntities && typeof window.WCPPEntities.autolink === 'function') {
+        window.WCPPEntities.autolink(body);
+      }
+
       body.querySelectorAll('[data-filter-kind]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const kind = btn.getAttribute('data-filter-kind');
           const val = btn.getAttribute('data-filter-val') || '';
           if (!kind || !val) return;
+          if (kind === 'taxonLookup') {
+            try {
+              const apiGrp = t.taxon_group || (isFaunaGroup(state.activeGroup) ? 'fauna' : state.activeGroup);
+              const res = await fetch(`/api/taxa?group=${encodeURIComponent(apiGrp)}&q=${encodeURIComponent(val)}&limit=5`);
+              if (res.ok) {
+                const data = await res.json();
+                const items = Array.isArray(data.items) ? data.items : [];
+                const hit =
+                  items.find((it) => String(it.scientific_name || '').toLowerCase() === val.toLowerCase()) ||
+                  items.find((it) => String(it.scientific_name || '').toLowerCase().includes(val.toLowerCase())) ||
+                  items[0];
+                if (hit && hit.id && Number(hit.id) !== Number(t.id)) {
+                  openTaxonModal(hit.id);
+                  return;
+                }
+              }
+            } catch {}
+          }
           closeModal();
           const selectMap = {
             family: 'feTaxaFamilySelect',
@@ -1974,13 +3353,15 @@
             morphology: 'feTaxaMorphologySelect',
             habitat: 'feTaxaHabitatSelect',
             query: 'feTaxaSearchInput',
+            taxonLookup: 'feTaxaSearchInput',
           };
-          if (kind !== 'query' && state.query) {
+          const targetKey = kind === 'taxonLookup' ? 'query' : kind;
+          if (targetKey !== 'query' && state.query) {
             state.query = '';
             const si = $('feTaxaSearchInput');
             if (si) si.value = '';
           }
-          state[kind] = val;
+          state[targetKey] = val;
           const el = $(selectMap[kind]);
           if (el) el.value = val;
           fetchTaxa(false);
@@ -2027,10 +3408,673 @@
           photoBox.appendChild(credit);
         }
       });
+
+      if (isCuratorMode()) {
+        initCuratorTagEditor(body, t, details);
+      }
     } catch {
       body.innerHTML =
         '<div class="fe-taxa-modal-loading">Could not load full profile. Please close and try again.</div>';
     }
+  }
+
+  function ensureCuratorTagStyles() {
+    if (document.getElementById('wcppCuratorTagEditorStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'wcppCuratorTagEditorStyles';
+    st.textContent = `
+      .wcpp-ctag-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:10px 0 4px;border-radius:10px;background:rgba(45,106,79,0.09);border:1px dashed rgba(45,106,79,0.38);font-size:0.8125rem;color:#1b4332;}
+      .wcpp-ctag-status{font-weight:700;color:#2d6a4f;white-space:nowrap;}
+      .wcpp-ctag-pill-wrap{position:relative;display:inline-flex;align-items:center;gap:2px;border-radius:999px;}
+      .wcpp-ctag-pill-wrap[draggable="true"]{cursor:grab;}
+      .wcpp-ctag-pill-wrap.is-dragging{opacity:0.45;}
+      .wcpp-ctag-tools{display:inline-flex;align-items:center;gap:2px;margin-left:2px;opacity:0;transition:opacity 0.14s ease;}
+      .wcpp-ctag-pill-wrap:hover .wcpp-ctag-tools,.wcpp-ctag-pill-wrap:focus-within .wcpp-ctag-tools{opacity:1;}
+      .wcpp-ctag-icon-btn{border:none;background:rgba(27,67,50,0.12);color:#1b4332;border-radius:999px;width:18px;height:18px;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+      .wcpp-ctag-icon-btn:hover{background:#2d6a4f;color:#fff;}
+      .wcpp-ctag-icon-btn--del:hover{background:#b91c1c;color:#fff;}
+      .wcpp-ctag-drop-active{outline:2px dashed #2d6a4f;outline-offset:3px;background:rgba(45,106,79,0.07);border-radius:8px;}
+      .wcpp-ctag-add-btn{border:1px dashed rgba(45,106,79,0.45);background:transparent;color:#2d6a4f;border-radius:999px;padding:2px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;}
+      .wcpp-ctag-add-btn:hover{background:rgba(45,106,79,0.1);}
+      .wcpp-ctag-pop{position:fixed;z-index:100050;background:#fff;border:1px solid rgba(27,67,50,0.22);box-shadow:0 10px 28px rgba(0,0,0,0.18);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:440px;font-size:0.8125rem;}
+      .wcpp-ctag-pop input,.wcpp-ctag-pop select{border:1px solid rgba(27,67,50,0.25);border-radius:8px;padding:4px 8px;font-size:0.8125rem;color:#1b4332;background:#f8faf8;}
+      .wcpp-ctag-pop button.wcpp-ctag-save{background:#2d6a4f;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:700;font-size:0.8125rem;cursor:pointer;}
+      .wcpp-ctag-pop button.wcpp-ctag-save:hover{background:#1b4332;}
+      .wcpp-ctag-pop button.wcpp-ctag-cancel{background:transparent;border:none;color:#64748b;cursor:pointer;font-size:0.8125rem;padding:4px 6px;}
+    `;
+    document.head.appendChild(st);
+  }
+
+  function initCuratorTagEditor(body, taxon, details) {
+    if (typeof body._wcppCtagCleanup === 'function') {
+      body._wcppCtagCleanup();
+      body._wcppCtagCleanup = null;
+    }
+    ensureCuratorTagStyles();
+    const HABITAT_SECTIONS = new Set([
+      'Substrate & Ecology',
+      'Habitat & Substrate',
+      'Substrate',
+      'Substrate & Microhabitat',
+      'Habitat & Microhabitat',
+      'Tidal Zone & Depth',
+      'Trophic Role',
+      'Ecological Guild',
+      'BC Ecozones',
+      'Diet & Trophic Role',
+      'Behaviour & Ecology',
+      'Host Trees',
+      'Fruiting Season',
+      'Seasonality',
+      'Growth Habit',
+      'Distribution Regions',
+    ]);
+    const NON_MORPH_SECTIONS = new Set([
+      ...HABITAT_SECTIONS,
+      'Fruiting Form',
+      'Fruiting Size',
+      'Algal Group',
+      'Bryophyte Form',
+      'Slime Mold Group',
+      'Size & Measurements',
+      'Edibility Notes',
+    ]);
+    const GROUP_SECTIONS = {
+      fungi: [
+        'Colour & Pigmentation',
+        'Fruitbody & Surface',
+        'Cap',
+        'Gills & Underside',
+        'Pores, Tubes & Spines',
+        'Stem & Veil',
+        'Flesh & Bruising',
+        'Chemical Reactions',
+        'Odor & Taste',
+        'Spore Print',
+        'Microscopic',
+        'Trophic Role',
+        'Substrate',
+        'Host Trees',
+        'Fruiting Season',
+        'Growth Habit',
+        'Distribution Regions',
+        'Edibility Notes',
+      ],
+      algae: [
+        'Thallus & Form',
+        'Reproduction',
+        'Colour & Pigmentation',
+        'Tidal Zone & Depth',
+        'Substrate & Ecology',
+        'Seasonality',
+        'Human Use',
+        'Distribution Regions',
+      ],
+      bryophytes: [
+        'Growth Form',
+        'Leaf & Shoot Traits',
+        'Colour & Pigmentation',
+        'Substrate & Microhabitat',
+        'Distribution Regions',
+      ],
+      slime_molds: [
+        'Fruiting Structure',
+        'Colour & Pigmentation',
+        'Substrate & Ecology',
+      ],
+      fauna: [
+        'Colour & Markings',
+        'Anatomy & Appendages',
+        'Active Season & Flight',
+        'Habitat & Microhabitat',
+        'Ecological Guild',
+        'BC Ecozones',
+        'Diet & Trophic Role',
+        'Behaviour & Ecology',
+        'Distribution Regions',
+      ],
+    };
+    const DEFAULT_SECTIONS = GROUP_SECTIONS[taxon.taxon_group] || GROUP_SECTIONS.fungi;
+
+    // Build mutable working copy of sections -> tags
+    const tg = details['Trait Groups'] && typeof details['Trait Groups'] === 'object'
+      ? JSON.parse(JSON.stringify(details['Trait Groups']))
+      : {};
+    const sectionMap = {};
+    for (const [k, v] of Object.entries(tg)) {
+      if (Array.isArray(v) && v.length) sectionMap[k] = [...v];
+    }
+
+    // Also include Substrate & Ecology from habitat_tags
+    const seasonSet = new Set((sectionMap['Fruiting Season'] || []).map((s) => s.toLowerCase()));
+    const habitSet = new Set((sectionMap['Growth Habit'] || []).map((s) => s.toLowerCase()));
+    const rawHab = splitCleanChips(taxon.habitat_tags);
+    const subEco = rawHab.filter((h) => !seasonSet.has(h.toLowerCase()) && !habitSet.has(h.toLowerCase()));
+    if (subEco.length && !sectionMap['Substrate & Ecology']) {
+      sectionMap['Substrate & Ecology'] = subEco;
+    }
+
+    const allSectionNames = () => {
+      const names = new Set([...DEFAULT_SECTIONS, ...Object.keys(sectionMap)]);
+      return Array.from(names);
+    };
+
+    // Add Curator Tag Editor status banner at top of modal body
+    const banner = document.createElement('div');
+    banner.className = 'wcpp-ctag-banner';
+    banner.innerHTML =
+      '<span><strong>Tag Editor:</strong> Highlight prose to add a tag, or drag/hover pills to move or remove.</span><span style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;"><button type="button" class="wcpp-ctag-add-btn" id="wcppCtagNewSecBtn">+ Section</button><span class="wcpp-ctag-status" id="wcppCtagStatus"></span></span>';
+    const heroEl = body.querySelector('.fe-taxa-modal-hero');
+    if (heroEl && heroEl.nextSibling) {
+      body.insertBefore(banner, heroEl.nextSibling);
+    } else {
+      body.prepend(banner);
+    }
+    const newSecBtn = banner.querySelector('#wcppCtagNewSecBtn');
+    if (newSecBtn) {
+      newSecBtn.addEventListener('click', () => {
+        const rawSec = window.prompt('New tag section name (e.g. Fruit Bodies, Markings, Spores):');
+        if (!rawSec || !rawSec.trim()) return;
+        const secName = titleCaseText(rawSec.trim());
+        const rawTag = window.prompt(`First tag for "${secName}":`);
+        if (rawTag && rawTag.trim()) {
+          addTagToSection(secName, rawTag.trim());
+        } else {
+          if (!sectionMap[secName]) sectionMap[secName] = [];
+          syncSectionDOM(secName);
+        }
+      });
+    }
+
+    let statusTimer = null;
+    const setStatus = (msg, autoClearMs) => {
+      const el = body.querySelector('#wcppCtagStatus');
+      if (el) el.textContent = msg;
+      if (statusTimer) clearTimeout(statusTimer);
+      if (autoClearMs) {
+        statusTimer = setTimeout(() => {
+          const cur = body.querySelector('#wcppCtagStatus');
+          if (cur && cur.textContent === msg) cur.textContent = '';
+        }, autoClearMs);
+      }
+    };
+
+    const rowRegistry = new Map();
+
+    function syncSectionDOM(secName, preferredContainer) {
+      let entries = rowRegistry.get(secName) || [];
+      if (!entries.length) {
+        let grid = body.querySelector('.fe-morph-grid');
+        if (!grid) {
+          const targetSec =
+            body.querySelector('#feFungiSecId, #feFaunaSecId, #feTaxaSecId') ||
+            body.querySelector('.fe-profile-section');
+          if (targetSec) {
+            let dl = targetSec.querySelector('.fe-dl');
+            if (!dl) {
+              dl = document.createElement('dl');
+              dl.className = 'fe-dl';
+              targetSec.appendChild(dl);
+            }
+            const dlRow = document.createElement('div');
+            dlRow.className = 'fe-dl-row';
+            dlRow.innerHTML =
+              '<dt>Field Traits</dt><dd><div class="fe-dl-val-wrap"><div class="fe-morph-grid fe-morph-grid-bare"></div></div></dd>';
+            dl.appendChild(dlRow);
+            grid = dlRow.querySelector('.fe-morph-grid');
+          }
+        }
+        if (!grid) return;
+        const row = document.createElement('div');
+        row.className = 'fe-morph-row';
+        row.dataset.ctagGroup = secName;
+        row.innerHTML = `<span class="fe-morph-key">${esc(secName)}</span><div class="fe-morph-pills"></div>`;
+        grid.appendChild(row);
+        const pillsEl = row.querySelector('.fe-morph-pills');
+        wireRow(row, secName, pillsEl);
+        entries = rowRegistry.get(secName) || [];
+      }
+      if (!entries.length) return;
+
+      const tags = sectionMap[secName] || [];
+      const tagSet = new Set(tags.map((t) => t.toLowerCase()));
+      const filterKind = HABITAT_SECTIONS.has(secName) ? 'habitat' : 'morphology';
+
+      if (entries.length === 1) {
+        // Single row owns this section: render full canonical list
+        const { rowEl, pillsContainer } = entries[0];
+        const addBtn = pillsContainer.querySelector('.wcpp-ctag-add-btn');
+        pillsContainer.querySelectorAll('.wcpp-ctag-pill-wrap, .fe-token-pill').forEach((n) => n.remove());
+        for (const val of tags) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fe-token-pill';
+          btn.dataset.filterKind = filterKind;
+          btn.dataset.filterVal = val;
+          btn.title = `Filter by ${val}`;
+          btn.textContent = val;
+          const wrap = buildEditablePill(btn, secName, val);
+          if (addBtn) pillsContainer.insertBefore(wrap, addBtn);
+          else pillsContainer.appendChild(wrap);
+        }
+        rowEl.style.opacity = !tags.length && rowEl.classList.contains('fe-morph-row') ? '0.55' : '';
+      } else {
+        // Multiple Plant-Profile sub-rows share this canonical Trait Group (e.g., Cap -> Shape / Surface / Margin):
+        // Prune deleted pills across sibling rows and append newly added pills into the target sub-row without clobbering siblings!
+        const present = new Set();
+        for (const { pillsContainer } of entries) {
+          pillsContainer.querySelectorAll('.wcpp-ctag-pill-wrap').forEach((w) => {
+            const v = (w.dataset.ctagVal || '').trim().toLowerCase();
+            if (!tagSet.has(v)) {
+              w.remove();
+            } else {
+              present.add(v);
+            }
+          });
+        }
+        const targetEntry = (preferredContainer && entries.find((e) => e.pillsContainer === preferredContainer)) || entries[0];
+        const addBtn = targetEntry.pillsContainer.querySelector('.wcpp-ctag-add-btn');
+        for (const val of tags) {
+          if (present.has(val.toLowerCase())) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fe-token-pill';
+          btn.dataset.filterKind = filterKind;
+          btn.dataset.filterVal = val;
+          btn.title = `Filter by ${val}`;
+          btn.textContent = val;
+          const wrap = buildEditablePill(btn, secName, val);
+          if (addBtn) targetEntry.pillsContainer.insertBefore(wrap, addBtn);
+          else targetEntry.pillsContainer.appendChild(wrap);
+        }
+      }
+    }
+
+    async function persistTags() {
+      setStatus('Saving…');
+      const dedupeSort = (arr) => {
+        const seen = new Map();
+        for (const item of arr || []) {
+          const s = String(item || '').trim().replace(/\s+/g, ' ');
+          if (!s) continue;
+          const k = s.toLowerCase();
+          if (!seen.has(k)) seen.set(k, s);
+        }
+        return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
+      };
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        const nextTraitGroups = {};
+        const morphOut = [];
+        const habOut = [];
+
+        for (const [sec, list] of Object.entries(sectionMap)) {
+          const clean = dedupeSort(list);
+          if (!clean.length) continue;
+          nextTraitGroups[sec] = clean;
+          if (HABITAT_SECTIONS.has(sec)) {
+            if (sec !== 'Distribution Regions' && sec !== 'Host Trees' && sec !== 'BC Ecozones') {
+              habOut.push(...clean);
+            }
+          } else if (!NON_MORPH_SECTIONS.has(sec)) {
+            morphOut.push(...clean);
+          }
+        }
+
+        const res = await fetch(`/api/taxa/${encodeURIComponent(taxon.id)}/tags`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            traitGroups: nextTraitGroups,
+            morphologyTags: dedupeSort(morphOut),
+            habitatTags: dedupeSort(habOut),
+          }),
+        });
+        clearTimeout(timeoutId);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setStatus(data.error || `Save failed (${res.status})`);
+          return;
+        }
+        delete state.facetsCache[state.activeGroup];
+        setStatus('Saved ✓', 2500);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (err && err.name === 'AbortError') {
+          setStatus('Save timed out — please retry');
+        } else {
+          setStatus('Save error: ' + (err && err.message ? err.message : 'network'));
+        }
+      }
+    }
+
+    function addTagToSection(secName, label, preferredContainer) {
+      const clean = titleCaseText(String(label || '').trim().replace(/\s+/g, ' '));
+      if (!clean || !secName) return;
+      if (!sectionMap[secName]) sectionMap[secName] = [];
+      if (!sectionMap[secName].some((x) => x.toLowerCase() === clean.toLowerCase())) {
+        sectionMap[secName].push(clean);
+      }
+      syncSectionDOM(secName, preferredContainer);
+      persistTags();
+    }
+
+    function removeTagFromSection(secName, label) {
+      if (!sectionMap[secName]) return;
+      sectionMap[secName] = sectionMap[secName].filter((x) => x.toLowerCase() !== String(label).toLowerCase());
+      syncSectionDOM(secName);
+      persistTags();
+    }
+
+    function moveTag(fromSec, toSec, label, beforeLabel) {
+      if (!label || !toSec) return;
+      if (sectionMap[fromSec]) {
+        sectionMap[fromSec] = sectionMap[fromSec].filter((x) => x.toLowerCase() !== label.toLowerCase());
+      }
+      if (!sectionMap[toSec]) sectionMap[toSec] = [];
+      sectionMap[toSec] = sectionMap[toSec].filter((x) => x.toLowerCase() !== label.toLowerCase());
+      if (beforeLabel) {
+        const idx = sectionMap[toSec].findIndex((x) => x.toLowerCase() === beforeLabel.toLowerCase());
+        if (idx >= 0) {
+          sectionMap[toSec].splice(idx, 0, label);
+        } else {
+          sectionMap[toSec].push(label);
+        }
+      } else {
+        sectionMap[toSec].push(label);
+      }
+      if (fromSec && fromSec !== toSec) syncSectionDOM(fromSec);
+      syncSectionDOM(toSec);
+      persistTags();
+    }
+
+    // Wire drag-and-drop, hover move/delete controls, and + Tag buttons on every section row
+    let dragPayload = null;
+
+    const buildEditablePill = (pill, secName, val) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'wcpp-ctag-pill-wrap';
+      wrap.draggable = true;
+      wrap.dataset.ctagSec = secName;
+      wrap.dataset.ctagVal = val;
+
+      if (pill.parentNode) {
+        pill.parentNode.insertBefore(wrap, pill);
+      }
+      wrap.appendChild(pill);
+
+      const tools = document.createElement('span');
+      tools.className = 'wcpp-ctag-tools';
+
+      const moveBtn = document.createElement('button');
+      moveBtn.type = 'button';
+      moveBtn.className = 'wcpp-ctag-icon-btn';
+      moveBtn.title = 'Move tag to another section';
+      moveBtn.setAttribute('aria-label', `Move ${val} to another section`);
+      moveBtn.innerHTML =
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+      moveBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sel = document.createElement('select');
+        sel.style.cssText = 'font-size:0.75rem;border-radius:6px;border:1px solid #2d6a4f;padding:1px 4px;';
+        sel.innerHTML = `<option value="">Move to…</option>${allSectionNames()
+          .filter((s) => s !== secName)
+          .map((s) => `<option value="${esc(s)}">${esc(s)}</option>`)
+          .join('')}`;
+        sel.addEventListener('change', () => {
+          if (sel.value) moveTag(secName, sel.value, val);
+        });
+        sel.addEventListener('blur', () => sel.remove());
+        tools.replaceWith(sel);
+        sel.focus();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'wcpp-ctag-icon-btn wcpp-ctag-icon-btn--del';
+      delBtn.title = 'Remove tag';
+      delBtn.setAttribute('aria-label', `Remove ${val}`);
+      delBtn.innerHTML =
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeTagFromSection(secName, val);
+      });
+
+      tools.appendChild(moveBtn);
+      tools.appendChild(delBtn);
+      wrap.appendChild(tools);
+
+      wrap.addEventListener('dragstart', (e) => {
+        dragPayload = { fromSec: secName, val };
+        wrap.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', val);
+        }
+      });
+      wrap.addEventListener('dragend', () => {
+        wrap.classList.remove('is-dragging');
+        body.querySelectorAll('.wcpp-ctag-drop-active').forEach((el) => el.classList.remove('wcpp-ctag-drop-active'));
+        dragPayload = null;
+      });
+      wrap.addEventListener('dragover', (e) => {
+        if (!dragPayload) return;
+        e.preventDefault();
+        e.stopPropagation();
+        wrap.classList.add('wcpp-ctag-drop-active');
+      });
+      wrap.addEventListener('dragleave', () => wrap.classList.remove('wcpp-ctag-drop-active'));
+      wrap.addEventListener('drop', (e) => {
+        if (!dragPayload) return;
+        e.preventDefault();
+        e.stopPropagation();
+        wrap.classList.remove('wcpp-ctag-drop-active');
+        moveTag(dragPayload.fromSec, secName, dragPayload.val, val);
+      });
+      return wrap;
+    };
+
+    const wireRow = (rowEl, secName, pillsContainer) => {
+      if (!rowEl || !pillsContainer || !secName) return;
+      rowEl.dataset.ctagSection = secName;
+      const regList = rowRegistry.get(secName) || [];
+      regList.push({ rowEl, pillsContainer });
+      rowRegistry.set(secName, regList);
+
+      // Ensure sectionMap includes the rendered pills
+      const existingBtns = Array.from(pillsContainer.querySelectorAll('.fe-token-pill'));
+      if (existingBtns.length) {
+        if (!sectionMap[secName]) sectionMap[secName] = [];
+        for (const b of existingBtns) {
+          const v = (b.dataset.filterVal || b.textContent || '').trim();
+          if (v && !sectionMap[secName].some((x) => x.toLowerCase() === v.toLowerCase())) {
+            sectionMap[secName].push(v);
+          }
+        }
+      }
+
+      for (const pill of existingBtns) {
+        const val = (pill.dataset.filterVal || pill.textContent || '').trim();
+        if (!val) continue;
+        buildEditablePill(pill, secName, val);
+      }
+
+      // "+ Tag" quick-add button at the end of each section
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'wcpp-ctag-add-btn';
+      addBtn.textContent = '+ Tag';
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const val = window.prompt(`Add tag to "${secName}":`);
+        if (val && val.trim()) addTagToSection(secName, val.trim(), pillsContainer);
+      });
+      pillsContainer.appendChild(addBtn);
+
+      // Section drop zone
+      rowEl.addEventListener('dragover', (e) => {
+        if (!dragPayload) return;
+        e.preventDefault();
+        rowEl.classList.add('wcpp-ctag-drop-active');
+      });
+      rowEl.addEventListener('dragleave', () => rowEl.classList.remove('wcpp-ctag-drop-active'));
+      rowEl.addEventListener('drop', (e) => {
+        if (!dragPayload) return;
+        e.preventDefault();
+        rowEl.classList.remove('wcpp-ctag-drop-active');
+        moveTag(dragPayload.fromSec, secName, dragPayload.val);
+      });
+    };
+
+    // Wire all .fe-morph-row sub-sections (using data-ctag-group when multiple sub-rows share a canonical Trait Group)
+    body.querySelectorAll('.fe-morph-row').forEach((row) => {
+      const keyEl = row.querySelector('.fe-morph-key');
+      const pillsEl = row.querySelector('.fe-morph-pills');
+      if (!keyEl || !pillsEl) return;
+      const targetSec = row.dataset.ctagGroup || keyEl.textContent.trim();
+      if (targetSec === 'Lookalikes' || targetSec === 'Family' || targetSec === 'Origin' || targetSec === 'Taxonomic Rank' || targetSec === 'BC Conservation List') {
+        return;
+      }
+      wireRow(row, targetSec, pillsEl);
+    });
+
+    // Wire .fe-dl-row sections that hold .fe-pill-list (Ecology, Trophic Role, Season, Growth Habit, Host Trees, Distribution, Edibility)
+    body.querySelectorAll('.fe-dl-row').forEach((row) => {
+      const dt = row.querySelector('dt');
+      const pillsEl = row.querySelector('.fe-pill-list');
+      if (!dt || !pillsEl) return;
+      const label = dt.textContent.trim();
+      const mapLabel = {
+        'Substrate & Ecology': 'Substrate & Ecology',
+        'Substrate & Microhabitat': 'Substrate & Microhabitat',
+        'Habitat & Substrate': 'Substrate',
+        'Habitat & Microhabitat': 'Habitat & Microhabitat',
+        'Habitat & Ecology': 'Substrate & Ecology',
+        'Tidal Zone & Depth': 'Tidal Zone & Depth',
+        'Trophic Role': 'Trophic Role',
+        'Diet & Trophic Role': 'Diet & Trophic Role',
+        'Behaviour & Ecology': 'Behaviour & Ecology',
+        'Host Trees': 'Host Trees',
+        'Host & Associate Trees': 'Host Trees',
+        'Fruiting Season': 'Fruiting Season',
+        Seasonality: 'Seasonality',
+        'Growth Habit': 'Growth Habit',
+        'Distribution Regions': 'Distribution Regions',
+        'Documented Range': 'Distribution Regions',
+        'Edibility & Safety': 'Edibility Notes',
+        'Colour & Markings': 'Colour & Markings',
+        'Morphology Traits': 'Additional Traits',
+      };
+      if (mapLabel[label]) {
+        wireRow(row, mapLabel[label], pillsEl);
+      }
+    });
+
+    // Floating Highlight-to-Tag popover
+    let popEl = null;
+    const onPopKeydown = (e) => {
+      if (e.key === 'Escape' && popEl) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        closePop();
+        const sel = window.getSelection();
+        if (sel) sel.removeAllRanges();
+      }
+    };
+    const onPopOutsideClick = (e) => {
+      if (popEl && !popEl.contains(e.target)) {
+        closePop();
+      }
+    };
+    const closePop = () => {
+      if (popEl) {
+        popEl.remove();
+        popEl = null;
+      }
+      window.removeEventListener('keydown', onPopKeydown, true);
+      document.removeEventListener('mousedown', onPopOutsideClick, true);
+    };
+
+    const onBodyMouseup = () => {
+      setTimeout(() => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) return;
+        const txt = sel.toString().trim().replace(/\s+/g, ' ');
+        if (!txt || txt.length < 2 || txt.length > 60) return;
+        const anchorNode = sel.anchorNode;
+        if (!anchorNode || !body.contains(anchorNode)) return;
+        // Don't trigger inside existing tag pills or inputs
+        const parentEl = anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement;
+        if (parentEl && parentEl.closest('.wcpp-ctag-pill-wrap, .wcpp-ctag-pop, button, input, select')) return;
+
+        closePop();
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        popEl = document.createElement('div');
+        popEl.className = 'wcpp-ctag-pop';
+        popEl.style.left = `${Math.max(12, Math.min(window.innerWidth - 380, rect.left))}px`;
+        popEl.style.top = `${Math.max(12, rect.top - 54)}px`;
+
+        const suggested = titleCaseText(txt.replace(/^[,.;:()\[\]"']+|[,.;:()\[\]"']+$/g, ''));
+        popEl.innerHTML = `
+          <input type="text" class="wcpp-ctag-input" value="${esc(suggested)}" aria-label="Tag name" style="width:150px;">
+          <select class="wcpp-ctag-sec" aria-label="Target section">
+            ${allSectionNames()
+              .map((s) => `<option value="${esc(s)}">${esc(s)}</option>`)
+              .join('')}
+            <option value="__new__">+ New section…</option>
+          </select>
+          <button type="button" class="wcpp-ctag-save">+ Add Tag</button>
+          <button type="button" class="wcpp-ctag-cancel" title="Cancel (Esc)" aria-label="Cancel">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        `;
+        document.body.appendChild(popEl);
+        window.addEventListener('keydown', onPopKeydown, true);
+        setTimeout(() => document.addEventListener('mousedown', onPopOutsideClick, true), 0);
+
+        const inp = popEl.querySelector('.wcpp-ctag-input');
+        const secSel = popEl.querySelector('.wcpp-ctag-sec');
+        const commitPop = () => {
+          let targetSec = secSel.value;
+          if (targetSec === '__new__') {
+            targetSec = window.prompt('New section name:');
+            if (!targetSec || !targetSec.trim()) return;
+            targetSec = titleCaseText(targetSec.trim());
+          }
+          const tagVal = inp.value.trim();
+          closePop();
+          if (tagVal) addTagToSection(targetSec, tagVal);
+        };
+        popEl.querySelector('.wcpp-ctag-cancel').addEventListener('click', closePop);
+        popEl.querySelector('.wcpp-ctag-save').addEventListener('click', commitPop);
+        inp.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            commitPop();
+          }
+        });
+      }, 10);
+    };
+    body.addEventListener('mouseup', onBodyMouseup);
+
+    // Clean up popover and listeners when modal closes or re-renders
+    const cleanup = () => {
+      closePop();
+      body.removeEventListener('mouseup', onBodyMouseup);
+      obs.disconnect();
+    };
+    const obs = new MutationObserver(() => {
+      if (!document.body.contains(banner)) {
+        cleanup();
+      }
+    });
+    obs.observe(body, { childList: true });
+    body._wcppCtagCleanup = cleanup;
   }
 
   function resetFilters(keepSearch) {
@@ -2050,6 +4094,7 @@
     state.letter = '';
     state.sort = 'common';
     state.page = 1;
+    renderPresetBar(state.activeGroup);
 
     for (const id of [
       'feTaxaFamilySelect',

@@ -46,8 +46,12 @@ import {
 import { greenhouseRoutes } from "./routes/greenhouse";
 import { mapsRoutes } from "./routes/maps";
 import { plantsRoutes } from "./routes/plants";
+import { propagationRoutes } from "./routes/propagation";
 import { solarRoutes } from "./routes/solar";
 import { taxaRoutes } from "./routes/taxa";
+import { identifyRoutes } from "./routes/identify";
+import { myPlantsRoutes } from "./routes/my-plants";
+import { shopInventoryRoutes } from "./routes/shop-inventory";
 import {
   type SavedPlantDbRow,
   savedPlantsRoutes,
@@ -718,12 +722,16 @@ app.get("/app", (c) => {
 app.route("/", authRoutes);
 app.route("/", accountRoutes);
 app.route("/", billingRoutes);
+app.route("/", shopInventoryRoutes);
 app.route("/", savedPlantsRoutes);
+app.route("/", myPlantsRoutes);
 app.route("/", gardenBedsRoutes);
 app.route("/", greenhouseRoutes);
 app.route("/", mapsRoutes);
 app.route("/", plantsRoutes);
+app.route("/", propagationRoutes);
 app.route("/", taxaRoutes);
+app.route("/", identifyRoutes);
 app.route("/", solarRoutes);
 app.route("/", adminRoutes);
 app.route("/", curatorRoutes);

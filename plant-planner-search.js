@@ -1057,6 +1057,16 @@
       FACET_GROUPS.forEach((fg) => {
         const container = document.getElementById(fg.containerId);
         if (!container) return;
+        const det = container.closest('details.facet-block');
+        if (det && !det.open && !(state.filters[fg.key] && state.filters[fg.key].size)) {
+          if (!det.dataset.wcppLazyFacet) {
+            det.dataset.wcppLazyFacet = '1';
+            det.addEventListener('toggle', () => {
+              if (det.open && !container.childElementCount) renderFacets();
+            });
+          }
+          return;
+        }
         let options = fg.options;
         if (!options) {
           const counts = {};

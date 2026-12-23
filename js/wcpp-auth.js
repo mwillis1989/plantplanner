@@ -117,12 +117,25 @@
   window.WCPPToast = { show: showToast };
 
   function consumeToastCookie(user) {
-    var m = document.cookie.match(/(?:^|;\s*)wcpp_toast=([^;]+)/);
-    if (m) {
-      document.cookie = "wcpp_toast=; Max-Age=0; Path=/; SameSite=Lax";
-      var val = decodeURIComponent(m[1]);
+    function handleToastVal(rawVal) {
+      if (!rawVal) return;
+      var val = decodeURIComponent(rawVal);
       if (val === "welcome" && user) showToast("Welcome, " + user.firstName + "!", "success");
       else if (val === "signed_out") showToast("Signed out successfully", "info");
+    }
+    if (window.cookieStore && typeof window.cookieStore.get === "function") {
+      window.cookieStore.get("wcpp_toast").then(function (c) {
+        if (c && c.value) {
+          window.cookieStore.delete({ name: "wcpp_toast", path: "/" }).catch(function () {});
+          handleToastVal(c.value);
+        }
+      }).catch(function () {});
+    } else {
+      var m = document.cookie.match(/(?:^|;\s*)wcpp_toast=([^;]+)/);
+      if (m) {
+        document.cookie = "wcpp_toast=; Max-Age=0; Path=/; SameSite=Lax";
+        handleToastVal(m[1]);
+      }
     }
     try {
       var params = new URLSearchParams(location.search);

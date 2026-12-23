@@ -67,7 +67,8 @@
         blockNames: true,
         bedNumbers: true,
         tunnels: true,
-        sunPath: true
+        sunPath: true,
+        measurements: true
     };
     let _farmLayersOpen = false;
     let _farmMapExpanded = false;
@@ -83,6 +84,8 @@
     let _gpsLabel = "";
     let _gpsLoading = false;
     let _farmSnapEnabled = true;
+    let _farmGridSnapMode = "standard"; // "standard" | "fine" | "off"
+    let _farmAlignSnapEnabled = true;
     let _measureActive = false;
     let _measurePoints = [];
     let _measureClosed = false;
@@ -2443,6 +2446,24 @@
                     escHtml(b.name) + " (" + angle + "\u00b0)</text>"
                 : "";
 
+            let dimSvg = "";
+            if (_farmLayers.measurements) {
+                const dimUnit = _farmAxisUnit || (isImp ? "ft" : "m");
+                const fmtM = function (m) {
+                    if (dimUnit === "ft") return (m * 3.28084).toFixed(1).replace(/\.0$/, "") + " ft";
+                    if (dimUnit === "cm") return Math.round(m * 100) + " cm";
+                    return Number(m).toFixed(2).replace(/\.?0+$/, "") + " m";
+                };
+                const dimText = fmtM(l.widthM) + " \u00d7 " + fmtM(l.lenM);
+                const dimY = y0 + pxH + 13;
+                dimSvg += '<text class="wcpp-bs-farm-svg-label wcpp-bs-dim-label" data-farm-dim-label="true" x="' + cx.toFixed(1) + '" y="' + dimY.toFixed(1) + '" transform="rotate(' + (-angle) + " " + cx.toFixed(1) + " " + dimY.toFixed(1) + ')" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">' + escHtml(dimText) + "</text>";
+                if (isSelected) {
+                    const coordY = dimY + 12;
+                    const coordText = "X " + fmtM(l.xM) + " \u00b7 Y " + fmtM(l.yM);
+                    dimSvg += '<text class="wcpp-bs-farm-svg-label wcpp-bs-coord-pill" data-farm-coord-label="true" x="' + cx.toFixed(1) + '" y="' + coordY.toFixed(1) + '" transform="rotate(' + (-angle) + " " + cx.toFixed(1) + " " + coordY.toFixed(1) + ')" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">' + escHtml(coordText) + "</text>";
+                }
+            }
+
             const stemY0 = _farmLayers.blockNames ? (y0 - 20) : y0;
             const knobY = stemY0 - 18;
             const rotateHandleSvg = isSelected
@@ -2490,6 +2511,7 @@
                 'transform="rotate(' + angle + " " + cx.toFixed(1) + " " + cy.toFixed(1) + ')">' +
                 bodySvg +
                 labelSvg +
+                dimSvg +
                 rotateHandleSvg +
                 resizeHandlesSvg +
             "</g>";
@@ -2559,6 +2581,23 @@
                     escHtml(s.name) + " (" + escHtml(hDisp) + ", " + sAngle + "\u00b0)</text>"
                 : "";
 
+            let sDimSvg = "";
+            if (_farmLayers.measurements) {
+                const dimUnit = _farmAxisUnit || (isImp ? "ft" : "m");
+                const fmtM = function (m) {
+                    if (dimUnit === "ft") return (m * 3.28084).toFixed(1).replace(/\.0$/, "") + " ft";
+                    if (dimUnit === "cm") return Math.round(m * 100) + " cm";
+                    return Number(m).toFixed(2).replace(/\.?0+$/, "") + " m";
+                };
+                const sDimY = sy0 + sPxH + 12;
+                const sDimText = fmtM(sl.widthM) + " \u00d7 " + fmtM(sl.lengthM) + (s.attachedToBlockId ? " \u00b7 Attached" : "");
+                sDimSvg += '<text class="wcpp-bs-farm-svg-label wcpp-bs-dim-label" x="' + scx.toFixed(1) + '" y="' + sDimY.toFixed(1) + '" transform="rotate(' + (-sAngle) + " " + scx.toFixed(1) + " " + sDimY.toFixed(1) + ')" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">' + escHtml(sDimText) + "</text>";
+                if (isSelS) {
+                    const sCoordY = sDimY + 11;
+                    sDimSvg += '<text class="wcpp-bs-farm-svg-label wcpp-bs-coord-pill" x="' + scx.toFixed(1) + '" y="' + sCoordY.toFixed(1) + '" transform="rotate(' + (-sAngle) + " " + scx.toFixed(1) + " " + sCoordY.toFixed(1) + ')" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">X ' + escHtml(fmtM(sl.xM)) + " \u00b7 Y " + escHtml(fmtM(sl.yM)) + "</text>";
+                }
+            }
+
             const sStemY0 = _farmLayers.blockNames ? (sy0 - 18) : sy0;
             const sKnobY = sStemY0 - 16;
             const sRotateSvg = isSelS
@@ -2581,6 +2620,7 @@
                 'transform="rotate(' + sAngle + " " + scx.toFixed(1) + " " + scy.toFixed(1) + ')">' +
                 sBody +
                 sLabelSvg +
+                sDimSvg +
                 sRotateSvg +
             "</g>";
         }).join("");
@@ -3042,6 +3082,7 @@
 
         const layerItems = [
             { key: "blockNames", label: "Block Names" },
+            { key: "measurements", label: "Measurements" },
             { key: "bedNumbers", label: "Bed Numbers" },
             { key: "tunnels", label: "Tunnels" },
             { key: "sunPath", label: "Sun Path" }
@@ -3226,14 +3267,35 @@
             : null;
         const selBlock = (!selStruct && _selectedBlockId) ? blocks.find(function (b) { return b.id === _selectedBlockId; }) : null;
         let selectionBarHtml = "";
+        const coordUnit = _farmAxisUnit || (isImp ? "ft" : "m");
+        const toCoordDisp = function (m) {
+            if (coordUnit === "ft") return +(m * 3.28084).toFixed(2);
+            if (coordUnit === "cm") return Math.round(m * 100);
+            return +Number(m).toFixed(2);
+        };
+        const coordStep = coordUnit === "cm" ? "5" : (coordUnit === "ft" ? "0.25" : "0.1");
         if (selBlock) {
             const selIsCustom = selBlock.shapeType === "custom" && Boolean(selBlock.customShape);
             const selPlacedCount = getBlockPlacedPlantCount(season, selBlock.id);
+            const selXM = Number.isFinite(Number(selBlock.x)) ? Number(selBlock.x) / 14 : 0;
+            const selYM = Number.isFinite(Number(selBlock.y)) ? Number(selBlock.y) / 14 : 0;
             selectionBarHtml =
                 '<div class="wcpp-bs-selection-bar is-active" role="region" aria-label="Selected Bed or Container Actions">' +
                     '<div class="wcpp-bs-selbar-title">' +
                         '<span class="wcpp-bs-selbar-dot"></span>' +
                         '<strong class="wcpp-bs-selbar-name" title="' + escHtml(selBlock.name) + '">' + escHtml(selBlock.name) + "</strong>" +
+                    "</div>" +
+                    '<div class="wcpp-bs-selbar-coords" aria-label="Coordinates and Alignment">' +
+                        '<label class="wcpp-bs-coord-field"><span>X</span><input type="number" step="' + coordStep + '" value="' + toCoordDisp(selXM) + '" data-action="set-farm-coord" data-entity="block" data-axis="x" data-id="' + escHtml(selBlock.id) + '" aria-label="X coordinate (' + coordUnit + ')"><span>' + coordUnit + "</span></label>" +
+                        '<label class="wcpp-bs-coord-field"><span>Y</span><input type="number" step="' + coordStep + '" value="' + toCoordDisp(selYM) + '" data-action="set-farm-coord" data-entity="block" data-axis="y" data-id="' + escHtml(selBlock.id) + '" aria-label="Y coordinate (' + coordUnit + ')"><span>' + coordUnit + "</span></label>" +
+                        '<div class="wcpp-bs-segmented wcpp-bs-align-group" role="group" aria-label="Align Bed">' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="align-farm-entity" data-entity="block" data-id="' + escHtml(selBlock.id) + '" data-align="left" title="Align Left">L</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="align-farm-entity" data-entity="block" data-id="' + escHtml(selBlock.id) + '" data-align="center-x" title="Center Horizontally">C</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="align-farm-entity" data-entity="block" data-id="' + escHtml(selBlock.id) + '" data-align="right" title="Align Right">R</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="align-farm-entity" data-entity="block" data-id="' + escHtml(selBlock.id) + '" data-align="top" title="Align Top">T</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="align-farm-entity" data-entity="block" data-id="' + escHtml(selBlock.id) + '" data-align="center-y" title="Center Vertically">M</button>' +
+                            '<button type="button" class="wcpp-bs-seg-btn" data-action="align-farm-entity" data-entity="block" data-id="' + escHtml(selBlock.id) + '" data-align="bottom" title="Align Bottom">B</button>' +
+                        "</div>" +
                     "</div>" +
                     '<div class="wcpp-bs-selbar-actions">' +
                         '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-primary wcpp-bs-btn-xs" data-action="open-playground" data-block-id="' + escHtml(selBlock.id) + '" data-bed-number="1">' + svgIcon("playground", 12) + "<span>Plant Playground (" + selPlacedCount + ")</span></button>" +
@@ -3251,12 +3313,23 @@
                 ? (c.mToFt(selStruct.heightM) + " ft tall")
                 : (Number(selStruct.heightM).toFixed(1).replace(/\.0$/, "") + " m tall");
             const selAngleDisp = Math.round(Number(selStruct.angleDeg) || 0) + "\u00b0";
+            const sXM = Number(selStruct.x || 0) / 14;
+            const sYM = Number(selStruct.y || 0) / 14;
+            const attachOpts = '<option value="">Free on Map</option>' + blocks.map(function (b) {
+                return '<option value="' + escHtml(b.id) + '"' + (selStruct.attachedToBlockId === b.id ? " selected" : "") + '>Attach: ' + escHtml(b.name) + "</option>";
+            }).join("");
             selectionBarHtml =
                 '<div class="wcpp-bs-selection-bar is-active is-structure" role="region" aria-label="Selected Shade Structure Actions">' +
                     '<div class="wcpp-bs-selbar-title">' +
                         '<span class="wcpp-bs-selbar-dot"></span>' +
                         '<strong class="wcpp-bs-selbar-name" title="' + escHtml(selStruct.name) + '">' + escHtml(selStruct.name) + "</strong>" +
                         '<span class="wcpp-bs-badge wcpp-bs-selbar-meta">' + escHtml(selHDisp + " \u00b7 " + selAngleDisp) + "</span>" +
+                    "</div>" +
+                    '<div class="wcpp-bs-selbar-coords" aria-label="Coordinates and Attachment">' +
+                        '<label class="wcpp-bs-coord-field"><span>X</span><input type="number" step="' + coordStep + '" value="' + toCoordDisp(sXM) + '" data-action="set-farm-coord" data-entity="structure" data-axis="x" data-id="' + escHtml(selStruct.id) + '" aria-label="X coordinate (' + coordUnit + ')"><span>' + coordUnit + "</span></label>" +
+                        '<label class="wcpp-bs-coord-field"><span>Y</span><input type="number" step="' + coordStep + '" value="' + toCoordDisp(sYM) + '" data-action="set-farm-coord" data-entity="structure" data-axis="y" data-id="' + escHtml(selStruct.id) + '" aria-label="Y coordinate (' + coordUnit + ')"><span>' + coordUnit + "</span></label>" +
+                        '<select class="wcpp-bs-select wcpp-bs-attach-select" data-action="attach-structure-to-block" data-structure-id="' + escHtml(selStruct.id) + '" aria-label="Attach to Bed or Container">' + attachOpts + "</select>" +
+                        (selStruct.attachedToBlockId ? '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="detach-structure" data-structure-id="' + escHtml(selStruct.id) + '">Detach</button>' : "") +
                     "</div>" +
                     '<div class="wcpp-bs-selbar-actions">' +
                         '<button type="button" class="wcpp-bs-btn wcpp-bs-btn-xs" data-action="rotate-structure-45" data-structure-id="' + escHtml(selStruct.id) + '">Rotate +45\u00b0</button>' +
@@ -3351,9 +3424,10 @@
                                 return '<button type="button" class="wcpp-bs-seg-btn' + (activeU === u ? " is-active" : "") + '" data-action="set-farm-axis-unit" data-unit="' + u + '">' + u + "</button>";
                             }).join("") +
                         "</div>" +
-                        '<button type="button" class="wcpp-bs-chip-toggle' + (_farmSnapEnabled ? " is-on" : "") + '" data-action="toggle-farm-snap" aria-pressed="' + (_farmSnapEnabled ? "true" : "false") + '" title="Snap dragged beds to 0.5 m / 1 ft grid or move freely">' +
-                            escHtml(_farmSnapEnabled ? ("Snap Grid: " + (isImp ? "1 ft" : "0.5 m")) : "Snap Grid: Free") +
+                        '<button type="button" class="wcpp-bs-chip-toggle' + (_farmGridSnapMode !== "off" ? " is-on" : "") + '" data-action="toggle-farm-snap" aria-pressed="' + (_farmGridSnapMode !== "off" ? "true" : "false") + '" title="Cycle Grid Snap: Standard / Fine / Free">' +
+                            escHtml(_farmGridSnapMode === "standard" ? ("Grid: " + (isImp ? "1 ft" : "0.5 m")) : (_farmGridSnapMode === "fine" ? ("Grid: " + (isImp ? "3 in" : "0.1 m")) : "Grid: Off")) +
                         "</button>" +
+                        '<button type="button" class="wcpp-bs-chip-toggle' + (_farmAlignSnapEnabled ? " is-on" : "") + '" data-action="toggle-farm-align-snap" aria-pressed="' + (_farmAlignSnapEnabled ? "true" : "false") + '" title="Magnetic edge/center alignment guides while dragging (hold Alt to bypass)">Smart Align</button>' +
                         '<button type="button" class="wcpp-bs-chip-toggle wcpp-bs-measure-toggle' + (_measureActive ? " is-on" : "") + '" data-action="toggle-farm-measure" aria-pressed="' + (_measureActive ? "true" : "false") + '" title="Measure distances &amp; areas on the map (Shortcut: M)">' +
                             svgIcon("ruler", 13) + "<span>Measure</span>" +
                         "</button>" +
@@ -3391,7 +3465,7 @@
                 '<details class="wcpp-bs-map-drawer" data-accordion-key="map-drawer"' + (_openLayoutAccordions.has("map-drawer") || _satEnabled || _elevData ? " open" : "") + ">" +
                     '<summary class="wcpp-bs-map-drawer-summary">' +
                         '<span>Sun Angle (' + _sunOrientationDeg + '\u00b0), Satellite Alignment &amp; Elevation</span>' +
-                        '<span class="wcpp-bs-map-drawer-hint">Drag beds to move \u00b7 Top handle to rotate \u00b7 Empty grid to pan</span>' +
+                        '<span class="wcpp-bs-map-drawer-hint">Drag beds to move \u00b7 Arrows to nudge (Shift=faster) \u00b7 Top handle to rotate</span>' +
                     "</summary>" +
                     '<div class="wcpp-bs-map-drawer-body">' +
                         '<div class="wcpp-bs-slider-row">' +
@@ -7322,8 +7396,62 @@
                 _farmMapExpanded = !_farmMapExpanded;
                 renderSimulator();
             } else if (act === "toggle-farm-snap") {
-                _farmSnapEnabled = !_farmSnapEnabled;
+                _farmGridSnapMode = _farmGridSnapMode === "standard" ? "fine" : (_farmGridSnapMode === "fine" ? "off" : "standard");
+                _farmSnapEnabled = _farmGridSnapMode !== "off";
                 renderSimulator();
+            } else if (act === "toggle-farm-align-snap") {
+                _farmAlignSnapEnabled = !_farmAlignSnapEnabled;
+                renderSimulator();
+            } else if (act === "align-farm-entity") {
+                const entity = actionEl.getAttribute("data-entity");
+                const id = actionEl.getAttribute("data-id");
+                const align = actionEl.getAttribute("data-align");
+                if (entity === "block" && id) {
+                    const allBlocks = season.blocks || [];
+                    const xs = allBlocks.map(function (b) { return Number(b.x || 0) / 14; });
+                    const ys = allBlocks.map(function (b) { return Number(b.y || 0) / 14; });
+                    const minX = xs.length ? Math.min.apply(null, xs) : 0;
+                    const maxX = xs.length ? Math.max.apply(null, xs) : 10;
+                    const minY = ys.length ? Math.min.apply(null, ys) : 0;
+                    const maxY = ys.length ? Math.max.apply(null, ys) : 10;
+                    commitStateChange(function (stateObj) {
+                        const s = c.getActiveSeason(stateObj);
+                        const blk = s && (s.blocks || []).find(function (b) { return b.id === id; });
+                        if (!blk) return;
+                        const prevX = Number(blk.x || 0);
+                        const prevY = Number(blk.y || 0);
+                        let targetXM = prevX / 14;
+                        let targetYM = prevY / 14;
+                        if (align === "left") targetXM = minX;
+                        else if (align === "right") targetXM = maxX;
+                        else if (align === "center-x") targetXM = (minX + maxX) / 2;
+                        else if (align === "top") targetYM = minY;
+                        else if (align === "bottom") targetYM = maxY;
+                        else if (align === "center-y") targetYM = (minY + maxY) / 2;
+                        blk.x = +(targetXM * 14).toFixed(2);
+                        blk.y = +(targetYM * 14).toFixed(2);
+                        const dxPx = blk.x - prevX;
+                        const dyPx = blk.y - prevY;
+                        (s.structures || []).forEach(function (stItem) {
+                            if (stItem && stItem.attachedToBlockId === blk.id) {
+                                stItem.x = +((Number(stItem.x) || 0) + dxPx).toFixed(2);
+                                stItem.y = +((Number(stItem.y) || 0) + dyPx).toFixed(2);
+                            }
+                        });
+                    }, { rehydrate: false });
+                }
+            } else if (act === "detach-structure") {
+                const sid = actionEl.getAttribute("data-structure-id");
+                commitStateChange(function (stateObj) {
+                    const s = c.getActiveSeason(stateObj);
+                    const stItem = s && (s.structures || []).find(function (x) { return x.id === sid; });
+                    if (stItem) {
+                        delete stItem.attachedToBlockId;
+                        delete stItem.relXM;
+                        delete stItem.relYM;
+                    }
+                }, { rehydrate: false });
+                showToast("Detached from bed.");
             } else if (act === "toggle-farm-measure") {
                 _measureActive = !_measureActive;
                 if (!_measureActive) _measureHoverPt = null;
@@ -7600,6 +7728,7 @@
                 _shadowShow = !_shadowShow;
                 renderSimulator();
             } else if (act === "snap-sun-noon") {
+                if (_satEnabled) return;
                 const lat = _gpsLat !== null ? _gpsLat : 49.2;
                 _sunOrientationDeg = lat >= 0 ? 180 : 0;
                 if (_state && _state.farmDefaults) _state.farmDefaults.sunOrientationDeg = _sunOrientationDeg;
@@ -7858,6 +7987,63 @@
             }
             const act = t.getAttribute("data-action");
 
+            if (act === "set-farm-coord") {
+                const entity = t.getAttribute("data-entity");
+                const axis = t.getAttribute("data-axis");
+                const id = t.getAttribute("data-id");
+                const rawVal = Number(t.value);
+                if (!Number.isFinite(rawVal)) return;
+                const coordU = _farmAxisUnit || (_state.units === "imperial" ? "ft" : "m");
+                const valM = coordU === "ft" ? (rawVal / 3.28084) : (coordU === "cm" ? (rawVal / 100) : rawVal);
+                const valPx = +(valM * 14).toFixed(2);
+                commitStateChange(function (stateObj) {
+                    const s = c.getActiveSeason(stateObj);
+                    if (!s) return;
+                    if (entity === "block") {
+                        const blk = (s.blocks || []).find(function (b) { return b.id === id; });
+                        if (!blk) return;
+                        const prevX = Number(blk.x || 0);
+                        const prevY = Number(blk.y || 0);
+                        if (axis === "x") blk.x = valPx;
+                        else if (axis === "y") blk.y = valPx;
+                        const dxPx = Number(blk.x || 0) - prevX;
+                        const dyPx = Number(blk.y || 0) - prevY;
+                        (s.structures || []).forEach(function (stItem) {
+                            if (stItem && stItem.attachedToBlockId === blk.id) {
+                                stItem.x = +((Number(stItem.x) || 0) + dxPx).toFixed(2);
+                                stItem.y = +((Number(stItem.y) || 0) + dyPx).toFixed(2);
+                            }
+                        });
+                    } else if (entity === "structure") {
+                        const stItem = (s.structures || []).find(function (x) { return x.id === id; });
+                        if (!stItem) return;
+                        if (axis === "x") stItem.x = valPx;
+                        else if (axis === "y") stItem.y = valPx;
+                    }
+                }, { rehydrate: false });
+                return;
+            }
+            if (act === "attach-structure-to-block") {
+                const sid = t.getAttribute("data-structure-id");
+                const targetBid = t.value || "";
+                commitStateChange(function (stateObj) {
+                    const s = c.getActiveSeason(stateObj);
+                    const stItem = s && (s.structures || []).find(function (x) { return x.id === sid; });
+                    if (!stItem) return;
+                    if (!targetBid) {
+                        delete stItem.attachedToBlockId;
+                        return;
+                    }
+                    const blk = (s.blocks || []).find(function (b) { return b.id === targetBid; });
+                    if (!blk) return;
+                    stItem.attachedToBlockId = blk.id;
+                    stItem.x = Number(blk.x || 0);
+                    stItem.y = Number(blk.y || 0);
+                }, { rehydrate: false });
+                showToast(targetBid ? "Attached to bed (moves together)." : "Detached from bed.");
+                return;
+            }
+
             if (act === "preset-change") {
                 const pr = (_catalog.starterPresets || []).find(function (p) { return p.id === t.value; });
                 if (pr) {
@@ -8092,6 +8278,7 @@
                 return;
             }
             if (act === "sun-slider") {
+                if (_satEnabled) return;
                 let rawDeg = Number(e.target.value) || 0;
                 const snapTargets = [0, 45, 90, 135, 180, 225, 270, 315, 360];
                 for (let si = 0; si < snapTargets.length; si++) {
@@ -8399,30 +8586,26 @@
             let newXM = rawXM;
             let newYM = rawYM;
 
-            const alignRes = (!bypassSnap && !_measureActive && st.neighborRects && st.neighborRects.length > 0)
+            const alignRes = (!bypassSnap && _farmAlignSnapEnabled && !_measureActive && st.neighborRects && st.neighborRects.length > 0)
                 ? computeMagneticAlignment(rawXM, rawYM, st.origWM, st.origHM, st.neighborRects)
                 : { snapX: null, snapY: null, guideX: null, guideY: null };
 
+            const gridStepM = _farmGridSnapMode === "standard"
+                ? (isImp ? 0.3048 : 0.5)
+                : (_farmGridSnapMode === "fine" ? (isImp ? 0.0762 : 0.1) : 0);
+
             if (alignRes.snapX !== null) {
                 newXM = +alignRes.snapX.toFixed(4);
-            } else if (!bypassSnap && _farmSnapEnabled) {
-                if (isImp) {
-                    newXM = +(Math.round(rawXM / 0.3048) * 0.3048).toFixed(4);
-                } else {
-                    newXM = +(Math.round(rawXM / 0.5) * 0.5).toFixed(2);
-                }
+            } else if (!bypassSnap && gridStepM > 0) {
+                newXM = +(Math.round(rawXM / gridStepM) * gridStepM).toFixed(4);
             } else {
                 newXM = +rawXM.toFixed(2);
             }
 
             if (alignRes.snapY !== null) {
                 newYM = +alignRes.snapY.toFixed(4);
-            } else if (!bypassSnap && _farmSnapEnabled) {
-                if (isImp) {
-                    newYM = +(Math.round(rawYM / 0.3048) * 0.3048).toFixed(4);
-                } else {
-                    newYM = +(Math.round(rawYM / 0.5) * 0.5).toFixed(2);
-                }
+            } else if (!bypassSnap && gridStepM > 0) {
+                newYM = +(Math.round(rawYM / gridStepM) * gridStepM).toFixed(4);
             } else {
                 newYM = +rawYM.toFixed(2);
             }
@@ -8619,8 +8802,18 @@
                     const s = core().getActiveSeason(stateObj);
                     const blk = s && (s.blocks || []).find(function (b) { return b.id === st.targetId; });
                     if (blk) {
+                        const prevX = Number(blk.x || 0);
+                        const prevY = Number(blk.y || 0);
                         blk.x = +(st.curXM * 14).toFixed(2);
                         blk.y = +(st.curYM * 14).toFixed(2);
+                        const dxPx = blk.x - prevX;
+                        const dyPx = blk.y - prevY;
+                        (s.structures || []).forEach(function (stItem) {
+                            if (stItem && stItem.attachedToBlockId === blk.id) {
+                                stItem.x = +((Number(stItem.x) || 0) + dxPx).toFixed(2);
+                                stItem.y = +((Number(stItem.y) || 0) + dyPx).toFixed(2);
+                            }
+                        });
                     }
                 }, { rehydrate: false });
             }
@@ -9572,7 +9765,7 @@
                                 s.structures = (s.structures || []).filter(function (x) { return x.id !== sid; });
                                 if (_selectedStructureId === sid) _selectedStructureId = null;
                             }, { rehydrate: false });
-                            showToast("Removed shade structure: " + (target.name || "Structure") + ".");
+                            showToast("Removed shade structure: " + (target.name || "Structure") + ".", { undo: true });
                             return;
                         }
                     } else if (season && _selectedBlockId) {
@@ -9580,6 +9773,15 @@
                         const target = (season.blocks || []).find(function (b) { return b.id === bid; });
                         if (target) {
                             e.preventDefault();
+                            const scheduledCount = (season.plantings || []).filter(function (p) { return p && p.blockId === bid; }).length;
+                            const placedCount = (season.placedPlants || []).filter(function (pp) { return pp && pp.blockId === bid; }).length;
+                            if (scheduledCount > 0 || placedCount > 0) {
+                                const parts = [];
+                                if (scheduledCount > 0) parts.push(scheduledCount + " scheduled planting" + (scheduledCount === 1 ? "" : "s"));
+                                if (placedCount > 0) parts.push(placedCount + " placed plant" + (placedCount === 1 ? "" : "s"));
+                                const ok = window.confirm('Remove block "' + (target.name || "this block") + '"? It has ' + parts.join(" and ") + " (scheduled plantings will move to Planting Bench).");
+                                if (!ok) return;
+                            }
                             commitStateChange(function (stateObj) {
                                 const s = c.getActiveSeason(stateObj);
                                 if (!s) return;
@@ -9591,7 +9793,7 @@
                                 });
                                 if (_selectedBlockId === bid) _selectedBlockId = null;
                             });
-                            showToast("Removed bed block: " + (target.name || "Block") + ".");
+                            showToast("Removed bed block: " + (target.name || "Block") + ".", { undo: true });
                             return;
                         }
                     }
@@ -9600,8 +9802,9 @@
                     const season = c && _state ? c.getActiveSeason(_state) : null;
                     if (season && (_selectedStructureId || _selectedBlockId)) {
                         const isImp = _state && _state.units === "imperial";
-                        const baseStepM = _farmSnapEnabled ? (isImp ? 0.3048 : 0.5) : 0.1;
-                        const stepM = e.shiftKey ? (baseStepM * 5) : baseStepM;
+                        const fineStepM = isImp ? 0.0254 : 0.05;
+                        const fastStepM = isImp ? 0.3048 : 0.5;
+                        const stepM = e.shiftKey ? fastStepM : fineStepM;
                         const dxPx = (e.key === "ArrowRight" ? stepM : (e.key === "ArrowLeft" ? -stepM : 0)) * 14;
                         const dyPx = (e.key === "ArrowDown" ? stepM : (e.key === "ArrowUp" ? -stepM : 0)) * 14;
                         if (_selectedStructureId) {
@@ -9628,6 +9831,12 @@
                                     if (blk) {
                                         blk.x = +((Number(blk.x) || 0) + dxPx).toFixed(2);
                                         blk.y = +((Number(blk.y) || 0) + dyPx).toFixed(2);
+                                        (s.structures || []).forEach(function (stItem) {
+                                            if (stItem && stItem.attachedToBlockId === blk.id) {
+                                                stItem.x = +((Number(stItem.x) || 0) + dxPx).toFixed(2);
+                                                stItem.y = +((Number(stItem.y) || 0) + dyPx).toFixed(2);
+                                            }
+                                        });
                                     }
                                 }, { rehydrate: false });
                                 return;

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { commitOrderStock } from "../lib/shop-inventory";
 import type Stripe from "stripe";
 import {
   getStripePriceIdForPlan,
@@ -159,12 +160,25 @@ billingRoutes.post("/api/billing/checkout", requireApiAuth, async (c) => {
     const customerId = await getOrCreateStripeCustomer(c.env, stripe, user);
     const origin = new URL(c.req.url).origin;
 
+    // 7-day free Pro trial for first-time subscribers only
+    const [priorSub, userTrial] = await Promise.all([
+      c.env.DB.prepare("SELECT id FROM subscriptions WHERE user_id = ? LIMIT 1")
+        .bind(user.id)
+        .first<{ id: string }>(),
+      c.env.DB.prepare("SELECT trial_used_at FROM users WHERE id = ? LIMIT 1")
+        .bind(user.id)
+        .first<{ trial_used_at: string | null }>(),
+    ]);
+    const eligibleForTrial = !priorSub && !userTrial?.trial_used_at;
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,
       client_reference_id: user.id,
       line_items: [{ price: priceId, quantity: 1 }],
+      payment_method_collection: "always",
       subscription_data: {
+        ...(eligibleForTrial ? { trial_period_days: 7 } : {}),
         metadata: {
           userId: user.id,
         },
@@ -173,10 +187,18 @@ billingRoutes.post("/api/billing/checkout", requireApiAuth, async (c) => {
         userId: user.id,
         planId: body.planId,
         interval: body.interval,
+        trialApplied: eligibleForTrial ? "true" : "false",
       },
       success_url: `${origin}/settings/billing?checkout=success`,
       cancel_url: `${origin}/pricing?checkout=canceled`,
     });
+
+    if (eligibleForTrial) {
+      await c.env.DB.prepare("UPDATE users SET trial_used_at = COALESCE(trial_used_at, datetime('now')) WHERE id = ?")
+        .bind(user.id)
+        .run()
+        .catch(() => {});
+    }
 
     if (!session.url) {
       return c.json({ error: "Failed to create checkout session URL." }, 502);
@@ -271,6 +293,9 @@ billingRoutes.post("/api/webhooks/stripe", async (c) => {
       )
         .bind(paidStatus, paymentIntentId, orderId)
         .run();
+      await commitOrderStock(c.env.DB, orderId, "stripe-webhook").catch((err) =>
+        console.error("commitOrderStock failed", err),
+      );
       await markProcessedStmt.run();
       return c.json({ received: true, plantOrderId: orderId }, 200);
     }

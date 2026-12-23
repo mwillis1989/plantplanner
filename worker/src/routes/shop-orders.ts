@@ -2,6 +2,13 @@ import { Hono } from "hono";
 import type { AppEnv } from "../lib/auth";
 import { createStripeClient } from "../lib/stripe";
 import { requireAdminApi } from "../middleware/session";
+import type { D1Database } from "@cloudflare/workers-types";
+import {
+  commitOrderStock,
+  getInventoryByIds,
+  isPaidStatus,
+  type ShopInventoryRow,
+} from "../lib/shop-inventory";
 
 export const shopOrdersRoutes = new Hono<AppEnv>();
 
@@ -99,35 +106,73 @@ function generateOrderId(): string {
   return `WCPP-${tail}${rand}`;
 }
 
-function normalizeItems(raw: unknown): NormalizedShopItem[] {
-  if (!Array.isArray(raw)) return [];
+/**
+ * Validate cart lines against D1 `shop_inventory`. Prices for known SKUs always come from the server
+ * (a tampered client price is ignored). Unknown IDs are treated as $0 custom/quote requests.
+ */
+async function normalizeItems(
+  db: D1Database,
+  raw: unknown,
+): Promise<{ items: NormalizedShopItem[]; error?: string }> {
+  if (!Array.isArray(raw)) return { items: [] };
+  const entries = raw
+    .slice(0, 50)
+    .filter((e): e is IncomingShopItem => Boolean(e) && typeof e === "object");
+  const stock = await getInventoryByIds(
+    db,
+    entries.map((e) => String(e.id || "").trim().slice(0, 80)),
+  ).catch(() => new Map<string, ShopInventoryRow>());
   const out: NormalizedShopItem[] = [];
-  for (const entry of raw.slice(0, 50)) {
-    if (!entry || typeof entry !== "object") continue;
-    const item = entry as IncomingShopItem;
-    const name = String(item.name || "").trim().slice(0, 140);
-    if (!name) continue;
+  for (const item of entries) {
+    const clientName = String(item.name || "").trim().slice(0, 140);
     const qty = Math.max(1, Math.min(999, Math.floor(Number(item.qty) || 1)));
-    const rawPrice = Number(item.price);
-    const unitPriceCents =
-      Number.isFinite(rawPrice) && rawPrice > 0
-        ? Math.min(1000000, Math.round(rawPrice * 100))
-        : 0;
-    const orderMode =
-      item.orderMode === "Pre-Order" ? "Pre-Order" : "In-Stock";
-    const readyWindow = String(item.readyWindow || "").trim().slice(0, 80);
     const id = String(item.id || "ITEM").trim().slice(0, 80);
+    const readyWindowRaw = String(item.readyWindow || "").trim().slice(0, 80);
+    const row = stock.get(id);
+
+    if (row) {
+      const label = row.pot_size ? `${row.plant_name} (${row.pot_size})` : row.plant_name;
+      if (!row.is_active) {
+        return { items: [], error: `${label} is no longer available. Please remove it from your order.` };
+      }
+      const wantsPreOrder = item.orderMode === "Pre-Order";
+      let orderMode: "Pre-Order" | "In-Stock";
+      if (!wantsPreOrder && row.available_qty >= qty) {
+        orderMode = "In-Stock";
+      } else if (row.allow_preorder) {
+        orderMode = "Pre-Order";
+      } else if (row.available_qty > 0) {
+        return {
+          items: [],
+          error: `Only ${row.available_qty} ${label} left in stock. Please lower the quantity.`,
+        };
+      } else {
+        return { items: [], error: `${label} just sold out. Please remove it from your order.` };
+      }
+      out.push({
+        id,
+        name: label,
+        qty,
+        unitPriceCents: row.price_cents,
+        lineTotalCents: row.price_cents * qty,
+        orderMode,
+        readyWindow: row.ready_window || readyWindowRaw,
+      });
+      continue;
+    }
+
+    if (!clientName) continue;
     out.push({
       id,
-      name,
+      name: clientName,
       qty,
-      unitPriceCents,
-      lineTotalCents: unitPriceCents * qty,
-      orderMode,
-      readyWindow,
+      unitPriceCents: 0,
+      lineTotalCents: 0,
+      orderMode: item.orderMode === "Pre-Order" ? "Pre-Order" : "In-Stock",
+      readyWindow: readyWindowRaw,
     });
   }
-  return out;
+  return { items: out };
 }
 
 function computeTotals(items: NormalizedShopItem[]): {
@@ -202,7 +247,11 @@ shopOrdersRoutes.post("/api/shop/orders", async (c) => {
     );
   }
 
-  const items = normalizeItems(body.items);
+  const normalized = await normalizeItems(c.env.DB, body.items);
+  if (normalized.error) {
+    return c.json({ error: normalized.error }, 409);
+  }
+  const items = normalized.items;
   if (!items.length) {
     return c.json({ error: "Please add at least one plant to your order." }, 400);
   }
@@ -493,5 +542,17 @@ shopOrdersRoutes.patch("/api/shop/orders/:orderId", requireAdminApi, async (c) =
     return c.json({ error: "Order not found." }, 404);
   }
 
-  return c.json({ ok: true, orderId, status: nextStatus });
+  let stockCommitted = false;
+  if (isPaidStatus(nextStatus)) {
+    stockCommitted = await commitOrderStock(
+      c.env.DB,
+      orderId,
+      c.get("user")?.email ?? "admin",
+    ).catch((err) => {
+      console.error("commitOrderStock failed", err);
+      return false;
+    });
+  }
+
+  return c.json({ ok: true, orderId, status: nextStatus, stockCommitted });
 });

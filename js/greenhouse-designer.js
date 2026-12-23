@@ -115,6 +115,10 @@
   var activeHeatmap = "none";
   var sunPlayTimer = null;
   var snapEnabled = true;
+  var gridSnapMode = "standard"; // "standard" (0.25m) | "fine" (0.05m) | "off"
+  var alignSnapEnabled = true;
+  var showMeasurements = true;
+  var activeAlignGuide = null;
   var canvasLocked = false;
   var dynamicBioPredators = [];
   var dynamicBioPests = [];
@@ -1296,9 +1300,24 @@
     }
   ];
 
-  function snapVal(v) {
-    if (!snapEnabled) return +Number(v).toFixed(2);
-    return +(Math.round(v / snapStepM) * snapStepM).toFixed(2);
+  function snapVal(v, bypass) {
+    if (bypass || !snapEnabled || gridSnapMode === "off") return +Number(v).toFixed(2);
+    var step = gridSnapMode === "fine" ? 0.05 : snapStepM;
+    return +(Math.round(v / step) * step).toFixed(2);
+  }
+
+  function syncMountedEquipmentForBench(bench) {
+    if (!bench || !bench.id) return;
+    var eqList = ensureEquipment();
+    for (var i = 0; i < eqList.length; i++) {
+      var eq = eqList[i];
+      if (eq && eq.parentBenchId === bench.id) {
+        var rx = Number.isFinite(Number(eq.relXM)) ? Number(eq.relXM) : (Number(bench.lengthM || 2) / 2);
+        var ry = Number.isFinite(Number(eq.relYM)) ? Number(eq.relYM) : (Number(bench.widthM || 1.2) / 2);
+        eq.xM = +(Number(bench.xM || 0) + rx).toFixed(2);
+        eq.yM = +(Number(bench.yM || 0) + ry).toFixed(2);
+      }
+    }
   }
 
   function pushUndoSnapshot() {
@@ -2549,6 +2568,18 @@
           '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + bh / 2 + 3.5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff" pointer-events="none">' + escapeHtml(lblTxt) + "</text>"
         );
       }
+      if (showMeasurements) {
+        var dimLbl = fmtLen(r.w) + " \u00d7 " + fmtLen(r.h);
+        parts.push(
+          '<text class="ghd-dim-label" x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + bh + 11).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" pointer-events="none">' + escapeHtml(dimLbl) + "</text>"
+        );
+        if (isSel) {
+          var coordLbl = "X " + fmtLen(r.x) + " \u00b7 Y " + fmtLen(r.y);
+          parts.push(
+            '<text class="ghd-coord-label" x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" pointer-events="none">' + escapeHtml(coordLbl) + "</text>"
+          );
+        }
+      }
       if (isSel) {
         // Resize handles: East, South, South-East
         parts.push('<rect class="ghd-bench-handle" data-bench-id="' + escapeHtml(item.id) + '" data-handle="e" x="' + (bx + bw - 4).toFixed(1) + '" y="' + (by + bh / 2 - 4).toFixed(1) + '" width="8" height="8" rx="1.5"/>');
@@ -2561,6 +2592,26 @@
     // Render interactive equipment & Bio-IPM overlays
     parts.push(renderEquipmentLayer(ox, oy, scale));
     parts.push(renderBioIpmLayer(ox, oy, scale, items));
+
+    if (showMeasurements && selectedEquipId) {
+      var selEqForDim = ensureEquipment().find(function (e) { return e && e.id === selectedEquipId; });
+      if (selEqForDim) {
+        var eqPx = ox + Number(selEqForDim.xM || 0) * scale;
+        var eqPy = oy + Number(selEqForDim.yM || 0) * scale;
+        var eqCoordTxt = "X " + fmtLen(selEqForDim.xM || 0) + " \u00b7 Y " + fmtLen(selEqForDim.yM || 0) + (selEqForDim.parentBenchId ? " \u00b7 Mounted" : "");
+        parts.push('<text class="ghd-coord-label" x="' + eqPx.toFixed(1) + '" y="' + (eqPy - 16).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" pointer-events="none">' + escapeHtml(eqCoordTxt) + "</text>");
+      }
+    }
+    if (activeAlignGuide) {
+      if (activeAlignGuide.xM !== null && activeAlignGuide.xM !== undefined) {
+        var gx = ox + activeAlignGuide.xM * scale;
+        parts.push('<line class="ghd-align-guide" x1="' + gx.toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + gx.toFixed(1) + '" y2="' + (oy + ghH).toFixed(1) + '" pointer-events="none"/>');
+      }
+      if (activeAlignGuide.yM !== null && activeAlignGuide.yM !== undefined) {
+        var gy = oy + activeAlignGuide.yM * scale;
+        parts.push('<line class="ghd-align-guide" x1="' + ox.toFixed(1) + '" y1="' + gy.toFixed(1) + '" x2="' + (ox + ghW).toFixed(1) + '" y2="' + gy.toFixed(1) + '" pointer-events="none"/>');
+      }
+    }
 
     // Dimension labels
     parts.push('<text x="' + (viewW / 2) + '" y="' + (oy - 12).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" pointer-events="none">Length: ' + escapeHtml(fmtLen(siteM.lengthM)) + "</text>");
@@ -2612,6 +2663,151 @@
       }
     }
     renderInspector(siteM, benchM);
+    renderSelectionBar(siteM);
+  }
+
+  function renderSelectionBar(siteM) {
+    var bar = $("ghdSelectionBar");
+    if (!bar) return;
+    var benches = ensureBenchItems();
+    var eqList = ensureEquipment();
+    var selEq = selectedEquipId ? eqList.find(function (x) { return x && x.id === selectedEquipId; }) : null;
+    var selB = (!selEq && selectedBenchId) ? benches.find(function (x) { return x && x.id === selectedBenchId; }) : null;
+    if (!selEq && !selB) {
+      bar.className = "ghd-sel-bar is-empty";
+      bar.innerHTML = '<span class="ghd-sel-hint">Click any bench or equipment on the floorplan for exact X/Y coordinates, alignment &amp; bench mounting</span>';
+      return;
+    }
+    var isImp = state && state.units === "imperial";
+    var uLbl = isImp ? "ft" : "m";
+    var toDisp = function (m) { return isImp ? +(Number(m || 0) * 3.28084).toFixed(2) : +Number(m || 0).toFixed(2); };
+    var fromDisp = function (v) { return isImp ? +(Number(v || 0) / 3.28084).toFixed(3) : +Number(v || 0).toFixed(3); };
+    var maxX = Math.max(2, siteM ? siteM.lengthM : state.site.lengthM);
+    var maxY = Math.max(2, siteM ? siteM.totalWidthM : state.site.widthM * state.site.bays);
+
+    var title = selEq ? (selEq.label || selEq.type || "Equipment") : (selB.label || "Bench");
+    var xVal = toDisp(selEq ? selEq.xM : selB.xM);
+    var yVal = toDisp(selEq ? selEq.yM : selB.yM);
+
+    var mountHtml = "";
+    if (selEq) {
+      var opts = '<option value="">Free on Floorplan</option>' + benches.map(function (b) {
+        return '<option value="' + escapeHtml(b.id) + '"' + (selEq.parentBenchId === b.id ? " selected" : "") + '>Mount: ' + escapeHtml(b.label || b.id) + "</option>";
+      }).join("");
+      mountHtml =
+        '<select id="ghdSelMountSelect" class="ghd-sel-select" aria-label="Mount equipment on bench">' + opts + "</select>" +
+        (selEq.parentBenchId ? '<button type="button" class="ghd-btn ghd-btn-sm" id="ghdSelDetachBtn">Detach</button>' : "");
+    }
+
+    bar.className = "ghd-sel-bar is-active" + (selEq ? " is-equip" : "");
+    bar.innerHTML =
+      '<strong class="ghd-sel-name">' + escapeHtml(title) + "</strong>" +
+      '<label class="ghd-sel-coord"><span>X</span><input type="number" step="0.05" id="ghdSelCoordX" value="' + xVal + '" aria-label="X coordinate (' + uLbl + ')"><span>' + uLbl + "</span></label>" +
+      '<label class="ghd-sel-coord"><span>Y</span><input type="number" step="0.05" id="ghdSelCoordY" value="' + yVal + '" aria-label="Y coordinate (' + uLbl + ')"><span>' + uLbl + "</span></label>" +
+      '<div class="ghd-sel-align" role="group" aria-label="Align selected item">' +
+        '<button type="button" class="ghd-btn ghd-btn-sm" data-ghd-align="left" title="Align Left">L</button>' +
+        '<button type="button" class="ghd-btn ghd-btn-sm" data-ghd-align="center-x" title="Center Horizontally">C</button>' +
+        '<button type="button" class="ghd-btn ghd-btn-sm" data-ghd-align="right" title="Align Right">R</button>' +
+        '<button type="button" class="ghd-btn ghd-btn-sm" data-ghd-align="top" title="Align Top">T</button>' +
+        '<button type="button" class="ghd-btn ghd-btn-sm" data-ghd-align="center-y" title="Center Vertically">M</button>' +
+        '<button type="button" class="ghd-btn ghd-btn-sm" data-ghd-align="bottom" title="Align Bottom">B</button>' +
+      "</div>" +
+      mountHtml;
+
+    var xInp = $("ghdSelCoordX");
+    var yInp = $("ghdSelCoordY");
+    var applyCoords = function () {
+      var nx = fromDisp(xInp ? xInp.value : xVal);
+      var ny = fromDisp(yInp ? yInp.value : yVal);
+      if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
+      pushUndoSnapshot();
+      if (selEq) {
+        selEq.xM = Math.max(0.1, Math.min(maxX - 0.1, +nx.toFixed(2)));
+        selEq.yM = Math.max(0.1, Math.min(maxY - 0.1, +ny.toFixed(2)));
+        if (selEq.parentBenchId) {
+          var pb = benches.find(function (b) { return b.id === selEq.parentBenchId; });
+          if (pb) {
+            selEq.relXM = +(selEq.xM - Number(pb.xM || 0)).toFixed(2);
+            selEq.relYM = +(selEq.yM - Number(pb.yM || 0)).toFixed(2);
+          }
+        }
+      } else if (selB) {
+        selB.xM = Math.max(0, Math.min(maxX - Number(selB.lengthM || 1), +nx.toFixed(2)));
+        selB.yM = Math.max(0, Math.min(maxY - Number(selB.widthM || 1), +ny.toFixed(2)));
+        syncMountedEquipmentForBench(selB);
+      }
+      recalculateAll();
+    };
+    if (xInp) xInp.addEventListener("change", applyCoords);
+    if (yInp) yInp.addEventListener("change", applyCoords);
+
+    bar.querySelectorAll("[data-ghd-align]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.getAttribute("data-ghd-align");
+        pushUndoSnapshot();
+        if (selEq) {
+          var pb = selEq.parentBenchId ? benches.find(function (b) { return b.id === selEq.parentBenchId; }) : null;
+          var r = pb ? getBenchRect(pb) : { x: 0, y: 0, w: maxX, h: maxY };
+          if (mode === "left") selEq.xM = +(r.x + 0.25).toFixed(2);
+          else if (mode === "right") selEq.xM = +(r.x + r.w - 0.25).toFixed(2);
+          else if (mode === "center-x") selEq.xM = +(r.x + r.w / 2).toFixed(2);
+          else if (mode === "top") selEq.yM = +(r.y + 0.25).toFixed(2);
+          else if (mode === "bottom") selEq.yM = +(r.y + r.h - 0.25).toFixed(2);
+          else if (mode === "center-y") selEq.yM = +(r.y + r.h / 2).toFixed(2);
+          if (pb) {
+            selEq.relXM = +(selEq.xM - Number(pb.xM || 0)).toFixed(2);
+            selEq.relYM = +(selEq.yM - Number(pb.yM || 0)).toFixed(2);
+          }
+        } else if (selB) {
+          var br = getBenchRect(selB);
+          if (mode === "left") selB.xM = 0;
+          else if (mode === "right") selB.xM = +Math.max(0, maxX - br.w).toFixed(2);
+          else if (mode === "center-x") selB.xM = +Math.max(0, (maxX - br.w) / 2).toFixed(2);
+          else if (mode === "top") selB.yM = 0;
+          else if (mode === "bottom") selB.yM = +Math.max(0, maxY - br.h).toFixed(2);
+          else if (mode === "center-y") selB.yM = +Math.max(0, (maxY - br.h) / 2).toFixed(2);
+          syncMountedEquipmentForBench(selB);
+        }
+        recalculateAll();
+      });
+    });
+
+    var mountSel = $("ghdSelMountSelect");
+    if (mountSel && selEq) {
+      mountSel.addEventListener("change", function () {
+        var bid = mountSel.value || "";
+        pushUndoSnapshot();
+        if (!bid) {
+          delete selEq.parentBenchId;
+          delete selEq.relXM;
+          delete selEq.relYM;
+          showToast("Equipment detached from bench.");
+        } else {
+          var pb = benches.find(function (b) { return b.id === bid; });
+          if (pb) {
+            var r = getBenchRect(pb);
+            selEq.parentBenchId = pb.id;
+            selEq.relXM = +(r.w / 2).toFixed(2);
+            selEq.relYM = +(r.h / 2).toFixed(2);
+            selEq.xM = +(r.x + selEq.relXM).toFixed(2);
+            selEq.yM = +(r.y + selEq.relYM).toFixed(2);
+            showToast("Mounted on " + (pb.label || "bench") + " (moves together).");
+          }
+        }
+        recalculateAll();
+      });
+    }
+    var detachBtn = $("ghdSelDetachBtn");
+    if (detachBtn && selEq) {
+      detachBtn.addEventListener("click", function () {
+        pushUndoSnapshot();
+        delete selEq.parentBenchId;
+        delete selEq.relXM;
+        delete selEq.relYM;
+        showToast("Equipment detached from bench.");
+        recalculateAll();
+      });
+    }
   }
 
   function renderPresetBar() {
@@ -3154,9 +3350,30 @@
     var snapBtn = $("studioSnapBtn");
     if (snapBtn) {
       snapBtn.addEventListener("click", function () {
-        snapEnabled = !snapEnabled;
+        gridSnapMode = gridSnapMode === "standard" ? "fine" : (gridSnapMode === "fine" ? "off" : "standard");
+        snapEnabled = gridSnapMode !== "off";
         snapBtn.setAttribute("aria-pressed", snapEnabled ? "true" : "false");
-        showToast(snapEnabled ? "Snap-to-grid enabled (0.25 m)." : "Snap-to-grid disabled.");
+        var span = snapBtn.querySelector("span");
+        if (span) span.textContent = gridSnapMode === "standard" ? "Grid: 0.25m" : (gridSnapMode === "fine" ? "Grid: 0.05m" : "Grid: Off");
+        showToast(gridSnapMode === "standard" ? "Grid snap: 0.25 m." : (gridSnapMode === "fine" ? "Grid snap: Fine (0.05 m)." : "Grid snap disabled."));
+      });
+    }
+
+    var alignBtn = $("studioAlignSnapBtn");
+    if (alignBtn) {
+      alignBtn.addEventListener("click", function () {
+        alignSnapEnabled = !alignSnapEnabled;
+        alignBtn.setAttribute("aria-pressed", alignSnapEnabled ? "true" : "false");
+        showToast(alignSnapEnabled ? "Smart Align enabled (hold Alt to bypass)." : "Smart Align disabled.");
+      });
+    }
+
+    var measBtn = $("studioMeasureToggleBtn");
+    if (measBtn) {
+      measBtn.addEventListener("click", function () {
+        showMeasurements = !showMeasurements;
+        measBtn.setAttribute("aria-pressed", showMeasurements ? "true" : "false");
+        recalculateAll();
       });
     }
 
@@ -3993,8 +4210,34 @@
             pushUndoSnapshot();
             dragCtx.moved = true;
           }
-          dragCtx.item.xM = snapVal(dragCtx.origX + dxM);
-          dragCtx.item.yM = snapVal(dragCtx.origY + dyM);
+          var rawX = dragCtx.origX + dxM;
+          var rawY = dragCtx.origY + dyM;
+          var bypass = !!e.altKey;
+          var gx = null, gy = null;
+          var newX = snapVal(rawX, bypass);
+          var newY = snapVal(rawY, bypass);
+          if (!bypass && alignSnapEnabled) {
+            var others = ensureBenchItems().filter(function (b) { return b.id !== dragCtx.item.id; });
+            var curR = getBenchRect(dragCtx.item);
+            var tol = 0.2;
+            for (var oi = 0; oi < others.length; oi++) {
+              var or = getBenchRect(others[oi]);
+              if (gx === null) {
+                if (Math.abs(rawX - or.x) <= tol) { newX = or.x; gx = or.x; }
+                else if (Math.abs((rawX + curR.w) - (or.x + or.w)) <= tol) { newX = +(or.x + or.w - curR.w).toFixed(2); gx = or.x + or.w; }
+                else if (Math.abs((rawX + curR.w / 2) - (or.x + or.w / 2)) <= tol) { newX = +(or.x + or.w / 2 - curR.w / 2).toFixed(2); gx = or.x + or.w / 2; }
+              }
+              if (gy === null) {
+                if (Math.abs(rawY - or.y) <= tol) { newY = or.y; gy = or.y; }
+                else if (Math.abs((rawY + curR.h) - (or.y + or.h)) <= tol) { newY = +(or.y + or.h - curR.h).toFixed(2); gy = or.y + or.h; }
+                else if (Math.abs((rawY + curR.h / 2) - (or.y + or.h / 2)) <= tol) { newY = +(or.y + or.h / 2 - curR.h / 2).toFixed(2); gy = or.y + or.h / 2; }
+              }
+            }
+          }
+          activeAlignGuide = (gx !== null || gy !== null) ? { xM: gx, yM: gy } : null;
+          dragCtx.item.xM = newX;
+          dragCtx.item.yM = newY;
+          syncMountedEquipmentForBench(dragCtx.item);
           recalculateAll();
         } else if (dragCtx.mode === "resize") {
           var rot = (dragCtx.item.rotationDeg || 0) % 180 !== 0;
@@ -4029,6 +4272,10 @@
           }
         }
         if (stage) stage.classList.remove("is-panning");
+        if (activeAlignGuide) {
+          activeAlignGuide = null;
+          recalculateAll();
+        }
         dragCtx = null;
       };
       svg.addEventListener("pointerup", endDrag);
@@ -4110,7 +4357,7 @@
         }
       } else if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
         if (!studioLocked && (selectedEquipId || selectedBenchId)) {
-          var stepM = e.shiftKey ? 1.0 : 0.25;
+          var stepM = e.shiftKey ? 0.5 : 0.05;
           var dx = e.key === "ArrowLeft" ? -stepM : (e.key === "ArrowRight" ? stepM : 0);
           var dy = e.key === "ArrowUp" ? -stepM : (e.key === "ArrowDown" ? stepM : 0);
           var maxX = Math.max(2, state.site.lengthM);
@@ -4129,6 +4376,7 @@
               e.preventDefault();
               bN.xM = Math.max(0, Math.min(maxX - bN.lengthM, +(bN.xM + dx).toFixed(2)));
               bN.yM = Math.max(0, Math.min(maxY - bN.widthM, +(bN.yM + dy).toFixed(2)));
+              syncMountedEquipmentForBench(bN);
               recalculateAll();
             }
           }
@@ -7398,7 +7646,13 @@
         return r.ok ? r.json() : null;
       })
       .then(function (data) {
-        if (!data || !data.ok) return;
+        if (!data) return;
+        if (data.authenticated === false) {
+          if (statusEl) statusEl.innerHTML = 'Sign in to enable live Govee Wi-Fi sync &amp; your personal webhook, or use <strong>Import Govee CSV</strong> now.';
+          renderSensorSnippet();
+          return;
+        }
+        if (!data.ok) return;
         sensorWebhookUrl = data.webhookUrl || "";
         if (urlInput) urlInput.value = sensorWebhookUrl;
         if (badgeEl) {

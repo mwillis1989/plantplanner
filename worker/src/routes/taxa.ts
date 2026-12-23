@@ -36,7 +36,7 @@ function buildFtsQuery(raw: string): string {
 }
 
 function splitTags(rawList: Array<string | null | undefined>): string[] {
-  const counts = new Map<string, number>();
+  const counts = new Map<string, { label: string; count: number }>();
   for (const raw of rawList) {
     if (!raw) continue;
     for (const part of raw.split(",")) {
@@ -49,13 +49,23 @@ function splitTags(rawList: Array<string | null | undefined>): string[] {
       ) {
         continue;
       }
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      const key = tag.toLowerCase();
+      const prev = counts.get(key);
+      if (prev) {
+        prev.count += 1;
+        // Prefer Title-Case / capitalized form over all-lowercase
+        if (prev.label === prev.label.toLowerCase() && tag !== tag.toLowerCase()) {
+          prev.label = tag;
+        }
+      } else {
+        counts.set(key, { label: tag, count: 1 });
+      }
     }
   }
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 80)
-    .map(([tag]) => tag);
+  return Array.from(counts.values())
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, 150)
+    .map((x) => x.label);
 }
 
 function safeJsonParse(raw: string | null | undefined): Record<string, string> {
@@ -307,48 +317,36 @@ taxaRoutes.get("/api/taxa/facets", async (c) => {
         )
         .bind(group, ...extraParams)
         .all<{ val: string; cnt: number }>(),
-      group === "fauna"
-        ? db
-            .prepare(
-              `SELECT species_group AS val, COUNT(*) AS cnt FROM bc_taxa WHERE taxon_group = ? AND species_group != ''${extraWhere} GROUP BY species_group ORDER BY cnt DESC LIMIT 100`,
-            )
-            .bind(group, ...extraParams)
-            .all<{ val: string; cnt: number }>()
-        : Promise.resolve({ results: [] as Array<{ val: string; cnt: number }> }),
+      db
+        .prepare(
+          `SELECT species_group AS val, COUNT(*) AS cnt FROM bc_taxa WHERE taxon_group = ? AND species_group != ''${extraWhere} GROUP BY species_group ORDER BY cnt DESC LIMIT 100`,
+        )
+        .bind(group, ...extraParams)
+        .all<{ val: string; cnt: number }>(),
       group === "fungi"
         ? db
             .prepare(
-              "SELECT edibility_tag AS val, COUNT(*) AS cnt FROM bc_taxa WHERE taxon_group = ? AND edibility_tag != '' GROUP BY edibility_tag ORDER BY cnt DESC",
+              `SELECT edibility_tag AS val, COUNT(*) AS cnt FROM bc_taxa WHERE taxon_group = ? AND edibility_tag != ''${visWhere} GROUP BY edibility_tag ORDER BY cnt DESC`,
             )
             .bind(group)
             .all<{ val: string; cnt: number }>()
         : Promise.resolve({ results: [] as Array<{ val: string; cnt: number }> }),
-      group === "fungi"
-        ? db
-            .prepare(
-              "SELECT morphology_tags FROM bc_taxa WHERE taxon_group = ? AND morphology_tags != ''",
-            )
-            .bind(group)
-            .all<{ morphology_tags: string }>()
-        : Promise.resolve({ results: [] as Array<{ morphology_tags: string }> }),
-      group === "fungi"
-        ? db
-            .prepare(
-              "SELECT habitat_tags FROM bc_taxa WHERE taxon_group = ? AND habitat_tags != ''",
-            )
-            .bind(group)
-            .all<{ habitat_tags: string }>()
-        : Promise.resolve({ results: [] as Array<{ habitat_tags: string }> }),
+      db
+        .prepare(
+          `SELECT morphology_tags FROM bc_taxa WHERE taxon_group = ? AND morphology_tags != ''${visWhere}`,
+        )
+        .bind(group)
+        .all<{ morphology_tags: string }>(),
+      db
+        .prepare(
+          `SELECT habitat_tags FROM bc_taxa WHERE taxon_group = ? AND habitat_tags != ''${visWhere}`,
+        )
+        .bind(group)
+        .all<{ habitat_tags: string }>(),
     ]);
 
-  const morphologyTags =
-    group === "fungi"
-      ? splitTags((morphRes.results ?? []).map((r) => r.morphology_tags))
-      : [];
-  const habitatTags =
-    group === "fungi"
-      ? splitTags((habRes.results ?? []).map((r) => r.habitat_tags))
-      : [];
+  const morphologyTags = splitTags((morphRes.results ?? []).map((r) => r.morphology_tags));
+  const habitatTags = splitTags((habRes.results ?? []).map((r) => r.habitat_tags));
 
   let faunaCategories: Array<{ key: string; label: string; count: number }> = [];
   if (group === "fauna") {
@@ -359,7 +357,7 @@ taxaRoutes.get("/api/taxa/facets", async (c) => {
       catCounts.set(catKey, (catCounts.get(catKey) ?? 0) + (Number(r.cnt) || 0));
     }
     const blankRes = await db
-      .prepare("SELECT COUNT(*) AS cnt FROM bc_taxa WHERE taxon_group = 'fauna' AND species_group = ''")
+      .prepare(`SELECT COUNT(*) AS cnt FROM bc_taxa WHERE taxon_group = 'fauna' AND species_group = ''${visWhere}`)
       .first<{ cnt: number }>();
     const blankCnt = Number(blankRes?.cnt) || 0;
     if (blankCnt > 0) {
@@ -372,7 +370,7 @@ taxaRoutes.get("/api/taxa/facets", async (c) => {
     })).filter((c) => c.count > 0);
   }
 
-  c.header("Cache-Control", "public, max-age=300");
+  c.header("Cache-Control", isCuratorOrAdmin(c) ? "no-store" : "public, max-age=300");
   return c.json({
     group,
     families: (familiesRes.results ?? []).map((r) => ({
@@ -940,6 +938,249 @@ taxaRoutes.post("/api/taxa/visibility", async (c) => {
   }
 
   return c.json({ ok: true, updated: ids.length, hidden: Boolean(hiddenVal) });
+});
+
+/**
+ * POST /api/taxa/:id/tags
+ * Curator/Admin-only: live inline tag creation, deletion, and section reordering for a taxon.
+ */
+taxaRoutes.post("/api/taxa/:id/tags", async (c) => {
+  if (!isCuratorOrAdmin(c)) {
+    return c.json({ error: "Curator or Admin sign-in required." }, 403);
+  }
+
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id) || id <= 0) {
+    return c.json({ error: "Invalid taxon id." }, 400);
+  }
+
+  let body: {
+    traitGroups?: Record<string, unknown>;
+    morphologyTags?: unknown;
+    habitatTags?: unknown;
+  };
+  try {
+    body = (await c.req.json()) as typeof body;
+  } catch {
+    return c.json({ error: "Invalid JSON body." }, 400);
+  }
+
+  const MAX_GROUPS = 40;
+  const MAX_TAGS_PER_LIST = 250;
+  const MAX_TAG_LEN = 80;
+
+  if (body.traitGroups && typeof body.traitGroups === "object" && !Array.isArray(body.traitGroups)) {
+    if (Object.keys(body.traitGroups).length > MAX_GROUPS) {
+      return c.json({ error: `Too many trait groups (max ${MAX_GROUPS}).` }, 400);
+    }
+  }
+
+  const db = c.env.DB;
+  const row = await db
+    .prepare("SELECT id, morphology_tags, habitat_tags, details_json FROM bc_taxa WHERE id = ? LIMIT 1")
+    .bind(id)
+    .first<{ id: number; morphology_tags: string; habitat_tags: string; details_json: string }>();
+
+  if (!row) {
+    return c.json({ error: "Taxon not found." }, 404);
+  }
+
+  let details: Record<string, unknown> = {};
+  try {
+    details = row.details_json ? JSON.parse(row.details_json) : {};
+  } catch {
+    details = {};
+  }
+
+  const cleanList = (arr: unknown): string[] => {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Map<string, string>();
+    for (const item of arr.slice(0, MAX_TAGS_PER_LIST)) {
+      const s = String(item || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .slice(0, MAX_TAG_LEN);
+      if (!s) continue;
+      const k = s.toLowerCase();
+      if (!seen.has(k)) seen.set(k, s);
+    }
+    return Array.from(seen.values());
+  };
+
+  if (body.traitGroups && typeof body.traitGroups === "object" && !Array.isArray(body.traitGroups)) {
+    const nextGroups: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(body.traitGroups)) {
+      const key = String(k || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .slice(0, 60);
+      if (!key) continue;
+      const list = cleanList(v);
+      if (list.length) nextGroups[key] = list;
+    }
+    details["Trait Groups"] = nextGroups;
+
+    // Keep cached Sub Traits aligned with curator deletions from Trait Groups (preserving numeric size measurements)
+    if (details["Sub Traits"] && typeof details["Sub Traits"] === "object" && !Array.isArray(details["Sub Traits"])) {
+      const keptLower = new Set<string>();
+      for (const arr of Object.values(nextGroups)) {
+        for (const item of arr) keptLower.add(item.toLowerCase());
+      }
+      const nextSub: Record<string, Record<string, string[]>> = {};
+      for (const [cardKey, cardVal] of Object.entries(details["Sub Traits"] as Record<string, unknown>)) {
+        if (!cardVal || typeof cardVal !== "object" || Array.isArray(cardVal)) continue;
+        const nextCard: Record<string, string[]> = {};
+        for (const [subKey, subArr] of Object.entries(cardVal as Record<string, unknown>)) {
+          if (!Array.isArray(subArr)) continue;
+          const isMeasure = /size|dimensions|depth/i.test(subKey);
+          const filtered = subArr
+            .map((x) => String(x || "").trim())
+            .filter((x) => x && (isMeasure || keptLower.has(x.toLowerCase())));
+          if (filtered.length) nextCard[subKey] = filtered;
+        }
+        if (Object.keys(nextCard).length) nextSub[cardKey] = nextCard;
+      }
+      details["Sub Traits"] = nextSub;
+    }
+  }
+
+  const nextMorph = Array.isArray(body.morphologyTags)
+    ? cleanList(body.morphologyTags).join(", ")
+    : row.morphology_tags || "";
+  const nextHab = Array.isArray(body.habitatTags)
+    ? cleanList(body.habitatTags).join(", ")
+    : row.habitat_tags || "";
+
+  await db
+    .prepare("UPDATE bc_taxa SET morphology_tags = ?, habitat_tags = ?, details_json = ? WHERE id = ?")
+    .bind(nextMorph, nextHab, JSON.stringify(details), id)
+    .run();
+
+  c.header("Cache-Control", "no-store");
+  return c.json({
+    ok: true,
+    id,
+    morphology_tags: nextMorph,
+    habitat_tags: nextHab,
+    traitGroups: details["Trait Groups"] || {},
+  });
+});
+
+/**
+ * GET /api/taxa/:id/related
+ * Returns up to 8 lookalike, same-genus, or same-family taxa for Related Species cards & Compare mode.
+ */
+taxaRoutes.get("/api/taxa/:id/related", async (c) => {
+  const idParam = (c.req.param("id") || "").trim();
+  const numericId = /^\d+$/.test(idParam) ? Number.parseInt(idParam, 10) : null;
+  if (numericId === null || numericId <= 0) {
+    return c.json({ error: "Invalid taxon id." }, 400);
+  }
+
+  const db = c.env.DB;
+  const vis = resolveVisibility(c);
+  const visWhere = vis.sql ? ` AND ${vis.sql}` : "";
+
+  const base = await db
+    .prepare(
+      "SELECT id, taxon_group, scientific_name, family, species_group, details_json, is_hidden FROM bc_taxa WHERE id = ? LIMIT 1",
+    )
+    .bind(numericId)
+    .first<{
+      id: number;
+      taxon_group: string;
+      scientific_name: string;
+      family: string;
+      species_group: string;
+      details_json: string;
+      is_hidden?: number;
+    }>();
+
+  if (!base || (base.is_hidden === 1 && !isCuratorOrAdmin(c))) {
+    return c.json({ error: "Taxon not found." }, 404);
+  }
+
+  const parsedDet = safeJsonParse(base.details_json) as Record<string, unknown>;
+  const lookalikeNames = Array.isArray(parsedDet["Lookalike Species"])
+    ? (parsedDet["Lookalike Species"] as unknown[])
+        .map((x) => String(x || "").trim())
+        .filter((x) => x.length >= 4)
+        .slice(0, 10)
+    : [];
+  const lookalikeLower = new Set(lookalikeNames.map((x) => x.toLowerCase()));
+  const genus = (base.scientific_name || "").trim().split(/\s+/)[0] || "";
+
+  type RelRow = {
+    id: number;
+    slug: string;
+    taxon_group: string;
+    scientific_name: string;
+    common_name: string;
+    family: string;
+    species_group: string;
+    edibility_tag: string;
+  };
+
+  const seen = new Set<number>([base.id]);
+  const out: Array<RelRow & { relation: string }> = [];
+
+  if (lookalikeNames.length) {
+    const placeholders = lookalikeNames.map(() => "?").join(", ");
+    const res = await db
+      .prepare(
+        `SELECT id, slug, taxon_group, scientific_name, common_name, family, species_group, edibility_tag
+         FROM bc_taxa
+         WHERE taxon_group = ? AND id != ?${visWhere} AND lower(scientific_name) IN (${placeholders})
+         ORDER BY scientific_name ASC LIMIT 8`,
+      )
+      .bind(base.taxon_group, base.id, ...lookalikeNames.map((n) => n.toLowerCase()))
+      .all<RelRow>();
+    for (const r of res.results ?? []) {
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      out.push({ ...r, relation: "Lookalike" });
+    }
+  }
+
+  if (out.length < 8 && genus.length >= 3) {
+    const res = await db
+      .prepare(
+        `SELECT id, slug, taxon_group, scientific_name, common_name, family, species_group, edibility_tag
+         FROM bc_taxa
+         WHERE taxon_group = ? AND id != ?${visWhere} AND scientific_name LIKE ?
+         ORDER BY scientific_name ASC LIMIT 12`,
+      )
+      .bind(base.taxon_group, base.id, `${genus} %`)
+      .all<RelRow>();
+    for (const r of res.results ?? []) {
+      if (out.length >= 8) break;
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      const isLook = lookalikeLower.has(r.scientific_name.toLowerCase());
+      out.push({ ...r, relation: isLook ? "Lookalike" : "Same Genus" });
+    }
+  }
+
+  if (out.length < 6 && base.family) {
+    const res = await db
+      .prepare(
+        `SELECT id, slug, taxon_group, scientific_name, common_name, family, species_group, edibility_tag
+         FROM bc_taxa
+         WHERE taxon_group = ? AND id != ?${visWhere} AND family = ?
+         ORDER BY scientific_name ASC LIMIT 10`,
+      )
+      .bind(base.taxon_group, base.id, base.family)
+      .all<RelRow>();
+    for (const r of res.results ?? []) {
+      if (out.length >= 8) break;
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      out.push({ ...r, relation: "Same Family" });
+    }
+  }
+
+  c.header("Cache-Control", isCuratorOrAdmin(c) ? "no-store" : "public, max-age=300");
+  return c.json({ id: base.id, items: out });
 });
 
 /**

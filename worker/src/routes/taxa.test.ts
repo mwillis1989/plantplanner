@@ -3,10 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../lib/auth";
 import { taxaRoutes } from "./taxa";
 
-function createTestApp(db: unknown) {
+function createTestApp(db: unknown, userRole?: string) {
   const app = new Hono<AppEnv>();
   app.use("*", async (c, next) => {
     c.env = { DB: db } as AppEnv["Bindings"];
+    if (userRole) {
+      c.set("user", { id: "u1", email: "admin@plantproject.ca", role: userRole } as AppEnv["Variables"]["user"]);
+    }
     await next();
   });
   app.route("/", taxaRoutes);
@@ -65,6 +68,9 @@ describe("taxaRoutes", () => {
             if (sql.includes("edibility_tag AS val")) {
               return { results: [{ val: "Poisonous", cnt: 113 }] };
             }
+            if (sql.includes("species_group AS val")) {
+              return { results: [{ val: "Gilled Mushroom", cnt: 1114 }, { val: "Flask / Ascomycete", cnt: 50 }] };
+            }
             return { results: [] };
           }),
         }),
@@ -78,6 +84,7 @@ describe("taxaRoutes", () => {
       habitatTags: string[];
       families: Array<{ value: string; count: number }>;
       edibilityTags: Array<{ value: string; count: number }>;
+      speciesGroups: Array<{ value: string; count: number }>;
     };
     expect(body.morphologyTags[0]).toBe("gills");
     expect(body.morphologyTags).toContain("ring/annulus");
@@ -85,6 +92,10 @@ describe("taxaRoutes", () => {
     expect(Array.isArray(body.habitatTags)).toBe(true);
     expect(body.families).toEqual([{ value: "Amanitaceae", count: 15 }]);
     expect(body.edibilityTags).toEqual([{ value: "Poisonous", count: 113 }]);
+    expect(body.speciesGroups).toEqual([
+      { value: "Gilled Mushroom", count: 1114 },
+      { value: "Flask / Ascomycete", count: 50 },
+    ]);
   });
 
   it("queries FTS5 safely and paginates /api/taxa", async () => {
@@ -191,5 +202,167 @@ describe("taxaRoutes", () => {
     expect(res.status).toBe(200);
     expect(captured[0].sql).toContain("t.species_group IN (?)");
     expect(captured[0].params).toContain("Fish");
+  });
+
+  it("returns speciesGroups and case-insensitive deduped morphologyTags for algae", async () => {
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: () => ({
+          all: vi.fn(async () => {
+            if (sql.includes("species_group AS val")) {
+              return { results: [{ val: "Red Algae (Rhodophyta)", cnt: 280 }, { val: "Brown Algae & Kelp", cnt: 140 }] };
+            }
+            if (sql.includes("morphology_tags")) {
+              return { results: [{ morphology_tags: "filamentous, Blade / Leaf-Like" }, { morphology_tags: "Filamentous, Holdfast" }] };
+            }
+            return { results: [] };
+          }),
+        }),
+      })),
+    };
+    const app = createTestApp(db);
+    const res = await app.request("/api/taxa/facets?group=algae");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      speciesGroups: Array<{ value: string; count: number }>;
+      morphologyTags: string[];
+    };
+    expect(body.speciesGroups).toEqual([
+      { value: "Red Algae (Rhodophyta)", count: 280 },
+      { value: "Brown Algae & Kelp", count: 140 },
+    ]);
+    expect(body.morphologyTags[0]).toBe("Filamentous");
+    expect(body.morphologyTags.filter((t) => t.toLowerCase() === "filamentous")).toHaveLength(1);
+  });
+
+  it("enforces auth, validates bounds, and preserves details_json keys on POST /api/taxa/:id/tags", async () => {
+    const updates: Array<{ sql: string; params: unknown[] }> = [];
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: (...params: unknown[]) => ({
+          first: vi.fn(async () =>
+            params[0] === 84
+              ? {
+                  id: 84,
+                  morphology_tags: "Amyloid Spores",
+                  habitat_tags: "Conifer",
+                  details_json: JSON.stringify({
+                    Summary: "Blue crust fungus.",
+                    "Associated Plant Links": [{ name: "Douglas-Fir", slug: "pseudotsuga-menziesii" }],
+                  }),
+                }
+              : null,
+          ),
+          run: vi.fn(async () => {
+            updates.push({ sql, params });
+            return { success: true };
+          }),
+        }),
+      })),
+    };
+
+    const unauthApp = createTestApp(db);
+    const r403 = await unauthApp.request("/api/taxa/84/tags", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ traitGroups: {} }),
+    });
+    expect(r403.status).toBe(403);
+
+    const adminApp = createTestApp(db, "ADMIN");
+    const r404 = await adminApp.request("/api/taxa/99999/tags", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ traitGroups: {} }),
+    });
+    expect(r404.status).toBe(404);
+
+    const tooManyGroups: Record<string, string[]> = {};
+    for (let i = 0; i < 45; i++) tooManyGroups[`G${i}`] = ["X"];
+    const r400 = await adminApp.request("/api/taxa/84/tags", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ traitGroups: tooManyGroups }),
+    });
+    expect(r400.status).toBe(400);
+
+    const r200 = await adminApp.request("/api/taxa/84/tags", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        traitGroups: { "Fruit Bodies": ["Dark Blue", "Grayish-Blue", "dark blue"] },
+        morphologyTags: ["Dark Blue", "Grayish-Blue"],
+        habitatTags: ["Conifer"],
+      }),
+    });
+    expect(r200.status).toBe(200);
+    const saved = (await r200.json()) as { ok: boolean; traitGroups: Record<string, string[]> };
+    expect(saved.ok).toBe(true);
+    expect(saved.traitGroups["Fruit Bodies"]).toEqual(["Dark Blue", "Grayish-Blue"]);
+    const savedDetails = JSON.parse(String(updates[0].params[2])) as Record<string, unknown>;
+    expect(savedDetails["Associated Plant Links"]).toEqual([{ name: "Douglas-Fir", slug: "pseudotsuga-menziesii" }]);
+    expect(savedDetails.Summary).toBe("Blue crust fungus.");
+  });
+
+  it("returns lookalikes, same-genus, and same-family items on /api/taxa/:id/related", async () => {
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: () => ({
+          first: vi.fn(async () => ({
+            id: 98,
+            taxon_group: "fungi",
+            scientific_name: "Agaricus hondensis",
+            family: "Agaricaceae",
+            species_group: "Gilled Mushroom",
+            details_json: JSON.stringify({ "Lookalike Species": ["Agaricus bisporus"] }),
+            is_hidden: 0,
+          })),
+          all: vi.fn(async () => {
+            if (sql.includes("lower(scientific_name) IN")) {
+              return {
+                results: [
+                  {
+                    id: 95,
+                    slug: "fungi:agaricus-bisporus",
+                    taxon_group: "fungi",
+                    scientific_name: "Agaricus bisporus",
+                    common_name: "Cultivated Button Mushroom",
+                    family: "Agaricaceae",
+                    species_group: "Gilled Mushroom",
+                    edibility_tag: "Edible",
+                  },
+                ],
+              };
+            }
+            if (sql.includes("scientific_name LIKE")) {
+              return {
+                results: [
+                  {
+                    id: 99,
+                    slug: "fungi:agaricus-augustus",
+                    taxon_group: "fungi",
+                    scientific_name: "Agaricus augustus",
+                    common_name: "The Prince",
+                    family: "Agaricaceae",
+                    species_group: "Gilled Mushroom",
+                    edibility_tag: "Edible",
+                  },
+                ],
+              };
+            }
+            return { results: [] };
+          }),
+        }),
+      })),
+    };
+    const app = createTestApp(db);
+    const res = await app.request("/api/taxa/98/related");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { id: number; items: Array<{ scientific_name: string; relation: string }> };
+    expect(body.id).toBe(98);
+    expect(body.items).toEqual([
+      expect.objectContaining({ scientific_name: "Agaricus bisporus", relation: "Lookalike" }),
+      expect.objectContaining({ scientific_name: "Agaricus augustus", relation: "Same Genus" }),
+    ]);
   });
 });

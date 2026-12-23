@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Plants — West Coast Plant Project</title>
+  <meta name="description" content="Track your garden spots, weather-adjusted watering reminders, and in-stock BC Native Plant recommendations for every corner of your yard.">
+  <link rel="canonical" href="https://www.plantproject.ca/my-plants.html">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/site.css?v=20261220i">
+  <link rel="stylesheet" href="/css/identify-v2.css?v=20261223a">
+  <style>
+    #header-container { position: fixed; top: 0; left: 0; width: 100%; height: 64px; min-height: 64px; z-index: 1500; }
+    @media (max-width: 640px) { #header-container { height: 58px; min-height: 58px; } body { padding-top: 58px !important; } }
+    @media (min-width: 1080px) { #header-container { height: auto; min-height: 100px; } body { padding-top: 100px !important; } }
+    .mp-shell { max-width: 960px; margin: 1.25rem auto 3rem; padding: 0 1rem; }
+    .mp-tabs { display: flex; gap: 0.45rem; margin: 1rem 0; flex-wrap: wrap; }
+    .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.85rem; }
+    .mp-card { background: #fff; border: 1px solid #d5e4da; border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .mp-card h3 { margin: 0; font-family: var(--wcpp-serif); color: #163324; font-size: 1.05rem; }
+    .mp-meta { font-size: var(--fe-text-sm, 0.8125rem); color: #4a6354; }
+    .mp-weather { display: inline-flex; align-items: center; gap: 0.5rem; background: #eef6f0; border: 1px solid #cde0d3; padding: 0.35rem 0.75rem; border-radius: 999px; font-size: var(--fe-text-sm, 0.8125rem); color: #163324; font-weight: 700; }
+    .mp-fab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 80; display: flex; flex-direction: column; align-items: flex-end; gap: 0.45rem; }
+    .mp-fab-menu { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end; }
+    .mp-fab-menu[hidden] { display: none; }
+    .mp-fab-btn { width: 52px; height: 52px; border-radius: 50%; background: #1b4332; color: #fff; border: 0; font-size: 1.5rem; cursor: pointer; box-shadow: 0 6px 18px rgba(22,51,36,0.28); }
+  </style>
+</head>
+<body>
+  <div id="header-container"></div>
+  <div class="wcpp-page-layout">
+    <aside id="sidebar-container"></aside>
+    <main class="wcpp-main">
+      <section class="wcpp-page-banner">
+        <div class="wcpp-page-banner__inner">
+          <p class="id-hero__eyebrow">GARDEN CARE &amp; REMINDERS</p>
+          <h1 style="margin:0 0 0.35rem;font-family:var(--wcpp-serif);color:#163324;">My Plants</h1>
+          <p id="mpSummary" style="margin:0 0 0.75rem;color:#355243;">Loading your garden spots and weather-smart care schedule…</p>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+            <span id="mpWeatherPill" class="mp-weather">Surrey, BC</span>
+            <button type="button" id="mpSetTownBtn" class="id-btn id-btn--secondary id-btn--sm">Change Town</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="mp-shell">
+        <section id="mpAuthGate" class="mp-card" hidden>
+          <h3>Sign in to view My Plants</h3>
+          <p class="mp-meta">Keep track of your garden spots, weather-smart watering dates, and custom tasks.</p>
+          <a class="id-btn id-btn--primary" href="/login?next=/my-plants.html" style="align-self:flex-start;">Sign In</a>
+        </section>
+
+        <div id="mpApp" hidden>
+          <div class="mp-tabs" role="tablist" aria-label="My Plants views">
+            <button type="button" class="id-shot-chip" data-mp-tab="spots" aria-pressed="true">Spots</button>
+            <button type="button" class="id-shot-chip" data-mp-tab="plants" aria-pressed="false">Plants</button>
+            <button type="button" class="id-shot-chip" data-mp-tab="upcoming" aria-pressed="false">Upcoming Tasks</button>
+          </div>
+
+          <div id="mpContent"></div>
+
+          <section id="mpRecommended" style="margin-top:2rem;" hidden>
+            <h2 style="font-family:var(--wcpp-serif);color:#163324;margin:0 0 0.65rem;">Recommended In-Stock Plants for Your Yard</h2>
+            <div id="mpRecGrid" class="id-shop-grid"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="footer-container"></div>
+
+  <div class="mp-fab" id="mpFab" hidden>
+    <div class="mp-fab-menu" id="mpFabMenu" hidden>
+      <a class="id-btn id-btn--primary id-btn--sm" href="/insect-id.html?mode=plant">Identify a Plant</a>
+      <button type="button" class="id-btn id-btn--primary id-btn--sm" id="mpNewTaskBtn">Create Custom Task</button>
+      <a class="id-btn id-btn--secondary id-btn--sm" href="/plants.html">Browse BC Native Plants</a>
+    </div>
+    <button type="button" class="mp-fab-btn" id="mpFabToggle" aria-expanded="false" aria-label="Quick actions">+</button>
+  </div>
+
+  <script src="/js/site.js?v=20261223a" defer></script>
+  <script src="/js/my-plants.js?v=20261223a" defer></script>
+</body>
+</html>

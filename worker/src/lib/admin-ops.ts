@@ -1,4 +1,5 @@
 import type { AppEnv } from "./auth";
+import { listInventory, toPublicItem } from "./shop-inventory";
 
 export type AdminQuickLink = {
   id: string;
@@ -705,6 +706,34 @@ function mergeCatalogByPlantId(
   return Array.from(map.values());
 }
 
+/**
+ * Legacy stock (pre-D1): static JSON merged with the published Google Sheet CSV, then curator
+ * `orders_catalog` overrides. Used once to seed D1 `shop_inventory` and as a fallback if D1 is empty.
+ */
+export async function loadLegacyInventoryRows(
+  env: AppEnv["Bindings"],
+  requestUrl: string,
+): Promise<{ rows: Record<string, unknown>[]; source: "google-sheet" | "static-json" }> {
+  const cfg =
+    (await fetchAssetJson<{ inventorySheetCsv?: string }>(env, requestUrl, "/data/orders_config.json")) ?? {};
+  const [csvText, staticInv, buckets] = await Promise.all([
+    cfg.inventorySheetCsv ? fetchTextWithTimeout(cfg.inventorySheetCsv) : Promise.resolve(null),
+    fetchAssetJson<Record<string, unknown>[]>(env, requestUrl, "/data/orders_inventory.json"),
+    loadCuratorBuckets(env.DB, ["orders_catalog"]),
+  ]);
+  let rows: Record<string, unknown>[] = Array.isArray(staticInv) ? staticInv : [];
+  let source: "google-sheet" | "static-json" = "static-json";
+  if (csvText) {
+    const parsed = parseCsv(csvText);
+    if (parsed.length > 0) {
+      rows = rows.length > 0 ? mergeCatalogByPlantId(rows, parsed) : parsed;
+      source = "google-sheet";
+    }
+  }
+  rows = applyCuratorBucket(buckets.orders_catalog, rows, "Plant_ID");
+  return { rows, source };
+}
+
 export async function fetchAdminOpsSummary(
   env: AppEnv["Bindings"],
   requestUrl: string,
@@ -738,17 +767,24 @@ export async function fetchAdminOpsSummary(
       loadCuratorBuckets(env.DB, ["orders_catalog", "preorders_log", "orders_log"]),
     ]);
 
-  let invSource: "google-sheet" | "static-json" = "static-json";
+  let invSource: "d1" | "google-sheet" | "static-json" = "static-json";
   let invRows: Record<string, unknown>[] = Array.isArray(staticInv) ? staticInv : [];
-  if (invCsvText) {
-    const parsed = parseCsv(invCsvText);
-    if (parsed.length > 0) {
-      invRows = invRows.length > 0 ? mergeCatalogByPlantId(invRows, parsed) : parsed;
-      invSource = "google-sheet";
+  let invOverridesApplied = false;
+  const d1Rows = env.DB ? await listInventory(env.DB).catch(() => []) : [];
+  if (d1Rows.length > 0) {
+    invRows = d1Rows.map((r) => toPublicItem(r) as unknown as Record<string, unknown>);
+    invSource = "d1";
+  } else {
+    if (invCsvText) {
+      const parsed = parseCsv(invCsvText);
+      if (parsed.length > 0) {
+        invRows = invRows.length > 0 ? mergeCatalogByPlantId(invRows, parsed) : parsed;
+        invSource = "google-sheet";
+      }
     }
+    invOverridesApplied = Boolean(curatorBuckets.orders_catalog);
+    invRows = applyCuratorBucket(curatorBuckets.orders_catalog, invRows, "Plant_ID");
   }
-  const invOverridesApplied = Boolean(curatorBuckets.orders_catalog);
-  invRows = applyCuratorBucket(curatorBuckets.orders_catalog, invRows, "Plant_ID");
 
   let inStockCount = 0;
   let lowStockCount = 0;

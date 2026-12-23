@@ -7,7 +7,7 @@
    - Instant (<2ms) Stale-While-Revalidate for HTML partials, site.css & data JSONs
    - Zero DOM/iframe rewriting — 100% of sidebar widgets & data remain untouched
    ========================================================================= */
-const CACHE_NAME = "wcpp-cache-v20261222f";
+const CACHE_NAME = "wcpp-cache-v20261223a";
 const PRECACHE_URLS = [
     "./offline.html",
     "./header.html",
@@ -22,8 +22,8 @@ const PRECACHE_URLS = [
     "./icon.svg"
 ];
 
-const SHELL_PATH_RE = /\/(header\.html|sidebar\.html|footer\.html|css\/site\.css|js\/site\.js|js\/wcpp-entities\.js|js\/admin\.js|manifest\.json|favicon\.ico|icon\.svg)$/i;
-const NETWORK_FIRST_RE = /\/(plants\.html|data\/plants_search_index\.json|data\/site_stats\.json|css\/site\.css|css\/greenhouse-designer\.css|js\/site\.js|js\/wcpp-entities\.js|js\/wcpp-auth\.js|js\/wcpp-cloud-sync\.js|js\/wcpp-play-billing\.js|js\/extra-plants\.js|js\/flora-explorer\.js|js\/taxa-explorer\.js|js\/native-hub\.js|js\/greenhouse-data\.js|js\/greenhouse-designer\.js|plant-planner-search\.js|plant-planner\.css|css\/bed-simulator\.css|js\/bed-simulator-core\.js|js\/bed-simulator-ui\.js|js\/bed-simulator-studio-modals\.js|js\/bed-simulator-v6\.js)$/i;
+const SHELL_PATH_RE = /\/(header\.html|sidebar\.html|footer\.html|css\/site\.css|js\/site\.js|js\/wcpp-entities\.js|js\/insect-id\.js|js\/identify-[a-z-]+\.js|js\/my-plants\.js|js\/admin\.js|manifest\.json|favicon\.ico|icon\.svg)$/i;
+const NETWORK_FIRST_RE = /\/(plants\.html|data\/plants_search_index\.json|data\/site_stats\.json|css\/site\.css|css\/greenhouse-designer\.css|js\/site\.js|js\/wcpp-entities\.js|js\/insect-id\.js|js\/identify-[a-z-]+\.js|js\/my-plants\.js|js\/wcpp-auth\.js|js\/wcpp-cloud-sync\.js|js\/wcpp-play-billing\.js|js\/extra-plants\.js|js\/flora-explorer\.js|js\/taxa-explorer\.js|js\/native-hub\.js|js\/greenhouse-data\.js|js\/greenhouse-designer\.js|plant-planner-search\.js|plant-planner\.css|css\/bed-simulator\.css|js\/bed-simulator-core\.js|js\/bed-simulator-ui\.js|js\/bed-simulator-studio-modals\.js|js\/bed-simulator-v6\.js)$/i;
 const DATA_JSON_RE = /\/data\/(bios_base|bed_simulator_crops|calendar_base|garden_crops|plants_bc_native)\.json$/i;
 
 function canonicalCacheRequest(url, req) {
@@ -79,7 +79,7 @@ self.addEventListener("fetch", (event) => {
 
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
-    if (/^\/(api|auth|login|signup|register|profile|dashboard|settings|pricing|admin|unsubscribe|\.well-known)(\/|$)/i.test(url.pathname)) return;
+    if (/^\/(api|auth|login|signup|register|profile|dashboard|settings|pricing|admin|unsubscribe|my-plants|sighting|\.well-known)(\/|$)/i.test(url.pathname)) return;
     if (/\/(sitemap\.xml|robots\.txt)$/i.test(url.pathname)) return;
 
     // Network-only for HTML document navigations (never cache SSR HTML), with branded offline fallback

@@ -287,7 +287,7 @@ export const ADMIN_STYLES = `<style>
 </style>`;
 
 export function renderAdminNav(
-  active: "overview" | "users" | "subscriptions" | "locks" | "sitemap" | "features" | "assetmap" | "usage",
+  active: "overview" | "users" | "subscriptions" | "locks" | "sitemap" | "features" | "assetmap" | "usage" | "shopstock",
   isAdminOrigin = false,
 ): string {
   const rightAction = isAdminOrigin
@@ -305,6 +305,7 @@ export function renderAdminNav(
     <a class="adm-tab${active === "overview" ? " active" : ""}" href="/admin">Command Center</a>
     <a class="adm-tab${active === "users" ? " active" : ""}" href="/admin/users">Users &amp; Newsletter</a>
     <a class="adm-tab${active === "subscriptions" ? " active" : ""}" href="/admin/subscriptions">Subscriptions</a>
+    <a class="adm-tab${active === "shopstock" ? " active" : ""}" href="/admin/shop-stock">Shop Stock</a>
     <a class="adm-tab${active === "locks" ? " active" : ""}" href="/admin/locks">Access Locks</a>
     <a class="adm-tab${active === "features" ? " active" : ""}" href="/admin/plan-features">Plan Features</a>
     <a class="adm-tab${active === "sitemap" ? " active" : ""}" href="/admin/sitemap">Sitemap</a>
@@ -538,7 +539,7 @@ export function renderAdminOverviewPage(params: {
                 <button type="button" id="adm-inv-tab-alerts" class="active" aria-pressed="true">Alerts</button>
                 <button type="button" id="adm-inv-tab-all" aria-pressed="false">All</button>
               </div>
-              <a class="adm-btn adm-btn-sm" href="/admin/curator?dataset=orders_catalog">Edit</a>
+              <a class="adm-btn adm-btn-sm" href="/admin/shop-stock">Edit Stock</a>
             </div>
           </div>
           <div class="adm-table-wrap">
@@ -694,7 +695,7 @@ export function renderAdminOverviewPage(params: {
           if (!tbody || !opsData) return;
           var inv = opsData.inventory || {};
           if (srcEl) {
-            var baseLabel = inv.source === "google-sheet" ? "Live Google Sheet feed" : "Catalog JSON";
+            var baseLabel = inv.source === "d1" ? "Live shop stock (Cloudflare)" : inv.source === "google-sheet" ? "Live Google Sheet feed" : "Catalog JSON";
             srcEl.textContent = inv.hasOverrides ? baseLabel + " + Curator overrides" : baseLabel;
           }
           var list = Array.isArray(inv.watchlist) ? inv.watchlist : [];

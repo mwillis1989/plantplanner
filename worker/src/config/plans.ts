@@ -12,6 +12,8 @@ export type PlanEntitlements = {
   canDuplicateGardenBeds: boolean;
   canExportGardenPlan: boolean;
   canUseSolarShadeMap: boolean;
+  dailyIdentifyLimit: number;
+  canSaveIdentifyHistory: boolean;
 };
 
 export type PlanDefinition = {
@@ -46,6 +48,8 @@ export const PLANS: Readonly<Record<PlanId, PlanDefinition>> = {
       canDuplicateGardenBeds: false,
       canExportGardenPlan: false,
       canUseSolarShadeMap: false,
+      dailyIdentifyLimit: 5,
+      canSaveIdentifyHistory: false,
     },
   },
   pro: {
@@ -65,6 +69,8 @@ export const PLANS: Readonly<Record<PlanId, PlanDefinition>> = {
       canDuplicateGardenBeds: true,
       canExportGardenPlan: true,
       canUseSolarShadeMap: true,
+      dailyIdentifyLimit: 25,
+      canSaveIdentifyHistory: true,
     },
   },
   lifetime: {
@@ -84,6 +90,8 @@ export const PLANS: Readonly<Record<PlanId, PlanDefinition>> = {
       canDuplicateGardenBeds: true,
       canExportGardenPlan: true,
       canUseSolarShadeMap: true,
+      dailyIdentifyLimit: 25,
+      canSaveIdentifyHistory: true,
     },
   },
 } as const;

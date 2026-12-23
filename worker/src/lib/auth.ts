@@ -71,6 +71,12 @@ export type AuthBindings = {
   TURNSTILE_SECRET_KEY?: string;
   OFFLINE_BUNDLE_URL?: string;
   OFFLINE_BUNDLE_TOKEN?: string;
+  IDENTIFICATION_PHOTOS?: R2Bucket;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+  AI_GATEWAY_URL?: string;
+  NOTION_TOKEN?: string;
+  NOTION_DEMAND_DB_ID?: string;
 };
 
 export type AuthVariables = {

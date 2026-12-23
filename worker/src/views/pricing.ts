@@ -183,6 +183,10 @@ export function renderPricingPage(options: {
           <ul class="wcpp-feat-list">
             <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>Up to <strong>${escapeHtml(formatLimit(freePlan.entitlements.maxSavedPlants))}</strong> Saved Plants</span></li>
             <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>Up to <strong>${escapeHtml(formatLimit(freePlan.entitlements.maxSavedGardenBeds))}</strong> Saved Garden Beds</span></li>
+            <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span><strong>${freePlan.entitlements.dailyIdentifyLimit} / day</strong> Insect &amp; Plant Photo Identifications (Shop Matches, Care Profile, Calendar Reminders &amp; Share Cards)</span></li>
+            <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>My Plants with weather-smart watering dates</span></li>
+            <li class="wcpp-feat-item muted"><span class="wcpp-feat-icon">${MINUS_ICON}</span><span>Personal Photo Field Log with Badges &amp; Public Sighting Links (25/Day)</span></li>
+            <li class="wcpp-feat-item muted"><span class="wcpp-feat-icon">${MINUS_ICON}</span><span>Weekly Care Reminder Emails</span></li>
             <li class="wcpp-feat-item muted"><span class="wcpp-feat-icon">${MINUS_ICON}</span><span>Solar &amp; Shade Mapping</span></li>
             <li class="wcpp-feat-item muted"><span class="wcpp-feat-icon">${MINUS_ICON}</span><span>Greenhouse Simulator (Live DLI, VPD &amp; LED Physics)</span></li>
             <li class="wcpp-feat-item muted"><span class="wcpp-feat-icon">${MINUS_ICON}</span><span>Real-Time Sensor &amp; Device Tracking</span></li>
@@ -208,9 +212,12 @@ export function renderPricingPage(options: {
             <span class="wcpp-plan-amount" id="wcppProAmount" data-month="${escapeHtml(proPlan.monthlyPriceDisplay)}" data-year="${escapeHtml(proPlan.yearlyPriceDisplay)}">${escapeHtml(proPlan.monthlyPriceDisplay)}</span>
             <span class="wcpp-plan-period" id="wcppProPeriod">/ month</span>
           </div>
-          <p class="wcpp-plan-sub" id="wcppProSub">Billed monthly in ${escapeHtml(proPlan.currency)}. Cancel anytime.</p>
+          <p class="wcpp-plan-sub" id="wcppProSub"><strong>Try Pro free for 7 days</strong> — no payment due today. Reminder 2 days before trial ends. Cancel anytime.</p>
           <ul class="wcpp-feat-list">
             <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span><strong>${escapeHtml(formatLimit(proPlan.entitlements.maxSavedPlants))}</strong> Saved Plants &amp; <strong>${escapeHtml(formatLimit(proPlan.entitlements.maxSavedGardenBeds))}</strong> Garden Beds</span></li>
+            <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span><strong>${proPlan.entitlements.dailyIdentifyLimit} / day</strong> Insect &amp; Plant Photo Identifications + Saved Field Log with Photos &amp; Badges</span></li>
+            <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>Weekly Care Reminder Emails &amp; Public Sighting Links</span></li>
+            <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>My Plants with weather-smart watering dates</span></li>
             <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>Solar &amp; Shade Mapping in Bed Designer</span></li>
             <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>Greenhouse Simulator (Live DLI, VPD &amp; LED Physics)</span></li>
             <li class="wcpp-feat-item"><span class="wcpp-feat-icon">${CHECK_ICON}</span><span>Real-Time Sensor &amp; Device Tracking</span></li>

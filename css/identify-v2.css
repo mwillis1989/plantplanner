@@ -1,4 +1,44 @@
-/* Identifier V2 — Viewfinder, Shot Guides, Care Profile, Shop Matches & Calendar */
+/* Identifier V2 — Shared Buttons, Viewfinder, Shot Guides, Care Profile, Shop Matches & Calendar */
+
+.id-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: var(--fe-text-base, 0.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.id-btn--primary {
+  background: #1b4332;
+  color: #fff !important;
+  border-color: #1b4332;
+}
+.id-btn--primary:hover { background: #23533a; }
+.id-btn--secondary {
+  background: #f4f9f5;
+  color: #1b4332 !important;
+  border-color: #bdd5c5;
+}
+.id-btn--secondary:hover { background: #e6f2ea; }
+.id-btn--ghost {
+  background: transparent;
+  color: #23533a !important;
+  border-color: #cde0d3;
+}
+.id-btn--sm {
+  padding: 0.42rem 0.8rem;
+  font-size: var(--fe-text-sm, 0.8125rem);
+  border-radius: 9px;
+}
+.id-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .id-shot-guides {
   display: flex;

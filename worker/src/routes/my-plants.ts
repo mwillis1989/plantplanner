@@ -1,7 +1,9 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../lib/auth";
 import { requireApiAuth } from "../middleware/session";
-import { listInventory, toShopMatch, type ShopMatch } from "../lib/shop-inventory";
+import { listInventory, speciesKey, toShopMatch, type ShopMatch } from "../lib/shop-inventory";
+import { getCareIndex } from "../lib/identify-enrichment";
+import { buildCareCalendarEvents, type CareSnapshot } from "../lib/care-calendar";
 
 export const myPlantsRoutes = new Hono<AppEnv>();
 
@@ -95,7 +97,7 @@ async function fetchSurreyWeather(): Promise<{ tempC: number; rainMm: number; la
 myPlantsRoutes.get("/api/my-plants", requireApiAuth, async (c) => {
   c.header("Cache-Control", "no-store");
   const user = c.get("user")!;
-  const [plantsRes, tasksRes, userRow, weather, invRows] = await Promise.all([
+  const [plantsRes, tasksRes, userRow, weather, invRows, careIdx] = await Promise.all([
     c.env.DB.prepare(
       `SELECT id, plant_id, common_name, latin_name, category, nickname, notes,
               site_name, site_type, light, planting, planted_at, last_watered_at,
@@ -115,10 +117,17 @@ myPlantsRoutes.get("/api/my-plants", requireApiAuth, async (c) => {
       .first<{ weather_location: string | null }>(),
     fetchSurreyWeather(),
     listInventory(c.env.DB).catch(() => []),
+    getCareIndex(c.env, c.req.url).catch(() => ({} as Record<string, CareSnapshot>)),
   ]);
 
   const plants = (plantsRes.results ?? []).map((p) => {
     const sched = computeNextWaterDate(p, weather.rainMm, weather.tempC);
+    const care = p.latin_name ? careIdx[speciesKey(p.latin_name)] ?? null : null;
+    const cal = buildCareCalendarEvents({
+      commonName: p.nickname || p.common_name,
+      scientificName: p.latin_name || undefined,
+      care,
+    });
     return {
       ...p,
       spotName: p.site_name || "My Garden",
@@ -126,6 +135,19 @@ myPlantsRoutes.get("/api/my-plants", requireApiAuth, async (c) => {
       nextWaterDate: sched.nextWaterDate,
       intervalDays: sched.intervalDays,
       weatherNote: sched.weatherNote,
+      care: care
+        ? {
+            slug: care.slug,
+            light: care.light,
+            moisture: care.moisture,
+            bloom: care.bloom,
+            isBcNative: Boolean(care.isBcNative),
+          }
+        : null,
+      profileUrl: care?.slug
+        ? `/plants.html?plant=${encodeURIComponent(care.slug)}`
+        : `/plants.html?q=${encodeURIComponent(p.latin_name || p.common_name)}`,
+      googleWaterUrl: cal[0]?.googleUrl || null,
     };
   });
 

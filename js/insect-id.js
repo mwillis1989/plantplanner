@@ -242,6 +242,8 @@
 
           <div class="id-card__actions">
             <button type="button" class="id-btn id-btn--secondary" id="idShareCardBtn">Share Card</button>
+            <button type="button" class="id-btn id-btn--secondary" id="idAskGrowerBtn">Ask a Local Grower</button>
+            <a class="id-btn id-btn--secondary" href="/my-plants.html">My Plants</a>
             ${
               payload.id && state.quota?.canSaveHistory
                 ? `<button type="button" class="id-btn id-btn--secondary" id="idPublicToggleBtn" aria-pressed="false" data-sighting-id="${escapeHtml(payload.id)}">Share Public Link</button>`
@@ -268,6 +270,36 @@
         </div>
       </article>
     `;
+
+    // Wire Ask a Local Grower
+    const askBtn = els.resultSection.querySelector("#idAskGrowerBtn");
+    if (askBtn) {
+      askBtn.addEventListener("click", async () => {
+        const q = prompt("Ask our local BC grower a question about " + (idInfo.common_name || "this find") + ":");
+        if (!q || !q.trim()) return;
+        askBtn.disabled = true;
+        askBtn.textContent = "Sending…";
+        try {
+          const r = await fetch("/api/identify/ask", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              question: q.trim(),
+              commonName: idInfo.common_name,
+              scientificName: idInfo.scientific_name,
+              sightingId: payload.id || undefined,
+            }),
+          });
+          const j = await r.json();
+          alert(j.message || j.error || "Sent!");
+        } catch (_) {
+          alert("Could not send question right now.");
+        }
+        askBtn.disabled = false;
+        askBtn.textContent = "Ask a Local Grower";
+      });
+    }
 
     // Wire share card PNG
     const shareBtn = els.resultSection.querySelector("#idShareCardBtn");

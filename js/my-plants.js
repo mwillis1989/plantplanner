@@ -52,12 +52,22 @@
       }
     } else if (state.tab === "plants") {
       content.innerHTML = '<div class="mp-grid">' + (d.plants.length ? d.plants.map(function (p) {
+        var tags = [];
+        if (p.care && p.care.isBcNative) tags.push('<span class="id-shop-badge id-shop-badge--in">BC Native Plant</span>');
+        if (p.care && p.care.light) tags.push('<span class="id-shop-pot">' + esc(p.care.light) + '</span>');
+        if (p.care && p.care.bloom) tags.push('<span class="id-shop-pot">Bloom: ' + esc(p.care.bloom) + '</span>');
         return '<article class="mp-card">' +
-          '<h3>' + esc(p.nickname || p.common_name) + '</h3>' +
-          '<div class="mp-meta"><em>' + esc(p.latin_name || "") + '</em> · ' + esc(p.spotName) + '</div>' +
-          '<div class="mp-meta">Next water: <strong>' + esc(p.nextWaterDate) + '</strong> · Info ' + p.completeness + '% complete</div>' +
-          '<div style="display:flex;gap:0.45rem;margin-top:0.35rem;">' +
-          '<button type="button" class="id-btn id-btn--primary id-btn--sm" data-water-id="' + esc(p.id) + '">Mark Watered</button>' +
+          (tags.length ? '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">' + tags.join("") + '</div>' : '') +
+          '<h3><a href="' + esc(p.profileUrl || "/plants.html") + '" style="color:inherit;text-decoration:none;">' + esc(p.nickname || p.common_name) + '</a></h3>' +
+          '<div class="mp-meta"><em>' + esc(p.latin_name || "") + '</em> · ' + esc(p.spotName) + (p.planting ? ' · ' + esc(p.planting) : '') + '</div>' +
+          '<div class="mp-meta">Next water: <strong>' + esc(p.nextWaterDate) + '</strong>' + (p.weatherNote ? ' (' + esc(p.weatherNote) + ')' : '') + ' · Info ' + p.completeness + '%</div>' +
+          '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem;">' +
+          '<button type="button" class="id-btn id-btn--primary id-btn--sm" data-water-id="' + esc(p.id) + '">Watered ✓</button>' +
+          '<button type="button" class="id-btn id-btn--secondary id-btn--sm" data-edit-id="' + esc(p.id) + '">Edit Info</button>' +
+          (p.googleWaterUrl ? '<a class="id-btn id-btn--secondary id-btn--sm" href="' + esc(p.googleWaterUrl) + '" target="_blank" rel="noopener">Google Cal</a>' : '') +
+          '<a class="id-btn id-btn--ghost id-btn--sm" href="' + esc(p.profileUrl || "/plants.html") + '">Profile</a>' +
+          '<a class="id-btn id-btn--ghost id-btn--sm" href="/garden.html?q=' + encodeURIComponent(p.latin_name || p.common_name) + '">Bed Designer</a>' +
+          '<button type="button" class="id-btn id-btn--ghost id-btn--sm" data-del-id="' + esc(p.id) + '" aria-label="Remove ' + esc(p.common_name) + '">Remove</button>' +
           '</div></article>';
       }).join("") : '<div class="mp-card"><p class="mp-meta">No plants saved yet.</p></div>') + '</div>';
     } else {
@@ -91,6 +101,32 @@
         btn.disabled = true;
         fetch("/api/my-plants/tasks/" + encodeURIComponent(btn.getAttribute("data-done-task")), {
           method: "PATCH", credentials: "same-origin"
+        }).then(function () { load(); });
+      });
+    });
+    content.querySelectorAll("[data-edit-id]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var pid = btn.getAttribute("data-edit-id");
+        var p = d.plants.find(function (x) { return x.id === pid; });
+        if (!p) return;
+        var spot = prompt("Garden spot (e.g., Front Yard, Backyard, Patio, Sunny Window):", p.spotName || "Backyard");
+        if (spot == null) return;
+        var light = prompt("Light (full_sun, part_sun, or shade):", p.light || "part_sun");
+        if (light == null) return;
+        var planting = prompt("Planted in pot or ground?", p.planting || "ground");
+        if (planting == null) return;
+        fetch("/api/saved-plants/" + encodeURIComponent(pid), {
+          method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ siteName: spot.trim(), light: light.trim(), planting: planting.trim() })
+        }).then(function () { load(); });
+      });
+    });
+    content.querySelectorAll("[data-del-id]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!confirm("Remove this plant from My Plants?")) return;
+        btn.disabled = true;
+        fetch("/api/saved-plants/" + encodeURIComponent(btn.getAttribute("data-del-id")), {
+          method: "DELETE", credentials: "same-origin"
         }).then(function () { load(); });
       });
     });

@@ -25,10 +25,9 @@
     var overlay = document.createElement("div");
     overlay.id = "mpSheetOverlay";
     overlay.className = "id-viewfinder";
-    overlay.style.justifyContent = "flex-end";
-    overlay.style.padding = "0";
+    overlay.style.cssText = "justify-content:flex-end;padding:0;z-index:2200;";
     overlay.innerHTML =
-      '<div style="background:#fff;color:#163324;width:min(520px,100vw);border-radius:20px 20px 0 0;padding:1.25rem 1.25rem 1.75rem;max-height:88vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,0.25);">' +
+      '<div style="box-sizing:border-box;background:#fff;color:#163324;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:1.25rem 1.1rem 2rem;max-height:90vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,0.28);">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">' +
       '<h3 style="margin:0;font-family:var(--wcpp-serif);font-size:1.15rem;color:#163324;">' + esc(title) + '</h3>' +
       '<button type="button" id="mpSheetClose" class="id-btn id-btn--ghost id-btn--sm" aria-label="Close">✕</button>' +
@@ -42,14 +41,38 @@
     if (typeof onMount === "function") onMount(overlay, close);
   }
 
-  function buildTaskGoogleCalUrl(title, dueAt) {
-    var ymd = String(dueAt || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
+  function buildTaskGoogleCalUrl(opts) {
+    var start = String(opts.startDate || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
+    var endRaw = String(opts.endDate || opts.startDate || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
+    var dates;
+    if (opts.allDay) {
+      // Google Calendar all-day end date is exclusive (+1 day)
+      var d = new Date(endRaw.slice(0, 4) + "-" + endRaw.slice(4, 6) + "-" + endRaw.slice(6, 8) + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() + 1);
+      var endExcl = d.toISOString().slice(0, 10).replace(/-/g, "");
+      dates = start + "/" + endExcl;
+    } else {
+      var st = String(opts.startTime || "09:00").replace(":", "") + "00";
+      var et = String(opts.endTime || "09:30").replace(":", "") + "00";
+      dates = start + "T" + st + "/" + endRaw + "T" + et;
+    }
+    var desc = (opts.notes ? opts.notes + "\n\n" : "") +
+      (opts.spotName ? "Garden Spot: " + opts.spotName + "\n" : "") +
+      "Manage your garden schedule at https://www.plantproject.ca/my-plants.html";
     var params = new URLSearchParams({
       action: "TEMPLATE",
-      text: title + " · plantproject.ca",
-      dates: ymd + "/" + ymd,
-      details: "Garden care reminder from My Plants on https://www.plantproject.ca/my-plants.html",
+      text: opts.title + " · plantproject.ca",
+      dates: dates,
+      details: desc,
     });
+    if (opts.repeatDays > 0) {
+      var rrule = opts.repeatDays === 1 ? "FREQ=DAILY"
+        : opts.repeatDays === 7 ? "FREQ=WEEKLY"
+        : opts.repeatDays === 14 ? "FREQ=WEEKLY;INTERVAL=2"
+        : opts.repeatDays === 30 ? "FREQ=MONTHLY"
+        : "FREQ=DAILY;INTERVAL=" + opts.repeatDays;
+      params.set("recur", "RRULE:" + rrule);
+    }
     return "https://calendar.google.com/calendar/render?" + params.toString();
   }
 
@@ -251,46 +274,98 @@
         if (fabMenu) fabMenu.hidden = true;
         var today = new Date().toISOString().slice(0, 10);
         var spots = (state.data && state.data.spots ? state.data.spots.map(function (s) { return s.name; }) : []);
+        var inpStyle = "box-sizing:border-box;width:100%;margin-top:0.25rem;padding:0.55rem 0.65rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;background:#fff;";
         var html =
-          '<form id="mpTaskForm" style="display:flex;flex-direction:column;gap:0.7rem;">' +
-          '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
-          ["Water garden", "Mulch bed", "Prune", "Check for pests", "Fertilize"].map(function (q) {
+          '<form id="mpTaskForm" style="display:flex;flex-direction:column;gap:0.75rem;">' +
+          '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">' +
+          ["Water Garden", "Mulch Bed", "Prune", "Check for Pests", "Fertilize", "Other"].map(function (q) {
             return '<button type="button" class="id-shot-chip" data-qtask="' + esc(q) + '">' + esc(q) + '</button>';
           }).join("") +
           '</div>' +
-          '<label style="font-size:0.8125rem;font-weight:700;">Task Name<input name="title" required placeholder="e.g., Mulch the front bed" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;"></label>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">' +
-          '<label style="font-size:0.8125rem;font-weight:700;">Due Date<input name="dueAt" type="date" value="' + today + '" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;"></label>' +
-          '<label style="font-size:0.8125rem;font-weight:700;">Repeat<select name="repeatDays" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;">' +
-          '<option value="0">One-time</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option>' +
-          '</select></label></div>' +
-          '<label style="font-size:0.8125rem;font-weight:700;">Garden Spot<select name="spotName" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;">' +
-          '<option value="">All spots</option>' +
-          spots.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join("") +
+          '<label style="font-size:0.8125rem;font-weight:700;">Task Title<input name="title" required placeholder="e.g., Mulch Front Bed" style="' + inpStyle + '"></label>' +
+          '<label style="display:flex;align-items:center;gap:0.5rem;font-size:0.8125rem;font-weight:700;"><input type="checkbox" name="allDay" id="mpAllDay" checked> All-Day Event</label>' +
+          '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0.6rem;">' +
+          '<label style="font-size:0.8125rem;font-weight:700;min-width:0;">Start Date<input name="startDate" type="date" value="' + today + '" style="' + inpStyle + '"></label>' +
+          '<label style="font-size:0.8125rem;font-weight:700;min-width:0;">End Date<input name="endDate" type="date" value="' + today + '" style="' + inpStyle + '"></label>' +
+          '</div>' +
+          '<div id="mpTimeRow" style="display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0.6rem;">' +
+          '<label style="font-size:0.8125rem;font-weight:700;min-width:0;">Start Time<input name="startTime" type="time" value="09:00" style="' + inpStyle + '"></label>' +
+          '<label style="font-size:0.8125rem;font-weight:700;min-width:0;">End Time<input name="endTime" type="time" value="09:30" style="' + inpStyle + '"></label>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0.6rem;">' +
+          '<label style="font-size:0.8125rem;font-weight:700;min-width:0;">Repeat<select name="repeatDays" id="mpRepeatSel" style="' + inpStyle + '">' +
+          '<option value="0">Does Not Repeat</option><option value="1">Daily</option><option value="7">Weekly</option><option value="14">Every 2 Weeks</option><option value="30">Monthly</option><option value="custom">Custom…</option>' +
           '</select></label>' +
-          '<label style="display:flex;align-items:center;gap:0.5rem;font-size:0.8125rem;font-weight:700;"><input type="checkbox" name="addCal" checked> Also open Add to Calendar</label>' +
-          '<button type="submit" class="id-btn id-btn--primary">Save Care Task</button>' +
+          '<label style="font-size:0.8125rem;font-weight:700;min-width:0;">Garden Spot<select name="spotName" id="mpSpotSel" style="' + inpStyle + '">' +
+          '<option value="">All Spots</option>' +
+          spots.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join("") +
+          '<option value="__other__">Other…</option>' +
+          '</select></label></div>' +
+          '<div id="mpCustomRow" style="display:none;gap:0.6rem;">' +
+          '<input name="customRepeatDays" id="mpCustomDays" type="number" min="1" max="365" placeholder="Repeat Every N Days" style="' + inpStyle + 'display:none;">' +
+          '<input name="customSpot" id="mpCustomSpot" type="text" placeholder="Enter Garden Spot Name" style="' + inpStyle + 'display:none;">' +
+          '</div>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Notes (Optional)<input name="notes" type="text" placeholder="Add reminder notes or tools needed…" style="' + inpStyle + '"></label>' +
+          '<label style="display:flex;align-items:center;gap:0.5rem;font-size:0.8125rem;font-weight:700;"><input type="checkbox" name="addCal" checked> Open in Google Calendar on Save</label>' +
+          '<button type="submit" class="id-btn id-btn--primary" style="width:100%;">Save Care Task</button>' +
           '</form>';
         openSheet("Create Care Task", html, function (ov, close) {
+          var titleInp = ov.querySelector('input[name="title"]');
+          var allDayCb = ov.querySelector("#mpAllDay");
+          var timeRow = ov.querySelector("#mpTimeRow");
+          var repSel = ov.querySelector("#mpRepeatSel");
+          var spotSel = ov.querySelector("#mpSpotSel");
+          var customRow = ov.querySelector("#mpCustomRow");
+          var customDays = ov.querySelector("#mpCustomDays");
+          var customSpot = ov.querySelector("#mpCustomSpot");
+          var syncCustom = function () {
+            var showD = repSel.value === "custom";
+            var showS = spotSel.value === "__other__";
+            customDays.style.display = showD ? "block" : "none";
+            customSpot.style.display = showS ? "block" : "none";
+            customRow.style.display = (showD || showS) ? "flex" : "none";
+          };
+          allDayCb.addEventListener("change", function () { timeRow.style.display = allDayCb.checked ? "none" : "grid"; });
+          repSel.addEventListener("change", syncCustom);
+          spotSel.addEventListener("change", syncCustom);
           ov.querySelectorAll("[data-qtask]").forEach(function (b) {
-            b.addEventListener("click", function () { ov.querySelector('input[name="title"]').value = b.getAttribute("data-qtask"); });
+            b.addEventListener("click", function () {
+              var val = b.getAttribute("data-qtask");
+              if (val === "Other") { titleInp.value = ""; titleInp.focus(); }
+              else { titleInp.value = val; }
+            });
           });
           ov.querySelector("#mpTaskForm").addEventListener("submit", function (e) {
             e.preventDefault();
             var fd = new FormData(e.target);
             var title = String(fd.get("title") || "").trim();
-            var dueAt = String(fd.get("dueAt") || today);
+            var startDate = String(fd.get("startDate") || today);
+            var endDate = String(fd.get("endDate") || startDate);
+            var repeatDays = repSel.value === "custom" ? Number(fd.get("customRepeatDays") || 0) : Number(repSel.value || 0);
+            var spotName = spotSel.value === "__other__" ? String(fd.get("customSpot") || "").trim() : String(spotSel.value || "");
             if (!title) return;
             fetch("/api/my-plants/tasks", {
               method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 title: title,
-                dueAt: dueAt,
-                repeatDays: Number(fd.get("repeatDays") || 0),
-                spotName: fd.get("spotName") || undefined,
+                dueAt: startDate,
+                repeatDays: repeatDays,
+                spotName: spotName || undefined,
               })
             }).then(function () {
-              if (fd.get("addCal")) window.open(buildTaskGoogleCalUrl(title, dueAt), "_blank", "noopener");
+              if (fd.get("addCal")) {
+                window.open(buildTaskGoogleCalUrl({
+                  title: title,
+                  startDate: startDate,
+                  endDate: endDate,
+                  allDay: Boolean(fd.get("allDay")),
+                  startTime: fd.get("startTime"),
+                  endTime: fd.get("endTime"),
+                  repeatDays: repeatDays,
+                  spotName: spotName,
+                  notes: String(fd.get("notes") || "").trim(),
+                }), "_blank", "noopener");
+              }
               close();
               state.tab = "upcoming";
               load();

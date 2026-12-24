@@ -19,6 +19,40 @@
     });
   }
 
+  function openSheet(title, innerHtml, onMount) {
+    var old = document.getElementById("mpSheetOverlay");
+    if (old) old.remove();
+    var overlay = document.createElement("div");
+    overlay.id = "mpSheetOverlay";
+    overlay.className = "id-viewfinder";
+    overlay.style.justifyContent = "flex-end";
+    overlay.style.padding = "0";
+    overlay.innerHTML =
+      '<div style="background:#fff;color:#163324;width:min(520px,100vw);border-radius:20px 20px 0 0;padding:1.25rem 1.25rem 1.75rem;max-height:88vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,0.25);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">' +
+      '<h3 style="margin:0;font-family:var(--wcpp-serif);font-size:1.15rem;color:#163324;">' + esc(title) + '</h3>' +
+      '<button type="button" id="mpSheetClose" class="id-btn id-btn--ghost id-btn--sm" aria-label="Close">✕</button>' +
+      '</div>' +
+      innerHtml +
+      '</div>';
+    document.body.appendChild(overlay);
+    var close = function () { overlay.remove(); };
+    overlay.querySelector("#mpSheetClose").addEventListener("click", close);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+    if (typeof onMount === "function") onMount(overlay, close);
+  }
+
+  function buildTaskGoogleCalUrl(title, dueAt) {
+    var ymd = String(dueAt || new Date().toISOString().slice(0, 10)).replace(/-/g, "");
+    var params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: title + " · plantproject.ca",
+      dates: ymd + "/" + ymd,
+      details: "Garden care reminder from My Plants on https://www.plantproject.ca/my-plants.html",
+    });
+    return "https://calendar.google.com/calendar/render?" + params.toString();
+  }
+
   function render() {
     var d = state.data;
     if (!d) return;
@@ -64,7 +98,7 @@
           '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem;">' +
           '<button type="button" class="id-btn id-btn--primary id-btn--sm" data-water-id="' + esc(p.id) + '">Watered ✓</button>' +
           '<button type="button" class="id-btn id-btn--secondary id-btn--sm" data-edit-id="' + esc(p.id) + '">Edit Info</button>' +
-          (p.googleWaterUrl ? '<a class="id-btn id-btn--secondary id-btn--sm" href="' + esc(p.googleWaterUrl) + '" target="_blank" rel="noopener">Google Cal</a>' : '') +
+          (p.googleWaterUrl ? '<a class="id-btn id-btn--secondary id-btn--sm" href="' + esc(p.googleWaterUrl) + '" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Add to Calendar</a>' : '') +
           '<a class="id-btn id-btn--ghost id-btn--sm" href="' + esc(p.profileUrl || "/plants.html") + '">Profile</a>' +
           '<a class="id-btn id-btn--ghost id-btn--sm" href="/garden.html?q=' + encodeURIComponent(p.latin_name || p.common_name) + '">Bed Designer</a>' +
           '<button type="button" class="id-btn id-btn--ghost id-btn--sm" data-del-id="' + esc(p.id) + '" aria-label="Remove ' + esc(p.common_name) + '">Remove</button>' +
@@ -109,16 +143,40 @@
         var pid = btn.getAttribute("data-edit-id");
         var p = d.plants.find(function (x) { return x.id === pid; });
         if (!p) return;
-        var spot = prompt("Garden spot (e.g., Front Yard, Backyard, Patio, Sunny Window):", p.spotName || "Backyard");
-        if (spot == null) return;
-        var light = prompt("Light (full_sun, part_sun, or shade):", p.light || "part_sun");
-        if (light == null) return;
-        var planting = prompt("Planted in pot or ground?", p.planting || "ground");
-        if (planting == null) return;
-        fetch("/api/saved-plants/" + encodeURIComponent(pid), {
-          method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ siteName: spot.trim(), light: light.trim(), planting: planting.trim() })
-        }).then(function () { load(); });
+        var spotOpts = ["Front Yard", "Backyard", "Veggie Bed", "Flower Bed", "Patio", "Balcony", "Sunny Window", "Living Room", "My Garden"];
+        if (p.spotName && spotOpts.indexOf(p.spotName) === -1) spotOpts.unshift(p.spotName);
+        var html =
+          '<form id="mpEditForm" style="display:flex;flex-direction:column;gap:0.7rem;">' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Garden Spot<select name="siteName" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;">' +
+          spotOpts.map(function (s) { return '<option value="' + esc(s) + '"' + (p.spotName === s ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") +
+          '</select></label>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Light<select name="light" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;">' +
+          '<option value="full_sun"' + (p.light === "full_sun" ? " selected" : "") + '>Full Sun (6+ hours)</option>' +
+          '<option value="part_sun"' + (!p.light || p.light === "part_sun" ? " selected" : "") + '>Part Sun / Part Shade</option>' +
+          '<option value="shade"' + (p.light === "shade" ? " selected" : "") + '>Shade</option>' +
+          '</select></label>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Planted In<select name="planting" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;">' +
+          '<option value="ground"' + (!p.planting || p.planting === "ground" ? " selected" : "") + '>In the Ground</option>' +
+          '<option value="pot"' + (p.planting === "pot" ? " selected" : "") + '>In a Pot</option>' +
+          '</select></label>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Nickname (optional)<input name="nickname" type="text" value="' + esc(p.nickname || "") + '" placeholder="e.g., Front Fence Fern" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;"></label>' +
+          '<button type="submit" class="id-btn id-btn--primary" style="margin-top:0.3rem;">Save Changes</button>' +
+          '</form>';
+        openSheet("Edit " + (p.nickname || p.common_name), html, function (ov, close) {
+          ov.querySelector("#mpEditForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            fetch("/api/saved-plants/" + encodeURIComponent(pid), {
+              method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                siteName: fd.get("siteName"),
+                light: fd.get("light"),
+                planting: fd.get("planting"),
+                nickname: fd.get("nickname"),
+              })
+            }).then(function () { close(); load(); });
+          });
+        });
       });
     });
     content.querySelectorAll("[data-del-id]").forEach(function (btn) {
@@ -190,23 +248,84 @@
     var newTaskBtn = document.getElementById("mpNewTaskBtn");
     if (newTaskBtn) {
       newTaskBtn.addEventListener("click", function () {
-        var title = prompt("What care task would you like to add? (e.g., Mulch the front bed)");
-        if (!title || !title.trim()) return;
-        fetch("/api/my-plants/tasks", {
-          method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: title.trim() })
-        }).then(function () { state.tab = "upcoming"; load(); });
+        if (fabMenu) fabMenu.hidden = true;
+        var today = new Date().toISOString().slice(0, 10);
+        var spots = (state.data && state.data.spots ? state.data.spots.map(function (s) { return s.name; }) : []);
+        var html =
+          '<form id="mpTaskForm" style="display:flex;flex-direction:column;gap:0.7rem;">' +
+          '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
+          ["Water garden", "Mulch bed", "Prune", "Check for pests", "Fertilize"].map(function (q) {
+            return '<button type="button" class="id-shot-chip" data-qtask="' + esc(q) + '">' + esc(q) + '</button>';
+          }).join("") +
+          '</div>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Task Name<input name="title" required placeholder="e.g., Mulch the front bed" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;"></label>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Due Date<input name="dueAt" type="date" value="' + today + '" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;"></label>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Repeat<select name="repeatDays" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;">' +
+          '<option value="0">One-time</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option>' +
+          '</select></label></div>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Garden Spot<select name="spotName" style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;">' +
+          '<option value="">All spots</option>' +
+          spots.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join("") +
+          '</select></label>' +
+          '<label style="display:flex;align-items:center;gap:0.5rem;font-size:0.8125rem;font-weight:700;"><input type="checkbox" name="addCal" checked> Also open Add to Calendar</label>' +
+          '<button type="submit" class="id-btn id-btn--primary">Save Care Task</button>' +
+          '</form>';
+        openSheet("Create Care Task", html, function (ov, close) {
+          ov.querySelectorAll("[data-qtask]").forEach(function (b) {
+            b.addEventListener("click", function () { ov.querySelector('input[name="title"]').value = b.getAttribute("data-qtask"); });
+          });
+          ov.querySelector("#mpTaskForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            var title = String(fd.get("title") || "").trim();
+            var dueAt = String(fd.get("dueAt") || today);
+            if (!title) return;
+            fetch("/api/my-plants/tasks", {
+              method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: title,
+                dueAt: dueAt,
+                repeatDays: Number(fd.get("repeatDays") || 0),
+                spotName: fd.get("spotName") || undefined,
+              })
+            }).then(function () {
+              if (fd.get("addCal")) window.open(buildTaskGoogleCalUrl(title, dueAt), "_blank", "noopener");
+              close();
+              state.tab = "upcoming";
+              load();
+            });
+          });
+        });
       });
     }
     var setTownBtn = document.getElementById("mpSetTownBtn");
     if (setTownBtn) {
       setTownBtn.addEventListener("click", function () {
-        var loc = prompt("Enter your town or postal code (default: Surrey, BC):", (state.data && state.data.weather && state.data.weather.label) || "Surrey, BC");
-        if (loc == null) return;
-        fetch("/api/my-plants/location", {
-          method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ location: loc.trim() })
-        }).then(function () { load(); });
+        var cur = (state.data && state.data.weather && state.data.weather.label) || "Surrey, BC";
+        var html =
+          '<form id="mpTownForm" style="display:flex;flex-direction:column;gap:0.7rem;">' +
+          '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
+          ["Surrey, BC", "Vancouver, BC", "Burnaby, BC", "Langley, BC", "Victoria, BC"].map(function (c) {
+            return '<button type="button" class="id-shot-chip" data-qtown="' + esc(c) + '">' + esc(c) + '</button>';
+          }).join("") +
+          '</div>' +
+          '<label style="font-size:0.8125rem;font-weight:700;">Town or Postal Code<input name="location" value="' + esc(cur) + '" required style="width:100%;margin-top:0.25rem;padding:0.55rem;border:1px solid #c5d8cb;border-radius:10px;font:inherit;"></label>' +
+          '<button type="submit" class="id-btn id-btn--primary">Save Location</button>' +
+          '</form>';
+        openSheet("Weather Location", html, function (ov, close) {
+          ov.querySelectorAll("[data-qtown]").forEach(function (b) {
+            b.addEventListener("click", function () { ov.querySelector('input[name="location"]').value = b.getAttribute("data-qtown"); });
+          });
+          ov.querySelector("#mpTownForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var loc = String(new FormData(e.target).get("location") || "").trim();
+            fetch("/api/my-plants/location", {
+              method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ location: loc })
+            }).then(function () { close(); load(); });
+          });
+        });
       });
     }
     load();
